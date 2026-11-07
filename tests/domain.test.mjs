@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { calculateNeed, careActions, careForPet, generateRoomCode, normalizeRoomCode } from '../src/domain.js'
+import { summarizeCare } from '../src/analytics.js'
 
 test('room codes are 10 safe characters and invalid invite input is rejected', () => {
   const code = generateRoomCode()
@@ -35,4 +36,28 @@ test('all pet needs decay before an action resets their shared timestamp', () =>
   assert.equal(fed.joy, 78)
   assert.equal(fed.energy, 77)
   assert.equal(fed.updatedAt, now)
+})
+
+test('care analysis compares people and action types inside weekly or monthly windows', () => {
+  const now = 40 * 24 * 60 * 60 * 1000
+  const day = 24 * 60 * 60 * 1000
+  const events = [
+    { actor: 'Eda', action: 'feed', at: now - day },
+    { actor: 'Eda', action: 'play', at: now - 2 * day },
+    { actor: 'Ahmet', action: 'pet', at: now - 3 * day },
+    { actor: 'Ahmet', action: 'feed', at: now - 10 * day },
+    { actor: 'Eda', action: 'play', at: now - 31 * day },
+    { actor: 'Eda', action: 'hug', at: now - day },
+  ]
+
+  const week = summarizeCare(events, now, 7)
+  assert.equal(week.total, 3)
+  assert.deepEqual(week.leaders, ['Eda'])
+  assert.equal(week.byAction.feed, 1)
+  assert.equal(week.byPerson.find(person => person.name === 'Ahmet').pet, 1)
+
+  const month = summarizeCare(events, now, 30)
+  assert.equal(month.total, 4)
+  assert.deepEqual(month.leaders, ['Ahmet', 'Eda'])
+  assert.equal(month.byPerson.find(person => person.name === 'Ahmet').feed, 1)
 })

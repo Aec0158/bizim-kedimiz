@@ -1,6 +1,6 @@
 # Bizim Kedimiz 🐈
 
-Uzak mesafedeki çiftler için ortak sanal kedi, anlık notlar, ruh hali paylaşımı ve kavuşma sayacı.
+Uzak mesafedeki çiftler için ortak sanal kedi, anlık notlar, ruh hali paylaşımı, kavuşma sayacı ve haftalık/aylık bakım analizi.
 
 ## Yerelde çalıştırma
 
@@ -20,7 +20,7 @@ npm test
 npm run build
 ```
 
-Testler oda kodu biçimini, ihtiyaçların zamana bağlı azalmasını, bakım artışlarını ve cooldown kurallarını doğrular.
+Testler oda kodu biçimini, ihtiyaçların zamana bağlı azalmasını, bakım artışlarını, cooldown kurallarını ve haftalık/aylık bakım analizlerini doğrular.
 
 ## Firebase kurulumu
 

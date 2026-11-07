@@ -1,0 +1,93 @@
+# Bizim Kedimiz 🐈
+
+Uzak mesafedeki çiftler için ortak sanal kedi, anlık notlar, ruh hali paylaşımı ve kavuşma sayacı.
+
+## Yerelde çalıştırma
+
+Node.js 20 veya üzeri önerilir.
+
+```bash
+npm install
+npm run dev
+```
+
+Firebase değişkenleri tanımlanmadıysa uygulama demo modunda açılır. Demo verileri bu tarayıcının `localStorage` alanında tutulur; ayrı cihazlar arasında senkronize olmaz. İki cihaz arasında gerçek zamanlı paylaşım için aşağıdaki Firebase ayarlarını yapın.
+
+Kurallar için otomatik testleri ve üretim derlemesini çalıştırın:
+
+```bash
+npm test
+npm run build
+```
+
+Testler oda kodu biçimini, ihtiyaçların zamana bağlı azalmasını, bakım artışlarını ve cooldown kurallarını doğrular.
+
+## Firebase kurulumu
+
+1. [Firebase Console](https://console.firebase.google.com/) üzerinden bir proje oluşturun.
+2. **Authentication → Sign-in method** bölümünde **Anonymous** girişini etkinleştirin.
+3. **Realtime Database** oluşturun ve veritabanı URL'sini proje ayarlarından alın.
+4. Firebase **Project settings → Your apps** bölümünden bir Web App ekleyin. Uygulama yapılandırmasındaki API key, Auth domain, Project ID ve App ID değerlerini not edin.
+5. Proje kökünde `.env` oluşturup aşağıdaki alanları doldurun:
+
+```dotenv
+VITE_FIREBASE_API_KEY=...
+VITE_FIREBASE_AUTH_DOMAIN=proje-id.firebaseapp.com
+VITE_FIREBASE_DATABASE_URL=https://proje-id-default-rtdb.firebaseio.com
+VITE_FIREBASE_PROJECT_ID=proje-id
+VITE_FIREBASE_APP_ID=...
+```
+
+6. `database.rules.json` içeriğini Firebase Console → Realtime Database → Rules bölümüne aktarın ve yayımlayın. Kurallar giriş yapmış anonim kullanıcıların oda verilerine erişmesine izin verir. Oda kodu davet bağlantısında bulunduğundan, kodu yalnızca davet ettiğiniz kişiyle paylaşın. Daha güçlü oda gizliliği için oda üyeliğini doğrulayan Cloud Functions tabanlı kurallar ekleyin.
+7. Geliştirme sunucusunu `.env` sonrasında yeniden başlatın: `npm run dev`.
+
+## GitHub'a Private (Özel) depo olarak push
+
+1. GitHub'da **New repository** ile bir depo oluşturun ve görünürlüğü **Private** seçin. README ekleme seçeneğini kapalı bırakın (bu proje zaten README içeriyor).
+2. Proje klasöründe terminal açıp Git deposunu başlatın ve dosyaları ekleyin:
+
+   ```bash
+   git init
+   git add .
+   git commit -m "Bizim Kedimiz uygulamasını ekle"
+   git branch -M main
+   git remote add origin https://github.com/KULLANICI/DEPO.git
+   git push -u origin main
+   ```
+
+3. `KULLANICI/DEPO` kısmını GitHub kullanıcı adı ve depo adıyla değiştirin. `.env` `.gitignore` içinde olduğundan gizli yerel yapılandırma Git'e eklenmez.
+
+## Render üzerinde Static Site yayınlama
+
+1. [Render Dashboard](https://dashboard.render.com/) hesabınıza girin ve **New → Static Site** seçin.
+2. GitHub hesabınızı bağlayıp **Private** deponuzu seçin. Render isterse depoya erişim izni verin.
+3. Ayarları şöyle girin:
+
+   | Alan | Değer |
+   | --- | --- |
+   | Branch | `main` |
+   | Build Command | `npm install && npm run build` |
+   | Publish Directory | `dist` |
+
+4. **Environment → Environment Variables** bölümüne Firebase'de kullandığınız değişkenleri Render'da ayrı ayrı ekleyin. İsimleri `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_PROJECT_ID` ve `VITE_FIREBASE_APP_ID` olmalı. `VITE_` öneki Vite'ın bu değerleri istemci derlemesine alması için gereklidir.
+5. **Create Static Site** ile ilk derlemeyi başlatın. Ortam değişkeni değiştirirseniz yeni deploy tetikleyin; Vite değerleri derleme sırasında gömer.
+6. Render URL'sini Firebase Authentication → Settings → Authorized domains listesine ekleyin. Böylece anonim giriş yayınlanan domainde çalışabilir.
+
+Alternatif olarak depodaki `render.yaml` dosyası Render Blueprint ile aynı build, publish, SPA yönlendirme ve servis çalışanı önbellek ayarlarını tanımlar.
+
+### Telefona uygulama gibi ekleme
+
+Site Render'ın HTTPS adresinde açıldıktan sonra:
+
+- **Android (Chrome):** Menü `⋮` → **Uygulamayı yükle** veya **Ana ekrana ekle**.
+- **iPhone/iPad (Safari):** **Paylaş** → **Ana Ekrana Ekle**. iOS'ta kurulum Safari üzerinden yapılır.
+
+Ana ekrandan açıldığında uygulama tarayıcı çerçevesi olmadan çalışır. Service worker daha önce açılan dosyaları çevrimdışı önbelleğe alır; Firebase ile sohbet ve ortak oda senkronizasyonu için internet gerekir.
+
+## Özellikler
+
+- Oda oluşturma, davet bağlantısını kopyalama ve oda koduyla katılma
+- Firebase Auth anonim oturumu, Realtime Database senkronizasyonu ve çevrimiçi kişi sayısı
+- Zamanla azalan yemek, mutluluk ve enerji değerleri; sırasıyla 1 saat, 30 dakika ve 45 dakika bakım bekleme süresi
+- Canlı aktivite, notlaşma, günlük mood paylaşımı, kavuşma sayacı ve kalp konfeti
+- Mobil uyumlu React, Vite, Tailwind CSS ve Lucide arayüzü

@@ -66,7 +66,7 @@ VITE_FIREBASE_APP_ID=...
    | Alan | Değer |
    | --- | --- |
    | Branch | `main` |
-   | Build Command | `npm install && npm run build` |
+   | Build Command | `pnpm run build` (Render installs from `pnpm-lock.yaml`) |
    | Publish Directory | `dist` |
 
 4. **Environment → Environment Variables** bölümüne Firebase'de kullandığınız değişkenleri Render'da ayrı ayrı ekleyin. İsimleri `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_PROJECT_ID` ve `VITE_FIREBASE_APP_ID` olmalı. `VITE_` öneki Vite'ın bu değerleri istemci derlemesine alması için gereklidir.

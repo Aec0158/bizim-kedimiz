@@ -2,7 +2,8 @@ services:
   - type: web
     runtime: static
     name: bizim-kedimiz
-    buildCommand: npm install && npm run build
+    # Render detects pnpm-lock.yaml and installs dependencies with pnpm before the build.
+    buildCommand: pnpm run build
     staticPublishPath: ./dist
     envVars:
       - key: VITE_FIREBASE_API_KEY

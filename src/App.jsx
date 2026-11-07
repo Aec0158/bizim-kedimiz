@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import confetti from 'canvas-confetti'
-import { Activity, CalendarDays, Cat, Check, ChartNoAxesColumnIncreasing, ChevronDown, Copy, Heart, MessageCircle, PawPrint, Send, Sparkles, Utensils, Sun, Settings2 } from 'lucide-react'
+import { Activity, CalendarDays, Cat, Check, CheckCircle2, ChartNoAxesColumnIncreasing, ChevronDown, Copy, Heart, LockKeyhole, MessageCircle, PawPrint, Pencil, Plus, Send, Sparkles, Utensils, Sun, Settings2 } from 'lucide-react'
 import { calculateNeed, careActions, careForPet, generateRoomCode, normalizeRoomCode } from './domain.js'
 import { summarizeCare } from './analytics.js'
+import { dailyQuestionFor, formatQuestionDate, sharedDayKey } from './relationship.js'
 
-const initial = { pet: { hunger: 84, joy: 91, energy: 76, actions: {}, updatedAt: Date.now() }, messages: [], mood: {}, reunion: '', activity: null, careLog: [] }
+const initial = { pet: { hunger: 84, joy: 91, energy: 76, actions: {}, updatedAt: Date.now() }, messages: [], mood: {}, reunion: '', activity: null, careLog: [], dailyAnswers: {}, bucketList: [] }
 const themes = [{ id: 'rose', color: '#d98d90', name: 'Gül kurusu' }, { id: 'sage', color: '#91a899', name: 'Adaçayı' }, { id: 'blue', color: '#8da8c5', name: 'Buz mavisi' }]
 const actionIcons = { feed: Utensils, pet: Heart, play: Sparkles }
 const actions = careActions.map(action => ({ ...action, icon: actionIcons[action.id] }))
@@ -25,8 +26,59 @@ function PetCharacter({ mood, label, onInteract }) {
   </button>
 }
 
+function CoupleSpace({ data, person, now, petName, onSubmitAnswer, onAddBucketItem, onToggleBucket }) {
+  const [answerDraft, setAnswerDraft] = useState('')
+  const [bucketDraft, setBucketDraft] = useState('')
+  const dayKey = sharedDayKey(now)
+  const question = dailyQuestionFor(dayKey)
+  const answers = data.dailyAnswers?.[dayKey] || {}
+  const myAnswer = answers[person]
+  const partnerAnswer = Object.entries(answers).find(([name, answer]) => name !== person && answer)
+  const unlocked = Boolean(myAnswer && partnerAnswer)
+  const bucketList = careLogList(data.bucketList)
+  const openItems = bucketList.filter(item => !item.done)
+  const doneItems = bucketList.filter(item => item.done)
+
+  useEffect(() => { setAnswerDraft(myAnswer || '') }, [dayKey, person, myAnswer])
+
+  const submitAnswer = async (event) => {
+    event.preventDefault()
+    const answer = answerDraft.trim()
+    if (!answer || myAnswer) return
+    await onSubmitAnswer(dayKey, answer)
+  }
+  const addBucketItem = async (event) => {
+    event.preventDefault()
+    const text = bucketDraft.trim()
+    if (!text) return
+    const saved = await onAddBucketItem({ id: `${now}-${Math.random().toString(36).slice(2, 8)}`, text, addedBy: person || 'Sen', createdAt: now, done: false })
+    if (saved) setBucketDraft('')
+  }
+
+  return <>
+    <div className="welcome-line together-welcome"><div><div className="eyebrow">İKİ KALP, BİR HİKÂYE</div><h1>İkiniz için <span className="wave">✦</span></h1><p>Uzakken de birlikte biriktirdiğiniz güzel şeyler.</p></div><span className="together-heart"><Heart size={19} fill="currentColor"/></span></div>
+    <div className="couple-space-grid">
+      <section className="daily-question-card">
+        <div className="feature-card-head"><span className="feature-icon question-icon"><CalendarDays size={18}/></span><div><span className="eyebrow">GÜNÜN SORUSU</span><span className="feature-date">{formatQuestionDate(dayKey)}</span></div></div>
+        <h2>{question}</h2>
+        <p className="feature-description"><LockKeyhole size={14}/> Cevaplarınız ikiniz de yazana kadar birbirinize gösterilmez.</p>
+        {!myAnswer ? <form className="daily-answer-form" onSubmit={submitAnswer}><textarea value={answerDraft} onChange={event => setAnswerDraft(event.target.value)} maxLength={500} placeholder="Aklından geçenleri yaz…" aria-label="Günün sorusuna cevabın"/><div className="feature-form-foot"><span>{answerDraft.length}/500</span><button className="primary-button" disabled={!answerDraft.trim()}>Cevabımı kilitle <LockKeyhole size={14}/></button></div></form> : <div className="my-answer-card"><span className="answer-label"><CheckCircle2 size={14}/> Cevabın hazır</span><p>{myAnswer}</p>{!partnerAnswer && <span className="answer-waiting">Partnerin de yanıtlayınca cevaplar açılacak ♡</span>}</div>}
+        {unlocked && <div className="revealed-answers"><div><span>{person}</span><p>{myAnswer}</p></div><div><span>{partnerAnswer[0]}</span><p>{partnerAnswer[1]}</p></div></div>}
+      </section>
+      <section className="bucket-card">
+        <div className="feature-card-head"><span className="feature-icon bucket-icon"><Sparkles size={18}/></span><div><span className="eyebrow">BİR GÜN BİRLİKTE</span><span className="feature-date">Küçük hayaller listeniz</span></div><span className="bucket-count">{doneItems.length}/{bucketList.length}</span></div>
+        <form className="bucket-form" onSubmit={addBucketItem}><input value={bucketDraft} onChange={event => setBucketDraft(event.target.value)} maxLength={100} placeholder="Birlikte ne yapmak istersiniz?" aria-label="Birlikte yapılacak yeni etkinlik"/><button aria-label="Listeye ekle" disabled={!bucketDraft.trim()}><Plus size={18}/></button></form>
+        <div className="bucket-suggestions"><span>Fikir:</span><button type="button" onClick={() => setBucketDraft('Birlikte gün batımını izlemek')}>Gün batımı</button><button type="button" onClick={() => setBucketDraft('Uzaktan film gecesi yapmak')}>Film gecesi</button></div>
+        <div className="bucket-items">{openItems.length ? openItems.map(item => <div className="bucket-item" key={item.id}><button type="button" className="bucket-check" aria-label={`${item.text} tamamlandı olarak işaretle`} onClick={() => onToggleBucket(item.id)}><span/></button><div><b>{item.text}</b><span>{item.addedBy} ekledi</span></div></div>) : <div className="bucket-empty"><span>✦</span><p>İlk ortak hayalinizi listenize ekleyin.</p></div>}{doneItems.length > 0 && <div className="bucket-done">{doneItems.slice(-3).map(item => <div className="bucket-item completed" key={item.id}><button type="button" className="bucket-check checked" aria-label={`${item.text} tamamlandı`} onClick={() => onToggleBucket(item.id)}><Check size={13}/></button><div><b>{item.text}</b><span>Birlikte yaptınız ♡</span></div></div>)}</div>}</div>
+      </section>
+    </div>
+    <section className="story-card compact-story"><div className="story-illustration">💌</div><span className="eyebrow">SİZİN KÜÇÜK EVRENİNİZ</span><h2>Her gün biraz daha yakın.</h2><p>Birbirinize bıraktığınız notlar, kedinize gösterdiğiniz sevgi ve beklediğiniz o güzel gün… Hepsi sizin hikâyenizin bir parçası.</p><div className="story-stats"><div><b>{data.messages?.length || 0}</b><span>küçük not</span></div><div><b>{Math.round(data.pet?.joy ?? 0)}%</b><span>Kedinizin mutluluğu</span></div><div><b>{bucketList.length}</b><span>ortak hayal</span></div></div></section>
+  </>
+}
+
 function CareAnalytics({ data, person, now }) {
   const [days, setDays] = useState(7)
+  const petName = data.pet?.name || 'Misket'
   const summary = useMemo(() => summarizeCare(data.careLog, now, days), [data.careLog, now, days])
   const actionMeta = [
     { id: 'feed', label: 'Besleme', icon: Utensils },
@@ -45,10 +97,10 @@ function CareAnalytics({ data, person, now }) {
   const leader = summary.leaders.length > 1 ? 'Eşit ilgi gösterdiniz!' : summary.leaders[0] ? `${summary.leaders[0]} bu dönemde daha çok ilgilendi` : 'Henüz bakım kaydı yok'
 
   return <>
-    <div className="welcome-line analytics-welcome"><div><div className="eyebrow">BİRLİKTE BÜYÜYEN HİKÂYENİZ</div><h1>Bakım analizimiz <span className="wave">✦</span></h1><p>Misket’e kim, ne zaman nasıl iyi bakmış?</p></div><ChartNoAxesColumnIncreasing className="analytics-title-icon" size={26}/></div>
+    <div className="welcome-line analytics-welcome"><div><div className="eyebrow">BİRLİKTE BÜYÜYEN HİKÂYENİZ</div><h1>Bakım analizimiz <span className="wave">✦</span></h1><p>Kedimize kim, ne zaman nasıl bakım verdi?</p></div><ChartNoAxesColumnIncreasing className="analytics-title-icon" size={26}/></div>
     <div className="analytics-period" role="group" aria-label="Analiz dönemi"><button className={days === 7 ? 'selected' : ''} onClick={() => setDays(7)}>Son 7 gün</button><button className={days === 30 ? 'selected' : ''} onClick={() => setDays(30)}>Son 30 gün</button></div>
-    <section className="analytics-hero"><div className="analytics-hero-icon"><Heart size={20} fill="currentColor"/></div><div><span className="eyebrow">{days === 7 ? 'BU HAFTANIN' : 'BU AYIN'} KÜÇÜK ÖZETİ</span><h2>{leader}</h2><p>İkiniz toplam <b>{summary.total}</b> kez Misket’le ilgilendiniz.</p></div><div className="analytics-total"><b>{summary.total}</b><span>bakım</span></div></section>
-    <div className="analytics-people">{compare.map((member, index) => <section className={`analytics-person person-${index}`} key={member.name}><div className="analytics-person-heading"><span className="analytics-avatar">{member.name.slice(0, 1).toLocaleUpperCase('tr-TR')}</span><div><h2>{member.name}</h2><span>{member.total ? 'Misket’le ilgilendi' : 'Henüz bakım kaydı yok'}</span></div><b className="analytics-score">{member.total}<small> kez</small></b></div><div className="analytics-share-track"><span style={{ width: `${member.total / maxCount * 100}%` }}/></div><div className="analytics-actions">{actionMeta.map(action => { const Icon = action.icon; return <div className="analytics-action" key={action.id}><span className={`analytics-action-icon ${action.id}`}><Icon size={15}/></span><span>{action.label}</span><b>{member[action.id]}</b></div> })}</div></section>)}</div>
+    <section className="analytics-hero"><div className="analytics-hero-icon"><Heart size={20} fill="currentColor"/></div><div><span className="eyebrow">{days === 7 ? 'BU HAFTANIN' : 'BU AYIN'} KÜÇÜK ÖZETİ</span><h2>{leader}</h2><p>İkiniz toplam <b>{summary.total}</b> kez bakım yaptınız.</p></div><div className="analytics-total"><b>{summary.total}</b><span>bakım</span></div></section>
+    <div className="analytics-people">{compare.map((member, index) => <section className={`analytics-person person-${index}`} key={member.name}><div className="analytics-person-heading"><span className="analytics-avatar">{member.name.slice(0, 1).toLocaleUpperCase('tr-TR')}</span><div><h2>{member.name}</h2><span>{member.total ? 'Bakım yaptı' : 'Henüz bakım kaydı yok'}</span></div><b className="analytics-score">{member.total}<small> kez</small></b></div><div className="analytics-share-track"><span style={{ width: `${member.total / maxCount * 100}%` }}/></div><div className="analytics-actions">{actionMeta.map(action => { const Icon = action.icon; return <div className="analytics-action" key={action.id}><span className={`analytics-action-icon ${action.id}`}><Icon size={15}/></span><span>{action.label}</span><b>{member[action.id]}</b></div> })}</div></section>)}</div>
     <section className="analytics-breakdown"><div className="analytics-section-heading"><span className="eyebrow">SİZİN BAKIM RUTİNİNİZ</span><span>{days === 7 ? '7 günlük' : '30 günlük'} karşılaştırma</span></div>{actionMeta.map(action => { const Icon = action.icon; const total = summary.byAction[action.id]; return <div className="analytics-total-row" key={action.id}><span className={`analytics-action-icon ${action.id}`}><Icon size={16}/></span><span>{action.label}</span><div className="analytics-total-track"><span style={{ width: `${summary.total ? total / summary.total * 100 : 0}%` }}/></div><b>{total}</b></div> })}</section>
     <p className="analytics-footnote"><Sparkles size={14}/> Bakım istatistikleri bu özellik açıldıktan sonra kaydedilen hareketlerden hesaplanır.</p>
   </>
@@ -78,7 +130,10 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [onlineCount, setOnlineCount] = useState(0)
   const [moments, setMoments] = useState([])
+  const [editingPetName, setEditingPetName] = useState(false)
+  const [petNameDraft, setPetNameDraft] = useState('')
   const palette = themes.find(t => t.id === theme)?.color || themes[0].color
+  const petName = data.pet?.name?.trim() || 'Misket'
 
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i) }, [])
   useEffect(() => {
@@ -122,6 +177,51 @@ export default function App() {
     else if (room) { localStorage.setItem(`bizim-data-${room}`, JSON.stringify(merged)); window.dispatchEvent(new Event('storage')) }
     return true
   }
+  const saveDailyAnswer = async (dayKey, answer) => {
+    try {
+      if (firebaseReady && room) {
+        const [{ db }, database] = await Promise.all([import('./firebase'), import('firebase/database')])
+        const answerRef = database.ref(db, `${roomPath(room)}/dailyAnswers/${dayKey}`)
+        const result = await database.runTransaction(answerRef, current => ({ ...(current || {}), [person]: answer }))
+        if (!result.committed) throw new Error('Answer transaction aborted')
+        setData(previous => ({ ...previous, dailyAnswers: { ...(previous.dailyAnswers || {}), [dayKey]: result.snapshot.val() || {} } }))
+      } else if (room) {
+        let persisted = {}
+        try { persisted = JSON.parse(localStorage.getItem(`bizim-data-${room}`)) || {} } catch {}
+        const dailyAnswers = { ...(persisted.dailyAnswers || {}), [dayKey]: { ...(persisted.dailyAnswers?.[dayKey] || {}), [person]: answer } }
+        localStorage.setItem(`bizim-data-${room}`, JSON.stringify({ ...persisted, dailyAnswers }))
+        setData(previous => ({ ...previous, dailyAnswers }))
+        window.dispatchEvent(new Event('storage'))
+      }
+      setToast('Cevabın güvenle kaydedildi. Partnerin de yanıtlayınca açılacak ♡')
+      return true
+    } catch {
+      setToast('Cevabın kaydedilemedi. Bağlantını kontrol edip yeniden dene.')
+      return false
+    }
+  }
+  const mutateBucketList = async (update) => {
+    try {
+      if (firebaseReady && room) {
+        const [{ db }, database] = await Promise.all([import('./firebase'), import('firebase/database')])
+        const listRef = database.ref(db, `${roomPath(room)}/bucketList`)
+        const result = await database.runTransaction(listRef, current => update(careLogList(current)))
+        if (!result.committed) throw new Error('Bucket list transaction aborted')
+        setData(previous => ({ ...previous, bucketList: careLogList(result.snapshot.val()) }))
+      } else if (room) {
+        let persisted = {}
+        try { persisted = JSON.parse(localStorage.getItem(`bizim-data-${room}`)) || {} } catch {}
+        const bucketList = update(careLogList(persisted.bucketList))
+        localStorage.setItem(`bizim-data-${room}`, JSON.stringify({ ...persisted, bucketList }))
+        setData(previous => ({ ...previous, bucketList }))
+        window.dispatchEvent(new Event('storage'))
+      }
+      return true
+    } catch {
+      setToast('Ortak listeniz eşitlenemedi. Bağlantınızı kontrol edin.')
+      return false
+    }
+  }
   const appendCareEvent = async (event) => {
     if (firebaseReady && room) {
       const [{ db }, database] = await Promise.all([import('./firebase'), import('firebase/database')])
@@ -147,7 +247,6 @@ export default function App() {
     try {
       if (firebaseReady) {
         const [client, database] = await Promise.all([import('./firebase'), import('firebase/database')])
-        await client.signInAnonymously(client.auth)
         await database.set(database.ref(client.db, roomPath(id)), initial)
       } else localStorage.setItem(`bizim-data-${id}`, JSON.stringify(initial))
       localStorage.setItem('bizim-room', id); localStorage.setItem('bizim-person', name.trim()); localStorage.setItem('bizim-theme', theme)
@@ -200,6 +299,14 @@ export default function App() {
   const saveMood = async (value) => { if (await commit({ mood: { ...(data.mood || {}), [person || 'Sen']: value } })) { setMood(value); setToast('Bugünkü ruh halin paylaşıldı') } }
   const selectedMood = mood || data.mood?.[person]
   const saveReunion = async (e) => { e.preventDefault(); if (await commit({ reunion })) setToast('Kavuşma tarihi kaydedildi') }
+  const savePetName = async (event) => {
+    event.preventDefault()
+    const nextName = petNameDraft.trim().slice(0, 18)
+    if (!nextName) return
+    if (await commit({ pet: { ...data.pet, name: nextName } })) { setEditingPetName(false); setToast(`${nextName} artık bizim kedimizin adı 💛`) }
+  }
+  const addBucketItem = (item) => mutateBucketList(list => [item, ...list].slice(0, 100))
+  const toggleBucketItem = (id) => mutateBucketList(list => list.map(item => item.id === id ? { ...item, done: !item.done, doneAt: item.done ? null : now } : item))
   const statuses = useMemo(() => {
     const values = [needValue('hunger'), needValue('joy'), needValue('energy')]
     return values
@@ -209,7 +316,7 @@ export default function App() {
   const petCharacterTap = () => {
     const action = actions.find(item => item.id === 'pet')
     const wait = Math.max(0, (data.pet.actions?.pet || 0) - now)
-    if (wait) { setToast(`Misket biraz dinleniyor · ${fmt(wait)}`); return }
+    if (wait) { setToast(`${petName} biraz dinleniyor · ${fmt(wait)}`); return }
     act(action)
   }
 
@@ -217,7 +324,7 @@ export default function App() {
 
   return <div className="app-shell" style={{ '--accent': palette }}><header className="topbar"><a className="brand" href="#ev"><span className="brand-icon"><PawPrint size={18}/></span><span>bizim<span className="brand-highlight">kedimiz</span></span></a><div className="room-pill"><span className={firebaseReady && onlineCount > 1 ? 'online-dot' : 'offline-dot'}/> <span>{firebaseReady ? (onlineCount > 1 ? 'İkiniz de buradasınız' : 'Partnerin bekleniyor') : 'Demo oda'}</span><span className="pill-sep">·</span><span className="room-code">{room}</span><button aria-label="Davet bağlantısını kopyala" onClick={copyLink}><Copy size={14}/></button></div><button className="profile-chip"><span className="avatar" style={{ background: palette }}>{person.slice(0,1).toUpperCase()}</span><span>{person}</span><ChevronDown size={14}/></button></header>
     <div className="layout"><aside className="sidebar"><div className="side-label">BİZİM ALANIMIZ</div><button onClick={() => setTab('ev')} className={tab === 'ev' ? 'nav-item active' : 'nav-item'}><Cat size={18}/>Kedimiz</button><button onClick={() => setTab('notlar')} className={tab === 'notlar' ? 'nav-item active' : 'nav-item'}><MessageCircle size={18}/>Notlarımız<span className="nav-count">{data.messages?.length || 0}</span></button><button onClick={() => setTab('analiz')} className={tab === 'analiz' ? 'nav-item active' : 'nav-item'}><ChartNoAxesColumnIncreasing size={18}/>Analiz</button><button onClick={() => setTab('biz')} className={tab === 'biz' ? 'nav-item active' : 'nav-item'}><Heart size={18}/>Bizim hikâyemiz</button><div className="sidebar-bottom"><div className="mini-note"><div className="note-spark">✦</div><p>“Mesafeler sadece ne kadar çok özlediğimizi gösterir.”</p><span>— sizin küçük evreniniz</span></div><div className="mode-note"><span className="mode-icon"><Settings2 size={15}/></span><span>{firebaseReady ? 'Firebase ile bağlı' : 'Yerel demo modu'}</span><span className="mode-status"/></div></div></aside>
-    <main className="main-content">{tab === 'ev' ? <><div className="welcome-line"><div><div className="eyebrow">{new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }).toLocaleUpperCase('tr-TR')}</div><h1>Merhaba, {person} <span className="wave">✦</span></h1><p>Birlikte küçük bir mutluluk kontrolü yapalım mı?</p></div><button className="hug-button" onClick={cuddle}><Heart size={17} fill="currentColor"/> Sarıl gönder</button></div><div className="content-grid"><section className="pet-card"><div className="pet-card-top"><div><span className="pet-kicker"><span className="sparkle-dot">✦</span> ORTAK MİNİĞİNİZ</span><h2>Misket</h2><p className="pet-status"><span className="status-dot"/>{statusText}</p></div><button className="more-button"><span>•••</span></button></div><div className="cat-scene game-room"><div className="scene-window"><span/><span/><span/><span/></div><div className="scene-sun"/><div className="plant plant-left">♧</div><div className="plant plant-right">♧</div><div className="cat-shadow"/><PetCharacter mood={petMood} label={statusText} onInteract={petCharacterTap}/><div className="pet-speech">{petMood === "happy" ? "Miyav! Burada olman çok güzel." : petMood === "hungry" ? "Karnım gurulduyor…" : petMood === "sleepy" ? "Biraz oyun, sonra uyku!" : "Seni özledim, biraz okşar mısın?"}</div><div className="scene-rug"/><div className="scene-toy">✿</div>{moments.map(m => <span className="love-float" key={m.id} style={{ left: m.left }}>{m.icon}</span>)}<div className="scene-floor"/></div><div className="pet-bottom"><span><Sparkles size={15}/> Bugün de birlikte büyüyor</span><span>♡ <b>{needValue('joy')}</b></span></div></section><section className="care-card"><div className="section-heading"><div><span className="eyebrow">MİNİK BAKIM RUTİNİ</span><h2>Ona iyi bakalım</h2></div><span className="care-day"><Sun size={14}/> Bugün</span></div><div className="needs-list">{actions.map(a => { const Icon = a.icon; const value = needValue(a.prop); const wait = Math.max(0, (data.pet.actions?.[a.id] || 0) - now); return <div className="need-row" key={a.id}><div className={`need-icon ${a.id}`}><Icon size={18}/></div><div className="need-info"><div className="need-title"><b>{a.id === 'feed' ? 'Yemek' : a.id === 'pet' ? 'Mutluluk' : 'Enerji'}</b><span>{value}%</span></div><div className="progress-track"><div className={`progress-fill ${a.id}`} style={{ width: `${value}%` }}/></div><span className="need-detail">{a.detail}</span></div><button className="care-action" disabled={wait > 0} onClick={() => act(a)}>{wait ? fmt(wait) : a.label}</button></div> })}</div><div className="care-tip"><span>✦</span><p>İkiniz de bakım yaptıkça Misket daha mutlu oluyor.</p></div></section><section className="reunion-card"><div className="reunion-icon"><CalendarDays size={20}/></div><div className="reunion-copy"><span className="eyebrow">BİR SONRAKİ KAVUŞMA</span>{data.reunion ? <><h3>{new Date(data.reunion).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</h3><p>{Math.max(0, Math.ceil((new Date(data.reunion).getTime() - now) / 86400000))} gün kaldı. Her gün biraz daha yakın.</p></> : <><h3>O güzel günü belirleyin</h3><p>Birlikte olacak tarihe geri sayım başlatın.</p></>}</div><form className="date-form" onSubmit={saveReunion}><input aria-label="Kavuşma tarihi" type="date" value={reunion || data.reunion || ''} onChange={e => setReunion(e.target.value)}/><button aria-label="Tarihi kaydet"><Check size={16}/></button></form></section><section className="mood-card"><div className="mood-heading"><span className="eyebrow">KÜÇÜK BİR YOKLAMA</span><h3>Bugün nasıl hissediyorsun?</h3><p>Birbirinizin gününe minicik bir pencere açın.</p></div><div className="moods">{[['Mutlu','☀️'],['Yorgun','😮‍💨'],['Özlem dolu','💌'],['Huzurlu','☁️']].map(([x,em]) => <button className={selectedMood === x ? 'mood-option chosen' : 'mood-option'} key={x} onClick={() => saveMood(x)}><span>{em}</span>{x}</button>)}</div>{Object.entries(data.mood || {}).filter(([k]) => k !== person).map(([k,v]) => <div className="partner-mood" key={k}><span className="online-dot"/>{k} bugün <b>{v.toLocaleLowerCase()}</b> hissediyor</div>)}</section><section className="activity-card"><span className="activity-icon"><Activity size={17}/></span><div><span className="eyebrow">SON HAREKET</span><p>{data.activity?.text || 'İlk anınızı birlikte yaratın. Misket sizi bekliyor!'}</p></div>{data.activity && <span className="activity-time">az önce</span>}</section></div></> : tab === 'notlar' ? <><div className="welcome-line"><div><div className="eyebrow">SİZE ÖZEL KÜÇÜK KÖŞE</div><h1>Notlarımız <span className="wave">♡</span></h1><p>Aranızdaki mesafeye rağmen hep yakın.</p></div><div className="notes-badge"><MessageCircle size={16}/>{data.messages?.length || 0} not</div></div><section className="chat-card"><div className="chat-head"><div className="chat-avatar"><Heart size={18}/></div><div><b>Bizim küçük sohbetimiz</b><span>Sadece ikiniz görebilirsiniz</span></div><span className="online-dot"/></div><div className="messages">{data.messages?.length ? data.messages.map(m => <div key={m.id} className={m.sender === person ? 'message-row mine' : 'message-row'}><span className="message-avatar" style={{ background: m.sender === person ? palette : '#d8b5a3' }}>{m.sender.slice(0,1)}</span><div className="bubble-wrap"><span className="sender-name">{m.sender}</span><div className="bubble">{m.text}</div><span className="message-time">{new Date(m.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</span></div></div>) : <div className="empty-chat"><div>💌</div><h3>İlk küçük notu bırak</h3><p>Belki gününü güzelleştirecek bir cümle, belki sadece “aklımdasın”.</p></div>}</div><form className="message-form" onSubmit={sendMessage}><input value={draft} onChange={e => setDraft(e.target.value)} maxLength={300} placeholder="Ona küçük bir not bırak…"/><button disabled={!draft.trim()}><Send size={17}/> Gönder</button></form></section></> : tab === 'analiz' ? <CareAnalytics data={data} person={person} now={now}/> : <><div className="welcome-line"><div><div className="eyebrow">İKİ KALP, BİR HİKÂYE</div><h1>Bizim hikâyemiz <span className="wave">✦</span></h1><p>Mesafe araya girebilir, bağınızı silemez.</p></div></div><section className="story-card"><div className="story-illustration">💌</div><span className="eyebrow">SİZİN KÜÇÜK EVRENİNİZ</span><h2>Her gün biraz daha yakın.</h2><p>Birbirinize bıraktığınız notlar, Misket'e gösterdiğiniz sevgi ve beklediğiniz o güzel gün… Hepsi sizin hikâyenizin bir parçası.</p><div className="story-stats"><div><b>{data.messages?.length || 0}</b><span>küçük not</span></div><div><b>{needValue('joy')}%</b><span>Misket'in mutluluğu</span></div><div><b>{room}</b><span>ortak odanız</span></div></div><button className="primary-button" onClick={() => setTab('ev')}>Kedimize dön <Cat size={17}/></button></section></>}
+    <main className="main-content">{tab === 'ev' ? <><div className="welcome-line"><div><div className="eyebrow">{new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }).toLocaleUpperCase('tr-TR')}</div><h1>Merhaba, {person} <span className="wave">✦</span></h1><p>Birlikte küçük bir mutluluk kontrolü yapalım mı?</p></div><button className="hug-button" onClick={cuddle}><Heart size={17} fill="currentColor"/> Sarıl gönder</button></div><div className="content-grid"><section className="pet-card"><div className="pet-card-top"><div><span className="pet-kicker"><span className="sparkle-dot">✦</span> ORTAK MİNİĞİNİZ</span><div className="pet-name-row">{editingPetName ? <form className="pet-name-form" onSubmit={savePetName}><input autoFocus aria-label="Kedimizin yeni adı" maxLength={18} value={petNameDraft} onChange={event => setPetNameDraft(event.target.value)}/><button aria-label="Adı kaydet" disabled={!petNameDraft.trim()}><Check size={14}/></button><button type="button" className="cancel-edit" onClick={() => setEditingPetName(false)}>Vazgeç</button></form> : <><h2>{petName}</h2><button type="button" className="rename-pet" aria-label="Kedimizin adını değiştir" onClick={() => { setPetNameDraft(petName); setEditingPetName(true) }}><Pencil size={13}/></button></>}</div><p className="pet-status"><span className="status-dot"/>{statusText}</p></div></div><div className="cat-scene game-room"><div className="scene-window"><span/><span/><span/><span/></div><div className="scene-sun"/><div className="plant plant-left">♧</div><div className="plant plant-right">♧</div><div className="cat-shadow"/><PetCharacter mood={petMood} label={statusText} onInteract={petCharacterTap}/><div className="pet-speech">{petMood === "happy" ? `Miyav! Sen buradasın, ${petName} çok mutlu.` : petMood === "hungry" ? "Karnım gurulduyor…" : petMood === "sleepy" ? "Biraz oyun, sonra uyku!" : "Seni özledim, biraz okşar mısın?"}</div><div className="scene-rug"/><div className="scene-toy">✿</div>{moments.map(m => <span className="love-float" key={m.id} style={{ left: m.left }}>{m.icon}</span>)}<div className="scene-floor"/></div><div className="pet-bottom"><span><Sparkles size={15}/> Bugün de birlikte büyüyor</span><span>♡ <b>{needValue('joy')}</b></span></div></section><section className="care-card"><div className="section-heading"><div><span className="eyebrow">MİNİK BAKIM RUTİNİ</span><h2>Ona iyi bakalım</h2></div><span className="care-day"><Sun size={14}/> Bugün</span></div><div className="needs-list">{actions.map(a => { const Icon = a.icon; const value = needValue(a.prop); const wait = Math.max(0, (data.pet.actions?.[a.id] || 0) - now); return <div className="need-row" key={a.id}><div className={`need-icon ${a.id}`}><Icon size={18}/></div><div className="need-info"><div className="need-title"><b>{a.id === 'feed' ? 'Yemek' : a.id === 'pet' ? 'Mutluluk' : 'Enerji'}</b><span>{value}%</span></div><div className="progress-track"><div className={`progress-fill ${a.id}`} style={{ width: `${value}%` }}/></div><span className="need-detail">{a.detail}</span></div><button className="care-action" disabled={wait > 0} onClick={() => act(a)}>{wait ? fmt(wait) : a.label}</button></div> })}</div><div className="care-tip"><span>✦</span><p>İkiniz de bakım yaptıkça {petName} daha mutlu oluyor.</p></div></section><section className="reunion-card"><div className="reunion-icon"><CalendarDays size={20}/></div><div className="reunion-copy"><span className="eyebrow">BİR SONRAKİ KAVUŞMA</span>{data.reunion ? <><h3>{new Date(data.reunion).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</h3><p>{Math.max(0, Math.ceil((new Date(data.reunion).getTime() - now) / 86400000))} gün kaldı. Her gün biraz daha yakın.</p></> : <><h3>O güzel günü belirleyin</h3><p>Birlikte olacak tarihe geri sayım başlatın.</p></>}</div><form className="date-form" onSubmit={saveReunion}><input aria-label="Kavuşma tarihi" type="date" value={reunion || data.reunion || ''} onChange={e => setReunion(e.target.value)}/><button aria-label="Tarihi kaydet"><Check size={16}/></button></form></section><section className="mood-card"><div className="mood-heading"><span className="eyebrow">KÜÇÜK BİR YOKLAMA</span><h3>Bugün nasıl hissediyorsun?</h3><p>Birbirinizin gününe minicik bir pencere açın.</p></div><div className="moods">{[['Mutlu','☀️'],['Yorgun','😮‍💨'],['Özlem dolu','💌'],['Huzurlu','☁️'],['Heyecanlı','🤩'],['Endişeli','😟'],['Şakacı','😜'],['Keyifsiz','🌧️']].map(([x,em]) => <button className={selectedMood === x ? 'mood-option chosen' : 'mood-option'} key={x} onClick={() => saveMood(x)}><span>{em}</span>{x}</button>)}</div>{Object.entries(data.mood || {}).filter(([k]) => k !== person).map(([k,v]) => <div className="partner-mood" key={k}><span className="online-dot"/>{k} bugün <b>{v.toLocaleLowerCase()}</b> hissediyor</div>)}</section><section className="activity-card"><span className="activity-icon"><Activity size={17}/></span><div><span className="eyebrow">SON HAREKET</span><p>{data.activity?.text || `İlk anınızı birlikte yaratın. ${petName} sizi bekliyor!`}</p></div>{data.activity && <span className="activity-time">az önce</span>}</section></div></> : tab === 'notlar' ? <><div className="welcome-line"><div><div className="eyebrow">SİZE ÖZEL KÜÇÜK KÖŞE</div><h1>Notlarımız <span className="wave">♡</span></h1><p>Aranızdaki mesafeye rağmen hep yakın.</p></div><div className="notes-badge"><MessageCircle size={16}/>{data.messages?.length || 0} not</div></div><section className="chat-card"><div className="chat-head"><div className="chat-avatar"><Heart size={18}/></div><div><b>Bizim küçük sohbetimiz</b><span>Sadece ikiniz görebilirsiniz</span></div><span className="online-dot"/></div><div className="messages">{data.messages?.length ? data.messages.map(m => <div key={m.id} className={m.sender === person ? 'message-row mine' : 'message-row'}><span className="message-avatar" style={{ background: m.sender === person ? palette : '#d8b5a3' }}>{m.sender.slice(0,1)}</span><div className="bubble-wrap"><span className="sender-name">{m.sender}</span><div className="bubble">{m.text}</div><span className="message-time">{new Date(m.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</span></div></div>) : <div className="empty-chat"><div>💌</div><h3>İlk küçük notu bırak</h3><p>Belki gününü güzelleştirecek bir cümle, belki sadece “aklımdasın”.</p></div>}</div><form className="message-form" onSubmit={sendMessage}><input value={draft} onChange={e => setDraft(e.target.value)} maxLength={300} placeholder="Ona küçük bir not bırak…"/><button disabled={!draft.trim()}><Send size={17}/> Gönder</button></form></section></> : tab === 'analiz' ? <CareAnalytics data={data} person={person} now={now}/> : <CoupleSpace data={data} person={person} now={now} petName={petName} onSubmitAnswer={saveDailyAnswer} onAddBucketItem={addBucketItem} onToggleBucket={toggleBucketItem}/>}
       <footer className="app-footer"><span>biraz sevgi, biraz pati izi <Heart size={12} fill="currentColor"/></span><span>© 2026 bizim kedimiz</span></footer>
     </main></div>{toast && <div className="toast"><span className="toast-heart">♥</span>{toast}</div>}</div>
 }

@@ -2,6 +2,8 @@
 
 Uzak mesafedeki çiftler için ortak sanal kedi, anlık notlar, ruh hali paylaşımı, kavuşma sayacı ve haftalık/aylık bakım analizi.
 
+Günlük çift sorusu iki kişi de yanıt verene kadar cevapları gizler. Ortak hayaller listesi, daha fazla ruh hali seçeneği ve değiştirilebilir kedi adı da içerir.
+
 ## Yerelde çalıştırma
 
 Node.js 20 veya üzeri önerilir.
@@ -20,7 +22,7 @@ npm test
 npm run build
 ```
 
-Testler oda kodu biçimini, ihtiyaçların zamana bağlı azalmasını, bakım artışlarını, cooldown kurallarını ve haftalık/aylık bakım analizlerini doğrular.
+Testler oda kodu biçimini, ihtiyaçların zamana bağlı azalmasını, bakım artışlarını, cooldown kurallarını, analiz dönemlerini ve günlük sorunun ortak tarihini doğrular.
 
 ## Firebase kurulumu
 

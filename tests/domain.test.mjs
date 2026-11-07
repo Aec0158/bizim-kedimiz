@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { calculateNeed, careActions, careForPet, generateRoomCode, normalizeRoomCode } from '../src/domain.js'
 import { summarizeCare } from '../src/analytics.js'
+import { dailyQuestionFor, dailyQuestions, formatQuestionDate, sharedDayKey } from '../src/relationship.js'
 
 test('room codes are 10 safe characters and invalid invite input is rejected', () => {
   const code = generateRoomCode()
@@ -60,4 +61,19 @@ test('care analysis compares people and action types inside weekly or monthly wi
   assert.equal(month.total, 4)
   assert.deepEqual(month.leaders, ['Ahmet', 'Eda'])
   assert.equal(month.byPerson.find(person => person.name === 'Ahmet').feed, 1)
+})
+
+test('daily couple question stays identical for both partners on the same date', () => {
+  const first = dailyQuestionFor('2026-11-08')
+  assert.equal(first, dailyQuestionFor('2026-11-08'))
+  assert.ok(dailyQuestions.includes(first))
+  assert.notEqual(first, dailyQuestionFor('2026-11-09'))
+})
+
+test('shared daily question switches at the Istanbul day boundary and formats that same date', () => {
+  const beforeMidnight = Date.UTC(2026, 10, 7, 20, 59)
+  const afterMidnight = Date.UTC(2026, 10, 7, 21, 0)
+  assert.equal(sharedDayKey(beforeMidnight), '2026-11-07')
+  assert.equal(sharedDayKey(afterMidnight), '2026-11-08')
+  assert.match(formatQuestionDate('2026-11-08'), /8 Kasım/)
 })

@@ -472,7 +472,6 @@ export default function App() {
     try {
       const client = await import('./firebase')
       const provider = new client.GoogleAuthProvider()
-      provider.setCustomParameters({ prompt: 'select_account' })
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
       if (!isMobile) {
         try {

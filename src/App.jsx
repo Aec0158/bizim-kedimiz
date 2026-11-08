@@ -473,6 +473,7 @@ export default function App() {
       const client = await import('./firebase')
       const provider = new client.GoogleAuthProvider()
       provider.setCustomParameters({ prompt: 'select_account' })
+      if (navigator.serviceWorker?.ready) await navigator.serviceWorker.ready
       sessionStorage.setItem('bizim-google-redirect', '1')
       await client.signInWithRedirect(client.auth, provider)
     } catch (error) {

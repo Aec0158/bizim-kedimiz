@@ -1,4 +1,9 @@
-const CACHE = 'bizim-kedimiz-v3'
+const CACHE = 'bizim-kedimiz-v4'
+const htmlHelpers = new Map([
+  ['/__/auth/handler', '/__/auth/handler.html'],
+  ['/__/auth/iframe', '/__/auth/iframe.html'],
+  ['/__/auth/links', '/__/auth/links.html'],
+])
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE)
@@ -17,6 +22,13 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return
+  const requestUrl = new URL(request.url)
+  const helperPath = htmlHelpers.get(requestUrl.pathname)
+  if (helperPath) {
+    requestUrl.pathname = helperPath
+    event.respondWith(fetch(requestUrl, { credentials: 'same-origin' }))
+    return
+  }
   const networkResponse = fetch(request)
   event.waitUntil(networkResponse.then(response => {
     if (response.ok) return caches.open(CACHE).then(cache => cache.put(request, response.clone()))

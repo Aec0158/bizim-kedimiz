@@ -204,7 +204,14 @@ export default function App() {
         authInitialized.current = true
         setAuthReady(true)
       })
-      client.getRedirectResult(client.auth).catch(error => {
+      client.getRedirectResult(client.auth).then(result => {
+        if (result?.user) setAuthUser(result.user)
+        if (sessionStorage.getItem('bizim-google-redirect')) {
+          sessionStorage.removeItem('bizim-google-redirect')
+          if (!result?.user && !client.auth.currentUser) setAuthError('Google hesabı seçildi ancak oturum tamamlanmadı. Tekrar deneyin veya açılır pencere engelini kontrol edin.')
+        }
+      }).catch(error => {
+        sessionStorage.removeItem('bizim-google-redirect')
         const messages = {
           'auth/account-exists-with-different-credential': 'Bu e-posta başka bir giriş yöntemiyle kayıtlı. E-posta ve şifreyle giriş yapın.',
           'auth/unauthorized-domain': 'Bu alan adı Google girişi için Firebase’de yetkili değil.',
@@ -467,12 +474,24 @@ export default function App() {
       const client = await import('./firebase')
       const provider = new client.GoogleAuthProvider()
       provider.setCustomParameters({ prompt: 'select_account' })
+      const usePopup = window.matchMedia('(pointer: fine)').matches
+      if (usePopup) {
+        try {
+          await client.signInWithPopup(client.auth, provider)
+          return
+        } catch (error) {
+          if (error.code !== 'auth/popup-blocked') throw error
+        }
+      }
+      sessionStorage.setItem('bizim-google-redirect', '1')
       await client.signInWithRedirect(client.auth, provider)
     } catch (error) {
       const messages = {
         'auth/account-exists-with-different-credential': 'Bu e-posta başka bir giriş yöntemiyle kayıtlı. E-posta ve şifreyle giriş yapın.',
         'auth/unauthorized-domain': 'Bu alan adı Google girişi için Firebase’de yetkili değil.',
         'auth/operation-not-allowed': 'Google girişi henüz Firebase projesinde etkinleştirilmemiş.',
+        'auth/popup-closed-by-user': 'Google giriş penceresi kapatıldı. Yeniden deneyebilirsin.',
+        'auth/web-storage-unsupported': 'Tarayıcı güvenli giriş için gerekli depolamayı engelliyor. Normal tarayıcıda açıp yeniden dene.',
         'auth/network-request-failed': 'Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin.',
       }
       setAuthError(messages[error.code] || 'Google ile giriş başlatılamadı. Yeniden deneyin.')

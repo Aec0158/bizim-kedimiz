@@ -26,10 +26,10 @@ Testler oda kodu biçimini, ihtiyaçların zamana bağlı azalmasını, bakım a
 
 ## Firebase kurulumu
 
-1. [Firebase Console](https://console.firebase.google.com/) üzerinden bir proje oluşturun.
-2. **Authentication → Sign-in method** bölümünde **Email/Password** girişini etkinleştirin. Hesap oluşturma, giriş ve şifre sıfırlama bu sağlayıcıyı kullanır.
-3. **Realtime Database** oluşturun ve veritabanı URL'sini proje ayarlarından alın.
-4. Firebase **Project settings → Your apps** bölümünden bir Web App ekleyin. Uygulama yapılandırmasındaki API key, Auth domain, Project ID ve App ID değerlerini not edin.
+1. Uygulamanın Firebase projesi `bizim-kedimiz` olarak oluşturulmuştur. [Firebase Console](https://console.firebase.google.com/project/bizim-kedimiz) üzerinden açabilirsiniz. Yeni bir Firebase hesabında kurulum yapıyorsanız kendi projenizi oluşturun.
+2. **Authentication → Sign-in method** bölümünde **Email/Password** girişi etkin olmalı. Hesap oluşturma, giriş ve şifre sıfırlama bu sağlayıcıyı kullanır. Mevcut proje için bu sağlayıcı etkinleştirilmiştir.
+3. **Realtime Database** Avrupa (Belçika) bölgesinde oluşturulmuştur. Güvenlik kuralları `database.rules.json` dosyasındadır.
+4. Firebase Web App yapılandırması projeye kaydedilmiştir. Yeniden kurulumda **Project settings → Your apps** bölümünden API key, Auth domain, Project ID ve App ID değerlerini alın.
 5. Proje kökünde `.env` oluşturup aşağıdaki alanları doldurun:
 
 ```dotenv
@@ -40,7 +40,7 @@ VITE_FIREBASE_PROJECT_ID=proje-id
 VITE_FIREBASE_APP_ID=...
 ```
 
-6. `database.rules.json` içeriğini Firebase Console → Realtime Database → Rules bölümüne aktarın ve yayımlayın. Kurallar Firebase hesabıyla giriş yapmış kullanıcıların oda verilerine erişmesine izin verir. Oda kodu davet bağlantısında bulunduğundan, kodu yalnızca davet ettiğiniz kişiyle paylaşın.
+6. `firebase.json` ve `.firebaserc` proje ayarlarını içerir. Sağlayıcı ve veritabanı kurallarını yayınlamak için `pnpm dlx firebase-tools@latest deploy --only auth,database --project bizim-kedimiz` komutunu çalıştırın. Kurallar giriş yapmış kullanıcıları kabul eder; oda kodunu yalnızca davet ettiğiniz kişiyle paylaşın.
 7. Geliştirme sunucusunu `.env` sonrasında yeniden başlatın: `npm run dev`.
 
 ## GitHub'a Private (Özel) depo olarak push

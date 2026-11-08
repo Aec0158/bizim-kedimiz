@@ -117,7 +117,6 @@ function AuthGate({ mode, setMode, email, setEmail, password, setPassword, busy,
 
 const firebaseReady = [
   import.meta.env.VITE_FIREBASE_API_KEY,
-  import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   import.meta.env.VITE_FIREBASE_DATABASE_URL,
   import.meta.env.VITE_FIREBASE_PROJECT_ID,
   import.meta.env.VITE_FIREBASE_APP_ID,
@@ -474,15 +473,6 @@ export default function App() {
       const client = await import('./firebase')
       const provider = new client.GoogleAuthProvider()
       provider.setCustomParameters({ prompt: 'select_account' })
-      const usePopup = window.matchMedia('(pointer: fine)').matches
-      if (usePopup) {
-        try {
-          await client.signInWithPopup(client.auth, provider)
-          return
-        } catch (error) {
-          if (error.code !== 'auth/popup-blocked') throw error
-        }
-      }
       sessionStorage.setItem('bizim-google-redirect', '1')
       await client.signInWithRedirect(client.auth, provider)
     } catch (error) {
@@ -490,7 +480,6 @@ export default function App() {
         'auth/account-exists-with-different-credential': 'Bu e-posta başka bir giriş yöntemiyle kayıtlı. E-posta ve şifreyle giriş yapın.',
         'auth/unauthorized-domain': 'Bu alan adı Google girişi için Firebase’de yetkili değil.',
         'auth/operation-not-allowed': 'Google girişi henüz Firebase projesinde etkinleştirilmemiş.',
-        'auth/popup-closed-by-user': 'Google giriş penceresi kapatıldı. Yeniden deneyebilirsin.',
         'auth/web-storage-unsupported': 'Tarayıcı güvenli giriş için gerekli depolamayı engelliyor. Normal tarayıcıda açıp yeniden dene.',
         'auth/network-request-failed': 'Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin.',
       }

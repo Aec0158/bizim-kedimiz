@@ -24,3 +24,12 @@ services:
       - path: /sw.js
         name: Cache-Control
         value: no-cache
+      - path: /__/auth/handler
+        name: Content-Type
+        value: text/html; charset=utf-8
+      - path: /__/auth/iframe
+        name: Content-Type
+        value: text/html; charset=utf-8
+      - path: /__/auth/links
+        name: Content-Type
+        value: text/html; charset=utf-8

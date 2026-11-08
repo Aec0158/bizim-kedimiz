@@ -29,19 +29,19 @@ Testler oda kodu biçimini, ihtiyaçların zamana bağlı azalmasını, bakım a
 1. Uygulamanın Firebase projesi `bizim-kedimiz` olarak oluşturulmuştur. [Firebase Console](https://console.firebase.google.com/project/bizim-kedimiz) üzerinden açabilirsiniz. Yeni bir Firebase hesabında kurulum yapıyorsanız kendi projenizi oluşturun.
 2. **Authentication → Sign-in method** bölümünde **Email/Password** ve **Google** girişleri etkin olmalı. Mevcut projede ikisi de etkinleştirilmiştir. Google OAuth izin ekranında destek adresi olarak `cankalahmeteren26@gmail.com` görünür.
 3. **Realtime Database** Avrupa (Belçika) bölgesinde oluşturulmuştur. Güvenlik kuralları `database.rules.json` dosyasındadır.
-4. Firebase Web App yapılandırması projeye kaydedilmiştir. Yeniden kurulumda **Project settings → Your apps** bölümünden API key, Auth domain, Project ID ve App ID değerlerini alın.
+4. Firebase Web App yapılandırması projeye kaydedilmiştir. Yeniden kurulumda **Project settings → Your apps** bölümünden API key, Database URL, Project ID ve App ID değerlerini alın. Auth domain, yayınlandığı alan adından otomatik belirlenir.
 5. Proje kökünde `.env` oluşturup aşağıdaki alanları doldurun:
 
 ```dotenv
 VITE_FIREBASE_API_KEY=...
-VITE_FIREBASE_AUTH_DOMAIN=proje-id.firebaseapp.com
 VITE_FIREBASE_DATABASE_URL=https://proje-id-default-rtdb.firebaseio.com
 VITE_FIREBASE_PROJECT_ID=proje-id
 VITE_FIREBASE_APP_ID=...
 ```
 
-6. `firebase.json` ve `.firebaserc` proje ayarlarını içerir. Sağlayıcı ve veritabanı kurallarını yayınlamak için `pnpm dlx firebase-tools@latest deploy --only auth,database --project bizim-kedimiz` komutunu çalıştırın. Kurallar giriş yapmış kullanıcıları kabul eder; oda kodunu yalnızca davet ettiğiniz kişiyle paylaşın.
-7. Geliştirme sunucusunu `.env` sonrasında yeniden başlatın: `npm run dev`.
+6. `firebase.json` ve `.firebaserc` proje ayarlarını içerir. Sağlayıcı ve veritabanı kurallarını yayınlamak için `pnpm dlx firebase-tools@latest deploy --only auth,database --project bizim-kedimiz` komutunu çalıştırın. Oda verisini sadece odanın iki UID üyesi okuyabilir; davet kodunu yalnızca partnerinizle paylaşın.
+7. Render kullanırken `public/__/auth` altındaki Firebase giriş yardımcısı dosyaları ve `public/__/firebase/init.json`, aynı alan adında yönlendirmeli Google girişini sağlar. Google OAuth yönlendirme adresi `https://bizim-kedimiz.onrender.com/__/auth/handler` olarak `firebase.json` içinde tanımlıdır. Yeni bir alan adı kullanırsanız `firebase.json` içindeki adresi ve `public/__/firebase/init.json` içindeki `authDomain` değerini de güncelleyin.
+8. Geliştirme sunucusunu `.env` sonrasında yeniden başlatın: `npm run dev`.
 
 ## GitHub'a Private (Özel) depo olarak push
 
@@ -71,7 +71,7 @@ VITE_FIREBASE_APP_ID=...
    | Build Command | `pnpm run build` (Render installs from `pnpm-lock.yaml`) |
    | Publish Directory | `dist` |
 
-4. **Environment → Environment Variables** bölümüne Firebase'de kullandığınız değişkenleri Render'da ayrı ayrı ekleyin. İsimleri `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_PROJECT_ID` ve `VITE_FIREBASE_APP_ID` olmalı. `VITE_` öneki Vite'ın bu değerleri istemci derlemesine alması için gereklidir.
+4. **Environment → Environment Variables** bölümüne `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_PROJECT_ID` ve `VITE_FIREBASE_APP_ID` değerlerini ekleyin. `VITE_` öneki Vite'ın bu değerleri istemci derlemesine alması için gereklidir. `VITE_FIREBASE_AUTH_DOMAIN` gerekmez; uygulama yayınlandığı alan adını kullanır.
 5. **Create Static Site** ile ilk derlemeyi başlatın. Ortam değişkeni değiştirirseniz yeni deploy tetikleyin; Vite değerleri derleme sırasında gömer.
 6. Render URL'sini Firebase Authentication → Settings → Authorized domains listesine ekleyin. Böylece e-posta/şifre girişi yayınlanan domainde çalışabilir.
 

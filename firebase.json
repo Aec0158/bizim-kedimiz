@@ -4,7 +4,11 @@
       "emailPassword": true,
       "googleSignIn": {
         "oAuthBrandDisplayName": "Bizim Kedimiz",
-        "supportEmail": "cankalahmeteren26@gmail.com"
+        "supportEmail": "cankalahmeteren26@gmail.com",
+        "authorizedRedirectUris": [
+          "https://bizim-kedimiz.onrender.com/__/auth/handler",
+          "http://localhost/__/auth/handler"
+        ]
       }
     }
   },

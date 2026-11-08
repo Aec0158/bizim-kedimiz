@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { calculateNeed, careActions, careForPet, generateRoomCode, normalizeRoomCode } from '../src/domain.js'
+import { calculateNeed, careActions, careForPet, careTransactionUpdate, generateRoomCode, normalizeRoomCode } from '../src/domain.js'
 import { summarizeCare } from '../src/analytics.js'
 import { dailyQuestionFor, dailyQuestions, formatQuestionDate, sharedDayKey } from '../src/relationship.js'
 
@@ -27,6 +27,12 @@ test('each care action applies one cooldown and a capped stat boost', () => {
   assert.equal(careForPet(fed, 'feed', 1000 + 3_600_000).hunger, 100)
   assert.equal(careActions.find(action => action.id === 'pet').cooldown, 1_800_000)
   assert.equal(careActions.find(action => action.id === 'play').cooldown, 2_700_000)
+})
+
+test('a cooldown aborts a Firebase transaction instead of deleting the pet', () => {
+  const pet = { hunger: 95, joy: 50, energy: 50, actions: {}, updatedAt: 1000 }
+  const fed = careTransactionUpdate(pet, 'feed', 1000)
+  assert.equal(careTransactionUpdate(fed, 'feed', 1001), undefined)
 })
 
 test('all pet needs decay before an action resets their shared timestamp', () => {

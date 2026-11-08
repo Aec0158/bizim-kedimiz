@@ -1,7 +1,8 @@
 import { initializeApp } from 'firebase/app'
-import { getDatabase } from 'firebase/database'
+import { connectDatabaseEmulator, getDatabase } from 'firebase/database'
 import {
   createUserWithEmailAndPassword,
+  connectAuthEmulator,
   getAuth,
   getRedirectResult,
   GoogleAuthProvider,
@@ -26,5 +27,9 @@ if (firebaseReady) {
   const app = initializeApp(config)
   db = getDatabase(app)
   auth = getAuth(app)
+  if (import.meta.env.VITE_USE_FIREBASE_EMULATORS === 'true') {
+    connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+    connectDatabaseEmulator(db, '127.0.0.1', 9000)
+  }
 }
 export { db, auth, createUserWithEmailAndPassword, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, signOut }

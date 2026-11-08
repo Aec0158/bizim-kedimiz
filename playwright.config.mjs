@@ -1,0 +1,33 @@
+import { defineConfig } from '@playwright/test'
+import { existsSync } from 'node:fs'
+
+const systemChromium = process.env.PLAYWRIGHT_CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
+
+export default defineConfig({
+  testDir: './tests/e2e',
+  fullyParallel: false,
+  workers: 1,
+  retries: process.env.CI ? 2 : 0,
+  timeout: 45_000,
+  expect: { timeout: 8_000 },
+  reporter: process.env.CI ? [['html', { open: 'never' }], ['github']] : 'list',
+  use: {
+    baseURL: 'http://127.0.0.1:4173',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    launchOptions: systemChromium ? { executablePath: systemChromium } : {},
+  },
+  webServer: {
+    command: './node_modules/.bin/vite build && ./node_modules/.bin/vite preview --host 127.0.0.1 --port 4173',
+    url: 'http://127.0.0.1:4173',
+    reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
+    env: {
+      VITE_FIREBASE_API_KEY: 'demo-api-key',
+      VITE_FIREBASE_DATABASE_URL: 'https://bizim-kedimiz-default-rtdb.europe-west1.firebasedatabase.app',
+      VITE_FIREBASE_PROJECT_ID: 'bizim-kedimiz',
+      VITE_FIREBASE_APP_ID: '1:28724468949:web:test',
+      VITE_USE_FIREBASE_EMULATORS: 'true'
+    }
+  }
+})

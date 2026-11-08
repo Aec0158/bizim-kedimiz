@@ -37,3 +37,7 @@ export function careForPet(pet, actionId, now) {
   nextPet[action.prop] = Math.min(100, nextPet[action.prop] + action.amount)
   return nextPet
 }
+
+export function careTransactionUpdate(pet, actionId, now) {
+  return careForPet(pet, actionId, now) || undefined
+}

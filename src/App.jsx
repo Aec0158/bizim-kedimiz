@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import confetti from 'canvas-confetti'
 import { Activity, CalendarDays, Cat, Check, CheckCircle2, ChartNoAxesColumnIncreasing, ChevronDown, Copy, Heart, LockKeyhole, LogIn, LogOut, MessageCircle, PawPrint, Pencil, Plus, Send, Sparkles, Utensils, Sun, Settings2 } from 'lucide-react'
-import { calculateNeed, careActions, careForPet, generateRoomCode, normalizeRoomCode } from './domain.js'
+import { calculateNeed, careActions, careForPet, careTransactionUpdate, generateRoomCode, normalizeRoomCode } from './domain.js'
 import { summarizeCare } from './analytics.js'
 import { dailyQuestionFor, formatQuestionDate, sharedDayKey } from './relationship.js'
 
@@ -155,20 +155,14 @@ export default function App() {
   const claimRoomMembership = async (database, db, roomId, user, displayName) => {
     const ownerRef = database.ref(db, `${roomPath(roomId)}/members/ownerUid`)
     const partnerRef = database.ref(db, `${roomPath(roomId)}/members/partnerUid`)
-    let owner = (await database.get(ownerRef)).val()
-    if (!owner) {
-      const claim = await database.runTransaction(ownerRef, current => current == null ? user.uid : undefined)
-      owner = claim.snapshot.val() || (await database.get(ownerRef)).val()
-    }
-    if (owner !== user.uid) {
-      let partner = (await database.get(partnerRef)).val()
-      if (!partner) {
-        const claim = await database.runTransaction(partnerRef, current => current == null ? user.uid : undefined)
-        partner = claim.snapshot.val() || (await database.get(partnerRef)).val()
-      }
-      if (partner !== user.uid) throw new Error('ROOM_FULL')
-    }
-    await database.set(database.ref(db, `${roomPath(roomId)}/profiles/${user.uid}`), { name: (displayName || user.displayName || user.email || 'Bir ziyaretçi').trim().slice(0, 24) })
+    const profileRef = database.ref(db, `${roomPath(roomId)}/profiles/${user.uid}`)
+    const profile = { name: (displayName || user.displayName || user.email || 'Bir ziyaretçi').trim().slice(0, 24) }
+    try { await database.set(profileRef, profile); return } catch {}
+    try { await database.set(ownerRef, user.uid) } catch {}
+    try { await database.set(profileRef, profile); return } catch {}
+    try { await database.set(partnerRef, user.uid) } catch {}
+    try { await database.set(profileRef, profile); return } catch {}
+    throw new Error('ROOM_FULL')
   }
 
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i) }, [])
@@ -401,7 +395,7 @@ export default function App() {
       try {
         const [{ db }, database] = await Promise.all([import('./firebase'), import('firebase/database')])
         const petRef = database.ref(db, `${roomPath(room)}/pet`)
-        const result = await database.runTransaction(petRef, current => careForPet({ ...initial.pet, ...(current || {}) }, a.id, Date.now()))
+        const result = await database.runTransaction(petRef, current => careTransactionUpdate({ ...initial.pet, ...(current || {}) }, a.id, Date.now()))
         if (!result.committed) { setToast('Bu bakım az önce yapıldı; kedin biraz dinlensin.'); return }
         nextPet = result.snapshot.val()
         await database.update(database.ref(db, roomPath(room)), { activity: { ...activity, text: `${person || 'Sen'} kediyi ${verb}!` } })
@@ -414,7 +408,7 @@ export default function App() {
     setTimeout(() => setMoments(v => v.filter(x => x.id !== now)), 1500)
     setToast(activity.text)
   }
-  const cuddle = async () => { if (!await commit({ activity: { text: `${person || 'Sen'} sana kocaman bir sarılma gönderdi!`, at: now } })) return; confetti({ particleCount: 80, spread: 90, origin: { y: .55 }, colors: ['#e88b9a', '#f5be9b', '#d9a0c7'] }); setToast('Sarılma gönderildi 💗') }
+  const cuddle = async () => { if (!await commit({ activity: { text: `${person || 'Sen'} sana kocaman bir sarılma gönderdi!`, actorUid: authUser?.uid || null, at: now } })) return; confetti({ particleCount: 80, spread: 90, origin: { y: .55 }, colors: ['#e88b9a', '#f5be9b', '#d9a0c7'] }); setToast('Sarılma gönderildi 💗') }
   const sendMessage = async (e) => {
     e.preventDefault(); const text = draft.trim(); if (!text) return
     const msg = { text: text.slice(0, 300), sender: person || 'Sen', senderUid: authUser?.uid || null, at: now }
@@ -538,7 +532,7 @@ export default function App() {
   if (firebaseReady && !authReady) return <main className="auth-loading">Hesabın yükleniyor…</main>
   if (firebaseReady && !authUser) return <AuthGate mode={authMode} setMode={value => { setAuthMode(value); setAuthError(''); setAuthNotice('') }} email={email} setEmail={setEmail} password={password} setPassword={setPassword} busy={busy} error={authError} notice={authNotice} onSubmit={submitAuth} onGoogleSignIn={signInWithGoogle} onForgotPassword={resetPassword}/>
 
-  if (!room || !person) return <main className="welcome-page"><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="welcome-cat">🐈</div><span className="float-heart">♥</span><span className="float-star">✦</span><span className="art-caption">aynı evde değil,<br/>aynı kalpte 🧡</span></div><section className="welcome-card"><div className="brand-mark"><PawPrint size={18}/></div><span className="eyebrow">UZAKLAR YAKIN OLSUN</span><h1>Bizim Kedimiz</h1><p>Birlikte büyüttüğünüz minicik bir dünya.<br/>İsmini seç, odanı kur ve sevginizi paylaş.</p><form onSubmit={room ? joinRoom : createRoom}><label htmlFor="name">Sana nasıl seslenelim?</label><input id="name" value={name} onChange={e => setName(e.target.value)} placeholder="İsmini yaz" required maxLength={24}/><label>Renk teman</label><div className="theme-picker">{themes.map(t => <button type="button" key={t.id} aria-label={t.name} title={t.name} className={theme === t.id ? 'theme-dot selected' : 'theme-dot'} style={{ '--dot': t.color }} onClick={() => { setTheme(t.id); localStorage.setItem('bizim-theme', t.id) }}/>)}</div>{room ? <button className="primary-button full" disabled={busy}>{busy ? 'Bağlanıyor…' : `Odaya katıl · ${room}`}<Heart size={17}/></button> : <button className="primary-button full" disabled={busy}>{busy ? 'Odan hazırlanıyor…' : 'Ortak oda oluştur'}<Heart size={17}/></button>}</form>{room && <button className="text-button" onClick={() => { setRoom(''); history.replaceState({}, '', location.pathname) }}>Yeni oda oluştur</button>}{firebaseReady && <div className="account-note">Hesabınla giriş yaptın · {authUser.email}<button type="button" onClick={logout}><LogOut size={14}/> Çıkış yap</button></div>}{!firebaseReady && <div className="account-note">Hesap girişi Firebase ayarlandığında etkinleşir. Şimdilik ücretsiz demo olarak kullanabilirsin.</div>}<div className="welcome-foot"><span className="online-dot"/> Ücretsiz ve sadece size özel <span>·</span> {firebaseReady ? 'Canlı senkronizasyon hazır' : 'Demo modu'}</div></section></main>
+  if (!room || !person) return <><main className="welcome-page"><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="welcome-cat">🐈</div><span className="float-heart">♥</span><span className="float-star">✦</span><span className="art-caption">aynı evde değil,<br/>aynı kalpte 🧡</span></div><section className="welcome-card"><div className="brand-mark"><PawPrint size={18}/></div><span className="eyebrow">UZAKLAR YAKIN OLSUN</span><h1>Bizim Kedimiz</h1><p>Birlikte büyüttüğünüz minicik bir dünya.<br/>İsmini seç, odanı kur ve sevginizi paylaş.</p><form onSubmit={room ? joinRoom : createRoom}><label htmlFor="name">Sana nasıl seslenelim?</label><input id="name" value={name} onChange={e => setName(e.target.value)} placeholder="İsmini yaz" required maxLength={24}/><label>Renk teman</label><div className="theme-picker">{themes.map(t => <button type="button" key={t.id} aria-label={t.name} title={t.name} className={theme === t.id ? 'theme-dot selected' : 'theme-dot'} style={{ '--dot': t.color }} onClick={() => { setTheme(t.id); localStorage.setItem('bizim-theme', t.id) }}/>)}</div>{room ? <button className="primary-button full" disabled={busy}>{busy ? 'Bağlanıyor…' : `Odaya katıl · ${room}`}<Heart size={17}/></button> : <button className="primary-button full" disabled={busy}>{busy ? 'Odan hazırlanıyor…' : 'Ortak oda oluştur'}<Heart size={17}/></button>}</form>{room && <button className="text-button" onClick={() => { setRoom(''); history.replaceState({}, '', location.pathname) }}>Yeni oda oluştur</button>}{firebaseReady && <div className="account-note">Hesabınla giriş yaptın · {authUser.email}<button type="button" onClick={logout}><LogOut size={14}/> Çıkış yap</button></div>}{!firebaseReady && <div className="account-note">Hesap girişi Firebase ayarlandığında etkinleşir. Şimdilik ücretsiz demo olarak kullanabilirsin.</div>}<div className="welcome-foot"><span className="online-dot"/> Ücretsiz ve sadece size özel <span>·</span> {firebaseReady ? 'Canlı senkronizasyon hazır' : 'Demo modu'}</div></section></main>{toast && <div className="toast" role="status"><span className="toast-heart">♥</span>{toast}</div>}</>
 
   return <div className="app-shell" style={{ '--accent': palette }}><header className="topbar"><a className="brand" href="#ev"><span className="brand-icon"><PawPrint size={18}/></span><span>bizim<span className="brand-highlight">kedimiz</span></span></a><div className="room-pill"><span className={firebaseReady && onlineCount > 1 ? 'online-dot' : 'offline-dot'}/> <span>{firebaseReady ? (onlineCount > 1 ? 'İkiniz de buradasınız' : 'Partnerin bekleniyor') : 'Demo oda'}</span><span className="pill-sep">·</span><span className="room-code">{room}</span><button aria-label="Davet bağlantısını kopyala" onClick={copyLink}><Copy size={14}/></button></div><button className="profile-chip" onClick={firebaseReady ? logout : undefined} title={firebaseReady ? `Çıkış yap · ${authUser.email}` : person}><span className="avatar" style={{ background: palette }}>{person.slice(0,1).toUpperCase()}</span><span>{person}</span>{firebaseReady ? <LogOut size={14}/> : <ChevronDown size={14}/>}</button></header>
     <div className="layout"><aside className="sidebar"><div className="side-label">BİZİM ALANIMIZ</div><button onClick={() => setTab('ev')} className={tab === 'ev' ? 'nav-item active' : 'nav-item'}><Cat size={18}/>Kedimiz</button><button onClick={() => setTab('notlar')} className={tab === 'notlar' ? 'nav-item active' : 'nav-item'}><MessageCircle size={18}/>Notlarımız<span className="nav-count">{data.messages?.length || 0}</span></button><button onClick={() => setTab('analiz')} className={tab === 'analiz' ? 'nav-item active' : 'nav-item'}><ChartNoAxesColumnIncreasing size={18}/>Analiz</button><button onClick={() => setTab('biz')} className={tab === 'biz' ? 'nav-item active' : 'nav-item'}><Heart size={18}/>Bizim hikâyemiz</button><div className="sidebar-bottom"><div className="mini-note"><div className="note-spark">✦</div><p>“Mesafeler sadece ne kadar çok özlediğimizi gösterir.”</p><span>— sizin küçük evreniniz</span></div><div className="mode-note"><span className="mode-icon"><Settings2 size={15}/></span><span>{firebaseReady ? 'Firebase ile bağlı' : 'Yerel demo modu'}</span><span className="mode-status"/></div></div></aside>

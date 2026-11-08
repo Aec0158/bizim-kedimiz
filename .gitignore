@@ -1,5 +1,9 @@
 node_modules/
 dist/
+test-results/
+playwright-report/
+database-debug.log
+firebase-debug.log
 .env
 .env.local
 .DS_Store

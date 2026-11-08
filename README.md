@@ -15,14 +15,30 @@ npm run dev
 
 Firebase değişkenleri tanımlanmadıysa uygulama demo modunda açılır. Demo verileri bu tarayıcının `localStorage` alanında tutulur; ayrı cihazlar arasında senkronize olmaz. İki cihaz arasında gerçek zamanlı paylaşım için aşağıdaki Firebase ayarlarını yapın.
 
-Kurallar için otomatik testleri ve üretim derlemesini çalıştırın:
+Hızlı birim testlerini ve üretim derlemesini çalıştırın:
 
 ```bash
 npm test
 npm run build
 ```
 
-Testler oda kodu biçimini, ihtiyaçların zamana bağlı azalmasını, bakım artışlarını, cooldown kurallarını, analiz dönemlerini ve günlük sorunun ortak tarihini doğrular.
+Tüm test altyapısı için Java 21 ve Chromium gerekir. Firebase Auth/Realtime Database emülatörleri ile Playwright tarayıcı testlerini tek komutla çalıştırabilirsiniz:
+
+```bash
+pnpm exec playwright install chromium
+pnpm test:all
+```
+
+Test katmanları:
+
+| Komut | Doğruladığı alan |
+| --- | --- |
+| `pnpm test:unit` | Oda kodu, ihtiyaç azalması, bakım/cooldown, haftalık-aylık analiz, ortak günlük soru |
+| `pnpm test:rules` | Oda gizliliği, en fazla iki üye, veri tipleri ve sınırları, kimlik sahteciliği, eşzamanlı yazmalar |
+| `pnpm test:e2e` | Google sağlayıcı penceresi, iki ayrı hesapla oda kurma/katılma, sohbet, ortak kedi bakımı, dolu odaya ret, mobil/PWA |
+| `pnpm test:all` | Birim + emülatör + gerçek Chromium akışlarının tamamı |
+
+`test:rules` ve `test:e2e` komutları Firebase emülatörleri açıkken kullanılır; `test:integration` bunları otomatik olarak başlatır. Testler gerçek Firebase verisini değiştirmez ve ücret oluşturmaz. GitHub Actions içindeki `Test and build` iş akışı her `main` güncellemesinde ve pull request'te aynı paketi otomatik çalıştırır.
 
 ## Firebase kurulumu
 

@@ -473,7 +473,27 @@ export default function App() {
       const client = await import('./firebase')
       const provider = new client.GoogleAuthProvider()
       provider.setCustomParameters({ prompt: 'select_account' })
-      if (navigator.serviceWorker?.ready) await navigator.serviceWorker.ready
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+      if (!isMobile) {
+        try {
+          const result = await client.signInWithPopup(client.auth, provider)
+          setAuthUser(result.user)
+          setBusy(false)
+          return
+        } catch (error) {
+          if (error.code !== 'auth/popup-blocked') throw error
+        }
+      }
+      const worker = navigator.serviceWorker
+      if (!worker) throw Object.assign(new Error('Auth helper needs a service worker'), { code: 'auth/helper-unavailable' })
+      if (!worker.controller) {
+        await worker.register('/sw.js')
+        await new Promise(resolve => {
+          const timeout = setTimeout(resolve, 5000)
+          worker.addEventListener('controllerchange', () => { clearTimeout(timeout); resolve() }, { once: true })
+        })
+      }
+      if (!worker.controller) throw Object.assign(new Error('Auth helper service worker is not controlling this page'), { code: 'auth/helper-unavailable' })
       sessionStorage.setItem('bizim-google-redirect', '1')
       await client.signInWithRedirect(client.auth, provider)
     } catch (error) {
@@ -481,6 +501,8 @@ export default function App() {
         'auth/account-exists-with-different-credential': 'Bu e-posta başka bir giriş yöntemiyle kayıtlı. E-posta ve şifreyle giriş yapın.',
         'auth/unauthorized-domain': 'Bu alan adı Google girişi için Firebase’de yetkili değil.',
         'auth/operation-not-allowed': 'Google girişi henüz Firebase projesinde etkinleştirilmemiş.',
+        'auth/popup-blocked': 'Google penceresi engellendi. Tarayıcıda açılır pencerelere izin verip yeniden dene.',
+        'auth/helper-unavailable': 'Bu tarayıcı Google giriş yönlendirmesini başlatamıyor. Sayfayı Chrome veya Safari’de açıp yeniden dene.',
         'auth/web-storage-unsupported': 'Tarayıcı güvenli giriş için gerekli depolamayı engelliyor. Normal tarayıcıda açıp yeniden dene.',
         'auth/network-request-failed': 'Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin.',
       }

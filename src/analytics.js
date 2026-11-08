@@ -10,13 +10,14 @@ export function summarizeCare(events, now = Date.now(), days = 7) {
   for (const event of list) {
     const at = Number(event?.at)
     const actor = typeof event?.actor === 'string' ? event.actor.trim() : ''
+    const actorId = typeof event?.actorUid === 'string' && event.actorUid ? event.actorUid : actor
     if (!actor || !trackedActions.includes(event?.action) || !Number.isFinite(at) || at < since || at > now) continue
 
-    const row = people.get(actor) || { name: actor, total: 0, feed: 0, pet: 0, play: 0 }
+    const row = people.get(actorId) || { id: actorId, name: actor, total: 0, feed: 0, pet: 0, play: 0 }
     row.total += 1
     row[event.action] += 1
     byAction[event.action] += 1
-    people.set(actor, row)
+    people.set(actorId, row)
   }
 
   const byPerson = [...people.values()].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'tr'))

@@ -27,7 +27,7 @@ Testler oda kodu biçimini, ihtiyaçların zamana bağlı azalmasını, bakım a
 ## Firebase kurulumu
 
 1. [Firebase Console](https://console.firebase.google.com/) üzerinden bir proje oluşturun.
-2. **Authentication → Sign-in method** bölümünde **Anonymous** girişini etkinleştirin.
+2. **Authentication → Sign-in method** bölümünde **Email/Password** girişini etkinleştirin. Hesap oluşturma, giriş ve şifre sıfırlama bu sağlayıcıyı kullanır.
 3. **Realtime Database** oluşturun ve veritabanı URL'sini proje ayarlarından alın.
 4. Firebase **Project settings → Your apps** bölümünden bir Web App ekleyin. Uygulama yapılandırmasındaki API key, Auth domain, Project ID ve App ID değerlerini not edin.
 5. Proje kökünde `.env` oluşturup aşağıdaki alanları doldurun:
@@ -40,7 +40,7 @@ VITE_FIREBASE_PROJECT_ID=proje-id
 VITE_FIREBASE_APP_ID=...
 ```
 
-6. `database.rules.json` içeriğini Firebase Console → Realtime Database → Rules bölümüne aktarın ve yayımlayın. Kurallar giriş yapmış anonim kullanıcıların oda verilerine erişmesine izin verir. Oda kodu davet bağlantısında bulunduğundan, kodu yalnızca davet ettiğiniz kişiyle paylaşın. Daha güçlü oda gizliliği için oda üyeliğini doğrulayan Cloud Functions tabanlı kurallar ekleyin.
+6. `database.rules.json` içeriğini Firebase Console → Realtime Database → Rules bölümüne aktarın ve yayımlayın. Kurallar Firebase hesabıyla giriş yapmış kullanıcıların oda verilerine erişmesine izin verir. Oda kodu davet bağlantısında bulunduğundan, kodu yalnızca davet ettiğiniz kişiyle paylaşın.
 7. Geliştirme sunucusunu `.env` sonrasında yeniden başlatın: `npm run dev`.
 
 ## GitHub'a Private (Özel) depo olarak push
@@ -73,7 +73,7 @@ VITE_FIREBASE_APP_ID=...
 
 4. **Environment → Environment Variables** bölümüne Firebase'de kullandığınız değişkenleri Render'da ayrı ayrı ekleyin. İsimleri `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_PROJECT_ID` ve `VITE_FIREBASE_APP_ID` olmalı. `VITE_` öneki Vite'ın bu değerleri istemci derlemesine alması için gereklidir.
 5. **Create Static Site** ile ilk derlemeyi başlatın. Ortam değişkeni değiştirirseniz yeni deploy tetikleyin; Vite değerleri derleme sırasında gömer.
-6. Render URL'sini Firebase Authentication → Settings → Authorized domains listesine ekleyin. Böylece anonim giriş yayınlanan domainde çalışabilir.
+6. Render URL'sini Firebase Authentication → Settings → Authorized domains listesine ekleyin. Böylece e-posta/şifre girişi yayınlanan domainde çalışabilir.
 
 Alternatif olarak depodaki `render.yaml` dosyası Render Blueprint ile aynı build, publish, SPA yönlendirme ve servis çalışanı önbellek ayarlarını tanımlar.
 
@@ -89,7 +89,7 @@ Ana ekrandan açıldığında uygulama tarayıcı çerçevesi olmadan çalışı
 ## Özellikler
 
 - Oda oluşturma, davet bağlantısını kopyalama ve oda koduyla katılma
-- Firebase Auth anonim oturumu, Realtime Database senkronizasyonu ve çevrimiçi kişi sayısı
+- Firebase Auth e-posta/şifre ile hesap oluşturma ve giriş, şifre sıfırlama, Realtime Database senkronizasyonu ve çevrimiçi kişi sayısı
 - Zamanla azalan yemek, mutluluk ve enerji değerleri; sırasıyla 1 saat, 30 dakika ve 45 dakika bakım bekleme süresi
 - Canlı aktivite, notlaşma, günlük mood paylaşımı, kavuşma sayacı ve kalp konfeti
 - Mobil uyumlu React, Vite, Tailwind CSS ve Lucide arayüzü

@@ -1,7 +1,11 @@
 {
   "auth": {
     "providers": {
-      "emailPassword": true
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Bizim Kedimiz",
+        "supportEmail": "cankalahmeteren26@gmail.com"
+      }
     }
   },
   "database": {

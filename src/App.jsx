@@ -106,8 +106,8 @@ function CareAnalytics({ data, person, now }) {
   </>
 }
 
-function AuthGate({ mode, setMode, email, setEmail, password, setPassword, busy, error, notice, onSubmit, onForgotPassword }) {
-  return <main className="welcome-page auth-page"><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="welcome-cat">🐈</div><span className="float-heart">♥</span><span className="float-star">✦</span><span className="art-caption">aynı evde değil,<br/>aynı kalpte 🧡</span></div><section className="welcome-card auth-card"><div className="brand-mark"><PawPrint size={18}/></div><span className="eyebrow">UZAKLAR YAKIN OLSUN</span><h1>Bizim Kedimiz</h1><p>Ortak dünyanıza hesabınla giriş yap.</p><div className="auth-tabs" role="tablist" aria-label="Hesap işlemi"><button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'selected' : ''} onClick={() => setMode('login')}>Giriş yap</button><button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'selected' : ''} onClick={() => setMode('register')}>Hesap oluştur</button></div><form onSubmit={onSubmit} className="auth-form"><label htmlFor="account-email">E-posta adresin</label><input id="account-email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="ornek@eposta.com" required/><label htmlFor="account-password">Şifren</label><input id="account-password" type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} placeholder="En az 6 karakter" minLength={6} required/>{error && <div className="auth-error" role="alert">{error}</div>}{notice && <div className="auth-notice" role="status">{notice}</div>}<button className="primary-button full" disabled={busy}>{busy ? 'Bekle…' : mode === 'register' ? 'Ücretsiz hesap oluştur' : 'Giriş yap'}<LogIn size={16}/></button></form>{mode === 'login' && <button type="button" className="text-button auth-reset" onClick={onForgotPassword}>Şifremi unuttum</button>}<div className="welcome-foot"><span className="online-dot"/> Ücretsiz hesap · Şifren Firebase tarafından korunur</div></section></main>
+function AuthGate({ mode, setMode, email, setEmail, password, setPassword, busy, error, notice, onSubmit, onGoogleSignIn, onForgotPassword }) {
+  return <main className="welcome-page auth-page"><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="welcome-cat">🐈</div><span className="float-heart">♥</span><span className="float-star">✦</span><span className="art-caption">aynı evde değil,<br/>aynı kalpte 🧡</span></div><section className="welcome-card auth-card"><div className="brand-mark"><PawPrint size={18}/></div><span className="eyebrow">UZAKLAR YAKIN OLSUN</span><h1>Bizim Kedimiz</h1><p>Ortak dünyanıza hesabınla giriş yap.</p><div className="auth-tabs" role="tablist" aria-label="Hesap işlemi"><button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'selected' : ''} onClick={() => setMode('login')}>Giriş yap</button><button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'selected' : ''} onClick={() => setMode('register')}>Hesap oluştur</button></div><form onSubmit={onSubmit} className="auth-form"><label htmlFor="account-email">E-posta adresin</label><input id="account-email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="ornek@eposta.com" required/><label htmlFor="account-password">Şifren</label><input id="account-password" type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} placeholder="En az 6 karakter" minLength={6} required/>{error && <div className="auth-error" role="alert">{error}</div>}{notice && <div className="auth-notice" role="status">{notice}</div>}<button className="primary-button full" disabled={busy}>{busy ? 'Bekle…' : mode === 'register' ? 'Ücretsiz hesap oluştur' : 'Giriş yap'}<LogIn size={16}/></button></form><div className="auth-divider"><span>veya</span></div><button type="button" className="google-button" disabled={busy} onClick={onGoogleSignIn}><span className="google-mark" aria-hidden="true">G</span>Google ile devam et</button>{mode === 'login' && <button type="button" className="text-button auth-reset" onClick={onForgotPassword}>Şifremi unuttum</button>}<div className="welcome-foot"><span className="online-dot"/> Ücretsiz hesap · Güvenli Google girişi</div></section></main>
 }
 
 const firebaseReady = [
@@ -157,6 +157,15 @@ export default function App() {
           setAuthUser(null)
         } else setAuthUser(user)
         setAuthReady(true)
+      })
+      client.getRedirectResult(client.auth).catch(error => {
+        const messages = {
+          'auth/account-exists-with-different-credential': 'Bu e-posta başka bir giriş yöntemiyle kayıtlı. E-posta ve şifreyle giriş yapın.',
+          'auth/unauthorized-domain': 'Bu alan adı Google girişi için Firebase’de yetkili değil.',
+          'auth/operation-not-allowed': 'Google girişi henüz Firebase projesinde etkinleştirilmemiş.',
+          'auth/network-request-failed': 'Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin.',
+        }
+        setAuthError(messages[error.code] || 'Google ile giriş tamamlanamadı. Yeniden deneyin.')
       })
     }).catch(() => { setAuthReady(true); setAuthError('Hesap bağlantısı kurulamadı. Firebase ayarlarını kontrol edin.') })
     return () => unsubscribe?.()
@@ -350,6 +359,24 @@ export default function App() {
       setAuthError(messages[error.code] || 'İşlem tamamlanamadı. Firebase e-posta/şifre girişinin açık olduğunu kontrol edin.')
     } finally { setBusy(false) }
   }
+  const signInWithGoogle = async () => {
+    setBusy(true); setAuthError(''); setAuthNotice('')
+    try {
+      const client = await import('./firebase')
+      const provider = new client.GoogleAuthProvider()
+      provider.setCustomParameters({ prompt: 'select_account' })
+      await client.signInWithRedirect(client.auth, provider)
+    } catch (error) {
+      const messages = {
+        'auth/account-exists-with-different-credential': 'Bu e-posta başka bir giriş yöntemiyle kayıtlı. E-posta ve şifreyle giriş yapın.',
+        'auth/unauthorized-domain': 'Bu alan adı Google girişi için Firebase’de yetkili değil.',
+        'auth/operation-not-allowed': 'Google girişi henüz Firebase projesinde etkinleştirilmemiş.',
+        'auth/network-request-failed': 'Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin.',
+      }
+      setAuthError(messages[error.code] || 'Google ile giriş başlatılamadı. Yeniden deneyin.')
+      setBusy(false)
+    }
+  }
   const resetPassword = async () => {
     if (!email.trim()) { setAuthError('Şifre sıfırlama bağlantısı için önce e-posta adresini yaz.'); return }
     setBusy(true); setAuthError(''); setAuthNotice('')
@@ -377,7 +404,7 @@ export default function App() {
   }
 
   if (firebaseReady && !authReady) return <main className="auth-loading">Hesabın yükleniyor…</main>
-  if (firebaseReady && !authUser) return <AuthGate mode={authMode} setMode={value => { setAuthMode(value); setAuthError(''); setAuthNotice('') }} email={email} setEmail={setEmail} password={password} setPassword={setPassword} busy={busy} error={authError} notice={authNotice} onSubmit={submitAuth} onForgotPassword={resetPassword}/>
+  if (firebaseReady && !authUser) return <AuthGate mode={authMode} setMode={value => { setAuthMode(value); setAuthError(''); setAuthNotice('') }} email={email} setEmail={setEmail} password={password} setPassword={setPassword} busy={busy} error={authError} notice={authNotice} onSubmit={submitAuth} onGoogleSignIn={signInWithGoogle} onForgotPassword={resetPassword}/>
 
   if (!room || !person) return <main className="welcome-page"><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="welcome-cat">🐈</div><span className="float-heart">♥</span><span className="float-star">✦</span><span className="art-caption">aynı evde değil,<br/>aynı kalpte 🧡</span></div><section className="welcome-card"><div className="brand-mark"><PawPrint size={18}/></div><span className="eyebrow">UZAKLAR YAKIN OLSUN</span><h1>Bizim Kedimiz</h1><p>Birlikte büyüttüğünüz minicik bir dünya.<br/>İsmini seç, odanı kur ve sevginizi paylaş.</p><form onSubmit={room ? joinRoom : createRoom}><label htmlFor="name">Sana nasıl seslenelim?</label><input id="name" value={name} onChange={e => setName(e.target.value)} placeholder="İsmini yaz" required maxLength={24}/><label>Renk teman</label><div className="theme-picker">{themes.map(t => <button type="button" key={t.id} aria-label={t.name} title={t.name} className={theme === t.id ? 'theme-dot selected' : 'theme-dot'} style={{ '--dot': t.color }} onClick={() => { setTheme(t.id); localStorage.setItem('bizim-theme', t.id) }}/>)}</div>{room ? <button className="primary-button full" disabled={busy}>{busy ? 'Bağlanıyor…' : `Odaya katıl · ${room}`}<Heart size={17}/></button> : <button className="primary-button full" disabled={busy}>{busy ? 'Odan hazırlanıyor…' : 'Ortak oda oluştur'}<Heart size={17}/></button>}</form>{room && <button className="text-button" onClick={() => { setRoom(''); history.replaceState({}, '', location.pathname) }}>Yeni oda oluştur</button>}{firebaseReady && <div className="account-note">Hesabınla giriş yaptın · {authUser.email}<button type="button" onClick={logout}><LogOut size={14}/> Çıkış yap</button></div>}{!firebaseReady && <div className="account-note">Hesap girişi Firebase ayarlandığında etkinleşir. Şimdilik ücretsiz demo olarak kullanabilirsin.</div>}<div className="welcome-foot"><span className="online-dot"/> Ücretsiz ve sadece size özel <span>·</span> {firebaseReady ? 'Canlı senkronizasyon hazır' : 'Demo modu'}</div></section></main>
 

@@ -27,7 +27,7 @@ Testler oda kodu biçimini, ihtiyaçların zamana bağlı azalmasını, bakım a
 ## Firebase kurulumu
 
 1. Uygulamanın Firebase projesi `bizim-kedimiz` olarak oluşturulmuştur. [Firebase Console](https://console.firebase.google.com/project/bizim-kedimiz) üzerinden açabilirsiniz. Yeni bir Firebase hesabında kurulum yapıyorsanız kendi projenizi oluşturun.
-2. **Authentication → Sign-in method** bölümünde **Email/Password** girişi etkin olmalı. Hesap oluşturma, giriş ve şifre sıfırlama bu sağlayıcıyı kullanır. Mevcut proje için bu sağlayıcı etkinleştirilmiştir.
+2. **Authentication → Sign-in method** bölümünde **Email/Password** ve **Google** girişleri etkin olmalı. Mevcut projede ikisi de etkinleştirilmiştir. Google OAuth izin ekranında destek adresi olarak `cankalahmeteren26@gmail.com` görünür.
 3. **Realtime Database** Avrupa (Belçika) bölgesinde oluşturulmuştur. Güvenlik kuralları `database.rules.json` dosyasındadır.
 4. Firebase Web App yapılandırması projeye kaydedilmiştir. Yeniden kurulumda **Project settings → Your apps** bölümünden API key, Auth domain, Project ID ve App ID değerlerini alın.
 5. Proje kökünde `.env` oluşturup aşağıdaki alanları doldurun:

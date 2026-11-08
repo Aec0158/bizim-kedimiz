@@ -318,10 +318,9 @@ export default function App() {
   const appendCareEvent = async (event) => {
     if (firebaseReady && room) {
       const [{ db }, database] = await Promise.all([import('./firebase'), import('firebase/database')])
-      const logRef = database.ref(db, `${roomPath(room)}/careLog`)
-      const result = await database.runTransaction(logRef, current => [...careLogList(current), event].slice(-4000))
-      if (!result.committed) throw new Error('Care log transaction aborted')
-      setData(previous => ({ ...previous, careLog: careLogList(result.snapshot.val()) }))
+      const logRef = database.push(database.ref(db, `${roomPath(room)}/careLog`))
+      await database.set(logRef, event)
+      setData(previous => ({ ...previous, careLog: [...careLogList(previous.careLog), event] }))
       return
     }
     if (room) {

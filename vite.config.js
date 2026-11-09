@@ -11,10 +11,11 @@ function versionWorker() {
    const version='build-'+createHash('sha256').update(html).digest('hex').slice(0,12)
    const filename=resolve(output,'sw.js')
    const worker=await readFile(filename,'utf8')
-   const versioned=worker.replace(/const RELEASE = '[^']+'/,'const RELEASE = '+JSON.stringify(version))
+   const versioned=worker.replace(/const RELEASE = '[^']+'/,'const RELEASE = '+JSON.stringify(version)).replace(/const APP_ENTRY = '[^']+'/,'const APP_ENTRY = '+JSON.stringify(`/app-${appRelease}.html`))
    await writeFile(filename,versioned)
    await writeFile(resolve(output,`sw-${appRelease}.js`),versioned)
    await writeFile(resolve(output,`app-${appRelease}.html`),html)
+   console.log(`Published versioned app: /app-${appRelease}.html`)
  }}
 }
 export default defineConfig({ define:{__APP_RELEASE__:JSON.stringify(appRelease)}, plugins: [react(),versionWorker()] })

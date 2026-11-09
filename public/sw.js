@@ -1,4 +1,5 @@
 const RELEASE = 'home-doors-v8'
+const APP_ENTRY = '/index.html'
 const CACHE = `bizim-kedimiz-${RELEASE}`
 const htmlHelpers = new Map([
   ['/__/auth/handler', '/__/auth/handler.html'],
@@ -10,8 +11,9 @@ self.addEventListener('install', event => {
     const cache = await caches.open(CACHE)
     const shell = [ '/manifest.webmanifest', '/cat-icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png']
     await cache.addAll(shell)
-    const response = await fetch(`/index.html?release=${RELEASE}`, { cache: 'no-store' })
+    const response = await fetch(APP_ENTRY, { cache: 'no-store' })
     if (!response.ok) throw new Error('Uygulama güncellemesi indirilemedi')
+    await cache.put(APP_ENTRY, response.clone())
     await cache.put('/index.html', response.clone())
     await cache.put('/', response.clone())
     const html = await response.text()
@@ -27,6 +29,7 @@ self.addEventListener('activate', event => {
     for (const client of await self.clients.matchAll({ type: 'window' })) {
       const url = new URL(client.url)
       if (url.origin === self.location.origin && (url.pathname === '/' || url.pathname === '/index.html') && url.searchParams.get('release') !== RELEASE) {
+        url.pathname = APP_ENTRY
         url.searchParams.set('release', RELEASE)
         client.navigate(url.href).catch(() => {})
       }
@@ -43,7 +46,7 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(requestUrl, { credentials: 'same-origin', cache: 'no-store' }))
     return
   }
-  if (requestUrl.search || !(requestUrl.pathname === '/' || requestUrl.pathname === '/index.html' || requestUrl.pathname.startsWith('/assets/') || ['/manifest.webmanifest', '/cat-icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png'].includes(requestUrl.pathname))) return
+  if (requestUrl.search || !(requestUrl.pathname === '/' || requestUrl.pathname === '/index.html' || requestUrl.pathname === APP_ENTRY || requestUrl.pathname.startsWith('/assets/') || ['/manifest.webmanifest', '/cat-icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png'].includes(requestUrl.pathname))) return
   const helperPath = htmlHelpers.get(requestUrl.pathname)
   if (helperPath) {
     requestUrl.pathname = helperPath
@@ -52,7 +55,7 @@ self.addEventListener('fetch', event => {
   }
   const isPage = request.mode === 'navigate' || requestUrl.pathname === '/' || requestUrl.pathname === '/index.html'
   const freshUrl = new URL(request.url)
-  if (isPage) freshUrl.searchParams.set('release', RELEASE)
+  if (isPage) { freshUrl.pathname=APP_ENTRY; freshUrl.searchParams.set('release', RELEASE) }
   const networkResponse = isPage ? fetch(freshUrl, { cache: 'no-store', credentials: 'same-origin' }) : fetch(request)
   event.waitUntil(networkResponse.then(response => {
     if (response.ok) return caches.open(CACHE).then(cache => cache.put(request, response.clone()))

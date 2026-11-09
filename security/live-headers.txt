@@ -1,0 +1,16 @@
+HTTP/2 200 
+date: Sun, 08 Nov 2026 22:19:14 GMT
+content-type: text/html; charset=utf-8
+cache-control: public, max-age=0, s-maxage=300
+cf-cache-status: MISS
+etag: W/"99abfb587d3272fde5110051ad706e1a"
+last-modified: Sun, 08 Nov 2026 21:08:18 UTC
+rndr-id: 3d304cf3-59e0-43d5
+server: cloudflare
+strict-transport-security: max-age=315360000; includeSubdomains; preload
+vary: Accept-Encoding
+vary: Accept-Encoding
+x-content-type-options: nosniff
+cf-ray: a577f547df0eb1bd-AMS
+alt-svc: h3=":443"; ma=86400
+

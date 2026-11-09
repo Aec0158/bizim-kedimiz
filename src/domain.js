@@ -1,7 +1,8 @@
 export const careActions = [
+  { id: 'sleep', label: 'Dinlendir', detail: 'Sıcacık yatağında kısa bir mola', cooldown: 3600000, prop: 'energy', amount: 25 },
   { id: 'feed', label: 'Besle', detail: 'En sevdiği ödül maması', cooldown: 3600000, prop: 'hunger', amount: 18 },
   { id: 'pet', label: 'Okşa', detail: 'Biraz sevgi iyi gelir', cooldown: 1800000, prop: 'joy', amount: 16 },
-  { id: 'play', label: 'Oyna', detail: 'Birlikte enerji atın', cooldown: 2700000, prop: 'energy', amount: 15 },
+  { id: 'play', label: 'Oyna', detail: 'Birlikte enerji atın', cooldown: 2700000, prop: 'joy', amount: 15 },
 ]
 
 const roomAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -28,6 +29,7 @@ export function careForPet(pet, actionId, now) {
   if (!action || (pet.actions?.[action.id] || 0) > now) return null
   const nextPet = {
     ...pet,
+    careCount: (pet.careCount || 0) + 1,
     hunger: calculateNeed(pet, 'hunger', now),
     joy: calculateNeed(pet, 'joy', now),
     energy: calculateNeed(pet, 'energy', now),

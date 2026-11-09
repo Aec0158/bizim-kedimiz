@@ -6,7 +6,7 @@ Günlük çift sorusu iki kişi de yanıt verene kadar cevapları gizler. Ortak 
 
 ## Yerelde çalıştırma
 
-Node.js 20 veya üzeri önerilir.
+Node.js 24 veya üzeri gerekir.
 
 ```bash
 npm install
@@ -109,3 +109,22 @@ Ana ekrandan açıldığında uygulama tarayıcı çerçevesi olmadan çalışı
 - Zamanla azalan yemek, mutluluk ve enerji değerleri; sırasıyla 1 saat, 30 dakika ve 45 dakika bakım bekleme süresi
 - Canlı aktivite, notlaşma, günlük mood paylaşımı, kavuşma sayacı ve kalp konfeti
 - Mobil uyumlu React, Vite, Tailwind CSS ve Lucide arayüzü
+
+## Oyun ilerlemesi
+
+Her bakım 10 deneyim kazandırır. İstanbul takvim gününde iki farklı kişinin toplam
+üç bakım yapması ortak görevi tamamlar ve 30 deneyim ekler. Her 100 deneyimde bir
+seviye açılır; gümüş/kakao tüyler ve minder/kedi evi seviye ödülleridir.
+Oyuncağı yakala oyununda 20 saniyede sekiz hedef yakalamak oyun bakımını tamamlar.
+Oyun mutluluğu, Dinlendir eylemi enerjiyi artırır. İlerleme mevcut bakım kayıtlarından
+hesaplanır; demo modunun son 4000 kayıt sınırı geçerlidir.
+
+Not sahipleri kendi notlarını düzenleyebilir ve silebilir. Canlı modda son 50 not
+getirilir, önceki notlar kullanıcı isteğiyle yüklenir. Yeni alanlar ve not yönetimi
+izinleri için güncellenmiş `database.rules.json` canlıya ayrıca yayınlanmalıdır.
+
+Bu özelliklerin güncel uygulaması ve sunucu yayın adımları için [oyun özellikleri notlarına](FEATURES.md) bakın.
+
+## Güvenlik doğrulaması
+
+Güncel düzeltmeler, test kapsamı, bağımlılık override gerekçeleri ve mevcut verilerin yayın öncesi geçiş notları için [doğrulanmış güvenlik raporuna](security/REMEDIATION-VERIFIED.md) bakın. `pnpm audit --audit-level low` güvenlik taramasını yeniden çalıştırır.

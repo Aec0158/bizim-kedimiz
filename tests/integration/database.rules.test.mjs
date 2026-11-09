@@ -1,174 +1,145 @@
-import { after, before, beforeEach, describe, test } from 'node:test'
-import assert from 'node:assert/strict'
+import { after, before, beforeEach, test } from 'node:test'
 import { readFile } from 'node:fs/promises'
-import {
-  assertFails,
-  assertSucceeds,
-  initializeTestEnvironment,
-} from '@firebase/rules-unit-testing'
-import { careTransactionUpdate } from '../../src/domain.js'
-
-const projectId = 'bizim-kedimiz'
-const roomId = 'TESTROOM01'
-const ownerUid = 'owner-user'
-const partnerUid = 'partner-user'
-const outsiderUid = 'outsider-user'
-const databaseHost = process.env.FIREBASE_DATABASE_EMULATOR_HOST || '127.0.0.1:9000'
-const [host, portText] = databaseHost.split(':')
+import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing'
+import { answerSlot } from '../../src/security.js'
+import { careForPet } from '../../src/domain.js'
 let env
-
-const pet = (now = Date.now()) => ({
-  hunger: 60,
-  joy: 60,
-  energy: 60,
-  updatedAt: now,
-  actions: {},
+const path = 'rooms/TESTROOM01'
+const owner = 'owner-user', partner = 'partner-user'
+const pet = () => ({ hunger: 84, joy: 91, energy: 76, updatedAt: Date.now() })
+const db = uid => env.authenticatedContext(uid).database()
+before(async () => { env = await initializeTestEnvironment({ projectId: 'bizim-kedimiz', database: { host: '127.0.0.1', port: 9000, rules: await readFile(new URL('../../database.rules.json', import.meta.url), 'utf8') } }) })
+beforeEach(async () => { await env.clearDatabase(); await env.withSecurityRulesDisabled(async c => c.database().ref(path).set({ members: { ownerUid: owner, partnerUid: partner }, profiles: { [owner]: { name: 'Ahmet' }, [partner]: { name: 'Eda' } }, pet: pet() })) })
+after(async () => { await env?.cleanup() })
+test('root reads and outsider reads are denied; member pet read works', async () => {
+ await assertFails(db(owner).ref(path).once('value'))
+ await assertFails(db('outsider').ref(`${path}/pet`).once('value'))
+ await assertFails(env.unauthenticatedContext().database().ref(`${path}/pet`).once('value'))
+ await assertSucceeds(db(owner).ref(`${path}/pet`).once('value'))
+})
+test('answers remain unreadable until reader answers', async () => {
+ await env.withSecurityRulesDisabled(c => c.database().ref(`${path}/dailyAnswers/${answerSlot(Date.now())}/${owner}`).set({ name: 'Ahmet', answer: 'Gizli', at: Date.now() }))
+ await assertFails(db(partner).ref(`${path}/dailyAnswers`).once('value'))
+ await assertFails(db(partner).ref(`${path}/dailyAnswers/${answerSlot(Date.now())}/${owner}`).once('value'))
+ await assertSucceeds(db(owner).ref(`${path}/dailyAnswers/${answerSlot(Date.now())}/${owner}`).once('value'))
+ await assertSucceeds(db(owner).ref(`${path}/dailyAnswers/${answerSlot(Date.now())}/${partner}`).once('value'))
+ await env.withSecurityRulesDisabled(c => c.database().ref(`${path}/dailyAnswers/${answerSlot(Date.now())}/${partner}`).set({ name: 'Eda', answer: 'Hazır', at: Date.now() }))
+ await assertSucceeds(db(partner).ref(`${path}/dailyAnswers/${answerSlot(Date.now())}/${owner}`).once('value'))
+})
+test('only owner approves a recent request and can revoke', async () => {
+ await env.withSecurityRulesDisabled(c => c.database().ref(`${path}/members/partnerUid`).remove())
+ await assertFails(db(partner).ref(`${path}/members/partnerUid`).set(partner))
+ await assertSucceeds(db(partner).ref(`${path}/joinRequests/pending`).set({ uid: partner, name: 'Eda', at: { '.sv': 'timestamp' } }))
+ await assertSucceeds(db(owner).ref(`${path}/members/partnerUid`).set(partner))
+ await assertSucceeds(db(owner).ref(`${path}/members/partnerUid`).remove())
+ await assertFails(db(partner).ref(`${path}/pet`).once('value'))
+})
+test('expired request cannot be approved', async () => {
+ await env.withSecurityRulesDisabled(c => c.database().ref(path).update({ 'members/partnerUid': null, [`joinRequests/pending`]: { uid: partner, name: 'Eda', at: Date.now() - 700000 } }))
+ await assertFails(db(owner).ref(`${path}/members/partnerUid`).set(partner))
+})
+test('new room requires atomic user registry and no assigned partner', async () => {
+ const uid = 'new-owner', room = 'NEWROOM001'
+ const value = { members: { ownerUid: uid }, profiles: { [uid]: { name: 'Yeni' } }, pet: pet() }
+ await assertFails(db(uid).ref(`rooms/${room}`).set(value))
+ await assertFails(db(uid).ref().update({ [`userRooms/${uid}`]: room, [`rooms/${room}`]: { ...value, members: { ownerUid: uid, partnerUid: partner } } }))
+ await assertSucceeds(db(uid).ref().update({ [`userRooms/${uid}`]: room, [`rooms/${room}`]: value }))
+ await assertFails(db(uid).ref('userRooms/new-owner').remove())
+})
+test('raw stats, cooldown reset, fake log and locked cosmetics fail', async () => {
+ await assertFails(db(owner).ref(`${path}/pet/hunger`).set(100))
+ await assertFails(db(owner).ref(`${path}/pet/actions/feed`).set(0))
+ await assertFails(db(owner).ref(`${path}/pet/decor`).set('castle'))
+ await assertFails(db(owner).ref(`${path}/careLog/fake`).set({ id: 'fake', actor: 'Ahmet', actorUid: owner, action: 'feed', at: Date.now() }))
+ await assertSucceeds(db(owner).ref(`${path}/pet/name`).set('Misket'))
+})
+test('legitimate care accepted but replay rejected', async () => {
+ const current = (await db(owner).ref(`${path}/pet`).once('value')).val()
+ const next = { ...careForPet(current, 'feed', Date.now()), lastActor: owner }
+ const id = String(next.careCount)
+ const event = { id, actor: 'Ahmet', actorUid: owner, action: 'feed', at: next.updatedAt }
+ await assertFails(db(owner).ref(`${path}/pet`).set(next))
+ await assertSucceeds(db(owner).ref(path).update({ pet: next, [`careLog/${id}`]: event }))
+ await assertFails(db(owner).ref(path).update({ pet: next, [`careLog/${id}`]: event }))
+ await assertFails(db(owner).ref(`${path}/careLog/${id}`).set(event))
+ await assertFails(db(partner).ref(`${path}/careLog/${id}x`).set({ ...event, actorUid: partner, actor: 'Eda' }))
 })
 
-async function seedRoom({ partner = partnerUid } = {}) {
-  await env.withSecurityRulesDisabled(async context => {
-    await context.database().ref(`rooms/${roomId}`).set({
-      members: { ownerUid, ...(partner ? { partnerUid: partner } : {}) },
-      profiles: {
-        [ownerUid]: { name: 'Ahmet' },
-        ...(partner ? { [partner]: { name: 'Eda' } } : {}),
-      },
-      pet: pet(),
-    })
-  })
-}
-
-before(async () => {
-  env = await initializeTestEnvironment({
-    projectId,
-    database: {
-      host,
-      port: Number(portText),
-      rules: await readFile(new URL('../../database.rules.json', import.meta.url), 'utf8'),
-    },
-  })
+test('note author can edit/delete; partner cannot and forged names fail', async () => {
+ const msg = { text: 'Not', sender: 'Ahmet', senderUid: owner, at: { '.sv': 'timestamp' } }
+ const changes = { [`messages/0`]: msg, [`messageTimes/${owner}`]: { '.sv': 'timestamp' } }
+ await assertSucceeds(db(owner).ref(path).update(changes))
+ await assertFails(db(partner).ref(`${path}/messages/0`).update({ text: 'Sahte' }))
+ await assertFails(db(partner).ref(`${path}/messages/0`).remove())
+ await assertFails(db(owner).ref(`${path}/messages/0`).update({ sender: 'Eda' }))
+ await assertSucceeds(db(owner).ref(`${path}/messages/0`).update({ text: 'Yeni' }))
+ await assertSucceeds(db(owner).ref(`${path}/messages/0`).remove())
 })
 
-beforeEach(async () => {
-  await env.clearDatabase()
+test('answer writes require atomic server timestamp and enforce cooldown', async () => {
+ const answer = { name: 'Ahmet', answer: 'Birlikte', at: { '.sv': 'timestamp' } }
+ await assertFails(db(owner).ref(`${path}/dailyAnswers/${answerSlot(Date.now())}/${owner}`).set(answer))
+ await assertSucceeds(db(owner).ref(path).update({ [`dailyAnswers/${answerSlot(Date.now())}/${owner}`]: answer, [`answerTimes/${owner}`]: { '.sv': 'timestamp' } }))
+ await assertFails(db(owner).ref(path).update({ [`dailyAnswers/${(Number(answerSlot(Date.now())) + 1) % 366}/${owner}`]: answer, [`answerTimes/${owner}`]: { '.sv': 'timestamp' } }))
 })
 
-after(async () => {
-  await env?.cleanup()
+test('collection caps reject oversized bucket lists', async () => {
+ const items = Object.fromEntries(Array.from({ length: 101 }, (_, i) => [String(i), { id: String(i), text: 'Hayal', addedBy: 'Ahmet', createdAt: Date.now(), done: false }]))
+ await assertFails(db(owner).ref(`${path}/bucketList`).set(items))
 })
 
-describe('oda üyeliği ve gizlilik', () => {
-  test('oturum açmış kullanıcı geçerli başlangıç verisiyle oda kurabilir', async () => {
-    const owner = env.authenticatedContext(ownerUid).database()
-    await assertSucceeds(owner.ref(`rooms/${roomId}`).set({
-      members: { ownerUid },
-      profiles: { [ownerUid]: { name: 'Ahmet' } },
-      pet: pet(),
-      reunion: '',
-    }))
-  })
-
-  test('yalnızca oda üyeleri odanın tamamını okuyabilir', async () => {
-    await seedRoom()
-    await assertSucceeds(env.authenticatedContext(ownerUid).database().ref(`rooms/${roomId}`).once('value'))
-    await assertSucceeds(env.authenticatedContext(partnerUid).database().ref(`rooms/${roomId}`).once('value'))
-    await assertFails(env.authenticatedContext(outsiderUid).database().ref(`rooms/${roomId}`).once('value'))
-    await assertFails(env.unauthenticatedContext().database().ref(`rooms/${roomId}`).once('value'))
-  })
-
-  test('oda kodunu bilen üçüncü kişi üye kimliklerini okuyamaz', async () => {
-    await seedRoom()
-    await assertFails(env.authenticatedContext(outsiderUid).database().ref(`rooms/${roomId}/members`).once('value'))
-  })
-
-  test('boş partner yuvasını yalnızca bir hesap kazanabilir', async () => {
-    await seedRoom({ partner: null })
-    const first = env.authenticatedContext('candidate-a').database().ref(`rooms/${roomId}/members/partnerUid`).set('candidate-a')
-    const second = env.authenticatedContext('candidate-b').database().ref(`rooms/${roomId}/members/partnerUid`).set('candidate-b')
-    const results = await Promise.allSettled([first, second])
-    assert.equal(results.filter(result => result.status === 'fulfilled').length, 1)
-    assert.equal(results.filter(result => result.status === 'rejected').length, 1)
-  })
-
-  test('dolu odaya üçüncü kişi katılamaz ve profil yazamaz', async () => {
-    await seedRoom()
-    const outsider = env.authenticatedContext(outsiderUid).database()
-    await assertFails(outsider.ref(`rooms/${roomId}/members/partnerUid`).set(outsiderUid))
-    await assertFails(outsider.ref(`rooms/${roomId}/profiles/${outsiderUid}`).set({ name: 'Yabancı' }))
-  })
+test('extra profiles, forged counters, and out-of-range message slots are denied', async () => {
+ const uid = 'new-owner', room = 'NEWROOM002'
+ await assertFails(db(uid).ref().update({ [`userRooms/${uid}`]: room, [`rooms/${room}`]: { members: { ownerUid: uid }, profiles: { [uid]: { name: 'Yeni' }, [partner]: { name: 'Sahte' } }, pet: pet() } }))
+ await assertFails(db(owner).ref(`${path}/pet/careCount`).set(30))
+ await assertFails(db(owner).ref(path).update({ 'messages/500': { text: 'Not', sender: 'Ahmet', senderUid: owner, at: { '.sv': 'timestamp' } }, [`messageTimes/${owner}`]: { '.sv': 'timestamp' } }))
 })
 
-describe('veri doğrulama ve kimlik bütünlüğü', () => {
-  test('üye geçerli mesaj yazabilir; başkasının UID değeriyle veya aşırı uzun mesajla yazamaz', async () => {
-    await seedRoom()
-    const owner = env.authenticatedContext(ownerUid).database()
-    await assertSucceeds(owner.ref(`rooms/${roomId}/messages/valid`).set({ text: 'Merhaba', sender: 'Ahmet', senderUid: ownerUid, at: Date.now() }))
-    await assertFails(owner.ref(`rooms/${roomId}/messages/forged`).set({ text: 'Sahte', sender: 'Eda', senderUid: partnerUid, at: Date.now() }))
-    await assertFails(owner.ref(`rooms/${roomId}/messages/large`).set({ text: 'x'.repeat(301), sender: 'Ahmet', senderUid: ownerUid, at: Date.now() }))
-    await assertFails(owner.ref(`rooms/${roomId}/messages/extra`).set({ text: 'Merhaba', sender: 'Ahmet', senderUid: ownerUid, at: Date.now(), admin: true }))
-  })
-
-  test('kedi değerleri sınır dışına veya yanlış türe çıkarılamaz', async () => {
-    await seedRoom()
-    const owner = env.authenticatedContext(ownerUid).database()
-    await assertFails(owner.ref(`rooms/${roomId}/pet/hunger`).set(101))
-    await assertFails(owner.ref(`rooms/${roomId}/pet/joy`).set('çok mutlu'))
-    await assertFails(owner.ref(`rooms/${roomId}/pet/unknown`).set(true))
-    await assertSucceeds(owner.ref(`rooms/${roomId}/pet/hunger`).set(80))
-  })
-
-  test('ruh hâli ve günlük cevap yalnızca kişinin kendi UID alanına yazılır', async () => {
-    await seedRoom()
-    const owner = env.authenticatedContext(ownerUid).database()
-    const mood = { name: 'Ahmet', value: 'Mutlu', at: Date.now() }
-    await assertSucceeds(owner.ref(`rooms/${roomId}/mood/${ownerUid}`).set(mood))
-    await assertFails(owner.ref(`rooms/${roomId}/mood/${partnerUid}`).set(mood))
-    await assertFails(owner.ref(`rooms/${roomId}/mood/${ownerUid}`).set({ ...mood, value: 'Geçersiz' }))
-    const answerRef = owner.ref(`rooms/${roomId}/dailyAnswers/2026-11-08/${ownerUid}`)
-    await assertSucceeds(answerRef.set({ name: 'Ahmet', answer: 'Birlikte yürüyüş' }))
-    await assertFails(answerRef.set({ name: 'Ahmet', answer: 'Sonradan değiştirildi' }))
-  })
+test('cosmetics depend on protected care counter and cannot be forged with a batch', async () => {
+ await assertFails(db(owner).ref(`${path}/pet`).update({ careCount: 10, coat: 'silver' }))
+ await env.withSecurityRulesDisabled(c => c.database().ref(`${path}/pet/careCount`).set(10))
+ await assertSucceeds(db(owner).ref(`${path}/pet/coat`).set('silver'))
+ await assertFails(db(owner).ref(`${path}/pet/decor`).set('castle'))
 })
 
-describe('eşzamanlı veri işlemleri', () => {
-  test('iki eşzamanlı mesaj ayrı kayıtlar olarak korunur', async () => {
-    await seedRoom()
-    const owner = env.authenticatedContext(ownerUid).database()
-    const partner = env.authenticatedContext(partnerUid).database()
-    await Promise.all([
-      owner.ref(`rooms/${roomId}/messages/a`).set({ text: 'Bir', sender: 'Ahmet', senderUid: ownerUid, at: Date.now() }),
-      partner.ref(`rooms/${roomId}/messages/b`).set({ text: 'İki', sender: 'Eda', senderUid: partnerUid, at: Date.now() }),
-    ])
-    const snapshot = await owner.ref(`rooms/${roomId}/messages`).once('value')
-    assert.equal(snapshot.numChildren(), 2)
-  })
+test('two concurrent care updates cannot double spend the same version', async () => {
+ const current = (await db(owner).ref(`${path}/pet`).once('value')).val()
+ const make = (uid, name) => {
+  const next = { ...careForPet(current, 'feed', Date.now()), lastActor: uid }
+  return db(uid).ref(path).update({ pet: next, [`careLog/${next.careCount}`]: { id: String(next.careCount), actor: name, actorUid: uid, action: 'feed', at: next.updatedAt } })
+ }
+ const results = await Promise.allSettled([make(owner, 'Ahmet'), make(partner, 'Eda')])
+ const { default: assert } = await import('node:assert/strict')
+ assert.equal(results.filter(r => r.status === 'fulfilled').length, 1)
+ const saved = (await db(owner).ref(`${path}/pet`).once('value')).val()
+ assert.equal(saved.careCount, 1)
+})
 
-  test('aynı bakım işlemini iki kişi aynı anda yaptığında yalnızca biri uygulanır', async () => {
-    await seedRoom()
-    const ownerRef = env.authenticatedContext(ownerUid).database().ref(`rooms/${roomId}/pet`)
-    const partnerRef = env.authenticatedContext(partnerUid).database().ref(`rooms/${roomId}/pet`)
-    const runCare = ref => ref.transaction(current => careTransactionUpdate({ ...pet(), ...(current || {}) }, 'feed', Date.now()))
-    const [first, second] = await Promise.all([runCare(ownerRef), runCare(partnerRef)])
-    assert.equal([first.committed, second.committed].filter(Boolean).length, 1)
-    const finalPet = (await ownerRef.once('value')).val()
-    assert.equal(finalPet.hunger, 78)
-    assert.ok(finalPet.actions.feed > Date.now())
-  })
+test('album is member-only, bounded and deletable only by its author', async () => {
+ const photo={uid:owner,image:'data:image/jpeg;base64,/9j/',caption:'Anı',at:{'.sv':'timestamp'}}
+ await assertSucceeds(db(owner).ref(`${path}/memories/0`).set(photo))
+ await assertSucceeds(db(partner).ref(`${path}/memories/0`).once('value'))
+ await assertFails(db('outsider').ref(`${path}/memories`).once('value'))
+ await assertFails(db(partner).ref(`${path}/memories/0`).remove())
+ await assertFails(db(owner).ref(`${path}/memories/20`).set(photo))
+ await assertFails(db(owner).ref(`${path}/memories/1`).set({...photo,image:'data:text/html,attack'}))
+ await assertSucceeds(db(owner).ref(`${path}/memories/0`).remove())
+})
+test('new customization cannot bypass care progression', async () => {
+ await assertFails(db(owner).ref(`${path}/pet/accessory`).set('crown'))
+ await assertFails(db(owner).ref(`${path}/pet/roomStyle`).set('night'))
+ await assertSucceeds(db(owner).ref(`${path}/pet/accessory`).set('none'))
+})
+test('push preferences are private and room-bound',async()=>{
+ await assertSucceeds(db(owner).ref(`pushPreferences/${owner}`).set({room:'TESTROOM01',token:'a'.repeat(40)}))
+ await assertFails(db(partner).ref(`pushPreferences/${owner}`).once('value'))
+ await assertFails(db('outsider').ref('pushPreferences/outsider').set({room:'TESTROOM01',token:'b'.repeat(40)}))
+})
 
-  test('farklı bakım işlemleri eşzamanlı olduğunda ikisi de korunur', async () => {
-    await seedRoom()
-    const ownerRef = env.authenticatedContext(ownerUid).database().ref(`rooms/${roomId}/pet`)
-    const partnerRef = env.authenticatedContext(partnerUid).database().ref(`rooms/${roomId}/pet`)
-    const [feed, play] = await Promise.all([
-      ownerRef.transaction(current => careTransactionUpdate({ ...pet(), ...(current || {}) }, 'feed', Date.now())),
-      partnerRef.transaction(current => careTransactionUpdate({ ...pet(), ...(current || {}) }, 'play', Date.now())),
-    ])
-    assert.equal(feed.committed, true)
-    assert.equal(play.committed, true)
-    const finalPet = (await ownerRef.once('value')).val()
-    assert.ok(finalPet.actions.feed)
-    assert.ok(finalPet.actions.play)
-    assert.equal(finalPet.hunger, 78)
-    assert.equal(finalPet.energy, 75)
-  })
+test('account management callables reject unauthenticated callers', async () => {
+ const { default: assert } = await import('node:assert/strict')
+ for(const name of ['leaveRoom','deleteMyAccount']){
+  const result=await fetch(`http://127.0.0.1:5001/bizim-kedimiz/europe-west1/${name}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({data:{room:'TESTROOM01',confirm:'DELETE_ACCOUNT'}})})
+  assert.equal(result.status,401)
+ }
 })

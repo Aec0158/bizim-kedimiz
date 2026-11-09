@@ -1,4 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { answerSlot } from './security.js'
+import Album from './Album.jsx'
+import AccountPanel from './AccountPanel.jsx'
+import { enablePush, disablePush } from './notifications.js'
+import { growthStage } from './petLife.js'
+import Playroom from './Playroom.jsx'
+import { elapsedLabel } from './progression.js'
 import confetti from 'canvas-confetti'
 import { Activity, CalendarDays, Cat, Check, CheckCircle2, ChartNoAxesColumnIncreasing, ChevronDown, Copy, Heart, LockKeyhole, LogIn, LogOut, MessageCircle, PawPrint, Pencil, Plus, Send, Sparkles, Utensils, Sun, Settings2 } from 'lucide-react'
 import { calculateNeed, careActions, careForPet, careTransactionUpdate, generateRoomCode, normalizeRoomCode } from './domain.js'
@@ -7,12 +14,12 @@ import { dailyQuestionFor, formatQuestionDate, sharedDayKey } from './relationsh
 
 const initial = { pet: { hunger: 84, joy: 91, energy: 76, actions: {}, updatedAt: Date.now() }, messages: [], mood: {}, reunion: '', activity: null, careLog: [], dailyAnswers: {}, bucketList: [] }
 const themes = [{ id: 'rose', color: '#d98d90', name: 'Gül kurusu' }, { id: 'sage', color: '#91a899', name: 'Adaçayı' }, { id: 'blue', color: '#8da8c5', name: 'Buz mavisi' }]
-const actionIcons = { feed: Utensils, pet: Heart, play: Sparkles }
+const actionIcons = { feed: Utensils, pet: Heart, play: Sparkles, sleep: Sun }
 const actions = careActions.map(action => ({ ...action, icon: actionIcons[action.id] }))
 const fmt = (ms) => { const m = Math.ceil(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} sa ${m % 60} dk` : `${m} dk` }
 const roomPath = (room) => `rooms/${room}`
 const careLogList = (value) => Array.isArray(value) ? value : Object.values(value || {})
-const messageList = (value) => (Array.isArray(value) ? value : Object.values(value || {})).filter(Boolean)
+const messageList = (value) => (Array.isArray(value) ? value : Object.entries(value || {}).map(([id, message]) => ({ ...message, id }))).filter(Boolean).sort((a, b) => a.at - b.at)
 function PetCharacter({ mood, label, onInteract }) {
   return <button type="button" className={`cat-mascot cat-mascot-${mood}`} aria-label={`${label}. Okşamak için dokun`} onClick={onInteract}>
     <svg viewBox="0 0 160 160" role="img" aria-hidden="true">
@@ -88,6 +95,7 @@ function CareAnalytics({ data, person, userId, now }) {
     { id: 'feed', label: 'Besleme', icon: Utensils },
     { id: 'pet', label: 'Okşama', icon: Heart },
     { id: 'play', label: 'Oyun', icon: Sparkles },
+    { id: 'sleep', label: 'Dinlenme', icon: Sun },
   ]
   const members = Object.entries(data.profiles || {})
   const me = members.find(([uid]) => uid === userId)
@@ -95,8 +103,8 @@ function CareAnalytics({ data, person, userId, now }) {
   const ownName = me?.[1]?.name || person || 'Sen'
   const partnerName = partner?.[1]?.name || 'Partnerin'
   const compare = [
-    summary.byPerson.find(item => item.id === userId || item.name === ownName) || { name: ownName, total: 0, feed: 0, pet: 0, play: 0 },
-    summary.byPerson.find(item => item.id === partner?.[0] || item.name === partnerName) || { name: partnerName, total: 0, feed: 0, pet: 0, play: 0 },
+    summary.byPerson.find(item => item.id === userId || item.name === ownName) || { name: ownName, total: 0, feed: 0, pet: 0, play: 0, sleep: 0 },
+    summary.byPerson.find(item => item.id === partner?.[0] || item.name === partnerName) || { name: partnerName, total: 0, feed: 0, pet: 0, play: 0, sleep: 0 },
   ]
   const maxCount = Math.max(1, ...compare.map(item => item.total))
   const leader = summary.leaders.length > 1 ? 'Eşit ilgi gösterdiniz!' : summary.leaders[0] ? `${summary.leaders[0]} bu dönemde daha çok ilgilendi` : 'Henüz bakım kaydı yok'
@@ -127,10 +135,14 @@ export default function App() {
   const [room, setRoom] = useState(() => normalizeRoomCode(params.get('room') || localStorage.getItem('bizim-room')))
   const [person, setPerson] = useState(localStorage.getItem('bizim-person') || '')
   const [name, setName] = useState('')
+  const [inviteCode, setInviteCode] = useState('')
   const [theme, setTheme] = useState(localStorage.getItem('bizim-theme') || 'rose')
   const [data, setData] = useState(initial)
   const [tab, setTab] = useState('ev')
   const [draft, setDraft] = useState('')
+  const [messageLimit, setMessageLimit] = useState(50)
+  const [joinRequests, setJoinRequests] = useState({})
+  const [online, setOnline] = useState(navigator.onLine)
   const [mood, setMood] = useState('')
   const [reunion, setReunion] = useState('')
   const [now, setNow] = useState(Date.now())
@@ -158,11 +170,8 @@ export default function App() {
     const profileRef = database.ref(db, `${roomPath(roomId)}/profiles/${user.uid}`)
     const profile = { name: (displayName || user.displayName || user.email || 'Bir ziyaretçi').trim().slice(0, 24) }
     try { await database.set(profileRef, profile); return } catch {}
-    try { await database.set(ownerRef, user.uid) } catch {}
-    try { await database.set(profileRef, profile); return } catch {}
-    try { await database.set(partnerRef, user.uid) } catch {}
-    try { await database.set(profileRef, profile); return } catch {}
-    throw new Error('ROOM_FULL')
+    await database.set(database.ref(db, `${roomPath(roomId)}/joinRequests/pending`), { uid: user.uid, name: profile.name, at: database.serverTimestamp() })
+    throw new Error('APPROVAL_PENDING')
   }
 
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i) }, [])
@@ -217,7 +226,7 @@ export default function App() {
     return () => unsubscribe?.()
   }, [])
   useEffect(() => {
-    if (!room || !firebaseReady || !authUser) return
+    if (!room || !person || !firebaseReady || !authUser) return
     let off
     let cancelled = false
     Promise.all([import('./firebase'), import('firebase/database')]).then(async ([client, database]) => {
@@ -228,9 +237,14 @@ export default function App() {
       const userRef = database.ref(client.db, `rooms/${room}/presence/${authUser.uid}`)
       database.onDisconnect(userRef).remove()
       await database.set(userRef, { name: person || authUser.email || 'Bir ziyaretçi', online: true, at: database.serverTimestamp() })
-      const roomOff = database.onValue(database.ref(client.db, roomPath(room)), snap => { const value = snap.val() || {}; setData({ ...initial, ...value, messages: messageList(value.messages), pet: { ...initial.pet, ...(value.pet || {}) }, careLog: careLogList(value.careLog) }) })
-      const presenceOff = database.onValue(database.ref(client.db, `rooms/${room}/presence`), snap => setOnlineCount(Object.keys(snap.val() || {}).length))
-      off = () => { roomOff(); presenceOff() }
+      const fields = ['pet', 'members', 'profiles', 'mood', 'reunion', 'activity', 'careLog', 'bucketList', 'memories']
+      const subscriptions = fields.map(key => database.onValue(database.ref(client.db, `${roomPath(room)}/${key}`), snap => {
+        const value = snap.val()
+        setData(previous => ({ ...previous, [key]: key === 'pet' ? { ...initial.pet, ...value } : key === 'careLog' ? careLogList(value) : value ?? initial[key] }))
+      }, () => { setData(initial); setPerson(''); setToast('Oda erişimin sona erdi.'); }))
+      subscriptions.push(database.onValue(database.query(database.ref(client.db, `${roomPath(room)}/messages`), database.orderByChild('at'), database.limitToLast(messageLimit)), snap => setData(previous => ({ ...previous, messages: messageList(snap.val()) }))))
+      subscriptions.push(database.onValue(database.ref(client.db, `rooms/${room}/presence`), snap => setOnlineCount(Object.keys(snap.val() || {}).length)))
+      off = () => subscriptions.forEach(unsubscribe => unsubscribe())
       if (cancelled) off()
     }).catch(error => {
       setOnlineCount(0)
@@ -244,7 +258,7 @@ export default function App() {
       } else setToast('Oda bağlantısı kurulamadı. İnternetini kontrol edip yenile.')
     })
     return () => { cancelled = true; off?.() }
-  }, [room, person, authUser?.uid])
+  }, [room, person, authUser?.uid, messageLimit])
   useEffect(() => {
     if (!room || firebaseReady) return
     const sync = () => { try { const value = JSON.parse(localStorage.getItem(`bizim-data-${room}`)) || initial; setData({ ...initial, ...value, messages: messageList(value.messages), pet: { ...initial.pet, ...(value.pet || {}) }, careLog: careLogList(value.careLog) }) } catch {} }
@@ -252,6 +266,90 @@ export default function App() {
   }, [room])
   useEffect(() => { if (toast) { const t = setTimeout(() => setToast(''), 2600); return () => clearTimeout(t) } }, [toast])
 
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine)
+    window.addEventListener('online', update); window.addEventListener('offline', update)
+    return () => { window.removeEventListener('online', update); window.removeEventListener('offline', update) }
+  }, [])
+  const manageMessage = async (message, remove = false) => {
+    if (remove && !window.confirm('Bu not silinsin mi?')) return
+    const text = remove ? null : window.prompt('Notunu düzenle', message.text)?.trim().slice(0, 300)
+    if (!remove && !text) return
+    try {
+      if (firebaseReady) {
+        const [{ db }, database] = await Promise.all([import('./firebase'), import('firebase/database')])
+        const target = database.ref(db, `${roomPath(room)}/messages/${message.id}`)
+        if (remove) await database.remove(target)
+        else await database.update(target, { text })
+      } else await commit({ messages: data.messages.flatMap(m => m === message ? remove ? [] : [{ ...m, text }] : [m]) })
+    } catch { setToast('Not değiştirilemedi. Yeniden dene.') }
+  }
+  const saveMemory = async item => {
+    const uid = authUser?.uid || person
+    if (firebaseReady) {
+      const [{ db }, database] = await Promise.all([import('./firebase'), import('firebase/database')])
+      const current = (await database.get(database.ref(db, `${roomPath(room)}/memories`))).val() || {}
+      const slot = Array.from({length:20},(_,i)=>String(i)).find(key=>!current[key])
+      if (!slot) throw new Error('Albüm dolu. Yeni anı için eski bir fotoğrafını silebilirsin.')
+      await database.set(database.ref(db, `${roomPath(room)}/memories/${slot}`), {...item,uid,at:database.serverTimestamp()})
+    } else {
+      const current = data.memories || {}, slot = Array.from({length:20},(_,i)=>String(i)).find(key=>!current[key])
+      if(!slot)throw new Error('Albüm dolu.')
+      if(!await commit({memories:{...current,[slot]:{...item,uid,at:Date.now()}}}))throw new Error('Anı kaydedilemedi.')
+    }
+  }
+  const deleteMemory = async id => {
+    if(firebaseReady){const [{db},database]=await Promise.all([import('./firebase'),import('firebase/database')]);await database.remove(database.ref(db,`${roomPath(room)}/memories/${id}`))}
+    else {const next={...data.memories};delete next[id];await commit({memories:next})}
+  }
+  const accountAction = async action => {
+    if(!firebaseReady){localStorage.removeItem('bizim-room');localStorage.removeItem('bizim-person');setRoom('');setPerson('');history.replaceState({},'',location.pathname);return}
+    if(import.meta.env.VITE_BACKEND_ENABLED !== 'true')throw new Error('Hesap yönetimi hizmeti henüz yayınlanmadı. Şimdilik çıkış yapabilirsin.')
+    const [{getFunctions,httpsCallable,connectFunctionsEmulator},{getApp}]=await Promise.all([import('firebase/functions'),import('firebase/app')])
+    const backend=getFunctions(getApp(),'europe-west1')
+    if(import.meta.env.VITE_USE_FIREBASE_EMULATORS==='true')connectFunctionsEmulator(backend,'127.0.0.1',5001)
+    try {await httpsCallable(backend,action)({room,confirm:action==='deleteMyAccount'?'DELETE_ACCOUNT':'DELETE_ROOM'})}
+    catch(error){throw new Error(error.code==='functions/failed-precondition'?'Güvenlik için çıkış yapıp yeniden giriş yap ve işlemi tekrar dene.':'İşlem tamamlanamadı. Bağlantını kontrol edip tekrar dene.')}
+    if(action==='deleteMyAccount'){const client=await import('./firebase');await client.signOut(client.auth)}
+    localStorage.removeItem('bizim-room');localStorage.removeItem('bizim-person');setRoom('');setPerson('');setData(initial);history.replaceState({},'',location.pathname)
+  }
+  const dayKey = sharedDayKey(now)
+  const ownAnswer = data.dailyAnswers?.[dayKey]?.[authUser?.uid]
+  useEffect(() => {
+    if (!firebaseReady || !room || !authUser || !person) return
+    let cancelled = false; const offs = []
+    Promise.all([import('./firebase'), import('firebase/database')]).then(([{ db }, database]) => {
+      if (cancelled) return
+      const uids = [authUser.uid, ...(ownAnswer ? Object.values(data.members || {}).filter(uid => uid !== authUser.uid) : [])]
+      uids.forEach(uid => offs.push(database.onValue(database.ref(db, `${roomPath(room)}/dailyAnswers/${answerSlot(now)}/${uid}`), snap => {
+        setData(previous => ({ ...previous, dailyAnswers: { ...previous.dailyAnswers, [dayKey]: { ...previous.dailyAnswers?.[dayKey], [uid]: snap.val()?.at && sharedDayKey(snap.val().at) === dayKey ? snap.val() : null } } }))
+      }, () => setToast('Cevaplara erişilemiyor. Oda üyeliğini kontrol et.'))))
+      if (data.members?.ownerUid === authUser.uid) offs.push(database.onValue(database.ref(db, `${roomPath(room)}/joinRequests`), snap => setJoinRequests(snap.val() || {})))
+    })
+    return () => { cancelled = true; offs.forEach(off => off()) }
+  }, [room, person, authUser?.uid, dayKey, Boolean(ownAnswer), data.members?.ownerUid, data.members?.partnerUid])
+  const approvePartner = async uid => {
+    try {
+      const [{ db }, database] = await Promise.all([import('./firebase'), import('firebase/database')])
+      await database.set(database.ref(db, `${roomPath(room)}/members/partnerUid`), uid)
+      await database.remove(database.ref(db, `${roomPath(room)}/joinRequests`))
+      setToast('Katılım onaylandı. Partnerin tekrar Katıl düğmesine basabilir.')
+    } catch { setToast('İstek süresi dolmuş veya oda dolu olabilir.') }
+  }
+  const dismissRequest = async () => {
+    try {
+      const [{ db }, database] = await Promise.all([import('./firebase'), import('firebase/database')])
+      await database.remove(database.ref(db, `${roomPath(room)}/joinRequests`))
+    } catch { setToast('İstek kaldırılamadı.') }
+  }
+  const revokePartner = async () => {
+    if (!window.confirm('Partnerin oda erişimi kaldırılsın mı?')) return
+    try {
+      const [{ db }, database] = await Promise.all([import('./firebase'), import('firebase/database')])
+      await database.update(database.ref(db, roomPath(room)), { 'members/partnerUid': null, joinRequests: null })
+      setToast('Partner erişimi kaldırıldı.')
+    } catch { setToast('Erişim kaldırılamadı.') }
+  }
   const commit = async (patch) => {
     const merged = { ...data, ...patch }
     setData(merged)
@@ -274,10 +372,10 @@ export default function App() {
     try {
       if (firebaseReady && room) {
         const [{ db }, database] = await Promise.all([import('./firebase'), import('firebase/database')])
-        const answerRef = database.ref(db, `${roomPath(room)}/dailyAnswers/${dayKey}`)
-        const result = await database.runTransaction(database.ref(db, `${roomPath(room)}/dailyAnswers/${dayKey}/${authUser.uid}`), current => current || { name: person, answer })
-        if (!result.committed) throw new Error('Answer transaction aborted')
-        setData(previous => ({ ...previous, dailyAnswers: { ...(previous.dailyAnswers || {}), [dayKey]: { ...(previous.dailyAnswers?.[dayKey] || {}), [authUser.uid]: result.snapshot.val() } } }))
+        await database.update(database.ref(db, roomPath(room)), {
+          [`dailyAnswers/${answerSlot(Date.now())}/${authUser.uid}`]: { name: person, answer, at: database.serverTimestamp() },
+          [`answerTimes/${authUser.uid}`]: database.serverTimestamp(),
+        })
       } else if (room) {
         let persisted = {}
         try { persisted = JSON.parse(localStorage.getItem(`bizim-data-${room}`)) || {} } catch {}
@@ -318,9 +416,9 @@ export default function App() {
   const appendCareEvent = async (event) => {
     if (firebaseReady && room) {
       const [{ db }, database] = await Promise.all([import('./firebase'), import('firebase/database')])
-      const logRef = database.push(database.ref(db, `${roomPath(room)}/careLog`))
+      const logRef = database.ref(db, `${roomPath(room)}/careLog/${event.id}`)
       await database.set(logRef, event)
-      setData(previous => ({ ...previous, careLog: [...careLogList(previous.careLog), event] }))
+      // The room listener supplies the log; do not append the same event twice.
       return
     }
     if (room) {
@@ -339,7 +437,7 @@ export default function App() {
     try {
       if (firebaseReady) {
         const [client, database] = await Promise.all([import('./firebase'), import('firebase/database')])
-        await database.set(database.ref(client.db, roomPath(id)), { ...initial, members: { ownerUid: client.auth.currentUser.uid }, profiles: { [client.auth.currentUser.uid]: { name: name.trim() } } })
+        await database.update(database.ref(client.db), { [`userRooms/${client.auth.currentUser.uid}`]: id, [roomPath(id)]: { ...initial, pet: { ...initial.pet, updatedAt: Date.now() }, members: { ownerUid: client.auth.currentUser.uid }, profiles: { [client.auth.currentUser.uid]: { name: name.trim() } } } })
       } else localStorage.setItem(`bizim-data-${id}`, JSON.stringify(initial))
       localStorage.setItem('bizim-room', id); localStorage.setItem('bizim-person', name.trim()); localStorage.setItem('bizim-theme', theme)
       setPerson(name.trim()); setRoom(id); history.replaceState({}, '', `?room=${id}`)
@@ -358,8 +456,8 @@ export default function App() {
         await claimRoomMembership(database, db, room, authUser, name.trim())
       }
       localStorage.setItem('bizim-person', name.trim()); localStorage.setItem('bizim-theme', theme); localStorage.setItem('bizim-room', room); setPerson(name.trim()); history.replaceState({}, '', `?room=${room}`)
-    } catch {
-      setToast('Odaya katılınamadı. Kod yanlış olabilir veya oda iki kişiyle doludur.')
+    } catch (error) {
+      setToast(error.message === 'APPROVAL_PENDING' ? 'Katılım isteğin gönderildi. Oda sahibi onayladıktan sonra tekrar Katıl düğmesine bas.' : 'Odaya katılınamadı. Kod yanlış olabilir veya oda iki kişiyle doludur.')
     } finally { setBusy(false) }
   }
   const copyLink = async () => {
@@ -386,8 +484,8 @@ export default function App() {
   }
   const act = async (a) => {
     const until = data.pet.actions?.[a.id] || 0
-    if (until > now) return
-    const verb = { feed: 'besledi', pet: 'okşadı', play: 'oynattı' }[a.id]
+    if (until > now) return false
+    const verb = { feed: 'besledi', pet: 'okşadı', play: 'oynattı', sleep: 'dinlendirdi' }[a.id]
     let nextPet = careForPet(data.pet, a.id, now)
     if (!nextPet) return
     const activity = { text: `${person || 'Sen'} kediyi ${verb}!`, actorUid: authUser?.uid || null, at: now }
@@ -395,18 +493,29 @@ export default function App() {
       try {
         const [{ db }, database] = await Promise.all([import('./firebase'), import('firebase/database')])
         const petRef = database.ref(db, `${roomPath(room)}/pet`)
-        const result = await database.runTransaction(petRef, current => careTransactionUpdate({ ...initial.pet, ...(current || {}) }, a.id, Date.now()))
-        if (!result.committed) { setToast('Bu bakım az önce yapıldı; kedin biraz dinlensin.'); return }
-        nextPet = result.snapshot.val()
-        await database.update(database.ref(db, roomPath(room)), { activity: { ...activity, text: `${person || 'Sen'} kediyi ${verb}!` } })
+        // The rules compare the previous version and validate pet + log together.
+        // Retry a conflicting update from the partner using a fresh snapshot.
+        let saved = false
+        for (let attempt = 0; attempt < 3 && !saved; attempt++) {
+          const current = (await database.get(petRef)).val()
+          nextPet = careForPet(current, a.id, Date.now())
+          if (!nextPet) { setToast('Bu bakım az önce yapıldı; kedin biraz dinlensin.'); return false }
+          nextPet.lastActor = authUser.uid
+          const event = { id: String(nextPet.careCount), actorUid: authUser.uid, actor: person, action: a.id, at: nextPet.updatedAt }
+          try {
+            await database.update(database.ref(db, roomPath(room)), { pet: nextPet, [`careLog/${event.id}`]: event, activity: { ...activity, at: nextPet.updatedAt } })
+            saved = true
+          } catch (error) { if (attempt === 2) throw error }
+        }
         setData(previous => ({ ...previous, pet: nextPet, activity }))
       } catch { setToast('Bakım eşitlenemedi. İnternet bağlantını kontrol et.'); return }
     } else if (!await commit({ pet: nextPet, activity })) return
-    try { await appendCareEvent({ id: `${now}-${Math.random().toString(36).slice(2, 8)}`, actorUid: authUser?.uid || null, actor: person || 'Sen', action: a.id, at: now }) }
+    try { if (!firebaseReady) await appendCareEvent({ id: String(nextPet.careCount), actorUid: authUser?.uid || null, actor: person || 'Sen', action: a.id, at: nextPet.updatedAt }) }
     catch { setToast('Bakım yapıldı ancak analiz kaydı eşitlenemedi.'); return }
     setMoments([{ id: now, icon: a.id === 'feed' ? '⭐' : '💗', left: `${40 + Math.random() * 28}%` }, ...moments].slice(0, 4))
     setTimeout(() => setMoments(v => v.filter(x => x.id !== now)), 1500)
     setToast(activity.text)
+    return true
   }
   const cuddle = async () => { if (!await commit({ activity: { text: `${person || 'Sen'} sana kocaman bir sarılma gönderdi!`, actorUid: authUser?.uid || null, at: now } })) return; confetti({ particleCount: 80, spread: 90, origin: { y: .55 }, colors: ['#e88b9a', '#f5be9b', '#d9a0c7'] }); setToast('Sarılma gönderildi 💗') }
   const sendMessage = async (e) => {
@@ -415,8 +524,11 @@ export default function App() {
     try {
       if (firebaseReady && room) {
         const [{ db }, database] = await Promise.all([import('./firebase'), import('firebase/database')])
-        const messageRef = database.push(database.ref(db, `${roomPath(room)}/messages`))
-        await database.set(messageRef, msg)
+        const existing = (await database.get(database.ref(db, `${roomPath(room)}/messages`))).val() || {}
+        const slot = Array.from({ length: 500 }, (_, i) => String(i)).find(key => !existing[key])
+        if (!slot) throw new Error('Not alanı dolu; eski bir notunu sil.')
+        const messageRef = database.ref(db, `${roomPath(room)}/messages/${slot}`)
+        await database.update(database.ref(db, roomPath(room)), { [`messages/${messageRef.key}`]: { ...msg, at: database.serverTimestamp() }, [`messageTimes/${authUser.uid}`]: database.serverTimestamp() })
       } else if (await commit({ messages: [...messageList(data.messages), { ...msg, id: `${now}-${Math.random()}` }].slice(-80) })) { setDraft(''); return }
       setDraft('')
     } catch { setToast('Not gönderilemedi. Bağlantını kontrol edip yeniden dene.') }
@@ -432,13 +544,26 @@ export default function App() {
   }
   const todayKey = sharedDayKey(now)
   const selectedMoodEntry = Object.values(data.mood || {}).find(item => item?.name === person && (!item?.at || sharedDayKey(item.at) === todayKey))
-  const selectedMood = mood || selectedMoodEntry?.value || data.mood?.[person]
+  const selectedMood = selectedMoodEntry?.value || data.mood?.[person]
   const saveReunion = async (e) => { e.preventDefault(); if (await commit({ reunion })) setToast('Kavuşma tarihi kaydedildi') }
+  const updatePetField = async (key, value) => {
+    try {
+      if (firebaseReady) {
+        const [{ db }, database] = await Promise.all([import('./firebase'), import('firebase/database')])
+        await database.set(database.ref(db, `${roomPath(room)}/pet/${key}`), value)
+      } else {
+        const saved = JSON.parse(localStorage.getItem(`bizim-data-${room}`)) || data
+        localStorage.setItem(`bizim-data-${room}`, JSON.stringify({ ...saved, pet: { ...saved.pet, [key]: value } }))
+      }
+      setData(previous => ({ ...previous, pet: { ...previous.pet, [key]: value } }))
+      return true
+    } catch { setToast('Değişiklik kaydedilemedi. Yeniden dene.'); return false }
+  }
   const savePetName = async (event) => {
     event.preventDefault()
     const nextName = petNameDraft.trim().slice(0, 18)
     if (!nextName) return
-    if (await commit({ pet: { ...data.pet, name: nextName } })) { setEditingPetName(false); setToast(`${nextName} artık bizim kedimizin adı 💛`) }
+    if (await updatePetField('name', nextName)) { setEditingPetName(false); setToast(`${nextName} artık bizim kedimizin adı 💛`) }
   }
   const submitAuth = async (event) => {
     event.preventDefault()
@@ -449,11 +574,11 @@ export default function App() {
       else await client.signInWithEmailAndPassword(client.auth, email.trim(), password)
     } catch (error) {
       const messages = {
-        'auth/email-already-in-use': 'Bu e-posta adresiyle bir hesap zaten var. Giriş yapmayı deneyin.',
+        'auth/email-already-in-use': 'İşlem tamamlanamadı. Bilgilerini kontrol et veya şifre sıfırlamayı dene.',
         'auth/invalid-email': 'Geçerli bir e-posta adresi yazın.',
         'auth/invalid-credential': 'E-posta veya şifre doğru değil.',
-        'auth/user-not-found': 'Bu e-posta ile hesap bulunamadı.',
-        'auth/wrong-password': 'Şifre doğru değil.',
+        'auth/user-not-found': 'İşlem tamamlanamadı. Bilgilerini kontrol et veya şifre sıfırlamayı dene.',
+        'auth/wrong-password': 'İşlem tamamlanamadı. Bilgilerini kontrol et veya şifre sıfırlamayı dene.',
         'auth/weak-password': 'Şifreniz en az 6 karakter olmalı.',
         'auth/too-many-requests': 'Çok fazla deneme yapıldı. Biraz sonra tekrar deneyin.',
         'auth/network-request-failed': 'Bağlantı kurulamadı. İnternetinizi kontrol edin.',
@@ -506,8 +631,8 @@ export default function App() {
   const resetPassword = async () => {
     if (!email.trim()) { setAuthError('Şifre sıfırlama bağlantısı için önce e-posta adresini yaz.'); return }
     setBusy(true); setAuthError(''); setAuthNotice('')
-    try { const client = await import('./firebase'); await client.sendPasswordResetEmail(client.auth, email.trim()); setAuthNotice('Şifre sıfırlama bağlantısı e-posta adresine gönderildi.') }
-    catch (error) { setAuthError(error.code === 'auth/user-not-found' ? 'Bu e-posta ile hesap bulunamadı.' : 'Sıfırlama e-postası gönderilemedi. Adresi kontrol edip yeniden deneyin.') }
+    try { const client = await import('./firebase'); await client.sendPasswordResetEmail(client.auth, email.trim()); setAuthNotice('Hesap uygunsa şifre sıfırlama bağlantısı gönderilecek.') }
+    catch { setAuthNotice('Hesap uygunsa şifre sıfırlama bağlantısı gönderilecek.') }
     finally { setBusy(false) }
   }
   const logout = async () => {
@@ -520,7 +645,7 @@ export default function App() {
     const values = [needValue('hunger'), needValue('joy'), needValue('energy')]
     return values
   }, [data.pet, now])
-  const statusText = statuses[0] < 30 ? 'Biraz acıktı' : statuses[1] < 30 ? 'Sevgi bekliyor' : statuses[2] < 30 ? 'Oyun zamanı' : 'Çok mutlu hissediyor'
+  const statusText = statuses[0] < 30 ? 'Biraz acıktı' : statuses[1] < 30 ? 'Sevgi bekliyor' : statuses[2] < 30 ? 'Dinlenme zamanı' : 'Çok mutlu hissediyor'
   const petMood = statuses[0] < 30 ? 'hungry' : statuses[1] < 30 ? 'lonely' : statuses[2] < 30 ? 'sleepy' : 'happy'
   const petCharacterTap = () => {
     const action = actions.find(item => item.id === 'pet')
@@ -532,11 +657,11 @@ export default function App() {
   if (firebaseReady && !authReady) return <main className="auth-loading">Hesabın yükleniyor…</main>
   if (firebaseReady && !authUser) return <AuthGate mode={authMode} setMode={value => { setAuthMode(value); setAuthError(''); setAuthNotice('') }} email={email} setEmail={setEmail} password={password} setPassword={setPassword} busy={busy} error={authError} notice={authNotice} onSubmit={submitAuth} onGoogleSignIn={signInWithGoogle} onForgotPassword={resetPassword}/>
 
-  if (!room || !person) return <><main className="welcome-page"><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="welcome-cat">🐈</div><span className="float-heart">♥</span><span className="float-star">✦</span><span className="art-caption">aynı evde değil,<br/>aynı kalpte 🧡</span></div><section className="welcome-card"><div className="brand-mark"><PawPrint size={18}/></div><span className="eyebrow">UZAKLAR YAKIN OLSUN</span><h1>Bizim Kedimiz</h1><p>Birlikte büyüttüğünüz minicik bir dünya.<br/>İsmini seç, odanı kur ve sevginizi paylaş.</p><form onSubmit={room ? joinRoom : createRoom}><label htmlFor="name">Sana nasıl seslenelim?</label><input id="name" value={name} onChange={e => setName(e.target.value)} placeholder="İsmini yaz" required maxLength={24}/><label>Renk teman</label><div className="theme-picker">{themes.map(t => <button type="button" key={t.id} aria-label={t.name} title={t.name} className={theme === t.id ? 'theme-dot selected' : 'theme-dot'} style={{ '--dot': t.color }} onClick={() => { setTheme(t.id); localStorage.setItem('bizim-theme', t.id) }}/>)}</div>{room ? <button className="primary-button full" disabled={busy}>{busy ? 'Bağlanıyor…' : `Odaya katıl · ${room}`}<Heart size={17}/></button> : <button className="primary-button full" disabled={busy}>{busy ? 'Odan hazırlanıyor…' : 'Ortak oda oluştur'}<Heart size={17}/></button>}</form>{room && <button className="text-button" onClick={() => { setRoom(''); history.replaceState({}, '', location.pathname) }}>Yeni oda oluştur</button>}{firebaseReady && <div className="account-note">Hesabınla giriş yaptın · {authUser.email}<button type="button" onClick={logout}><LogOut size={14}/> Çıkış yap</button></div>}{!firebaseReady && <div className="account-note">Hesap girişi Firebase ayarlandığında etkinleşir. Şimdilik ücretsiz demo olarak kullanabilirsin.</div>}<div className="welcome-foot"><span className="online-dot"/> Ücretsiz ve sadece size özel <span>·</span> {firebaseReady ? 'Canlı senkronizasyon hazır' : 'Demo modu'}</div></section></main>{toast && <div className="toast" role="status"><span className="toast-heart">♥</span>{toast}</div>}</>
+  if (!room || !person) return <><main className="welcome-page"><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="welcome-cat">🐈</div><span className="float-heart">♥</span><span className="float-star">✦</span><span className="art-caption">aynı evde değil,<br/>aynı kalpte 🧡</span></div><section className="welcome-card"><div className="brand-mark"><PawPrint size={18}/></div><span className="eyebrow">UZAKLAR YAKIN OLSUN</span><h1>Bizim Kedimiz</h1><p>Birlikte büyüttüğünüz minicik bir dünya.<br/>İsmini seç, odanı kur ve sevginizi paylaş.</p><form onSubmit={room ? joinRoom : createRoom}><label htmlFor="name">Sana nasıl seslenelim?</label><input id="name" value={name} onChange={e => setName(e.target.value)} placeholder="İsmini yaz" required maxLength={24}/><label>Renk teman</label><div className="theme-picker">{themes.map(t => <button type="button" key={t.id} aria-label={t.name} title={t.name} className={theme === t.id ? 'theme-dot selected' : 'theme-dot'} style={{ '--dot': t.color }} onClick={() => { setTheme(t.id); localStorage.setItem('bizim-theme', t.id) }}/>)}</div>{room ? <button className="primary-button full" disabled={busy}>{busy ? 'Bağlanıyor…' : `Odaya katıl · ${room}`}<Heart size={17}/></button> : <button className="primary-button full" disabled={busy}>{busy ? 'Odan hazırlanıyor…' : 'Ortak oda oluştur'}<Heart size={17}/></button>}</form>{!room && <form onSubmit={e => { e.preventDefault(); const code = normalizeRoomCode(inviteCode.trim()); if (!code) { setToast("Geçerli bir oda kodu yaz."); return }; setRoom(code) }}><label htmlFor="invite-code">Davet kodun var mı?</label><input id="invite-code" value={inviteCode} onChange={e => setInviteCode(e.target.value.toUpperCase())} maxLength={10} placeholder="Oda kodu"/><button className="text-button">Kodla katıl</button></form>}{room && <button className="text-button" onClick={() => { setRoom(''); history.replaceState({}, '', location.pathname) }}>Yeni oda oluştur</button>}{firebaseReady && <div className="account-note">Hesabınla giriş yaptın · {authUser.email}<button type="button" onClick={logout}><LogOut size={14}/> Çıkış yap</button></div>}{!firebaseReady && <div className="account-note">Hesap girişi Firebase ayarlandığında etkinleşir. Şimdilik ücretsiz demo olarak kullanabilirsin.</div>}<div className="welcome-foot"><span className="online-dot"/> Ücretsiz ve sadece size özel <span>·</span> {firebaseReady ? 'Canlı senkronizasyon hazır' : 'Demo modu'}</div></section></main>{toast && <div className="toast" role="status"><span className="toast-heart">♥</span>{toast}</div>}</>
 
   return <div className="app-shell" style={{ '--accent': palette }}><header className="topbar"><a className="brand" href="#ev"><span className="brand-icon"><PawPrint size={18}/></span><span>bizim<span className="brand-highlight">kedimiz</span></span></a><div className="room-pill"><span className={firebaseReady && onlineCount > 1 ? 'online-dot' : 'offline-dot'}/> <span>{firebaseReady ? (onlineCount > 1 ? 'İkiniz de buradasınız' : 'Partnerin bekleniyor') : 'Demo oda'}</span><span className="pill-sep">·</span><span className="room-code">{room}</span><button aria-label="Davet bağlantısını kopyala" onClick={copyLink}><Copy size={14}/></button></div><button className="profile-chip" onClick={firebaseReady ? logout : undefined} title={firebaseReady ? `Çıkış yap · ${authUser.email}` : person}><span className="avatar" style={{ background: palette }}>{person.slice(0,1).toUpperCase()}</span><span>{person}</span>{firebaseReady ? <LogOut size={14}/> : <ChevronDown size={14}/>}</button></header>
-    <div className="layout"><aside className="sidebar"><div className="side-label">BİZİM ALANIMIZ</div><button onClick={() => setTab('ev')} className={tab === 'ev' ? 'nav-item active' : 'nav-item'}><Cat size={18}/>Kedimiz</button><button onClick={() => setTab('notlar')} className={tab === 'notlar' ? 'nav-item active' : 'nav-item'}><MessageCircle size={18}/>Notlarımız<span className="nav-count">{data.messages?.length || 0}</span></button><button onClick={() => setTab('analiz')} className={tab === 'analiz' ? 'nav-item active' : 'nav-item'}><ChartNoAxesColumnIncreasing size={18}/>Analiz</button><button onClick={() => setTab('biz')} className={tab === 'biz' ? 'nav-item active' : 'nav-item'}><Heart size={18}/>Bizim hikâyemiz</button><div className="sidebar-bottom"><div className="mini-note"><div className="note-spark">✦</div><p>“Mesafeler sadece ne kadar çok özlediğimizi gösterir.”</p><span>— sizin küçük evreniniz</span></div><div className="mode-note"><span className="mode-icon"><Settings2 size={15}/></span><span>{firebaseReady ? 'Firebase ile bağlı' : 'Yerel demo modu'}</span><span className="mode-status"/></div></div></aside>
-    <main className="main-content">{tab === 'ev' ? <><div className="welcome-line"><div><div className="eyebrow">{new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }).toLocaleUpperCase('tr-TR')}</div><h1>Merhaba, {person} <span className="wave">✦</span></h1><p>Birlikte küçük bir mutluluk kontrolü yapalım mı?</p></div><button className="hug-button" onClick={cuddle}><Heart size={17} fill="currentColor"/> Sarıl gönder</button></div><div className="content-grid"><section className="pet-card"><div className="pet-card-top"><div><span className="pet-kicker"><span className="sparkle-dot">✦</span> ORTAK MİNİĞİNİZ</span><div className="pet-name-row">{editingPetName ? <form className="pet-name-form" onSubmit={savePetName}><input autoFocus aria-label="Kedimizin yeni adı" maxLength={18} value={petNameDraft} onChange={event => setPetNameDraft(event.target.value)}/><button aria-label="Adı kaydet" disabled={!petNameDraft.trim()}><Check size={14}/></button><button type="button" className="cancel-edit" onClick={() => setEditingPetName(false)}>Vazgeç</button></form> : <><h2>{petName}</h2><button type="button" className="rename-pet" aria-label="Kedimizin adını değiştir" onClick={() => { setPetNameDraft(petName); setEditingPetName(true) }}><Pencil size={13}/></button></>}</div><p className="pet-status"><span className="status-dot"/>{statusText}</p></div></div><div className="cat-scene game-room"><div className="scene-window"><span/><span/><span/><span/></div><div className="scene-sun"/><div className="plant plant-left">♧</div><div className="plant plant-right">♧</div><div className="cat-shadow"/><PetCharacter mood={petMood} label={statusText} onInteract={petCharacterTap}/><div className="pet-speech">{petMood === "happy" ? `Miyav! Sen buradasın, ${petName} çok mutlu.` : petMood === "hungry" ? "Karnım gurulduyor…" : petMood === "sleepy" ? "Biraz oyun, sonra uyku!" : "Seni özledim, biraz okşar mısın?"}</div><div className="scene-rug"/><div className="scene-toy">✿</div>{moments.map(m => <span className="love-float" key={m.id} style={{ left: m.left }}>{m.icon}</span>)}<div className="scene-floor"/></div><div className="pet-bottom"><span><Sparkles size={15}/> Bugün de birlikte büyüyor</span><span>♡ <b>{needValue('joy')}</b></span></div></section><section className="care-card"><div className="section-heading"><div><span className="eyebrow">MİNİK BAKIM RUTİNİ</span><h2>Ona iyi bakalım</h2></div><span className="care-day"><Sun size={14}/> Bugün</span></div><div className="needs-list">{actions.map(a => { const Icon = a.icon; const value = needValue(a.prop); const wait = Math.max(0, (data.pet.actions?.[a.id] || 0) - now); return <div className="need-row" key={a.id}><div className={`need-icon ${a.id}`}><Icon size={18}/></div><div className="need-info"><div className="need-title"><b>{a.id === 'feed' ? 'Yemek' : a.id === 'pet' ? 'Mutluluk' : 'Enerji'}</b><span>{value}%</span></div><div className="progress-track"><div className={`progress-fill ${a.id}`} style={{ width: `${value}%` }}/></div><span className="need-detail">{a.detail}</span></div><button className="care-action" disabled={wait > 0} onClick={() => act(a)}>{wait ? fmt(wait) : a.label}</button></div> })}</div><div className="care-tip"><span>✦</span><p>İkiniz de bakım yaptıkça {petName} daha mutlu oluyor.</p></div></section><section className="reunion-card"><div className="reunion-icon"><CalendarDays size={20}/></div><div className="reunion-copy"><span className="eyebrow">BİR SONRAKİ KAVUŞMA</span>{data.reunion ? <><h3>{new Date(data.reunion).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</h3><p>{Math.max(0, Math.ceil((new Date(data.reunion).getTime() - now) / 86400000))} gün kaldı. Her gün biraz daha yakın.</p></> : <><h3>O güzel günü belirleyin</h3><p>Birlikte olacak tarihe geri sayım başlatın.</p></>}</div><form className="date-form" onSubmit={saveReunion}><input aria-label="Kavuşma tarihi" type="date" value={reunion || data.reunion || ''} onChange={e => setReunion(e.target.value)}/><button aria-label="Tarihi kaydet"><Check size={16}/></button></form></section><section className="mood-card"><div className="mood-heading"><span className="eyebrow">KÜÇÜK BİR YOKLAMA</span><h3>Bugün nasıl hissediyorsun?</h3><p>Birbirinizin gününe minicik bir pencere açın.</p></div><div className="moods">{[['Mutlu','☀️'],['Yorgun','😮‍💨'],['Özlem dolu','💌'],['Huzurlu','☁️'],['Heyecanlı','🤩'],['Endişeli','😟'],['Şakacı','😜'],['Keyifsiz','🌧️']].map(([x,em]) => <button className={selectedMood === x ? 'mood-option chosen' : 'mood-option'} key={x} onClick={() => saveMood(x)}><span>{em}</span>{x}</button>)}</div>{Object.entries(data.mood || {}).filter(([k, v]) => k !== (authUser?.uid || person) && (v?.name || k) !== person && (!v?.at || sharedDayKey(v.at) === sharedDayKey(now))).map(([k, v]) => <div className="partner-mood" key={k}><span className="online-dot"/>{v?.name || k} bugün <b>{(v?.value || v).toLocaleLowerCase()}</b> hissediyor</div>)}</section><section className="activity-card"><span className="activity-icon"><Activity size={17}/></span><div><span className="eyebrow">SON HAREKET</span><p>{data.activity?.text || `İlk anınızı birlikte yaratın. ${petName} sizi bekliyor!`}</p></div>{data.activity && <span className="activity-time">az önce</span>}</section></div></> : tab === 'notlar' ? <><div className="welcome-line"><div><div className="eyebrow">SİZE ÖZEL KÜÇÜK KÖŞE</div><h1>Notlarımız <span className="wave">♡</span></h1><p>Aranızdaki mesafeye rağmen hep yakın.</p></div><div className="notes-badge"><MessageCircle size={16}/>{data.messages?.length || 0} not</div></div><section className="chat-card"><div className="chat-head"><div className="chat-avatar"><Heart size={18}/></div><div><b>Bizim küçük sohbetimiz</b><span>Sadece ikiniz görebilirsiniz</span></div><span className="online-dot"/></div><div className="messages">{data.messages?.length ? data.messages.map((m, index) => <div key={m.id || index} className={m.senderUid === authUser?.uid || (!m.senderUid && m.sender === person) ? 'message-row mine' : 'message-row'}><span className="message-avatar" style={{ background: m.senderUid === authUser?.uid || m.sender === person ? palette : '#d8b5a3' }}>{(m.sender || '?').slice(0,1)}</span><div className="bubble-wrap"><span className="sender-name">{m.sender}</span><div className="bubble">{m.text}</div><span className="message-time">{new Date(m.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</span></div></div>) : <div className="empty-chat"><div>💌</div><h3>İlk küçük notu bırak</h3><p>Belki gününü güzelleştirecek bir cümle, belki sadece “aklımdasın”.</p></div>}</div><form className="message-form" onSubmit={sendMessage}><input value={draft} onChange={e => setDraft(e.target.value)} maxLength={300} placeholder="Ona küçük bir not bırak…"/><button disabled={!draft.trim()}><Send size={17}/> Gönder</button></form></section></> : tab === 'analiz' ? <CareAnalytics data={data} person={person} userId={authUser?.uid} now={now}/> : <CoupleSpace data={data} person={person} userId={authUser?.uid} now={now} petName={petName} onSubmitAnswer={saveDailyAnswer} onAddBucketItem={addBucketItem} onToggleBucket={toggleBucketItem}/>}
+    <div className="layout"><aside className="sidebar"><div className="side-label">BİZİM ALANIMIZ</div><button onClick={() => setTab('ev')} className={tab === 'ev' ? 'nav-item active' : 'nav-item'}><Cat size={18}/>Kedimiz</button><button onClick={() => setTab('notlar')} className={tab === 'notlar' ? 'nav-item active' : 'nav-item'}><MessageCircle size={18}/>Notlarımız<span className="nav-count">{data.messages?.length || 0}</span></button><button onClick={() => setTab('analiz')} className={tab === 'analiz' ? 'nav-item active' : 'nav-item'}><ChartNoAxesColumnIncreasing size={18}/>Analiz</button><button onClick={() => setTab('biz')} className={tab === 'biz' ? 'nav-item active' : 'nav-item'}><Heart size={18}/>Bizim hikâyemiz</button><button onClick={() => setTab("anilar")} className={tab === "anilar" ? "nav-item active" : "nav-item"}><Heart size={18}/>Anı albümü</button><button onClick={() => setTab("ayarlar")} className={tab === "ayarlar" ? "nav-item active" : "nav-item"}><Settings2 size={18}/>Ayarlar</button><div className="sidebar-bottom"><div className="mini-note"><div className="note-spark">✦</div><p>“Mesafeler sadece ne kadar çok özlediğimizi gösterir.”</p><span>— sizin küçük evreniniz</span></div>{!firebaseReady && <button onClick={() => { if (window.confirm('Bu tarayıcıdaki tüm demo notları ve oda verileri silinsin mi?')) { Object.keys(localStorage).filter(key => key.startsWith('bizim-data-') || key === 'bizim-room' || key === 'bizim-person').forEach(key => localStorage.removeItem(key)); location.assign(location.pathname) } }}>Demo verilerimi sil</button>}<div className="mode-note"><span className="mode-icon"><Settings2 size={15}/></span><span>{firebaseReady ? 'Firebase ile bağlı' : 'Yerel demo modu'}</span><span className="mode-status"/></div></div></aside>
+    <main className="main-content">{firebaseReady && data.members?.ownerUid === authUser?.uid && <section className="quest"><h3>Oda erişimi</h3>{Object.entries(joinRequests).filter(([, request]) => request.at > now - 600000).map(([uid, request]) => <div key={uid}><span>{request.name} · {request.uid?.slice(-6)} katılmak istiyor. Kimliğini partnerinle doğrula.</span><button onClick={() => approvePartner(request.uid)}>Onayla</button><button onClick={dismissRequest}>Reddet</button></div>)}{data.members?.partnerUid && <button onClick={revokePartner}>Partner erişimini kaldır</button>}</section>}{!online && <p role="status" className="quest">Çevrimdışısın. Ortak değişiklikler için bağlantının gelmesini bekle.</p>}{tab === 'ev' ? <><div className="welcome-line"><div><div className="eyebrow">{new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }).toLocaleUpperCase('tr-TR')}</div><h1>Merhaba, {person} <span className="wave">✦</span></h1><p>Birlikte küçük bir mutluluk kontrolü yapalım mı?</p></div><button className="hug-button" onClick={cuddle}><Heart size={17} fill="currentColor"/> Sarıl gönder</button></div><Playroom data={data} now={now} onPlay={() => act(actions.find(a => a.id === "play"))} onCustomize={updatePetField}/><div className="content-grid"><section className="pet-card"><div className="pet-card-top"><div><span className="pet-kicker"><span className="sparkle-dot">✦</span> ORTAK MİNİĞİNİZ</span><div className="pet-name-row">{editingPetName ? <form className="pet-name-form" onSubmit={savePetName}><input autoFocus aria-label="Kedimizin yeni adı" maxLength={18} value={petNameDraft} onChange={event => setPetNameDraft(event.target.value)}/><button aria-label="Adı kaydet" disabled={!petNameDraft.trim()}><Check size={14}/></button><button type="button" className="cancel-edit" onClick={() => setEditingPetName(false)}>Vazgeç</button></form> : <><h2>{petName}</h2><button type="button" className="rename-pet" aria-label="Kedimizin adını değiştir" onClick={() => { setPetNameDraft(petName); setEditingPetName(true) }}><Pencil size={13}/></button></>}</div><p className="pet-status"><span className="status-dot"/>{statusText}</p></div></div><div className={`cat-scene game-room coat-${data.pet.coat || "peach"} room-${data.pet.roomStyle || "warm"} behavior-${now - (data.pet.updatedAt || 0) < 10000 ? (careLogList(data.careLog).at(-1)?.action || "idle") : "idle"}`} style={{"--growth": growthStage(data.pet.careCount).scale}}><div className="scene-window"><span/><span/><span/><span/></div><div className="scene-sun"/><div className="plant plant-left">♧</div><div className="plant plant-right">♧</div><div className="cat-shadow"/><span className="pet-accessory" aria-hidden="true">{data.pet.accessory === "bow" ? "🎀" : data.pet.accessory === "crown" ? "👑" : ""}</span><div className="food-bowl" aria-hidden="true">🥣</div><PetCharacter mood={now - (data.pet.updatedAt || 0) < 10000 && data.pet.actions?.sleep === data.pet.updatedAt + 3600000 ? "sleepy" : petMood} label={statusText} onInteract={petCharacterTap}/><div className="pet-speech">{petMood === "happy" ? `Miyav! Sen buradasın, ${petName} çok mutlu.` : petMood === "hungry" ? "Karnım gurulduyor…" : petMood === "sleepy" ? "Biraz dinlenmeye ihtiyacım var." : "Seni özledim, biraz okşar mısın?"}</div><div className="scene-rug"/><div className="scene-toy">{data.pet.toy === "ball" ? "⚽" : data.pet.toy === "mouse" ? "🐭" : "🧶"}</div><div className="scene-decor">{data.pet.decor === "castle" ? "🏰" : data.pet.decor === "cushion" ? "🛏️" : "🌸"}</div>{moments.map(m => <span className="love-float" key={m.id} style={{ left: m.left }}>{m.icon}</span>)}<div className="scene-floor"/></div><div className="pet-bottom"><span><Sparkles size={15}/> Bugün de birlikte büyüyor</span><span>♡ <b>{needValue('joy')}</b></span></div></section><section className="care-card"><div className="section-heading"><div><span className="eyebrow">MİNİK BAKIM RUTİNİ</span><h2>Ona iyi bakalım</h2></div><span className="care-day"><Sun size={14}/> Bugün</span></div><div className="needs-list">{actions.map(a => { const Icon = a.icon; const value = needValue(a.prop); const wait = Math.max(0, (data.pet.actions?.[a.id] || 0) - now); return <div className="need-row" key={a.id}><div className={`need-icon ${a.id}`}><Icon size={18}/></div><div className="need-info"><div className="need-title"><b>{a.id === 'feed' ? 'Yemek' : a.prop === 'joy' ? 'Mutluluk' : 'Enerji'}</b><span>{value}%</span></div><div className="progress-track"><div className={`progress-fill ${a.id}`} style={{ width: `${value}%` }}/></div><span className="need-detail">{a.detail}</span></div><button className="care-action" disabled={wait > 0} onClick={() => a.id === "play" ? document.querySelector(".playroom").scrollIntoView({ behavior: "smooth" }) : act(a)}>{wait ? fmt(wait) : a.label}</button></div> })}</div><div className="care-tip"><span>✦</span><p>İkiniz de bakım yaptıkça {petName} daha mutlu oluyor.</p></div></section><section className="reunion-card"><div className="reunion-icon"><CalendarDays size={20}/></div><div className="reunion-copy"><span className="eyebrow">BİR SONRAKİ KAVUŞMA</span>{data.reunion ? <><h3>{new Date(data.reunion).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</h3><p>{Math.max(0, Math.ceil((new Date(data.reunion).getTime() - now) / 86400000))} gün kaldı. Her gün biraz daha yakın.</p></> : <><h3>O güzel günü belirleyin</h3><p>Birlikte olacak tarihe geri sayım başlatın.</p></>}</div><form className="date-form" onSubmit={saveReunion}><input aria-label="Kavuşma tarihi" type="date" value={reunion || data.reunion || ''} onChange={e => setReunion(e.target.value)}/><button aria-label="Tarihi kaydet"><Check size={16}/></button></form></section><section className="mood-card"><div className="mood-heading"><span className="eyebrow">KÜÇÜK BİR YOKLAMA</span><h3>Bugün nasıl hissediyorsun?</h3><p>Birbirinizin gününe minicik bir pencere açın.</p></div><div className="moods">{[['Mutlu','☀️'],['Yorgun','😮‍💨'],['Özlem dolu','💌'],['Huzurlu','☁️'],['Heyecanlı','🤩'],['Endişeli','😟'],['Şakacı','😜'],['Keyifsiz','🌧️']].map(([x,em]) => <button className={selectedMood === x ? 'mood-option chosen' : 'mood-option'} key={x} onClick={() => saveMood(x)}><span>{em}</span>{x}</button>)}</div>{Object.entries(data.mood || {}).filter(([k, v]) => k !== (authUser?.uid || person) && (v?.name || k) !== person && (!v?.at || sharedDayKey(v.at) === sharedDayKey(now))).map(([k, v]) => <div className="partner-mood" key={k}><span className="online-dot"/>{v?.name || k} bugün <b>{(v?.value || v).toLocaleLowerCase()}</b> hissediyor</div>)}</section><section className="activity-card"><span className="activity-icon"><Activity size={17}/></span><div><span className="eyebrow">SON HAREKET</span><p>{data.activity?.text || `İlk anınızı birlikte yaratın. ${petName} sizi bekliyor!`}</p></div>{data.activity && <span className="activity-time">{elapsedLabel(data.activity.at, now)}</span>}</section></div></> : tab === 'notlar' ? <><div className="welcome-line"><div><div className="eyebrow">SİZE ÖZEL KÜÇÜK KÖŞE</div><h1>Notlarımız <span className="wave">♡</span></h1><p>Aranızdaki mesafeye rağmen hep yakın.</p></div><div className="notes-badge"><MessageCircle size={16}/>{data.messages?.length || 0} not</div></div><section className="chat-card"><div className="chat-head"><div className="chat-avatar"><Heart size={18}/></div><div><b>Bizim küçük sohbetimiz</b><span>Sadece ikiniz görebilirsiniz</span></div><span className="online-dot"/></div><div className="messages">{firebaseReady && data.messages.length >= messageLimit && <button className="text-button" onClick={() => setMessageLimit(n => n + 50)}>Önceki notları yükle</button>}{data.messages?.length ? data.messages.map((m, index) => <div key={m.id || index} className={m.senderUid === authUser?.uid || (!m.senderUid && m.sender === person) ? 'message-row mine' : 'message-row'}><span className="message-avatar" style={{ background: m.senderUid === authUser?.uid || m.sender === person ? palette : '#d8b5a3' }}>{(m.sender || '?').slice(0,1)}</span><div className="bubble-wrap"><span className="sender-name">{firebaseReady ? (data.profiles?.[m.senderUid]?.name || "Eski üye") + (m.senderUid === authUser.uid ? " · Sen" : " · Partner") : m.sender}</span><div className="bubble">{m.text}</div><span className="message-time">{new Date(m.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</span>{(m.senderUid === authUser?.uid || (!firebaseReady && m.sender === person)) && <div><button className="text-button" onClick={() => manageMessage(m)}>Düzenle</button><button className="text-button" onClick={() => manageMessage(m, true)}>Sil</button></div>}</div></div>) : <div className="empty-chat"><div>💌</div><h3>İlk küçük notu bırak</h3><p>Belki gününü güzelleştirecek bir cümle, belki sadece “aklımdasın”.</p></div>}</div><form className="message-form" onSubmit={sendMessage}><input value={draft} onChange={e => setDraft(e.target.value)} maxLength={300} placeholder="Ona küçük bir not bırak…"/><button disabled={!draft.trim()}><Send size={17}/> Gönder</button></form></section></> : tab === 'anilar' ? <Album memories={data.memories} uid={authUser?.uid || person} onSave={saveMemory} onDelete={deleteMemory}/> : tab === 'ayarlar' ? <AccountPanel owner={data.members?.ownerUid === authUser?.uid} live={firebaseReady} onLeave={()=>accountAction('leaveRoom')} onDelete={()=>accountAction('deleteMyAccount')} onNotifications={()=>enablePush(room,authUser.uid)} onDisableNotifications={()=>disablePush(authUser.uid)}/> : tab === 'analiz' ? <CareAnalytics data={data} person={person} userId={authUser?.uid} now={now}/> : <CoupleSpace data={data} person={person} userId={authUser?.uid} now={now} petName={petName} onSubmitAnswer={saveDailyAnswer} onAddBucketItem={addBucketItem} onToggleBucket={toggleBucketItem}/>}
       <footer className="app-footer"><span>biraz sevgi, biraz pati izi <Heart size={12} fill="currentColor"/></span><span>© 2026 bizim kedimiz</span></footer>
     </main></div>{toast && <div className="toast"><span className="toast-heart">♥</span>{toast}</div>}</div>
 }

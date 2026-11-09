@@ -1,0 +1,9 @@
+{
+  "room_read_grants_all_descendants": "auth != null && (data.child('members').child('ownerUid').val() == auth.uid || data.child('members').child('partnerUid').val() == auth.uid)",
+  "daily_answer_read_has_no_mutual_answer_condition": "auth != null && (root.child('rooms').child($roomId).child('members').child('ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members').child('partnerUid').val() == auth.uid)",
+  "room_creation_allows_caller_selected_partner": "auth != null && !data.exists() && newData.child('members').child('ownerUid').val() == auth.uid",
+  "pet_write_has_no_cooldown_transition_check": "auth != null && (root.child('rooms').child($roomId).child('members').child('ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members').child('partnerUid').val() == auth.uid)",
+  "care_event_not_bound_to_pet_update": "auth != null && !data.exists() && (root.child('rooms').child($roomId).child('members').child('ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members').child('partnerUid').val() == auth.uid) && newData.child('actorUid').val() == auth.uid",
+  "decor_validation_only_enum": "newData.val() == 'flower' || newData.val() == 'cushion' || newData.val() == 'castle'",
+  "partner_claim_has_no_expiry_or_owner_approval": "auth != null && root.child('rooms').child($roomId).child('members').child('ownerUid').exists() && !data.exists() && newData.val() == auth.uid && newData.val() != root.child('rooms').child($roomId).child('members').child('ownerUid').val()"
+}

@@ -1,0 +1,108 @@
+
+> bizim-kedimiz@1.0.0 test:all /home/ahmet/Masaüstü/eda ve ben
+> pnpm test:unit && pnpm test:integration
+
+
+> bizim-kedimiz@1.0.0 test:unit /home/ahmet/Masaüstü/eda ve ben
+> node --test tests/*.test.mjs
+
+✔ room codes are 10 safe characters and invalid invite input is rejected (5.934574ms)
+✔ needs decay at the configured hourly rates and never go below zero (0.21033ms)
+✔ each care action applies one cooldown and a capped stat boost (0.277269ms)
+✔ a cooldown aborts a Firebase transaction instead of deleting the pet (0.179709ms)
+✔ all pet needs decay before an action resets their shared timestamp (1.061047ms)
+✔ care analysis compares people and action types inside weekly or monthly windows (9.719083ms)
+✔ daily couple question stays identical for both partners on the same date (0.305599ms)
+✔ shared daily question switches at the Istanbul day boundary and formats that same date (9.390124ms)
+✔ shared quest rewards once and duplicates do not add XP (19.284597ms)
+✔ sleep restores energy while play restores joy (0.283499ms)
+✔ activity uses actual elapsed time (0.185979ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.300419
+
+> bizim-kedimiz@1.0.0 test:integration /home/ahmet/Masaüstü/eda ve ben
+> firebase emulators:exec --project bizim-kedimiz --only auth,database "pnpm test:rules && pnpm test:e2e"
+
+i  emulators: Starting emulators: auth, database
+i  database: Database Emulator logging to database-debug.log
+i  Running script: pnpm test:rules && pnpm test:e2e
+
+> bizim-kedimiz@1.0.0 test:rules /home/ahmet/Masaüstü/eda ve ben
+> node --test tests/integration/*.test.mjs
+
+✔ root reads and outsider reads are denied; member pet read works (664.717621ms)
+✔ answers remain unreadable until reader answers (161.234171ms)
+[2026-11-09T05:53:52.995Z]  @firebase/database: FIREBASE WARNING: set at /rooms/TESTROOM01/members/partnerUid failed: permission_denied 
+✔ only owner approves a recent request and can revoke (130.350165ms)
+[2026-11-09T05:53:53.141Z]  @firebase/database: FIREBASE WARNING: set at /rooms/TESTROOM01/members/partnerUid failed: permission_denied 
+✔ expired request cannot be approved (80.121252ms)
+[2026-11-09T05:53:53.185Z]  @firebase/database: FIREBASE WARNING: set at /rooms/NEWROOM001 failed: permission_denied 
+[2026-11-09T05:53:53.204Z]  @firebase/database: FIREBASE WARNING: update at / failed: permission_denied 
+[2026-11-09T05:53:53.237Z]  @firebase/database: FIREBASE WARNING: set at /userRooms/new-owner failed: permission_denied 
+✔ new room requires atomic user registry and no assigned partner (96.154768ms)
+[2026-11-09T05:53:53.286Z]  @firebase/database: FIREBASE WARNING: set at /rooms/TESTROOM01/pet/hunger failed: permission_denied 
+[2026-11-09T05:53:53.304Z]  @firebase/database: FIREBASE WARNING: set at /rooms/TESTROOM01/pet/actions/feed failed: permission_denied 
+[2026-11-09T05:53:53.324Z]  @firebase/database: FIREBASE WARNING: set at /rooms/TESTROOM01/pet/decor failed: permission_denied 
+[2026-11-09T05:53:53.337Z]  @firebase/database: FIREBASE WARNING: set at /rooms/TESTROOM01/careLog/fake failed: permission_denied 
+✔ raw stats, cooldown reset, fake log and locked cosmetics fail (118.636177ms)
+[2026-11-09T05:53:53.423Z]  @firebase/database: FIREBASE WARNING: set at /rooms/TESTROOM01/pet failed: permission_denied 
+[2026-11-09T05:53:53.467Z]  @firebase/database: FIREBASE WARNING: update at /rooms/TESTROOM01 failed: permission_denied 
+[2026-11-09T05:53:53.481Z]  @firebase/database: FIREBASE WARNING: set at /rooms/TESTROOM01/careLog/1 failed: permission_denied 
+[2026-11-09T05:53:53.495Z]  @firebase/database: FIREBASE WARNING: set at /rooms/TESTROOM01/careLog/1x failed: permission_denied 
+✔ legitimate care accepted but replay rejected (138.579543ms)
+[2026-11-09T05:53:53.556Z]  @firebase/database: FIREBASE WARNING: update at /rooms/TESTROOM01/messages/0 failed: permission_denied 
+[2026-11-09T05:53:53.573Z]  @firebase/database: FIREBASE WARNING: set at /rooms/TESTROOM01/messages/0 failed: permission_denied 
+[2026-11-09T05:53:53.587Z]  @firebase/database: FIREBASE WARNING: update at /rooms/TESTROOM01/messages/0 failed: permission_denied 
+✔ note author can edit/delete; partner cannot and forged names fail (122.205237ms)
+[2026-11-09T05:53:53.655Z]  @firebase/database: FIREBASE WARNING: set at /rooms/TESTROOM01/dailyAnswers/270/owner-user failed: permission_denied 
+[2026-11-09T05:53:53.686Z]  @firebase/database: FIREBASE WARNING: update at /rooms/TESTROOM01 failed: permission_denied 
+✔ answer writes require atomic server timestamp and enforce cooldown (68.902643ms)
+[2026-11-09T05:53:53.785Z]  @firebase/database: FIREBASE WARNING: set at /rooms/TESTROOM01/bucketList failed: permission_denied 
+✔ collection caps reject oversized bucket lists (98.602662ms)
+[2026-11-09T05:53:53.828Z]  @firebase/database: FIREBASE WARNING: update at / failed: permission_denied 
+[2026-11-09T05:53:53.851Z]  @firebase/database: FIREBASE WARNING: set at /rooms/TESTROOM01/pet/careCount failed: permission_denied 
+[2026-11-09T05:53:53.874Z]  @firebase/database: FIREBASE WARNING: update at /rooms/TESTROOM01 failed: permission_denied 
+✔ extra profiles, forged counters, and out-of-range message slots are denied (88.3061ms)
+[2026-11-09T05:53:53.920Z]  @firebase/database: FIREBASE WARNING: update at /rooms/TESTROOM01/pet failed: permission_denied 
+[2026-11-09T05:53:53.970Z]  @firebase/database: FIREBASE WARNING: set at /rooms/TESTROOM01/pet/decor failed: permission_denied 
+✔ cosmetics depend on protected care counter and cannot be forged with a batch (96.606057ms)
+[2026-11-09T05:53:54.042Z]  @firebase/database: FIREBASE WARNING: update at /rooms/TESTROOM01 failed: permission_denied 
+✔ two concurrent care updates cannot double spend the same version (82.271786ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2218.975434
+
+> bizim-kedimiz@1.0.0 test:e2e /home/ahmet/Masaüstü/eda ve ben
+> playwright test
+
+[WebServer] (node:155473) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:155536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:155560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/couple-flow.spec.mjs:17:1 › Google düğmesi Firebase Auth sağlayıcı akışını başlatır (1.9s)
+  ✓  2 tests/e2e/couple-flow.spec.mjs:29:1 › iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedilir (4.8s)
+  ✓  3 tests/e2e/couple-flow.spec.mjs:83:1 › telefon görünümünde kurulum ve oda yatay taşma olmadan çalışır (1.4s)
+
+  3 passed (13.0s)
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

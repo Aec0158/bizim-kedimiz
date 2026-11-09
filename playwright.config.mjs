@@ -27,7 +27,8 @@ export default defineConfig({
       VITE_FIREBASE_DATABASE_URL: 'https://bizim-kedimiz-default-rtdb.europe-west1.firebasedatabase.app',
       VITE_FIREBASE_PROJECT_ID: 'bizim-kedimiz',
       VITE_FIREBASE_APP_ID: '1:28724468949:web:test',
-      VITE_USE_FIREBASE_EMULATORS: 'true'
+      VITE_USE_FIREBASE_EMULATORS: 'true',
+      VITE_BACKEND_ENABLED: 'true'
     }
   }
 })

@@ -1,4 +1,4 @@
-const trackedActions = ['feed', 'pet', 'play']
+const trackedActions = ['feed', 'pet', 'play', 'sleep']
 
 export function summarizeCare(events, now = Date.now(), days = 7) {
   const periodDays = days === 30 ? 30 : 7
@@ -13,7 +13,7 @@ export function summarizeCare(events, now = Date.now(), days = 7) {
     const actorId = typeof event?.actorUid === 'string' && event.actorUid ? event.actorUid : actor
     if (!actor || !trackedActions.includes(event?.action) || !Number.isFinite(at) || at < since || at > now) continue
 
-    const row = people.get(actorId) || { id: actorId, name: actor, total: 0, feed: 0, pet: 0, play: 0 }
+    const row = people.get(actorId) || { id: actorId, name: actor, total: 0, feed: 0, pet: 0, play: 0, sleep: 0 }
     row.total += 1
     row[event.action] += 1
     byAction[event.action] += 1

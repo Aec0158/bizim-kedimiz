@@ -1,0 +1,18 @@
+export function removePersonalData(room, uid, deletePersonal = false) {
+ if (!room?.members) return room
+ if (room.members.ownerUid === uid) return null
+ const next = structuredClone(room)
+ if(next.members.partnerUid === uid) delete next.members.partnerUid
+ for(const field of ['profiles','presence','mood','answerTimes','messageTimes']) if(next[field]) delete next[field][uid]
+ for(const day of Object.values(next.dailyAnswers || {})) delete day[uid]
+ if(next.joinRequests?.pending?.uid===uid) delete next.joinRequests.pending
+ if(deletePersonal) {
+  for(const field of ['messages','memories']) for(const [key,item] of Object.entries(next[field] || {})) if(item?.senderUid===uid || item?.uid===uid) delete next[field][key]
+  // Keep validated, non-identifying care counts so the partner's progression survives.
+  for(const event of Object.values(next.careLog || {})) if(event?.actorUid===uid){event.actor='Eski üye';delete event.actorUid}
+  if(next.activity?.actorUid===uid) delete next.activity
+  if(next.pet?.lastActor===uid) delete next.pet.lastActor
+ }
+ return next
+}
+export function needsReminder(pet, now) { return !!pet && now-(pet.updatedAt||0)<7*86400000 && Math.max(0,(pet.hunger??70)-(now-pet.updatedAt)/3600000*4)<30 }

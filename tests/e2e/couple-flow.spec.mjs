@@ -44,6 +44,8 @@ test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedili
 
     await register(partner, { email: uniqueEmail('partner'), name: 'Eda', url: inviteUrl })
     await partner.getByRole('button', { name: `Odaya katıl · ${roomCode}` }).click()
+    await owner.getByRole('button', { name: 'Onayla', exact: true }).click()
+    await partner.getByRole('button', { name: `Odaya katıl · ${roomCode}` }).click()
     await expect(partner.getByRole('heading', { name: /Merhaba, Eda/ })).toBeVisible()
     await expect(owner.getByText('İkiniz de buradasınız')).toBeVisible()
 
@@ -56,12 +58,43 @@ test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedili
     await owner.getByRole('button', { name: 'Kedimiz' }).click()
     await partner.getByRole('button', { name: 'Kedimiz' }).click()
     await owner.getByRole('button', { name: 'Besle' }).click()
-    await expect(partner.locator('.need-row').first().locator('.care-action')).toBeDisabled()
+    await expect(partner.locator('.need-row').filter({ hasText: 'Yemek' }).locator('.care-action')).toBeDisabled()
+
+    await owner.getByRole('button', { name: 'Oyuna başla', exact: true }).click()
+    for (let i=0;i<8;i++) await owner.getByRole('button', { name: 'Oyuncağı yakala', exact:true }).click()
+    await expect(owner.getByText('Harika! Oyun bakımı tamamlandı, +10 deneyim.')).toBeVisible()
+    await owner.getByRole('button', {name:'Anı albümü',exact:true}).click()
+    await owner.locator('input[type=file]').setInputFiles({name:'ani.png',mimeType:'image/png',buffer:Buffer.from(await owner.evaluate(() => { const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;const context=canvas.getContext('2d');context.fillStyle='#e0a088';context.fillRect(0,0,32,32);return canvas.toDataURL('image/png').split(',')[1] }),'base64')})
+    await owner.getByLabel('Anı açıklaması').fill('İlk fotoğrafımız')
+    await owner.getByRole('button',{name:'Anıyı kaydet'}).click()
+    await expect(owner.getByText('Anınız albüme eklendi.')).toBeVisible()
+    await partner.getByRole('button',{name:'Anı albümü',exact:true}).click()
+    await expect(partner.getByAltText('İlk fotoğrafımız')).toBeVisible()
+
+    await owner.getByRole('button', { name: 'Bizim hikâyemiz' }).click()
+    await partner.getByRole('button', { name: 'Bizim hikâyemiz' }).click()
+    await owner.getByLabel('Günün sorusuna cevabın').fill('Gizli ilk cevap')
+    await owner.getByRole('button', { name: /Cevabımı kilitle/ }).click()
+    await expect(owner.getByText('Cevabın hazır')).toBeVisible()
+    await expect(partner.getByText('Gizli ilk cevap')).toHaveCount(0)
+    await partner.getByLabel('Günün sorusuna cevabın').fill('İkinci cevap')
+    await partner.getByRole('button', { name: /Cevabımı kilitle/ }).click()
+    await expect(partner.getByText('Gizli ilk cevap')).toBeVisible()
+    await expect(owner.getByText('İkinci cevap')).toBeVisible()
 
     await register(outsider, { email: uniqueEmail('outsider'), name: 'Yabancı', url: inviteUrl })
     await outsider.getByRole('button', { name: `Odaya katıl · ${roomCode}` }).click()
     await expect(outsider.getByText('Odaya katılınamadı. Kod yanlış olabilir veya oda iki kişiyle doludur.')).toBeVisible()
     await expect(outsider.getByRole('button', { name: `Odaya katıl · ${roomCode}` })).toBeVisible()
+    await partner.getByRole('button',{name:'Ayarlar',exact:true}).click()
+    partner.once('dialog',dialog=>dialog.accept())
+    await partner.getByRole('button',{name:'Odadan ayrıl',exact:true}).click()
+    await expect(partner.getByRole('button',{name:'Ortak oda oluştur',exact:true})).toBeVisible()
+    await owner.getByRole('button',{name:'Ayarlar',exact:true}).click()
+    await owner.getByLabel('Hesap silme onayı').fill('SİL')
+    await owner.getByRole('button',{name:'Hesabımı kalıcı olarak sil',exact:true}).click()
+    await expect(owner.getByRole('tab',{name:'Giriş yap',exact:true})).toBeVisible()
+
   } finally {
     await Promise.all([ownerContext.close(), partnerContext.close(), outsiderContext.close()])
   }

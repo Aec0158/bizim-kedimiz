@@ -1,0 +1,26 @@
+i  emulators: Starting emulators: auth, database
+i  database: Database Emulator logging to database-debug.log
+⚠  database: database.rules.json:6:204: No such method/property 'numChildren'.
+81:256: No such method/property 'numChildren'.
+85:257: No such method/property 'numChildren'.
+104:25: No such method/property 'numChildren'.
+136:25: No such method/property 'numChildren'.
+152:25: No such method/property 'numChildren'.
+169:25: No such method/property 'numChildren'.
+200:187: No such method/property 'numChildren'.
+⚠  database: Failed to update rules
+i  emulators: Shutting down emulators.
+i  database: Stopping Database Emulator
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+Error: Failed to load initial Database Emulator rules:
+database.rules.json:6:204: No such method/property 'numChildren'.
+81:256: No such method/property 'numChildren'.
+85:257: No such method/property 'numChildren'.
+104:25: No such method/property 'numChildren'.
+136:25: No such method/property 'numChildren'.
+152:25: No such method/property 'numChildren'.
+169:25: No such method/property 'numChildren'.
+200:187: No such method/property 'numChildren'.

@@ -24,7 +24,7 @@ const config = {
 export const firebaseReady = Object.values(config).every(Boolean)
 let db, auth
 if (firebaseReady) {
-  const app = initializeApp(config)
+  const app = initializeApp({ ...config, messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID })
   db = getDatabase(app)
   auth = getAuth(app)
   if (import.meta.env.VITE_USE_FIREBASE_EMULATORS === 'true') {

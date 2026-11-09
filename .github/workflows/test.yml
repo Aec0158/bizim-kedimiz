@@ -36,8 +36,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Install backend dependencies
+        run: pnpm --dir functions install --frozen-lockfile
+
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
+
+      - name: Audit dependencies
+        run: pnpm audit --audit-level low
+
+      - name: Audit backend dependencies
+        run: pnpm --dir functions audit --audit-level low
 
       - name: Run unit, Firebase Rules, and browser tests
         run: pnpm test:all

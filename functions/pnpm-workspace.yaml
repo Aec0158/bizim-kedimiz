@@ -1,0 +1,7 @@
+packages:
+  - .
+allowBuilds:
+  '@firebase/util': true
+  protobufjs: true
+overrides:
+  'uuid@9.0.1': 11.1.1

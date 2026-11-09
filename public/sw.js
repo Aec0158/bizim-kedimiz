@@ -1,4 +1,4 @@
-const CACHE = 'bizim-kedimiz-v6'
+const CACHE = 'bizim-kedimiz-v7'
 const htmlHelpers = new Map([
   ['/__/auth/handler', '/__/auth/handler.html'],
   ['/__/auth/iframe', '/__/auth/iframe.html'],

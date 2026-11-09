@@ -21,15 +21,33 @@ const roomPath = (room) => `rooms/${room}`
 const careLogList = (value) => Array.isArray(value) ? value : Object.values(value || {})
 const messageList = (value) => (Array.isArray(value) ? value : Object.entries(value || {}).map(([id, message]) => ({ ...message, id }))).filter(Boolean).sort((a, b) => a.at - b.at)
 function PetCharacter({ mood, label, onInteract }) {
-  return <button type="button" className={`cat-mascot cat-mascot-${mood}`} aria-label={`${label}. Okşamak için dokun`} onClick={onInteract}>
-    <svg viewBox="0 0 160 160" role="img" aria-hidden="true">
-      <path className="mascot-tail" d="M38 111C17 111 15 89 27 78"/>
-      <path className="mascot-body" d="M35 59 26 30c-2-7 4-10 10-5l23 19a57 57 0 0 1 42 0l23-19c6-5 12-2 10 5l-9 29c10 12 15 27 13 43-3 31-24 47-58 47s-55-16-58-47c-2-16 3-31 13-43Z"/>
-      <path className="mascot-ear-left" d="m32 34 5 25 15-13Z"/><path className="mascot-ear-right" d="m128 34-5 25-15-13Z"/>
-      <ellipse className="mascot-belly" cx="80" cy="117" rx="25" ry="18"/>
-      <path className="mascot-whiskers" d="m52 87-20-5m20 12-22 2m78-9 20-5m-20 12 22 2"/>
-      {mood === 'sleepy' ? <><path className="mascot-eye" d="M56 77q7 8 14 0m20 0q7 8 14 0"/><path className="mascot-mouth" d="M76 92q4 5 8 0"/><text className="mascot-zzz" x="115" y="48">z</text></> : mood === 'lonely' || mood === 'hungry' ? <><path className="mascot-eye" d="m55 78 8-5 8 5m20 0 8-5 8 5"/><path className="mascot-mouth" d="M74 96q6-8 12 0"/><path className="mascot-tear" d="M111 83q-7 9 0 12 7-3 0-12"/></> : <><ellipse className="mascot-eye" cx="63" cy="77" rx="5" ry="7"/><ellipse className="mascot-eye" cx="97" cy="77" rx="5" ry="7"/><circle className="mascot-eye-shine" cx="64.5" cy="74" r="1.6"/><circle className="mascot-eye-shine" cx="98.5" cy="74" r="1.6"/><path className="mascot-mouth" d="M72 91q8 12 16 0"/><path className="mascot-cheek" d="M43 91q8-6 14 0m46 0q8-6 14 0"/></>}
-      <path className="mascot-paws" d="M52 137q8-6 16 0m24 0q8-6 16 0"/><path className="mascot-collar" d="M63 126q17 12 34 0"/><circle className="mascot-bell" cx="80" cy="136" r="4"/>
+  return <button type="button" className={`cat-mascot realistic-cat cat-mascot-${mood}`} aria-label={`${label}. Okşamak için dokun`} onClick={onInteract}>
+    <svg viewBox="0 0 240 280" role="img" aria-hidden="true">
+      <defs>
+        <radialGradient id="cat-fur" cx="35%" cy="25%" r="85%"><stop stopColor="var(--fur-light)"/><stop offset=".65" stopColor="var(--fur)"/><stop offset="1" stopColor="var(--fur-dark)"/></radialGradient>
+        <radialGradient id="cat-cream"><stop stopColor="#fff9ed"/><stop offset="1" stopColor="#e7d8bc"/></radialGradient>
+        <radialGradient id="cat-iris"><stop stopColor="#bed18a"/><stop offset=".7" stopColor="#8caa58"/><stop offset="1" stopColor="#526144"/></radialGradient>
+      </defs>
+      <path className="real-tail" d="M159 239C214 258 230 224 215 194C208 179 203 164 209 152" fill="none" stroke="var(--fur-dark)" strokeWidth="20" strokeLinecap="round"/>
+      <ellipse cx="120" cy="199" rx="60" ry="65" fill="url(#cat-fur)"/>
+      <ellipse cx="120" cy="207" rx="35" ry="48" fill="url(#cat-cream)"/>
+      <path d="M76 172Q66 207 76 248Q83 260 97 250L101 188M164 172Q174 207 164 248Q157 260 143 250L139 188" fill="url(#cat-fur)"/>
+      <ellipse cx="85" cy="252" rx="19" ry="11" fill="url(#cat-cream)"/><ellipse cx="155" cy="252" rx="19" ry="11" fill="url(#cat-cream)"/>
+      <g className="real-cat-head">
+        <path d="M59 91Q44 55 53 24Q76 28 94 60L147 60Q167 27 187 24Q197 57 182 93" fill="url(#cat-fur)" stroke="var(--fur-dark)" strokeWidth="2"/>
+        <path d="M60 39L66 80L86 65Z M180 39L174 80L154 65Z" fill="#c38d87"/><path d="M63 48L69 71L78 63M177 48L171 71L162 63" fill="#e3b7ac"/>
+        <path d="M62 78Q83 54 120 57Q157 54 178 78L188 101L183 115L191 120L179 129L183 137Q162 163 120 165Q78 163 57 137L61 129L49 120L57 115L52 101Z" fill="url(#cat-fur)"/>
+        <g fill="none" stroke="var(--fur-dark)" strokeWidth="4" strokeLinecap="round" opacity=".65"><path d="M102 64L111 85L120 72L129 85L138 64M58 101L76 108M57 117L74 120M182 101L164 108M183 117L166 120"/></g>
+        {mood === 'sleepy' ? <g fill="none" stroke="#574a3c" strokeWidth="3" strokeLinecap="round"><path d="M77 108Q89 118 101 107M139 107Q151 118 163 108"/></g> : <g className="real-eyes">
+          {[89,151].map(x=><g key={x}><path d={`M${x-15} 106Q${x} 92 ${x+15} 106Q${x} 122 ${x-15} 106`} fill="url(#cat-iris)" stroke="#66503c" strokeWidth="2"/><ellipse cx={x} cy="106" rx="3.2" ry="10" fill="#202c24"/><circle cx={x-4} cy="102" r="3" fill="#fff"/><circle cx={x+4} cy="110" r="1.3" fill="#fff"/></g>)}
+        </g>}
+        <ellipse cx="105" cy="133" rx="20" ry="15" fill="url(#cat-cream)"/><ellipse cx="135" cy="133" rx="20" ry="15" fill="url(#cat-cream)"/>
+        <path d="M111 123Q120 119 129 123L120 131Z" fill="#b47d77" stroke="#94645d" strokeWidth="1"/><path d="M120 131V137M120 137Q112 143 107 138M120 137Q128 143 133 138" fill="none" stroke="#745b4e" strokeWidth="1.5" strokeLinecap="round"/>
+        <g stroke="#fff9ed" strokeWidth="1.2" fill="none" opacity=".9"><path d="M100 133Q67 123 35 126M100 138L32 141M101 142L44 154M140 133Q173 123 205 126M140 138L208 141M139 142L196 154"/></g>
+        <g fill="var(--fur-dark)" opacity=".5">{[102,138].map(x=><g key={x}><circle cx={x} cy="130" r="1"/><circle cx={x-3} cy="135" r="1"/><circle cx={x+3} cy="138" r="1"/></g>)}</g>
+      </g>
+      <path d="M91 162Q120 176 149 162" fill="none" stroke="var(--accent)" strokeWidth="5"/><circle cx="120" cy="173" r="6" fill="#dcb567" stroke="#ae8745"/><path d="M117 175H123" stroke="#94743a"/>
+      <g stroke="var(--fur-dark)" strokeWidth="1" opacity=".5"><path d="M78 250V256M85 250V257M153 250V257M160 250V256"/></g>
     </svg>
   </button>
 }

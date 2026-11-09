@@ -11,6 +11,6 @@ export function badgesFor(events = []) {
  ]
 }
 export const accessories = [['none', 'Sade', 0], ['bow', '🎀 Fiyonk', 5], ['crown', '👑 Taç', 20]]
-export const roomStyles = [['warm', 'Sıcak ev', 0], ['garden', '🌿 Bahçe', 10], ['night', '🌙 Gece', 20]]
+export const roomStyles = [['warm', 'Doğal Ahşap', 0], ['garden', 'Adaçayı & Keten', 10], ['night', 'Gece Mavisi', 20]]
 
 export const toys = [['yarn', '🧶 Yumak', 0], ['ball', '⚽ Top', 5], ['mouse', '🐭 Fare', 15]]

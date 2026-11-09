@@ -1,3 +1,4 @@
+import {drawPrinceArt,princeArtTitles} from './princeArt.js'
 import { useEffect, useRef, useState } from 'react'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -13,7 +14,7 @@ export default function House3D(props){
   const camera=new T.OrthographicCamera(-9.2,9.2,9.2,-9.2,.1,100);camera.position.set(15,13,15);const viewTarget=new T.Vector3(0,1,0)
   scene.add(new T.HemisphereLight('#fff7e7','#938d91',1.2));const sun=new T.DirectionalLight('#fff1da',1.6);sun.position.set(-3,8,2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.025;scene.add(sun)
   const fill=new T.PointLight('#d7e5ff',8,15);fill.position.set(4,3,-4);scene.add(fill)
-  const boxGeo=register(new RoundedBoxGeometry(1,1,1,2,.06)),sphere=register(new T.SphereGeometry(1,24,16)),cylinder=register(new T.CylinderGeometry(1,1,1,28)),ring=register(new T.TorusGeometry(1,.13,10,36)),plane=register(new T.PlaneGeometry(1,1)),materials=new Map(),labels=new Map(),floors=new Map()
+  const boxGeo=register(new RoundedBoxGeometry(1,1,1,2,.06)),sphere=register(new T.SphereGeometry(1,24,16)),cylinder=register(new T.CylinderGeometry(1,1,1,28)),ring=register(new T.TorusGeometry(1,.13,10,36)),plane=register(new T.PlaneGeometry(1,1)),materials=new Map(),labels=new Map(),floors=new Map(),paintings=new Map()
   function mat(color){if(!materials.has(color))materials.set(color,register(new T.MeshToonMaterial({color})));return materials.get(color)}
   const boxEdges=register(new T.EdgesGeometry(boxGeo,30)),edgeInk=register(new T.LineBasicMaterial({color:'#161a15',toneMapped:false}));
   const ink=register(new T.MeshBasicMaterial({color:'#161a15',toneMapped:false,side:T.BackSide}));
@@ -39,7 +40,8 @@ export default function House3D(props){
     }segment(edge,6)
    }
    const windowGroup=new T.Group();windowGroup.position.set(-5.72,0,-3.5);windowGroup.rotation.y=Math.PI/2;world.add(windowGroup);box(windowGroup,'#fff2cc',0,2.65,0,2.7,2.65,.15);box(windowGroup,'#b9f1e6',0,2.65,.1,2.4,2.35,.05);box(windowGroup,'#fff5d6',0,2.65,.15,.06,2.4,.08);box(windowGroup,'#fff5d6',0,2.65,.15,2.45,.06,.08);box(windowGroup,'#413a30',0,4.1,.22,3.8,.07,.07);for(const side of [-1,1])for(let i=0;i<4;i++)shape(windowGroup,cylinder,palette==='ink'?'#b9c9e6':'#b6dc78',side*(1.35+i*.12),2.64,.23,.1,2.85,.1)
-   const artwork=new T.Group();artwork.position.set(-3.3,3.1,-5.72);world.add(artwork);box(artwork,'#bd8147',0,0,0,2.6,1.3,.12);box(artwork,'#faedbe',0,0,.08,2.4,1.1,.05);for(let i=0;i<4;i++){const m=box(artwork,['#ed8f9c','#b6d67b','#f6ce6c','#9fcfcb'][i],-.85+i*.55,Math.sin(i)*.13,.13,.43,.65,.025);m.rotation.z=i%2?.2:-.2}
+   const artwork=new T.Group();artwork.position.set(-3.3,3.35,-5.72);world.add(artwork);box(artwork,'#bd8147',0,0,0,2.8,1.85,.14);box(artwork,'#faedbe',0,0,.085,2.62,1.67,.04)
+   if(!paintings.has(p.room)){const texture=register(new T.CanvasTexture(drawPrinceArt(p.room)));texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=renderer.capabilities.getMaxAnisotropy();paintings.set(p.room,register(new T.MeshBasicMaterial({map:texture,toneMapped:false})))}const art=new T.Mesh(plane,paintings.get(p.room));art.scale.set(2.44,1.52,1);art.position.z=.112;artwork.add(art);
    if(p.room==='home'){box(world,'#ad794d',-5,1.4,3,1.25,2.8,1.3);for(let y=.5;y<2.5;y+=.65){box(world,'#dab58b',-5,y,3.1,1.1,.09,1.2);for(let i=0;i<4;i++)box(world,['#a9c677','#e9ac9f','#e8cc76','#9fbfc9'][i],-5.42+i*.22,y+.25,3.55,.14,.42,.35)}}
    const rug=shape(world,cylinder,palette==='ink'?'#bec8e4':'#c8e6a0',0,.04,-.8,3.5,.06,2.6);rug.receiveShadow=true
    const shift=style.layout==='open'?.7:0
@@ -88,5 +90,5 @@ export default function House3D(props){
   frame=requestAnimationFrame(animate);const lost=e=>{e.preventDefault();setError(true)};renderer.domElement.addEventListener('webglcontextlost',lost)
   return()=>{cancelAnimationFrame(frame);resize.disconnect();el.removeEventListener('pointerdown',pointerDown);el.removeEventListener('pointermove',pointerMove);el.removeEventListener('pointerup',pointerUp);el.removeEventListener('pointercancel',cancel);renderer.domElement.removeEventListener('webglcontextlost',lost);resources.forEach(r=>r.dispose());renderer.dispose();renderer.domElement.remove()}
  },[])
- return <div ref={host} className="house-webgl" role="img" aria-label="Üstten çapraz görünen izometrik oda">{error&&<p role="alert">3D oda açılamadı. Tarayıcıda donanım hızlandırmasını açıp yeniden dene.</p>}</div>
+ return <div ref={host} className="house-webgl" role="img" aria-label={`İzometrik oda; Küçük Prens tablosu: ${princeArtTitles[props.room]}`}>{error&&<p role="alert">3D oda açılamadı. Tarayıcıda donanım hızlandırmasını açıp yeniden dene.</p>}</div>
 }

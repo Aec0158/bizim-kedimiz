@@ -46,7 +46,7 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(requestUrl, { credentials: 'same-origin', cache: 'no-store' }))
     return
   }
-  if (requestUrl.search || !(requestUrl.pathname === '/' || requestUrl.pathname === '/index.html' || requestUrl.pathname === APP_ENTRY || requestUrl.pathname.startsWith('/assets/') || ['/manifest.webmanifest', '/cat-icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png'].includes(requestUrl.pathname))) return
+  if ((requestUrl.search && request.mode !== 'navigate') || !(requestUrl.pathname === '/' || requestUrl.pathname === '/index.html' || requestUrl.pathname === APP_ENTRY || requestUrl.pathname.startsWith('/assets/') || ['/manifest.webmanifest', '/cat-icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png'].includes(requestUrl.pathname))) return
   const helperPath = htmlHelpers.get(requestUrl.pathname)
   if (helperPath) {
     requestUrl.pathname = helperPath

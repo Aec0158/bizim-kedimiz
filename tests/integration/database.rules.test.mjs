@@ -158,3 +158,16 @@ test('house care is shared, timestamped and restricted to members',async()=>{
  await assertSucceeds(db(partner).ref(litter).set({at:{'.sv':'timestamp'},uid:partner}))
  await assertFails(db(owner).ref(`${path}/houseCare/food`).set({at:{'.sv':'timestamp'},uid:owner}))
 })
+
+test('interior is shared by members and rejects unknown values or forged actors',async()=>{
+ const target=`${path}/interior`,value={palette:'sage',floor:'walnut',sofa:'clay',layout:'open',uid:owner,at:{'.sv':'timestamp'}}
+ await assertFails(db('outsider').ref(target).set({...value,uid:'outsider'}))
+ await assertFails(db(owner).ref(target).set({...value,uid:partner}))
+ await assertFails(db(owner).ref(target).set({...value,floor:'invalid'}))
+ await assertFails(db(owner).ref(target).set({...value,extra:true}))
+ await assertSucceeds(db(owner).ref(target).set(value))
+ await assertSucceeds(db(partner).ref(target).once('value'))
+ await assertSucceeds(db(partner).ref(target).set({...value,uid:partner,palette:'ink'}))
+ await assertFails(db('outsider').ref(target).once('value'))
+ await assertFails(db(owner).ref(target).remove())
+})

@@ -1,11 +1,12 @@
 import * as T from 'three'
-export const DOORS={feed:{x:0,z:-5.9,angle:0,label:'Mutfak'},sleep:{x:-5.9,z:0,angle:Math.PI/2,label:'Yatak Odası'},bath:{x:5.9,z:0,angle:-Math.PI/2,label:'Banyo'},home:{x:0,z:5.9,angle:Math.PI,label:'Salon'}}
+export const DOORS={feed:{x:0,z:-5.9,angle:0,label:'Mutfak'},sleep:{x:-5.9,z:0,angle:Math.PI/2,label:'Yatak Odası'},bath:{x:4,z:-5.9,angle:0,label:'Banyo'},home:{x:-5.9,z:0,angle:Math.PI/2,label:'Salon'}}
 export function createCat(register){
  const group=new T.Group(),body=new T.Group();group.add(body)
  const fur=new T.MeshStandardMaterial({color:'#bd9369',roughness:1}),cream=new T.MeshStandardMaterial({color:'#e9deca',roughness:1}),dark=new T.MeshStandardMaterial({color:'#7c624c',roughness:1}),pink=new T.MeshStandardMaterial({color:'#c08c88',roughness:.8});[fur,cream,dark,pink].forEach(register)
  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;const ctx=canvas.getContext('2d');ctx.fillStyle='#ddd0b8';ctx.fillRect(0,0,256,256);let seed=7;const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};for(let i=0;i<9000;i++){const x=rand()*256,y=rand()*256;ctx.strokeStyle=`rgba(${rand()>.5?'255,246,221':'75,57,40'},${rand()*.12})`;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+rand()*2,y+2+rand()*5);ctx.stroke()}ctx.strokeStyle='#74604c28';ctx.lineWidth=7;for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(i*34,20);ctx.bezierCurveTo(i*34+20,65,i*34-12,105,i*34+8,145);ctx.stroke()}const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;register(tex);fur.map=tex
  const geo=new T.SphereGeometry(1,24,16);register(geo)
- function ell(parent,mat,pos,size){const m=new T.Mesh(geo,mat);m.position.set(...pos);m.scale.set(...size);m.castShadow=true;parent.add(m);return m}
+ const outlineMat=new T.MeshBasicMaterial({color:'#352e28',side:T.BackSide});register(outlineMat)
+ function ell(parent,mat,pos,size){const m=new T.Mesh(geo,mat);m.position.set(...pos);m.scale.set(...size);m.castShadow=true;const outline=new T.Mesh(geo,outlineMat);outline.scale.setScalar(1.025);m.add(outline);parent.add(m);return m}
  ell(body,fur,[0,.89,.05],[.4,.4,.77]);ell(body,cream,[0,.78,-.49],[.31,.36,.25]);ell(body,fur,[0,.95,-.42],[.37,.45,.33]);
  const legs=[];for(const x of [-.25,.25])for(const z of [-.48,.5]){const pivot=new T.Group();pivot.position.set(x,.78,z);body.add(pivot);ell(pivot,z>0?fur:cream,[0,-.27,0],[.105,.33,.11]);ell(pivot,cream,[0,-.64,-.06],[.14,.09,.2]);legs.push(pivot)}
  const head=new T.Group();head.position.set(0,1.3,-.65);body.add(head);ell(head,fur,[0,0,0],[.34,.31,.3]);ell(head,fur,[-.21,-.06,-.08],[.17,.18,.19]);ell(head,fur,[.21,-.06,-.08],[.17,.18,.19]);

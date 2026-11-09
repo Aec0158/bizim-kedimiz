@@ -245,6 +245,24 @@
               ".validate": false
             }
           }
+        },
+        "gameScores": {
+          ".read": "auth != null && (root.child('rooms').child($roomId).child('members').child('ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members').child('partnerUid').val() == auth.uid)",
+          "$game": {
+            ".validate": "$game == 'catch' || $game == 'memory' || $game == 'number'",
+            "$difficulty": {
+              ".validate": "$difficulty == 'easy' || $difficulty == 'normal' || $difficulty == 'hard'",
+              "$uid": {
+                ".write": "auth != null && (root.child('rooms').child($roomId).child('members').child('ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members').child('partnerUid').val() == auth.uid) && $uid == auth.uid && newData.exists()",
+                ".validate": "newData.hasChildren(['score','at']) && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 100000 && newData.child('score').val() % 1 == 0 && (!data.exists() || newData.child('score').val() > data.child('score').val()) && newData.child('at').val() == now",
+                "score": {},
+                "at": {},
+                "$other": {
+                  ".validate": false
+                }
+              }
+            }
+          }
         }
       },
       ".indexOn": [

@@ -143,3 +143,18 @@ test('account management callables reject unauthenticated callers', async () => 
   assert.equal(result.status,401)
  }
 })
+
+test('house care is shared, timestamped and restricted to members',async()=>{
+ const water=`${path}/houseCare/water`,litter=`${path}/houseCare/litter`
+ await assertFails(db('outsider').ref(water).set({at:{'.sv':'timestamp'},uid:'outsider'}))
+ await assertFails(db(owner).ref(water).set({at:{'.sv':'timestamp'},uid:partner}))
+ await assertFails(db(owner).ref(water).set({at:1,uid:owner}))
+ await assertFails(db(owner).ref(water).set({at:{'.sv':'timestamp'},uid:owner,extra:true}))
+ await assertSucceeds(db(owner).ref(water).set({at:{'.sv':'timestamp'},uid:owner}))
+ await assertSucceeds(db(partner).ref(water).once('value'))
+ await assertFails(db(partner).ref(water).set({at:{'.sv':'timestamp'},uid:partner}))
+ await assertFails(db(owner).ref(water).remove())
+ await assertFails(db('outsider').ref(water).once('value'))
+ await assertSucceeds(db(partner).ref(litter).set({at:{'.sv':'timestamp'},uid:partner}))
+ await assertFails(db(owner).ref(`${path}/houseCare/food`).set({at:{'.sv':'timestamp'},uid:owner}))
+})

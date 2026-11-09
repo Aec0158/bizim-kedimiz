@@ -8,7 +8,7 @@ createRoot(document.getElementById('root')).render(<React.StrictMode><App /></Re
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', async () => {
     try {
-      const registration = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+      const registration = await navigator.serviceWorker.register(`/sw.js?build=${__APP_RELEASE__}`, { updateViaCache: 'none' })
       const check = () => { if (document.visibilityState === 'visible') registration.update().catch(() => {}) }
       document.addEventListener('visibilitychange', check)
       await registration.update()

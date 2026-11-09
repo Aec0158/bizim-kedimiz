@@ -13,4 +13,4 @@ function versionWorker() {
    await writeFile(filename,worker.replace(/const RELEASE = '[^']+'/,'const RELEASE = '+JSON.stringify(version)))
  }}
 }
-export default defineConfig({ plugins: [react(),versionWorker()] })
+export default defineConfig({ define:{__APP_RELEASE__:JSON.stringify(process.env.RENDER_GIT_COMMIT || 'build-'+Date.now().toString(36))}, plugins: [react(),versionWorker()] })

@@ -653,7 +653,7 @@ export default function App() {
       const worker = navigator.serviceWorker
       if (!worker) throw Object.assign(new Error('Auth helper needs a service worker'), { code: 'auth/helper-unavailable' })
       if (!worker.controller) {
-        await worker.register('/sw.js')
+        await worker.register(`/sw.js?build=${__APP_RELEASE__}`, {updateViaCache:'none'})
         await new Promise(resolve => {
           const timeout = setTimeout(resolve, 5000)
           worker.addEventListener('controllerchange', () => { clearTimeout(timeout); resolve() }, { once: true })

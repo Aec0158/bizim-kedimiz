@@ -6,5 +6,12 @@ import './styles.css'
 createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>)
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(error => console.error('Service worker kaydedilemedi:', error)))
+  window.addEventListener('load', async () => {
+    try {
+      const registration = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+      const check = () => { if (document.visibilityState === 'visible') registration.update().catch(() => {}) }
+      document.addEventListener('visibilitychange', check)
+      await registration.update()
+    } catch (error) { console.error('Service worker kaydedilemedi:', error) }
+  })
 }

@@ -1,4 +1,5 @@
-const CACHE = 'bizim-kedimiz-v7'
+const RELEASE = 'home-doors-v8'
+const CACHE = `bizim-kedimiz-${RELEASE}`
 const htmlHelpers = new Map([
   ['/__/auth/handler', '/__/auth/handler.html'],
   ['/__/auth/iframe', '/__/auth/iframe.html'],
@@ -7,17 +8,30 @@ const htmlHelpers = new Map([
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE)
-    const shell = ['/', '/index.html', '/manifest.webmanifest', '/cat-icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png']
+    const shell = [ '/manifest.webmanifest', '/cat-icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png']
     await cache.addAll(shell)
-    const html = await (await cache.match('/index.html')).text()
+    const response = await fetch(`/index.html?release=${RELEASE}`, { cache: 'no-store' })
+    if (!response.ok) throw new Error('Uygulama güncellemesi indirilemedi')
+    await cache.put('/index.html', response.clone())
+    await cache.put('/', response.clone())
+    const html = await response.text()
     const assets = [...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css))["']/g)].map(match => match[1])
     await cache.addAll(assets)
   })())
   self.skipWaiting()
 })
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))))
-  self.clients.claim()
+  event.waitUntil((async () => {
+    await Promise.all((await caches.keys()).filter(key => key !== CACHE).map(key => caches.delete(key)))
+    await self.clients.claim()
+    for (const client of await self.clients.matchAll({ type: 'window' })) {
+      const url = new URL(client.url)
+      if (url.origin === self.location.origin && (url.pathname === '/' || url.pathname === '/index.html') && url.searchParams.get('release') !== RELEASE) {
+        url.searchParams.set('release', RELEASE)
+        client.navigate(url.href).catch(() => {})
+      }
+    }
+  })())
 })
 self.addEventListener('fetch', event => {
   const request = event.request
@@ -36,7 +50,10 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(requestUrl, { credentials: 'same-origin' }))
     return
   }
-  const networkResponse = fetch(request)
+  const isPage = request.mode === 'navigate' || requestUrl.pathname === '/' || requestUrl.pathname === '/index.html'
+  const freshUrl = new URL(request.url)
+  if (isPage) freshUrl.searchParams.set('release', RELEASE)
+  const networkResponse = isPage ? fetch(freshUrl, { cache: 'no-store', credentials: 'same-origin' }) : fetch(request)
   event.waitUntil(networkResponse.then(response => {
     if (response.ok) return caches.open(CACHE).then(cache => cache.put(request, response.clone()))
   }).catch(() => {}))

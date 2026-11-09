@@ -249,7 +249,7 @@
         "gameScores": {
           ".read": "auth != null && (root.child('rooms').child($roomId).child('members').child('ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members').child('partnerUid').val() == auth.uid)",
           "$game": {
-            ".validate": "$game == 'catch' || $game == 'memory' || $game == 'number'",
+            ".validate": "$game == 'catch' || $game == 'memory' || $game == 'number' || $game == 'stack'",
             "$difficulty": {
               ".validate": "$difficulty == 'easy' || $difficulty == 'normal' || $difficulty == 'hard'",
               "$uid": {

@@ -27,7 +27,7 @@ export default function WebGLScene({ items, onHit, stack=false, paused=false }) 
   function texture(text,back=false){const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;const c=canvas.getContext('2d');const gradient=c.createLinearGradient(0,0,512,512);gradient.addColorStop(0,back?'#917bba':'#fffaf0');gradient.addColorStop(1,back?'#625582':'#e9dfd1');c.fillStyle=gradient;c.fillRect(0,0,512,512);c.strokeStyle=back?'#c7b6e0':'#d1bfaa';c.lineWidth=8;c.strokeRect(20,20,472,472);c.fillStyle=back?'#ffffff':'#564867';c.textAlign='center';c.textBaseline='middle';c.font=back?'130px sans-serif':/^\d+$/.test(text)?'bold 230px sans-serif':'210px sans-serif';c.fillText(back?'✦':text,256,265);if(back){c.font='bold 32px sans-serif';c.fillText('PATİ',256,395)}const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();textures.add(t);return t}
   function face(group,text,back,w,d,h){const mat=material('white',{map:texture(text,back),roughness:.65});const f=mesh(plane,mat);f.castShadow=false;f.scale.set(w*.91,d*.91,1);f.rotation.x=back?Math.PI/2:-Math.PI/2;f.position.y=(back?-1:1)*(h/2+.008);group.add(f)}
   function make(item){const group=new THREE.Group();group.userData={id:item.id,enabled:item.enabled!==false,kind:item.ball?'ball':item.card?'card':'box'};const w=item.w||1,h=item.h||1,d=item.d||1
-   const body=mesh(item.ball?sphere:cube,material(item.color||'#baa0d0'));body.scale.set(w,h,d);group.add(body);group.userData.body=body
+   const body=mesh(item.ball?sphere:cube,material(item.color||'#baa0d0'));body.scale.set(item.grew?w/1.1:w,h,d);group.add(body);group.userData.body=body
    if(item.label){face(group,item.card?SYMBOLS[Number(item.label)-1]:item.label,false,w,d,h);if(item.card)face(group,'',true,w,d,h)}
    if(item.ball){for(let i=0;i<6;i++){const strand=mesh(ring,material('#f9cbb3',{roughness:.8}));strand.rotation.set(i*.54,i*.83,i*.4);group.add(strand)}}
    group.position.set(item.x,item.y+(item.falling?0:1.3),item.z||0);group.userData.birth=performance.now();group.userData.flipFrom=item.flip?Math.PI:0;group.userData.flipTo=group.userData.flipFrom;group.rotation.x=group.userData.flipFrom;scene.add(group);return group
@@ -42,11 +42,12 @@ export default function WebGLScene({ items, onHit, stack=false, paused=false }) 
   const observer=new ResizeObserver(resize);observer.observe(container);resize()
   function animate(time){const dt=Math.min((time-last)/1000,.04);last=time;const data=latest.current,list=typeof data.items==='function'?data.items():data.items,keys=new Set(list.filter(i=>!i.falling).map(i=>String(i.id)))
    for(const [key,obj] of meshes)if(!keys.has(key)){disposeObject(obj);meshes.delete(key)}
+   if(stack){const moving=list.find(i=>i.id==='moving'),top=list.filter(i=>String(i.id).startsWith('layer-')).at(-1);if(moving&&top)container.dataset.stackOffset=(moving.x-top.x).toFixed(3)}
    for(const item of list){const key=String(item.id)
     if(item.falling){if(!seenEffects.has(key)){seenEffects.add(key);const obj=make(item);obj.position.y=item.y;particles.push({mesh:obj,v:new THREE.Vector3(item.direction||2,0,1),life:0,max:1.7,spin:true})}continue}
     let obj=meshes.get(key);if(obj&&obj.userData.kind!==(item.ball?'ball':item.card?'card':'box')){disposeObject(obj);meshes.delete(key);obj=null}if(!obj){obj=make(item);meshes.set(key,obj)}
     obj.userData.id=item.id;obj.userData.enabled=item.enabled!==false
-    const body=obj.userData.body;body.scale.set(item.w||1,item.h||1,item.d||1);body.material.color.set(item.color||'#baa0d0')
+    const body=obj.userData.body;body.scale.set(THREE.MathUtils.damp(body.scale.x,item.w||1,16,dt),THREE.MathUtils.damp(body.scale.y,item.h||1,16,dt),THREE.MathUtils.damp(body.scale.z,item.d||1,16,dt));body.material.color.set(item.color||'#baa0d0')
     obj.position.x=item.x;obj.position.z=item.z||0;const age=(time-obj.userData.birth)/1000;obj.position.y=THREE.MathUtils.damp(obj.position.y,item.y,16,dt)
     const flip=item.flip?Math.PI:0;if(flip!==obj.userData.flipTo){obj.userData.flipFrom=obj.rotation.x;obj.userData.flipTo=flip;obj.userData.flipStart=time}
     const t=Math.min(1,(time-(obj.userData.flipStart||0))/480),ease=t*t*(3-2*t);obj.rotation.x=THREE.MathUtils.lerp(obj.userData.flipFrom,obj.userData.flipTo,ease)

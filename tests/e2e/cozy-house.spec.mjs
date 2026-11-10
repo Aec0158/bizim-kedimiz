@@ -68,3 +68,17 @@ test('katalog hareketinde yeniden boyutlanan oda aynı karede çizilir, siyah ar
  const pixels=await page.evaluate(()=>{window.paintObserver.disconnect();return window.resizePaintSamples});expect(pixels.length).toBeGreaterThan(4);for(const rgba of pixels)expect(rgba[0]+rgba[1]+rgba[2]).toBeGreaterThan(100)
  await page.screenshot({path:'test-results/editor-continuous-paint.png'})
 })
+test('yön tuşunu basılı tutmak hareketi tekrarlar, bırakmak durdurur ve tek geri al yeterlidir',async({page})=>{
+ await createAccount(page,'Basili');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();await addCactus(page)
+ const scene=page.locator('.illustrated-scene'),before=await scene.getAttribute('data-selection-screen'),button=page.getByRole('button',{name:'Sağa taşı',exact:true}),rect=await button.boundingBox()
+ await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2);await page.mouse.down();await page.waitForTimeout(650);await page.mouse.up();await page.waitForTimeout(100)
+ const after=await scene.getAttribute('data-selection-screen');expect(after).not.toBe(before);await page.waitForTimeout(300);expect(await scene.getAttribute('data-selection-screen')).toBe(after)
+ await page.getByRole('button',{name:'Geri al',exact:true}).click();await expect(scene).toHaveAttribute('data-selection-screen',before)
+})
+test('güncelleme ekranı yeni sürümde görünür; açık düzenleme bitmeden yenilemez',async({page})=>{
+ await createAccount(page,'Guncelleme');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();await page.getByRole('button',{name:'Evi düzenle',exact:true}).click();await page.locator('#app-update-screen').waitFor({state:'hidden'})
+ await page.evaluate(()=>navigator.serviceWorker.dispatchEvent(new MessageEvent('message',{data:{type:'APP_UPDATE_READY',entry:'/app-update-fixture.html'}})))
+ await page.waitForTimeout(550);await expect(page.getByRole('dialog',{name:'Oda düzenleme',exact:true})).toBeVisible();await expect(page.locator('#app-update-screen')).toHaveCount(0)
+ await page.route('**/app-update-fixture.html*',route=>route.fulfill({contentType:'text/html',body:'<h1>Yeni sürüm</h1>'}))
+ await page.getByRole('button',{name:'Düzenlemeyi iptal et',exact:true}).click();await expect(page.locator('#app-update-screen')).toContainText('Güncelleme yükleniyor');await page.waitForURL(/app-update-fixture/)
+})

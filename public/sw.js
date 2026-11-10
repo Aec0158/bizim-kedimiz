@@ -23,6 +23,11 @@ self.addEventListener('install', event => {
   })())
   self.skipWaiting()
 })
+const updateAcknowledgements = new Set()
+self.addEventListener('message', event => {
+ if(event.data?.type==='APP_UPDATE_ACK'&&event.source?.id)updateAcknowledgements.add(event.source.id)
+ if(event.data?.type==='GET_APP_RELEASE')event.source?.postMessage({type:'APP_UPDATE_READY',entry:APP_ENTRY,release:RELEASE})
+})
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     await Promise.all((await caches.keys()).filter(key => key !== CACHE).map(key => caches.delete(key)))
@@ -32,7 +37,11 @@ self.addEventListener('activate', event => {
       if (url.origin === self.location.origin && (/^\/(?:index\.html|app-[a-zA-Z0-9-]+\.html)?$/.test(url.pathname)) && url.pathname !== APP_ENTRY) {
         url.pathname = APP_ENTRY
         url.searchParams.set('release', RELEASE)
-        client.navigate(url.href).catch(() => {})
+        client.postMessage?.({type:'APP_UPDATE_READY',entry:APP_ENTRY,release:RELEASE})
+        // Modern clients acknowledge and apply when their game/editor is safe.
+        // Upgrade older installations that do not yet implement the protocol.
+        if(client.postMessage)await new Promise(resolve=>setTimeout(resolve,1000))
+        if(!updateAcknowledgements.has(client.id))client.navigate(url.href).catch(() => {})
       }
     }
   })())

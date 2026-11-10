@@ -9,3 +9,12 @@ test('worker upgrades old entries and preserves invitations, but never reloads t
  vm.runInNewContext(source,{self,URL,Map,caches:{keys:async()=>[],delete:async()=>true}});let finished;handlers.activate({waitUntil:p=>finished=p});await finished
  assert.equal(navigations.length,2);for(const value of navigations){const url=new URL(value);assert.equal(url.pathname,'/app-current.html');assert.equal(url.searchParams.get('room'),'ABC123TEST')};assert.equal(new URL(navigations[0]).hash,'#home')
 })
+
+test('managed tabs acknowledge an update and keep control of when to reload',async()=>{
+ const source=(await readFile(new URL('../public/sw.js',import.meta.url),'utf8')).replace("const APP_ENTRY = '/index.html'","const APP_ENTRY = '/app-new.html'"),handlers={},messages=[],navigations=[]
+ const client={id:'editing-tab',url:'https://cat.test/app-old.html?room=ABC123TEST',postMessage:message=>{messages.push(message);handlers.message({data:{type:'APP_UPDATE_ACK'},source:client})},navigate:async url=>navigations.push(url)}
+ const self={location:{origin:'https://cat.test'},addEventListener:(name,fn)=>handlers[name]=fn,clients:{claim:async()=>{},matchAll:async()=>[client]}}
+ vm.runInNewContext(source,{self,URL,Map,Set,setTimeout:fn=>fn(),caches:{keys:async()=>[],delete:async()=>true}});let done;handlers.activate({waitUntil:p=>done=p});await done
+ assert.equal(messages[0].entry,'/app-new.html');assert.deepEqual(navigations,[])
+ handlers.message({data:{type:'GET_APP_RELEASE'},source:client});assert.equal(messages.length,2)
+})

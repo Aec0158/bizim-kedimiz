@@ -63,3 +63,10 @@
  .section-nav button,.mobile-dock button,.drawer-sections button,.mobile-dock button>span,.editing-house .illustrated-drawer{transition:none}
  .mobile-dock button[aria-current=page]>span{transform:none}
 }
+.hold-move-button{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold-move-button:active{background:#e5c9a7;transform:scale(.96)}
+#app-update-screen{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#fcf5e9;color:#654b32;padding:24px;text-align:center}
+#app-update-screen strong{font-size:18px}#app-update-screen small{font-size:13px;color:#806a55}
+.update-mark{font-size:44px;color:#93714d;animation:update-turn 1.2s linear infinite}
+@keyframes update-turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.update-mark{animation:none}}

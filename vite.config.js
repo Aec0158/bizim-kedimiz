@@ -12,7 +12,7 @@ function versionWorker() {
    const filename=resolve(output,'sw.js')
    const worker=await readFile(filename,'utf8')
    const preloads=(await readdir(resolve(output,'assets'))).filter(name=>/\.(js|css)$/.test(name)).map(name=>'/assets/'+name)
-   const thumbnails=(await Promise.all(['catalog','catalog-illustrated'].map(async folder=>(await readdir(resolve(output,folder))).filter(name=>name.endsWith('.webp')).map(name=>'/'+folder+'/'+name)))).flat();thumbnails.push('/art/cozy-paper.webp')
+   const thumbnails=(await Promise.all(['catalog','catalog-illustrated'].map(async folder=>(await readdir(resolve(output,folder))).filter(name=>name.endsWith('.webp')).map(name=>'/'+folder+'/'+name)))).flat();thumbnails.push('/art/cozy-paper.webp','/fonts/rye/Rye-Regular.ttf')
    const versioned=worker.replace('const PRELOAD = []','const PRELOAD = '+JSON.stringify([...preloads,...thumbnails])).replace(/const RELEASE = '[^']+'/,'const RELEASE = '+JSON.stringify(version)).replace(/const APP_ENTRY = '[^']+'/,'const APP_ENTRY = '+JSON.stringify(`/app-${appRelease}.html`))
    await writeFile(filename,versioned)
    await writeFile(resolve(output,`sw-${appRelease}.js`),versioned)

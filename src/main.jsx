@@ -11,8 +11,10 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', async () => {
     try {
       const registration = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
-      const check = () => { if (document.visibilityState === 'visible') registration.update().catch(() => {}) }
+      const check = () => { if (document.visibilityState === 'visible' && !document.querySelector('.game-fullscreen,.editing-house')) registration.update().catch(() => {}) }
       document.addEventListener('visibilitychange', check)
+      const timer=setInterval(check,30000)
+      window.addEventListener('pagehide',()=>clearInterval(timer),{once:true})
       await registration.update()
     } catch (error) { console.error('Service worker kaydedilemedi:', error) }
   })

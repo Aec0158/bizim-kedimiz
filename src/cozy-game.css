@@ -20,3 +20,7 @@
 @keyframes game-score-gain{0%{transform:translateY(12px) scale(.8);opacity:0}20%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-24px) scale(1.03)}}
 @media(prefers-reduced-motion:reduce){.game-live-score .score-digits{animation:none}.game-live-score .score-gain,.tower-growth-effect{display:none}}
 .tower-controls{display:flex;justify-content:center;gap:8px}.tower-controls .tower-drop{background:#7b647f;min-width:145px}.game-live-score .score-digits{animation:none}
+/* Keep the live HUD above Android's composited WebGL surface in all four games. */
+.game-scene-stage>.webgl-game{z-index:0;isolation:isolate}.game-scene-stage>.game-live-score{z-index:10;transform:translateZ(0);backface-visibility:hidden;opacity:1;visibility:visible}.game-scene-stage>.tower-growth-effect{z-index:11}
+@font-face{font-family:'Rye';src:url('/fonts/rye/Rye-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+.game-live-score .score-digits,.game-live-score .score-unit,.game-live-score .score-gain{font-family:'Rye',Georgia,serif;font-weight:400;font-synthesis:none}.game-live-score .score-digits{letter-spacing:-.035em}

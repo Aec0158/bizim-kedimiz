@@ -1,0 +1,33 @@
+import {useEffect,useRef} from 'react'
+import {makeView,project,unproject,wallPoint,snapPosition} from './isometric.js'
+import {IllustratedAssets,drawRoomBase,drawScene,hitTest} from './illustratedSceneRenderer.js'
+import {createCatBehavior} from './catBehavior.js'
+import {lightingFor} from './houseLighting.js'
+export default function IllustratedHouse(props){
+ const host=useRef(null),latest=useRef(props);latest.current=props
+ useEffect(()=>{
+  const el=host.current,canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false}),base=document.createElement('canvas'),baseCtx=base.getContext('2d',{alpha:false}),assets=new IllustratedAssets(),cat=createCatBehavior(props.room)
+  canvas.setAttribute('aria-hidden','true');el.appendChild(canvas);let width=0,height=0,dpr=1,view,frame=0,last=performance.now(),lastPaint=0,alive=true,visible=true,baseKey='',hits=[],drag=null,zoom=1,commandId=0,samples=[],metricsAt=0
+  function resize(){width=el.clientWidth;height=el.clientHeight;dpr=Math.min(devicePixelRatio||1,latest.current.preferences?.quality==='economy'?1:2);for(const c of [canvas,base]){c.width=Math.round(width*dpr);c.height=Math.round(height*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);baseCtx.setTransform(dpr,0,0,dpr,0,0);baseKey=''}
+  const observer=new ResizeObserver(resize);observer.observe(el)
+  function animate(now){frame=0;if(!alive||document.hidden||!visible)return;frame=requestAnimationFrame(animate);const p=latest.current,fps=p.preferences?.quality==='high'?60:p.preferences?.quality==='economy'?24:30;if(now-lastPaint<1000/fps-1)return;const dt=Math.min((now-last)/1000,.06);last=now;lastPaint=now
+   if(p.command&&p.command.id!==commandId){commandId=p.command.id;if(p.command.type==='follow')zoom=zoom===1?1.25:1;if(p.command.type==='overview')zoom=1}
+   const paintStarted=import.meta.env.DEV?performance.now():0;const state=cat.update(p,dt);view=makeView(width,height,zoom,zoom>1?{x:state.x,z:state.z,y:0}:null)
+   const key=JSON.stringify([width,height,p.room,p.layout.look,view.cx,view.cy,view.scale,assets.revision]);if(key!==baseKey){baseKey=key;drawRoomBase(baseCtx,view,p.layout,p.room,assets)}
+   hits=drawScene(ctx,width,height,view,p,state,cat.elapsed,assets,base);const lighting=lightingFor(p.preferences,p.now)
+   const diagnostics={renderer:'canvas-2d',catId:state.id,room:state.room,catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:lighting.lampsOn?String(Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp'].includes(v.product)).length)):'0',quality:p.preferences?.quality||'balanced',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length)};for(const [key,value] of Object.entries(diagnostics))if(el.dataset[key]!==value)el.dataset[key]=value
+   if(import.meta.env.DEV){samples.push(performance.now()-paintStarted);if(samples.length>120)samples.shift();if(now-metricsAt>1000){metricsAt=now;el.dataset.renderP95Ms=[...samples].sort((a,b)=>a-b)[Math.floor((samples.length-1)*.95)].toFixed(2)}}
+   if(p.selected!=null&&p.layout.items[p.selected]){const v=p.layout.items[p.selected],point=project({x:v.x,y:v.y+(v.wall==='floor'?.5:0),z:v.z},view);el.dataset.selectionScreen=`${point.x.toFixed(1)},${point.y.toFixed(1)}`}
+  }
+  function active(){if(document.hidden||!visible){cancelAnimationFrame(frame);frame=0}else if(!frame){last=performance.now();frame=requestAnimationFrame(animate)}}
+  const intersection=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;active()},{rootMargin:'40px'});intersection.observe(el);document.addEventListener('visibilitychange',active)
+  const local=e=>{const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+  function place(point,id){const p=latest.current,v=p.layout.items[id];if(!v)return;const world=v.wall==='floor'?unproject(point,view,v.y):wallPoint(point,view,v.wall),offset=drag?.offset||{x:0,y:0,z:0},value={x:world.x+offset.x,y:world.y+offset.y,z:world.z+offset.z};p.onPlace(id,snapPosition(value,v.wall))}
+  function down(e){if(!view)return;const point=local(e),hit=hitTest(point,hits),p=latest.current;drag={point,hit,pointer:e.pointerId,moved:false};if(p.editing){p.onDragStart?.();if(hit?.type==='item'){p.onSelect(hit.id);const v=p.layout.items[hit.id],world=v.wall==='floor'?unproject(point,view,v.y):wallPoint(point,view,v.wall);drag.offset={x:v.x-world.x,y:v.y-world.y,z:v.z-world.z};canvas.setPointerCapture(e.pointerId)}}}
+  function move(e){if(!drag||!view)return;const point=local(e);if(Math.hypot(point.x-drag.point.x,point.y-drag.point.y)>5)drag.moved=true;if(drag.moved&&latest.current.editing&&drag.hit?.type==='item')place(point,drag.hit.id)}
+  function up(e){if(!drag||!view)return;const p=latest.current,point=local(e),record=drag;drag=null;if(record.moved)return;const hit=hitTest(point,hits);if(p.editing){if(hit?.type==='item')p.onSelect(hit.id);else if(p.selected!=null)place(point,p.selected);return}if(cat.state.journey)return;if(hit?.type==='cat'){p.onCatMenu?.();return}if(hit?.type==='door'){cat.travel(hit.id);return}if(hit?.type==='item'){const v=hit.value;if(v.product==='painting'){p.onArt(v.art);return}if(['lamp','tableLamp','starLamp'].includes(v.product)){p.onToggleLights?.();return}if(v.product==='food'){p.onFeed?.();return}if(['water','litter'].includes(v.product)){p.onMaintain?.(v.product);return}}const world=unproject(point,view);if(Math.abs(world.x)<5.4&&Math.abs(world.z)<5.4)cat.moveTo(world)}
+  const cancel=()=>{drag=null};canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',cancel);resize();active()
+  return()=>{alive=false;cancelAnimationFrame(frame);observer.disconnect();intersection.disconnect();document.removeEventListener('visibilitychange',active);canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',cancel);assets.dispose();canvas.remove();base.width=0}
+ },[])
+ return <div ref={host} className="house-webgl illustrated-scene" role="img" aria-label="Düzenlenebilir izometrik oda"/>
+}

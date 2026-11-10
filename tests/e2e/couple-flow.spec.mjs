@@ -64,10 +64,10 @@ test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedili
 
     await dock(owner,'Kedim')
     await dock(partner,'Kedim')
-    await owner.getByRole('button',{name:/Mutfak.*Kapıdan geç/}).click()
+    await owner.locator('.house-compass button').filter({hasText:'Mutfak'}).click()
     await expect(owner.locator('.house-webgl')).toHaveAttribute('data-room','feed',{timeout:20000})
     await expect(owner.locator('.house-webgl')).toHaveAttribute('data-journey','idle',{timeout:15000})
-    await owner.getByRole('button',{name:/Mama ver$/}).click()
+    await owner.getByRole('button',{name:'Besle',exact:true}).click()
     await expect(partner.locator('.need-row').filter({hasText:'Yemek'}).locator('.need-title span')).toHaveText('100%')
 
     await dock(owner,'Oyunlar')

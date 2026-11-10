@@ -35,7 +35,7 @@ test('gündüz, gün batımı ve lambalar oda yüzeylerini gerçekten aydınlat�
  await page.reload();await room.locator('canvas').waitFor();await room.scrollIntoViewIfNeeded()
  await expect(room).toHaveAttribute('data-light','night');await expect(room).toHaveAttribute('data-lamps','on')
  // No movable lamp exists in the default kitchen; its overhead light must still work.
- await page.getByRole('button',{name:/Mutfak.*Kapıdan geç/}).click()
+ await page.locator('.house-compass button').filter({hasText:'Mutfak'}).click()
  await expect(room).toHaveAttribute('data-room','feed',{timeout:20000});await expect(room).toHaveAttribute('data-journey','idle',{timeout:15000})
  const kitchenOn=await roomBrightness(page)
  await page.getByRole('button',{name:'Oda lambalarını aç veya kapat',exact:true}).click()

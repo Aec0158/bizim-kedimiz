@@ -82,3 +82,17 @@ test('güncelleme ekranı yeni sürümde görünür; açık düzenleme bitmeden 
  await page.route('**/app-update-fixture.html*',route=>route.fulfill({contentType:'text/html',body:'<h1>Yeni sürüm</h1>'}))
  await page.getByRole('button',{name:'Düzenlemeyi iptal et',exact:true}).click();await expect(page.locator('#app-update-screen')).toContainText('Güncelleme yükleniyor');await page.waitForURL(/app-update-fixture/)
 })
+test('telefon geri tuşu önceki sayfa ve alt menüye döner, ana ekranda uygulamadan çıkmaz',async({page})=>{
+ await createAccount(page,'Geri');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();const back=async()=>{await page.evaluate(()=>history.back());await page.waitForTimeout(100)}
+ await page.locator('.mobile-dock button').filter({hasText:'Oyunlar'}).click();await expect(page.locator('main')).toHaveClass(/page-oyunlar/)
+ await page.getByRole('button',{name:'Gelişim',exact:true}).click();await back();await expect(page.locator('.playroom .section-nav').getByRole('button',{name:'Oyunlar',exact:true})).toHaveAttribute('aria-current','page')
+ await page.locator('.mobile-dock button').filter({hasText:'Notlar'}).click();await back();await expect(page.locator('main')).toHaveClass(/page-oyunlar/);await back();await expect(page.locator('main')).toHaveClass(/page-ev/)
+ await back();await back();await expect(page.getByRole('button',{name:'Evi düzenle',exact:true})).toBeVisible()
+ await page.locator('.mobile-dock button').filter({hasText:'Diğer'}).click();await page.getByRole('button',{name:/Hesabım Hesap güvenliği/}).click();await back();await expect(page.locator('.more-menu')).toBeVisible()
+})
+test('telefon geri tuşu oyunu kapatır; kaydedilmemiş düzenlemeyi onaysız silmez',async({page})=>{
+ await createAccount(page,'GeriOyun');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();await page.locator('.mobile-dock button').filter({hasText:'Oyunlar'}).click();await page.locator('.game-tile-stack').getByRole('button',{name:'Oyna',exact:true}).click();await expect(page.getByRole('dialog',{name:'Tam ekran oyun'})).toBeVisible();await page.evaluate(()=>history.back());await expect(page.getByRole('dialog',{name:'Tam ekran oyun'})).toHaveCount(0);await expect(page.locator('main')).toHaveClass(/page-oyunlar/)
+ await page.evaluate(()=>history.back());await expect(page.locator('main')).toHaveClass(/page-ev/);await addCactus(page);await page.evaluate(()=>history.back());await expect(page.getByRole('button',{name:'Katalog',exact:true})).toHaveAttribute('aria-current','page')
+ page.once('dialog',d=>d.dismiss());await page.evaluate(()=>history.back());await expect(page.getByRole('dialog',{name:'Oda düzenleme',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Düzeni kaydet',exact:true})).toBeEnabled()
+ page.once('dialog',d=>d.accept());await page.evaluate(()=>history.back());await expect(page.getByRole('dialog',{name:'Oda düzenleme',exact:true})).toHaveCount(0)
+})

@@ -1,3 +1,4 @@
+import {useAppBack,useSectionBack} from './appBack.js'
 import useScreenTransition from './useScreenTransition.js'
 import {Subnav,BackHeader,MoreMenu} from './MobileNavigation.jsx'
 import ExperiencePanel from './ExperiencePanel.jsx'
@@ -62,6 +63,7 @@ export function PetCharacter({ mood, label, onInteract, accessory }) {
 
 function CoupleSpace({ data, person, userId, now, petName, onSubmitAnswer, onAddBucketItem, onToggleBucket,dailyContent }) {
   const [section,setSection]=useState('question')
+  useSectionBack(section,setSection,'question')
   const [answerDraft, setAnswerDraft] = useState('')
   const [bucketDraft, setBucketDraft] = useState('')
   const dayKey = sharedDayKey(now)
@@ -117,6 +119,7 @@ function CoupleSpace({ data, person, userId, now, petName, onSubmitAnswer, onAdd
 
 function CareAnalytics({ data, person, userId, now }) {
   const [section,setSection]=useState('overview')
+  useSectionBack(section,setSection,'overview')
   const [days, setDays] = useState(7)
   const petName = data.pet?.name || 'Misket'
   const summary = useMemo(() => summarizeCare(data.careLog, now, days), [data.careLog, now, days])
@@ -171,6 +174,7 @@ export default function App() {
   const [tab, setTab] = useState('ev')
   const [petRoom, setPetRoom] = useState('home')
   const [homeSection,setHomeSection]=useState('room'),[moreSection,setMoreSection]=useState('menu'),[travelRequest,setTravelRequest]=useState(null)
+  useAppBack({tab,homeSection,moreSection,petRoom},value=>{setTab(value.tab);setHomeSection(value.homeSection);setMoreSection(value.moreSection);setPetRoom(value.petRoom);setTravelRequest(null);window.scrollTo({top:0})})
   const pageMotion=useScreenTransition(`${tab}:${homeSection}:${moreSection}`)
   const [draft, setDraft] = useState('')
   const [messageLimit, setMessageLimit] = useState(50)

@@ -1,3 +1,4 @@
+import {useBackLayer} from './appBack.js'
 import {Sun,Moon,LampDesk,Pencil,Check,X} from 'lucide-react'
 import {historyChange,historyStep} from './isometric.js'
 import {lightingFor} from './houseLighting.js'
@@ -12,6 +13,8 @@ const HouseRenderer=lazy(()=>import('./IllustratedHouse.jsx'))
 export const rooms={home:'Salon',sleep:'Yatak Odası',feed:'Mutfak',bath:'Banyo'}
 export default function HouseScene({room,onRoomChange,pet,onGames,now=Date.now(),houseCare={},onMaintain,onFeed,onPet,onSleep,interior={},roomLayouts={},onSaveLayout,storageScope='demo',stars=0,travelRequest,onTravelComplete}){
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[reaction,setReaction]=useState(''),[editing,setEditing]=useState(false),[saving,setSaving]=useState(false),[command,setCommand]=useState(null),[draft,setDraft]=useState(null),[selected,setSelected]=useState(null),[dirty,setDirty]=useState(false),[preview,setPreview]=useState(null),sequence=useRef(0),baseRevision=useRef(0),sceneHost=useRef(null),frozenCat=useRef(null),history=useRef({undo:[],redo:[]}),draftRef=useRef(null),gesture=useRef(false),[preferences,setPreferences]=useState(readPreferences),[draftWarning,setDraftWarning]=useState(''),[petMenu,setPetMenu]=useState(false),[acting,setActing]=useState(false),[drawerExpanded,setDrawerExpanded]=useState(false)
+ useBackLayer(editing,()=>{if(!saving)cancel()},80)
+ useBackLayer(petMenu&&!editing,()=>setPetMenu(false),50)
  const live=useMemo(()=>resolveLayout(room,roomLayouts?.[room],interior||{},pet),[room,roomLayouts?.[room],interior,pet.roomStyle]),layout=editing?draft:live
  const issue=editing?layoutIssue(layout.items,room,frozenCat.current):''
  const lighting=lightingFor(preferences,now)

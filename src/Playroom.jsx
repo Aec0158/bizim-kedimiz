@@ -1,3 +1,4 @@
+import {useSectionBack} from './appBack.js'
 import Arcade from './Arcade.jsx'
 import {Subnav} from './MobileNavigation.jsx'
 import {useState} from 'react'
@@ -6,6 +7,7 @@ import {growthStage,badgesFor,accessories,toys} from './petLife.js'
 import {progressFor} from './progression.js'
 export default function Playroom({data,now,onPlay,onCustomize,onScore,uid,onHome,onGoals}){
  const progress=progressFor(data.careLog,now),unlockLevel=Math.floor((data.pet.careCount||0)/10)+1,[section,setSection]=useState('games')
+ useSectionBack(section,setSection,'games')
  return <section className="playroom"><header className="screen-heading"><div><span className="eyebrow">BİRLİKTE DAHA EĞLENCELİ</span><h1>Oyun alanı</h1></div><Gamepad2 size={23}/></header><Subnav label="Oyun menüsü" items={[["games","Oyunlar",Gamepad2],["progress","Gelişim",TrendingUp],["custom","Görünüm",Palette]]} value={section} onChange={setSection}/><div className="playroom-content">
  <div hidden={section!=='games'}><Arcade scores={data.gameScores} profiles={data.profiles||{[uid]:{name:uid}}} uid={uid} onScore={onScore} onPlay={onPlay}/></div>
  <div className="playroom-progress" hidden={section!=='progress'}><div className="level-summary"><span className="level-number">{progress.level}</span><div><b>{growthStage(data.pet.careCount).title}</b><span>{progress.xp} deneyim · Seviye {progress.level}</span><progress aria-label="Bir sonraki seviyeye ilerleme" max="100" value={progress.remainder}/></div></div><div className="growth-milestones"><h3>Birlikte büyüyor</h3><p>{data.pet.careCount||0} bakım yaptınız.</p><div>{[[0,'Yavru'],[10,'Genç'],[30,'Yetişkin']].map(([count,title])=><span key={title} className={(data.pet.careCount||0)>=count?'reached':''}><i>{(data.pet.careCount||0)>=count?'✓':count}</i><b>{title}</b><small>{count===0?'İlk gün':`${count} bakım`}</small></span>)}</div></div><div className="badge-collection"><h3>Rozet koleksiyonu</h3><div className="badge-list">{badgesFor(data.careLog).map(b=><span key={b.id} className={b.earned?'earned':'locked'} title={b.detail}>{b.icon} {b.title}{b.earned?' ✓':''}</span>)}</div></div><button className="room-design-link progress-goals-link" onClick={onGoals}><span>Ortak görevler ve koleksiyonlar</span><ArrowUpRight size={18}/></button></div>

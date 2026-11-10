@@ -1,3 +1,4 @@
+import {useSectionBack,useBackLayer} from './appBack.js'
 import {Subnav} from './MobileNavigation.jsx'
 import {Camera,ImagePlus,ChevronLeft,ChevronRight} from 'lucide-react'
 import { useState } from 'react'
@@ -15,6 +16,8 @@ export async function preparePhoto(file) {
 }
 export default function Album({ memories, uid, onSave, onDelete }) {
  const [view,setView]=useState('gallery'),[page,setPage]=useState(0)
+ useSectionBack(view,setView,'gallery')
+ useBackLayer(view==='gallery'&&page>0,()=>setPage(value=>value-1),15)
  const [image, setImage] = useState(''), [caption, setCaption] = useState(''), [busy, setBusy] = useState(false), [notice,setNotice] = useState('')
  const items = Object.entries(memories || {}).filter(([,v]) => v).sort((a,b)=>b[1].at-a[1].at)
  const pageCount=Math.max(1,Math.ceil(items.length/4)),currentPage=Math.min(page,pageCount-1)

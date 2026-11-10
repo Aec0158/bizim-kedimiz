@@ -1,3 +1,4 @@
+import {useBackLayer} from './appBack.js'
 import {Layers,MousePointer2,Brain,ArrowDown01,Play} from 'lucide-react'
 import GameScene from './GameScene.jsx'
 import StackGame from './StackGame.jsx'
@@ -8,6 +9,7 @@ const levels={easy:['Kolay',30,4,1],normal:['Orta',25,6,2],hard:['Zor',20,8,3]}
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])
 export default function Arcade({scores={},profiles={},uid,onScore,onPlay}){
  const [difficulty,setDifficulty]=useState('normal'),[game,setGame]=useState(null),[round,setRound]=useState(null),[clock,setClock]=useState(Date.now()),[notice,setNotice]=useState('')
+ useBackLayer(!!game,()=>setGame(null),80)
  const busy=useRef(false),done=useRef(false),generation=useRef(0)
  const icons={stack:Layers,catch:MousePointer2,memory:Brain,number:ArrowDown01}
  const config=levels[difficulty]

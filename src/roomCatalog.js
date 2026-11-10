@@ -1,0 +1,72 @@
+export const ARTWORKS=[
+ ...[['home','Tilkiyle Dostluk'],['sleep','B-612 ve Yıldızlar'],['feed','Biricik Gül'],['bath','Gün Batımı'],['journey','Yıldızlara Yolculuk'],['garden','Güller Bahçesi'],['comet','Kayan Yıldız'],['baobab','Baobab ve Gezegen']].map(([scene,title])=>({id:`prince-${scene}`,scene,title,collection:'Küçük Prens',aspect:1.6,width:2560,height:1600,credit:'Bizim Kedimiz için özgün Küçük Prens esinli çizim'})),
+ {id:'classic-mona',title:'Mona Lisa',artist:'Leonardo da Vinci',collection:'Klasikler',src:'/art/mona.webp',thumb:'/art/mona-thumb.webp',aspect:1692/2560,width:1692,height:2560,source:'https://commons.wikimedia.org/wiki/File:Mona_Lisa.jpg',credit:'Kamu malı · Wikimedia Commons / Louvre'},
+ {id:'classic-pearl',title:'İnci Küpeli Kız',artist:'Johannes Vermeer',collection:'Klasikler',src:'/art/pearl.webp',thumb:'/art/pearl-thumb.webp',aspect:2187/2560,width:2187,height:2560,source:'https://commons.wikimedia.org/wiki/File:Meisje_met_de_parel.jpg',credit:'Kamu malı · Wikimedia Commons / Mauritshuis'},
+ {id:'classic-wave',title:'Kanagawa Açıklarında Büyük Dalga',artist:'Hokusai’den reprodüksiyon',collection:'Klasikler',src:'/art/wave.webp',thumb:'/art/wave-thumb.webp',aspect:2560/1766,width:2560,height:1766,source:'https://commons.wikimedia.org/wiki/File:The_Great_Wave_off_Kanagawa.jpg',credit:'Kamu malı · Wikimedia Commons'}
+]
+export const CATEGORIES=[['furniture','🛋️','Mobilya'],['plants','🌿','Bitkiler'],['lights','💡','Aydınlatma'],['textiles','🧶','Halı & Tekstil'],['decor','🏺','Dekor'],['art','🖼️','Tablolar'],['fixtures','🪟','Oda Donanımı']]
+// Dimensions are in room units. Wall pieces use w × h, floor pieces use w × d.
+export const PRODUCTS=[
+ ['sofa','Keten Kanepe','furniture',3,1.6,1.4,true],['chair','Okuma Koltuğu','furniture',1.6,1.6,1.6,true],['bed','Çift Kişilik Yatak','furniture',3.2,1.7,4.4,true],['table','Yuvarlak Sehpa','furniture',1.5,.8,1.2,true],['dining','Yemek Masası','furniture',2.3,1,1.8,true],['shelf','Kitaplık','furniture',1.3,2.8,1.1,true],['nightstand','Komodin','furniture',.8,1,.75,true],['desk','Çalışma Masası','furniture',2,1.1,1,true],['piano','Piyano','furniture',2.2,1.8,1,true],
+ ['plant','Yapraklı Saksı','plants',.7,1.5,.7,true],['palm','Salon Palmiyesi','plants',1.1,2.7,1.1,true],['cactus','Kaktüs','plants',.5,1,.5,true],['flowers','Seramik Çiçeklik','decor',.65,.9,.65,true],['catHouse','Ahşap Kedi Evi','decor',1.2,1.2,1.2,true],['clock','Duvar Saati','decor',1,.95,.15,false,'wall'],
+ ['lamp','Lambader','lights',.65,2.5,.65,true],['tableLamp','Masa Lambası','lights',.6,.8,.6,false],['rug','Dokuma Halı','textiles',4,.05,3,false],['cushion','Yer Minderi','textiles',1.2,.25,1,false],
+ ['painting','Çerçeveli Tablo','art',2.4,1.5,.12,false,'wall'],['window','Perdeli Pencere','fixtures',2.6,2.7,.25,false,'wall'],['counter','Mutfak Tezgâhı','fixtures',3,1.8,1.3,true],['cabinet','Asma Dolap','fixtures',2.7,1,.55,false,'wall'],['fridge','Buzdolabı','fixtures',1.4,2.8,1.3,true],['vanity','Lavabolu Dolap','fixtures',2,1.8,1,true],['bath','Küvet','fixtures',2.5,1.1,1.5,true],['mirror','Duvar Aynası','fixtures',1.5,1.5,.1,false,'wall'],['food','Mama Kabı','fixtures',.8,.3,.8,false],['water','Su Kabı','fixtures',.8,.3,.8,false],['litter','Kum Kabı','fixtures',1.4,.45,1,false]
+].map(([id,title,category,w,h,d,solid,mount='floor'])=>({id,title,category,w,h,d,solid,mount}))
+export const COLORS=['#b2d970','#ed9ba4','#f5dbb8','#a9c8db','#b79bc9','#edc76c','#c69569','#76523e','#f0eadc','#7d9d92','#cb7c6e','#343c4c']
+export const MAX_ITEMS=32
+export const productById=id=>PRODUCTS.find(p=>p.id===id)
+export const artworkById=id=>ARTWORKS.find(a=>a.id===id)
+export function item(product,x,z,extra={}){const p=productById(product);return {product,x,z,y:p?.mount==='wall'?3:0,rotation:0,color:'#b2d970',scale:1,art:'prince-home',wall:p?.mount==='wall'?'back':'floor',...extra}}
+export function defaultRoomLayout(room){
+ const list=[item('painting',-3.3,-5.72,{y:3.35,art:`prince-${room}`,color:'#c69569'}),item('window',-5.72,-3.5,{y:2.7,wall:'left'}),item('plant',4.8,-2.6),item('rug',0,-.7,{color:'#b2d970'})]
+ if(room==='home')list.push(item('sofa',-3.3,-4.5),item('table',-3.2,-2.5,{color:'#c69569'}),item('chair',3.5,3.5,{rotation:180}),item('shelf',-5,3,{color:'#c69569'}),item('lamp',-1,-3,{color:'#edc76c'}))
+ if(room==='sleep')list.push(item('bed',-2.7,-3.1,{color:'#ed9ba4'}),item('nightstand',-.5,-4.9,{color:'#c69569'}),item('lamp',.4,-4.9,{color:'#edc76c'}))
+ if(room==='feed')list.push(item('counter',-3.8,-5.1),item('cabinet',-3.8,-5.72,{y:3.1}),item('fridge',3.9,-5.1,{color:'#f0eadc'}),item('food',-2.8,-3.5,{color:'#c69569'}),item('water',-4,-3.5,{color:'#a9c8db'}))
+ if(room==='bath')list.push(item('vanity',-3.8,-5,{color:'#a9c8db'}),item('mirror',-3.8,-5.72,{y:2.7}),item('bath',3.6,-4.2,{color:'#f0eadc'}),item('litter',-3.5,-3,{color:'#7d9d92'}))
+ // Leave a clear center in functional rooms instead of placing a carpet under bowls.
+ if(room==='feed'){list[0].x=1.2;list[0].y=3.55}if(room==='bath'){list[0].x=2;list[0].y=3.3}
+ const filtered=['feed','bath'].includes(room)?list.filter(i=>i.product!=='rug'):list
+ return Object.fromEntries(filtered.map((value,index)=>[String(index),value]))
+}
+export function defaultLook(room,interior={},pet={}){return {wall:{linen:'#f6efdb',sage:'#e1edc9',ink:'#c4d5e5'}[interior.palette||({garden:'sage',night:'ink'}[pet.roomStyle]||'linen')],floor:interior.floor||(['feed','bath'].includes(room)?'stone':'oak'),floorColor:interior.floor==='walnut'?'#76523e':room==='bath'?'#a9c8db':room==='feed'?'#edc76c':'#c69569',background:'#df7c83'}}
+export function resolveLayout(room,saved,interior,pet){return {items:saved?.revision?saved.items||{}:defaultRoomLayout(room),look:saved?.look||defaultLook(room,interior,pet),revision:saved?.revision||0}}
+export function dimensions(value){const p=productById(value.product);if(p?.id!=='painting')return p;const art=artworkById(value.art),h=art.aspect<1?2.2:1.5;return {...p,h,w:h*art.aspect}}
+export function bounds(value){const p=dimensions(value),swap=value.rotation%180!==0;return {w:(swap?p.d:p.w)*value.scale,d:(swap?p.w:p.d)*value.scale,h:p.h*value.scale}}
+const overlap=(a,b,padding=0)=>Math.abs(a.x-b.x)<(a.w+b.w)/2+padding&&Math.abs(a.z-b.z)<(a.d+b.d)/2+padding
+export function placementIssue(value,all,room,id){
+ const p=dimensions(value);if(!p)return 'Bilinmeyen eşya.'
+ const b=bounds(value)
+ if(p.mount==='wall'){
+  const along=value.wall==='left'?value.z:value.x,width=p.w*value.scale,height=p.h*value.scale
+  if(!['back','left'].includes(value.wall)||Math.abs(along)+width/2>5.8||value.y-height/2<.45||value.y+height/2>4.35)return 'Eşyayı duvarın içinde tut.'
+  const doorCenters=value.wall==='left'?[0]:room==='home'?[0,4]:[]
+  if(value.y-height/2<3.5&&doorCenters.some(center=>Math.abs(along-center)<width/2+1.28))return 'Kapı açıklığı boş kalmalı.'
+  for(const [key,other] of Object.entries(all)){const op=dimensions(other);if(key===id||op?.mount!=='wall'||other.wall!==value.wall)continue;const oa=other.wall==='left'?other.z:other.x;if(Math.abs(along-oa)<(width+op.w*other.scale)/2+.04&&Math.abs(value.y-other.y)<(height+op.h*other.scale)/2+.04)return 'Burada başka bir duvar eşyası var.'}
+  for(const other of Object.values(all)){const op=productById(other.product);if(!op?.solid||other.wall!=='floor')continue;const ob=bounds(other),near=value.wall==='back'?Math.abs(other.z+5.72)<ob.d/2+.28:Math.abs(other.x+5.72)<ob.w/2+.28,oa=value.wall==='back'?other.x:other.z,ow=value.wall==='back'?ob.w:ob.d;if(near&&Math.abs(along-oa)<(width+ow)/2&&value.y-height/2<other.y+ob.h+.02)return 'Bu duvarın önünde yüksek bir eşya var.'}
+  return ''
+ }
+ if(value.wall!=='floor'||Math.abs(value.x)+b.w/2>5.8||Math.abs(value.z)+b.d/2>5.8)return 'Eşyayı zeminin içinde tut.'
+ const doorZones=[{x:-5.4,z:0,w:1.6,d:3},...(room==='home'?[{x:0,z:-5.4,w:3,d:1.6},{x:4,z:-5.4,w:3,d:1.6}]:[])]
+ if(p.solid&&doorZones.some(zone=>overlap({...value,...b},zone)))return 'Kapıya giden yolu açık bırak.'
+ if(p.solid)for(const other of Object.values(all)){const op=dimensions(other);if(op?.mount!=='wall')continue;const near=other.wall==='back'?Math.abs(value.z+5.72)<b.d/2+.28:Math.abs(value.x+5.72)<b.w/2+.28,along=other.wall==='back'?value.x:value.z,oa=other.wall==='back'?other.x:other.z,w=other.wall==='back'?b.w:b.d;if(near&&Math.abs(along-oa)<(w+op.w*other.scale)/2&&value.y+b.h>other.y-op.h*other.scale/2-.02)return 'Duvar eşyasının önünü açık bırak.'}
+ if(p.solid||['food','water','litter'].includes(p.id))for(const [key,other] of Object.entries(all)){if(key===id||!productById(other.product)?.solid)continue;if(overlap({...value,...b},{...other,...bounds(other)},.05))return 'Burada başka bir eşya var.'}
+ return ''
+}
+export function newPlacement(product,all,room,art){
+ const id=Array.from({length:MAX_ITEMS},(_,i)=>String(i)).find(i=>!all[i]);if(id===undefined)throw new Error('Bu odada en fazla 32 eşya bulunabilir.')
+ const base=item(product,0,0,{...(art?{art}:{}),color:product==='painting'?'#c69569':'#b2d970'}),p=dimensions(base)
+ if(p.mount==='wall'){for(const wall of ['back','left'])for(const y of [Math.min(4.2,4.34-p.h/2),3.3,2.5,1.7])for(let along=-4.5;along<=4.5;along+=.5){const candidate={...base,wall,y,x:wall==='left'?-5.72:along,z:wall==='back'?-5.72:along};if(!placementIssue(candidate,all,room,id))return {id,value:candidate}}}
+ else for(const z of [1,2,3,4,0,-1,-2,-3,-4])for(const x of [0,1,-1,2,-2,3,-3,4,-4]){const candidate={...base,x,z};if(!placementIssue(candidate,all,room,id))return {id,value:candidate}}
+ throw new Error('Bu eşya için uygun boşluk bulunamadı. Önce bir eşyayı taşı veya kaldır.')
+}
+// A small walk grid prevents the cat from walking through user-placed furniture.
+export function findWalkPath(start,target,items){
+ const objects=Object.values(items).filter(i=>productById(i.product)?.solid).map(i=>({...i,...bounds(i)})),size=25,step=.45,offset=5.4
+ const cell=p=>[Math.max(0,Math.min(size-1,Math.round((p.x+offset)/step))),Math.max(0,Math.min(size-1,Math.round((p.z+offset)/step)))]
+ const world=([x,z])=>({x:x*step-offset,z:z*step-offset})
+ const free=([x,z])=>{if(x<0||z<0||x>=size||z>=size)return false;const p=world([x,z]);return !objects.some(i=>Math.abs(p.x-i.x)<i.w/2+.32&&Math.abs(p.z-i.z)<i.d/2+.32)}
+ const source=cell(start),desired=cell(target),queue=[source],came=new Map([[source.join(),null]]);let best=source,bestDistance=Infinity
+ for(let n=0;n<queue.length;n++){const current=queue[n],distance=Math.hypot(current[0]-desired[0],current[1]-desired[1]);if(distance<bestDistance){best=current;bestDistance=distance}if(distance===0)break
+ for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const next=[current[0]+dx,current[1]+dz],key=next.join();if(came.has(key)||!free(next)||(dx&&dz&&(!free([current[0]+dx,current[1]])||!free([current[0],current[1]+dz]))))continue;came.set(key,current);queue.push(next)}}
+ const path=[];for(let c=best;c&&c.join()!==source.join();c=came.get(c.join()))path.unshift(world(c));if(bestDistance<1&&free(desired))path.push({x:target.x,z:target.z});return path
+}

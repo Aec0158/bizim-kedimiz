@@ -1,0 +1,1 @@
+export const DOORS={feed:{x:0,z:-5.9,angle:0,label:'Mutfak'},sleep:{x:-5.9,z:0,angle:Math.PI/2,label:'Yatak Odası'},bath:{x:4,z:-5.9,angle:0,label:'Banyo'},home:{x:-5.9,z:0,angle:Math.PI/2,label:'Salon'}}

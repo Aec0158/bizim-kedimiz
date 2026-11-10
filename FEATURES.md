@@ -35,3 +35,13 @@ Yayın/anahtarlar yokken bildirim ve hesap yönetimi ekranları bunu açıkça b
 `pnpm test:all`, `pnpm build`, `pnpm audit --audit-level low`, `pnpm --dir functions audit --audit-level low`.
 
 CI frontend ve backend bağımlılıklarını ayrı ayrı kurar ve tarar. Entegrasyon testleri albüm gizliliği/boyutu, push token gizliliği, kilitli görünümler ve yetkisiz hesap yönetimini kapsar. Tarayıcı testi mini oyunu bitirir, fotoğrafı partnerde görür, cevap kilidini kontrol eder, odadan ayrılır ve test hesabını siler.
+
+## Oda düzenleyici ve tablo kataloğu
+
+- Her oda `roomLayouts/{home|sleep|feed|bath}` altında bağımsız düzen ve revizyon tutar. Düzenleyicide mevcut eşyalar da seçilir; sürükleme, dokunarak yerleştirme, hassas oklar, döndürme, boyut, renk, kaldırma ve sıfırlama vardır.
+- 29 eşya türü ve 11 tablo: 8 özgün Küçük Prens esinli çizim, 3 kamu malı klasik eser. Klasiklerin kaynakları `public/art/SOURCES.md` içinde ve yüksek çözünürlüklü görüntüleyicide belirtilir. Küçük Prens görselleri 2560 × 1600; klasiklerin uzun kenarı 2560 pikseldir. Sahne dokuları gerektiğinde daha küçük tutulur, ayrıntı görüntüleyicisi tam çözünürlüğü kullanır.
+- Oda başına en fazla 32 eşya vardır. Kapı açıklıkları, eşya çakışmaları, duvar sınırları ve kedinin bulunduğu alan istemcide denetlenir. Yürüyüş rotası yeni mobilyaların etrafından hesaplanır. Duvar, zemin ve dış fon renkleri oda bazında kaydedilir.
+- Kaydetme RTDB transaction ile yapılır. Başka üye aynı oda düzenini değiştirdiyse eski revizyon yeni düzenin üstüne yazılmaz. Değişiklikler Kaydet'e kadar taslaktır; Vazgeç kayıtlı düzeni korur.
+- RTDB kuralları üyelik, oda adı, revizyon artışı, sunucu zamanı, 32 sabit eşya yuvası, ürün/tablo listesi, alan tipleri, koordinat/boyut sınırları ve ek alan reddini uygular. Düzende görsel baytları veya dışarıdan verilen görsel adresleri saklanmaz.
+
+Ek doğrulama: `node --test tests/roomCatalog.test.mjs`; RTDB emülatörü altında `node --test --test-name-pattern='room layouts' tests/integration/database.rules.test.mjs`. Mobil tarayıcıda gerçek sürükleme, kaydetme/yeniden açma, silme, renk/döndürme/boyut ve iki tür 2560 piksel tablo görüntüleyicisi kontrol edildi.

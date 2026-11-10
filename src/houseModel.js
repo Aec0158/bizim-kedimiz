@@ -1,5 +1,5 @@
 import * as T from 'three'
-export const DOORS={feed:{x:0,z:-5.9,angle:0,label:'Mutfak'},sleep:{x:-5.9,z:0,angle:Math.PI/2,label:'Yatak Odası'},bath:{x:4,z:-5.9,angle:0,label:'Banyo'},home:{x:-5.9,z:0,angle:Math.PI/2,label:'Salon'}}
+export {DOORS} from './houseNavigation.js'
 export function createCat(register){
  const group=new T.Group(),body=new T.Group();group.add(body)
  const fur=new T.MeshStandardMaterial({color:'#bd9369',roughness:1}),cream=new T.MeshStandardMaterial({color:'#e9deca',roughness:1}),dark=new T.MeshStandardMaterial({color:'#7c624c',roughness:1}),pink=new T.MeshStandardMaterial({color:'#c08c88',roughness:.8});[fur,cream,dark,pink].forEach(register)

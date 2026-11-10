@@ -1,0 +1,27 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {defaultRoomLayout,placementIssue,newPlacement,item,findWalkPath,resolveLayout,MAX_ITEMS} from '../src/roomCatalog.js'
+test('all default rooms have valid placements and preserve a deliberately empty saved room',()=>{
+ for(const room of ['home','sleep','feed','bath']){const items=defaultRoomLayout(room);for(const [id,v] of Object.entries(items))assert.equal(placementIssue(v,items,room,id),'',`${room}/${v.product}`)}
+ assert.deepEqual(resolveLayout('home',{revision:1,look:{wall:'#ffffff'}}).items,{})
+})
+test('floor and wall placement rejects overlap, door blocking and bounds overflow',()=>{
+ const items={'0':item('sofa',0,0)}
+ assert.match(placementIssue(item('bed',0,0),items,'home','1'),/başka bir eşya/)
+ assert.match(placementIssue(item('chair',0,-5),{},'home','1'),/Kapıya/)
+ assert.match(placementIssue(item('painting',0,-5.72,{y:2,wall:'back'}),{},'home','1'),/Kapı/)
+ assert.match(placementIssue(item('window',-5.72,5.3,{wall:'left'}),{},'home','1'),/duvarın/)
+ assert.equal(placementIssue(item('rug',0,0),items,'home','1'),'')
+})
+test('catalog chooses a valid free slot and refuses to exceed the bounded room capacity',()=>{
+ const items=defaultRoomLayout('home'),placed=newPlacement('painting',items,'home','classic-wave');assert.equal(placementIssue(placed.value,items,'home',placed.id),'');assert.equal(placed.value.art,'classic-wave')
+ const full=Object.fromEntries(Array.from({length:MAX_ITEMS},(_,i)=>[String(i),item('rug',0,0)]));assert.throws(()=>newPlacement('plant',full,'home'),/32/)
+})
+test('cat routes around moved furniture rather than crossing it',()=>{
+ const objects={'0':item('bed',0,0)},path=findWalkPath({x:-4,z:0},{x:4,z:0},objects);assert.ok(path.length>0);assert.ok(Math.hypot(path.at(-1).x-4,path.at(-1).z)<.1)
+ for(const point of path)assert.equal(Math.abs(point.x)<1.6+.31&&Math.abs(point.z)<2.2+.31,false)
+ assert.ok(path.some(p=>Math.abs(p.z)>2.5))
+})
+test('portrait classic paintings keep their natural frame proportions',async()=>{
+ const {dimensions}=await import('../src/roomCatalog.js');const portrait=dimensions(item('painting',0,0,{art:'classic-mona'}));assert.ok(portrait.h>portrait.w);const placed=newPlacement('painting',defaultRoomLayout('home'),'home','classic-mona');assert.equal(placementIssue(placed.value,defaultRoomLayout('home'),'home',placed.id),'')
+})

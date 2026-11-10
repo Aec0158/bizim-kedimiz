@@ -1,7 +1,7 @@
 // Original canvas illustrations inspired by The Little Prince, drawn for each room.
 export const princeArtTitles={home:'Tilkiyle Dostluk',sleep:'B-612 ve Yıldızlar',feed:'Biricik Gül',bath:'Gün Batımı'}
-export function drawPrinceArt(room){
- const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=640;const c=canvas.getContext('2d')
+export function drawPrinceArt(room,width=2560){
+ const canvas=document.createElement('canvas');canvas.width=width;canvas.height=Math.round(width/1.6);const c=canvas.getContext('2d');c.scale(width/1024,width/1024)
  const sky=c.createLinearGradient(0,0,0,640);const colors={home:['#396b80','#d7ba87'],sleep:['#263858','#7279a0'],feed:['#354866','#ac9e9b'],bath:['#665684','#f5b177']}[room]||['#396b80','#d7ba87'];sky.addColorStop(0,colors[0]);sky.addColorStop(1,colors[1]);c.fillStyle=sky;c.fillRect(0,0,1024,640)
  function ellipse(x,y,rx,ry,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()}
  function path(points,color){c.fillStyle=color;c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()}
@@ -13,6 +13,10 @@ export function drawPrinceArt(room){
  if(room==='home'){ellipse(490,665,650,210,'#c4ae7b');prince(430,424,1.15);fox(638,459);for(let i=0;i<8;i++)line([[170+i*99,548],[177+i*99,531]],'#918c65',3)}
  else if(room==='sleep'){ellipse(508,619,270,164,'#b8b89c');ellipse(508,465,268,35,'#d0cfb0');ellipse(395,531,36,12,'#9da28b');ellipse(612,571,28,10,'#9da28b');prince(487,373,1.1);star(790,170,28);line([[70,238],[260,145],[205,245],[70,238],[181,215],[205,245]],'#e5d3a0',4);c.fillStyle='#e3d7b3';c.font='28px serif';c.fillText('B-612',560,524)}
  else if(room==='feed'){ellipse(505,663,440,205,'#b8ad91');ellipse(505,472,428,31,'#d3c4a2');line([[585,466],[585,299]],'#91ad8a',9);path([[583,394],[526,361],[544,405],[582,418]],'#90ac88');path([[589,361],[639,328],[626,375],[589,384]],'#90ac88');for(let i=0;i<6;i++)ellipse(585+Math.cos(i)*24,281+Math.sin(i)*18,27,22,i%2?'#cb7f88':'#df9aa0');ellipse(585,281,14,12,'#edb1aa');c.strokeStyle='#e4e9deaa';c.lineWidth=5;c.beginPath();c.moveTo(488,472);c.lineTo(488,260);c.bezierCurveTo(488,128,686,128,686,260);c.lineTo(686,472);c.stroke();ellipse(587,471,100,14,'#acb7ae');prince(318,399,.7)}
+ else if(room==='journey'){ellipse(210,582,180,95,'#b4b49c');ellipse(826,213,80,80,'#d5b17f');prince(228,458,.9);line([[477,281],[755,184],[667,328],[477,281],[627,268],[667,328]],'#edd4a3',7);for(let i=0;i<12;i++)star(350+i*43,390+Math.sin(i)*28,5)}
+ else if(room==='garden'){ellipse(502,668,490,218,'#b3ae8b');for(let i=0;i<7;i++){const x=200+i*100,y=440+Math.sin(i)*35;line([[x,y+55],[x,y]],'#8aa579',6);ellipse(x,y,20,17,i===3?'#f2ad9c':'#b97988');ellipse(x+12,y+3,14,14,'#d4989e')}prince(500,330,.8);star(500,103,25)}
+ else if(room==='comet'){ellipse(500,628,260,130,'#b5b59e');prince(407,460,1);fox(609,499);line([[218,189],[742,80]],'#f2d79d',6);star(742,80,32);line([[253,215],[661,132]],'#d1c49e',2)}
+ else if(room==='baobab'){ellipse(500,637,330,153,'#b6ad89');path([[481,492],[491,287],[463,241],[482,225],[516,283],[533,216],[554,220],[532,307],[535,492]],'#a98b66');for(let i=0;i<6;i++)ellipse(425+i*35,207+Math.sin(i)*27,62,48,'#829b85');prince(681,452,.85);star(225,141,24)}
  else{ellipse(722,332,115,115,'#f8d08b');path([[0,479],[222,427],[469,471],[707,411],[1024,469],[1024,640],[0,640]],'#a5828b');path([[0,566],[247,498],[540,554],[827,486],[1024,538],[1024,640],[0,640]],'#786c86');line([[375,471],[370,533]],'#ad8d6d',9);line([[440,471],[449,529]],'#ad8d6d',9);line([[362,467],[450,467]],'#dbc29a',12);prince(403,398,.82);line([[446,365],[469,447]],'#a7bd9a',10)}
  c.strokeStyle='#eee3bb';c.lineWidth=10;c.strokeRect(17,17,990,606)
  return canvas

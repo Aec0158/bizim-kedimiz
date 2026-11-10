@@ -4,7 +4,7 @@
       "$roomId": {
         ".read": false,
         ".write": "auth != null && !data.exists() && newData.child('members').child('ownerUid').val() == auth.uid && $roomId.matches(/^[A-Z0-9]{10}$/) && !newData.child('members/partnerUid').exists() && newData.child('profiles').child(auth.uid).child('name').isString() && !newData.child('dailyAnswers').exists() && !newData.child('careLog').exists() && !newData.child('messages').exists() && newData.parent().parent().child('userRooms').child(auth.uid).val() == $roomId && !newData.child('joinRequests').exists() && !newData.child('answerTimes').exists() && !newData.child('messageTimes').exists() && !newData.child('memories').exists()",
-        ".validate": "newData.hasChildren(['members', 'pet']) && (data.exists() || (newData.child('pet/hunger').val() == 84 && newData.child('pet/joy').val() == 91 && newData.child('pet/energy').val() == 76 && !newData.child('pet/actions').exists() && !newData.child('pet/coat').exists() && !newData.child('pet/decor').exists())) && (data.exists() || (!newData.child('pet/careCount').exists() && !newData.child('mood').exists() && !newData.child('bucketList').exists() && !newData.child('activity').exists())) && (data.exists() || !newData.child('pet/accessory').exists()) && (data.exists() || !newData.child('pet/roomStyle').exists()) && (data.exists() || !newData.child('pet/toy').exists()) && (data.exists() || !newData.child('houseCare').exists()) && (data.exists() || !newData.child('interior').exists())",
+        ".validate": "newData.hasChildren(['members', 'pet']) && (data.exists() || (newData.child('pet/hunger').val() == 84 && newData.child('pet/joy').val() == 91 && newData.child('pet/energy').val() == 76 && !newData.child('pet/actions').exists() && !newData.child('pet/coat').exists() && !newData.child('pet/decor').exists())) && (data.exists() || (!newData.child('pet/careCount').exists() && !newData.child('mood').exists() && !newData.child('bucketList').exists() && !newData.child('activity').exists())) && (data.exists() || !newData.child('pet/accessory').exists()) && (data.exists() || !newData.child('pet/roomStyle').exists()) && (data.exists() || !newData.child('pet/toy').exists()) && (data.exists() || !newData.child('houseCare').exists()) && (data.exists() || !newData.child('interior').exists()) && (data.exists() || !newData.child('roomLayouts').exists())",
         "members": {
           ".validate": "newData.hasChildren(['ownerUid']) && (!newData.child('partnerUid').exists() || newData.child('partnerUid').val() != newData.child('ownerUid').val())",
           "ownerUid": {
@@ -296,6 +296,75 @@
           "uid": {},
           "$other": {
             ".validate": false
+          }
+        },
+        "roomLayouts": {
+          ".read": "auth != null && (root.child('rooms').child($roomId).child('members').child('ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members').child('partnerUid').val() == auth.uid)",
+          "$area": {
+            ".write": "auth != null && (root.child('rooms').child($roomId).child('members').child('ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members').child('partnerUid').val() == auth.uid) && newData.exists()",
+            ".validate": "($area == 'home' || $area == 'sleep' || $area == 'feed' || $area == 'bath') && newData.hasChildren(['look','revision','uid','at']) && newData.child('uid').val() == auth.uid && newData.child('at').val() == now && ((!data.exists() && newData.child('revision').val() == 1) || (data.exists() && newData.child('revision').val() == data.child('revision').val() + 1))",
+            "items": {
+              "$slot": {
+                ".validate": "$slot.matches(/^(0|[1-9]|[12][0-9]|3[01])$/) && newData.hasChildren(['product','x','y','z','rotation','color','scale','art','wall']) && ((newData.child('product').val().matches(/^(painting|window|clock|cabinet|mirror)$/) && (newData.child('wall').val() == 'back' || newData.child('wall').val() == 'left') && newData.child('rotation').val() == 0) || (!newData.child('product').val().matches(/^(painting|window|clock|cabinet|mirror)$/) && newData.child('wall').val() == 'floor' && (newData.child('y').val() == 0 || (newData.child('product').val() == 'tableLamp' && newData.child('y').val() <= 1.8))))",
+                "product": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(sofa|chair|bed|table|dining|shelf|nightstand|desk|piano|plant|palm|cactus|flowers|catHouse|clock|lamp|tableLamp|rug|cushion|painting|window|counter|cabinet|fridge|vanity|bath|mirror|food|water|litter)$/)"
+                },
+                "x": {
+                  ".validate": "newData.isNumber() && newData.val() >= -5.8 && newData.val() <= 5.8"
+                },
+                "z": {
+                  ".validate": "newData.isNumber() && newData.val() >= -5.8 && newData.val() <= 5.8"
+                },
+                "y": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4.2"
+                },
+                "rotation": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 270 && newData.val() % 90 == 0"
+                },
+                "scale": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0.5 && newData.val() <= 1.5"
+                },
+                "color": {
+                  ".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/)"
+                },
+                "art": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(prince-(home|sleep|feed|bath|journey|garden|comet|baobab)|classic-(mona|pearl|wave))$/)"
+                },
+                "wall": {
+                  ".validate": "newData.val() == 'floor' || newData.val() == 'left' || newData.val() == 'back'"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              ".validate": "newData.hasChildren()"
+            },
+            "look": {
+              ".validate": "newData.hasChildren(['wall','floor','floorColor','background'])",
+              "wall": {
+                ".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/)"
+              },
+              "floorColor": {
+                ".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/)"
+              },
+              "background": {
+                ".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/)"
+              },
+              "floor": {
+                ".validate": "newData.val() == 'oak' || newData.val() == 'walnut' || newData.val() == 'stone'"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "revision": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000000000"
+            },
+            "uid": {},
+            "at": {},
+            "$other": {
+              ".validate": false
+            }
           }
         }
       },

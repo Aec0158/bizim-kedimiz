@@ -1,0 +1,5 @@
+const games=['stack','catch','memory','number'],levels=['easy','normal','hard']
+export const scoreQueueKey=(room,uid)=>`bizim-score-queue-${room}-${uid}`
+export function readScoreQueue(storage,key){try{const value=JSON.parse(storage.getItem(key))||[];return Array.isArray(value)?value.filter(v=>games.includes(v.game)&&levels.includes(v.difficulty)&&Number.isInteger(v.score)&&v.score>=0&&v.score<=100000).slice(0,12):[]}catch{return []}}
+export function queueScore(storage,key,entry){if(!games.includes(entry.game)||!levels.includes(entry.difficulty)||!Number.isInteger(entry.score)||entry.score<0||entry.score>100000)throw new Error('Geçersiz skor.');const entries=readScoreQueue(storage,key),id=entries.findIndex(v=>v.game===entry.game&&v.difficulty===entry.difficulty);if(id<0)entries.push(entry);else if(entry.score>entries[id].score)entries[id]=entry;storage.setItem(key,JSON.stringify(entries));return entries}
+export function acknowledgeScore(storage,key,entry){const entries=readScoreQueue(storage,key).filter(v=>v.game!==entry.game||v.difficulty!==entry.difficulty||v.score>entry.score);storage.setItem(key,JSON.stringify(entries));return entries}

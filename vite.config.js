@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, writeFile, readdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 const appRelease=process.env.RENDER_GIT_COMMIT || 'build-'+Date.now().toString(36)
@@ -11,7 +11,9 @@ function versionWorker() {
    const version='build-'+createHash('sha256').update(html).digest('hex').slice(0,12)
    const filename=resolve(output,'sw.js')
    const worker=await readFile(filename,'utf8')
-   const versioned=worker.replace(/const RELEASE = '[^']+'/,'const RELEASE = '+JSON.stringify(version)).replace(/const APP_ENTRY = '[^']+'/,'const APP_ENTRY = '+JSON.stringify(`/app-${appRelease}.html`))
+   const preloads=(await readdir(resolve(output,'assets'))).filter(name=>/\.(js|css)$/.test(name)).map(name=>'/assets/'+name)
+   const thumbnails=(await readdir(resolve(output,'catalog'))).filter(name=>name.endsWith('.webp')).map(name=>'/catalog/'+name)
+   const versioned=worker.replace('const PRELOAD = []','const PRELOAD = '+JSON.stringify([...preloads,...thumbnails])).replace(/const RELEASE = '[^']+'/,'const RELEASE = '+JSON.stringify(version)).replace(/const APP_ENTRY = '[^']+'/,'const APP_ENTRY = '+JSON.stringify(`/app-${appRelease}.html`))
    await writeFile(filename,versioned)
    await writeFile(resolve(output,`sw-${appRelease}.js`),versioned)
    await writeFile(resolve(output,`app-${appRelease}.html`),html)

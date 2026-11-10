@@ -10,6 +10,7 @@ export const PRODUCTS=[
  ['sofa','Keten Kanepe','furniture',3,1.6,1.4,true],['chair','Okuma Koltuğu','furniture',1.6,1.6,1.6,true],['bed','Çift Kişilik Yatak','furniture',3.2,1.7,4.4,true],['table','Yuvarlak Sehpa','furniture',1.5,.8,1.2,true],['dining','Yemek Masası','furniture',2.3,1,1.8,true],['shelf','Kitaplık','furniture',1.3,2.8,1.1,true],['nightstand','Komodin','furniture',.8,1,.75,true],['desk','Çalışma Masası','furniture',2,1.1,1,true],['piano','Piyano','furniture',2.2,1.8,1,true],
  ['plant','Yapraklı Saksı','plants',.7,1.5,.7,true],['palm','Salon Palmiyesi','plants',1.1,2.7,1.1,true],['cactus','Kaktüs','plants',.5,1,.5,true],['flowers','Seramik Çiçeklik','decor',.65,.9,.65,true],['catHouse','Ahşap Kedi Evi','decor',1.2,1.2,1.2,true],['clock','Duvar Saati','decor',1,.95,.15,false,'wall'],
  ['lamp','Lambader','lights',.65,2.5,.65,true],['tableLamp','Masa Lambası','lights',.6,.8,.6,false],['rug','Dokuma Halı','textiles',4,.05,3,false],['cushion','Yer Minderi','textiles',1.2,.25,1,false],
+ ['bench','Ahşap Dinlenme Bankı','furniture',2.2,.8,1.1,true],['pouf','Kadife Puf','furniture',.95,.65,.95,true],['tv','Retro Televizyon Ünitesi','furniture',2.2,1.9,.7,true],['basket','Örgü Oyuncak Sepeti','decor',.9,.45,.9,true],['scratchingPost','Kedi Tırmalama Ağacı','decor',.9,1.8,.9,true],['starLamp','Yıldız Gece Lambası','lights',.9,1.3,.9,true],
  ['painting','Çerçeveli Tablo','art',2.4,1.5,.12,false,'wall'],['window','Perdeli Pencere','fixtures',2.6,2.7,.25,false,'wall'],['counter','Mutfak Tezgâhı','fixtures',3,1.8,1.3,true],['cabinet','Asma Dolap','fixtures',2.7,1,.55,false,'wall'],['fridge','Buzdolabı','fixtures',1.4,2.8,1.3,true],['vanity','Lavabolu Dolap','fixtures',2,1.8,1,true],['bath','Küvet','fixtures',2.5,1.1,1.5,true],['mirror','Duvar Aynası','fixtures',1.5,1.5,.1,false,'wall'],['food','Mama Kabı','fixtures',.8,.3,.8,false],['water','Su Kabı','fixtures',.8,.3,.8,false],['litter','Kum Kabı','fixtures',1.4,.45,1,false]
 ].map(([id,title,category,w,h,d,solid,mount='floor'])=>({id,title,category,w,h,d,solid,mount}))
 export const COLORS=['#b2d970','#ed9ba4','#f5dbb8','#a9c8db','#b79bc9','#edc76c','#c69569','#76523e','#f0eadc','#7d9d92','#cb7c6e','#343c4c']
@@ -28,7 +29,7 @@ export function defaultRoomLayout(room){
  const filtered=['feed','bath'].includes(room)?list.filter(i=>i.product!=='rug'):list
  return Object.fromEntries(filtered.map((value,index)=>[String(index),value]))
 }
-export function defaultLook(room,interior={},pet={}){return {wall:{linen:'#f6efdb',sage:'#e1edc9',ink:'#c4d5e5'}[interior.palette||({garden:'sage',night:'ink'}[pet.roomStyle]||'linen')],floor:interior.floor||(['feed','bath'].includes(room)?'stone':'oak'),floorColor:interior.floor==='walnut'?'#76523e':room==='bath'?'#a9c8db':room==='feed'?'#edc76c':'#c69569',background:'#df7c83'}}
+export function defaultLook(room,interior={},pet={}){return {wallpaper:'plain',wall:{linen:'#f6efdb',sage:'#e1edc9',ink:'#c4d5e5'}[interior.palette||({garden:'sage',night:'ink'}[pet.roomStyle]||'linen')],floor:interior.floor||(['feed','bath'].includes(room)?'stone':'oak'),floorColor:interior.floor==='walnut'?'#76523e':room==='bath'?'#a9c8db':room==='feed'?'#edc76c':'#c69569',background:'#df7c83'}}
 export function resolveLayout(room,saved,interior,pet){return {items:saved?.revision?saved.items||{}:defaultRoomLayout(room),look:saved?.look||defaultLook(room,interior,pet),revision:saved?.revision||0}}
 export function dimensions(value){const p=productById(value.product);if(p?.id!=='painting')return p;const art=artworkById(value.art),h=art.aspect<1?2.2:1.5;return {...p,h,w:h*art.aspect}}
 export function bounds(value){const p=dimensions(value),swap=value.rotation%180!==0;return {w:(swap?p.d:p.w)*value.scale,d:(swap?p.w:p.d)*value.scale,h:p.h*value.scale}}
@@ -52,9 +53,9 @@ export function placementIssue(value,all,room,id){
  if(p.solid||['food','water','litter'].includes(p.id))for(const [key,other] of Object.entries(all)){if(key===id||!productById(other.product)?.solid)continue;if(overlap({...value,...b},{...other,...bounds(other)},.05))return 'Burada başka bir eşya var.'}
  return ''
 }
-export function newPlacement(product,all,room,art){
+export function newPlacement(product,all,room,art,template={}){
  const id=Array.from({length:MAX_ITEMS},(_,i)=>String(i)).find(i=>!all[i]);if(id===undefined)throw new Error('Bu odada en fazla 32 eşya bulunabilir.')
- const base=item(product,0,0,{...(art?{art}:{}),color:product==='painting'?'#c69569':'#b2d970'}),p=dimensions(base)
+ const base=item(product,0,0,{...(art?{art}:{}),color:product==='painting'?'#c69569':'#b2d970',...template}),p=dimensions(base)
  if(p.mount==='wall'){for(const wall of ['back','left'])for(const y of [Math.min(4.2,4.34-p.h/2),3.3,2.5,1.7])for(let along=-4.5;along<=4.5;along+=.5){const candidate={...base,wall,y,x:wall==='left'?-5.72:along,z:wall==='back'?-5.72:along};if(!placementIssue(candidate,all,room,id))return {id,value:candidate}}}
  else for(const z of [1,2,3,4,0,-1,-2,-3,-4])for(const x of [0,1,-1,2,-2,3,-3,4,-4]){const candidate={...base,x,z};if(!placementIssue(candidate,all,room,id))return {id,value:candidate}}
  throw new Error('Bu eşya için uygun boşluk bulunamadı. Önce bir eşyayı taşı veya kaldır.')

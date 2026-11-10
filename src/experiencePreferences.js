@@ -1,0 +1,10 @@
+export const DEFAULT_PREFERENCES={sound:false,volume:.35,lighting:'auto',quality:'balanced',motion:true}
+export function readPreferences(){try{return {...DEFAULT_PREFERENCES,motion:!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,...JSON.parse(localStorage.getItem('bizim-experience'))}}catch{return {...DEFAULT_PREFERENCES}}}
+let context
+export function playSound(kind,preferences=readPreferences()){
+ if(!preferences.sound||document.hidden)return
+ try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;context ||=new Audio();if(context.state==='suspended')context.resume().catch(()=>{});const t=context.currentTime,volume=Math.min(.8,Math.max(0,preferences.volume))*.12
+ const notes={pet:[330,440,554],water:[700,900,650],litter:[220,330],feed:[440,554],sleep:[330,277,220],door:[196,247],reward:[523,659,784],tap:[440]}[kind]||[330]
+ notes.forEach((frequency,i)=>{const oscillator=context.createOscillator(),gain=context.createGain(),start=t+i*.09;oscillator.type=kind==='water'?'sine':'triangle';oscillator.frequency.setValueAtTime(frequency,start);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(volume,start+.015);gain.gain.exponentialRampToValueAtTime(.0001,start+.22);oscillator.connect(gain);gain.connect(context.destination);oscillator.start(start);oscillator.stop(start+.24)})
+ }catch{/* Audio is optional; care must remain usable on silent devices. */}
+}

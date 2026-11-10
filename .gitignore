@@ -9,3 +9,5 @@ firebase-debug.log
 .DS_Store
 .env.*
 !.env.example
+
+.playwright-dist/

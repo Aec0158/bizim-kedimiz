@@ -18,7 +18,7 @@ export default defineConfig({
     launchOptions: systemChromium ? { executablePath: systemChromium } : {},
   },
   webServer: {
-    command: './node_modules/.bin/vite build && ./node_modules/.bin/vite preview --host 127.0.0.1 --port 4173',
+    command: './node_modules/.bin/vite build --outDir .playwright-dist && ./node_modules/.bin/vite preview --outDir .playwright-dist --host 127.0.0.1 --port 4173',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

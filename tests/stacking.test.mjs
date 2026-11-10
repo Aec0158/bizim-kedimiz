@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {overlapBlock} from '../src/stacking.js'
+import {overlapBlock,towerSpeed} from '../src/stacking.js'
 test('stack placement trims either overhang and detects a complete miss',()=>{
  assert.deepEqual(overlapBlock({x:30,width:40},50),{x:50,width:20,perfect:false})
  assert.deepEqual(overlapBlock({x:30,width:40},10),{x:30,width:20,perfect:false})
@@ -17,3 +17,5 @@ test('growth can exceed the original board width and the moving arena still has 
  for(let i=0;i<30;i++){top=placeTowerBlock(top,top.x,.1,streak);streak=top.streak;const arena=towerArena(top.width);assert.ok(arena.max>arena.min);assert.ok(top.x>=arena.min);assert.ok(top.x<=arena.max)}assert.ok(top.width>100)
  const miss=placeTowerBlock(top,top.x+top.width+1,.1,streak);assert.equal(miss.width,0);assert.equal(miss.streak,0);assert.equal(miss.grew,false)
 })
+
+test('tower speed grows gently at every floor and stays bounded for endless play',()=>{for(const base of [20,30,42]){assert.equal(towerSpeed(base,0),base);let previous=base;for(let floor=1;floor<10000;floor++){const speed=towerSpeed(base,floor);assert.ok(speed>previous);assert.ok(speed-previous<base*.023);assert.ok(speed<base*2);previous=speed}}})

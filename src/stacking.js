@@ -14,3 +14,6 @@ export function placeTowerBlock(previous,x,tolerance=1,perfectStreak=0){
  return {...landed,x:grew?landed.x-(width-landed.width)/2:landed.x,width,streak,grew,cutWidth:Math.max(0,previous.width-landed.width)}
 }
 export function towerArena(width){const size=Math.max(100,width*1.55);return {min:50-size/2,max:50+size/2-width,size}}
+
+// Smoothly approaches twice the initial speed without an abrupt difficulty jump.
+export function towerSpeed(base,floors){return base*(1+Math.max(0,floors)/(Math.max(0,floors)+45))}

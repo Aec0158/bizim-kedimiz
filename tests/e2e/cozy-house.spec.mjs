@@ -5,7 +5,7 @@ async function createAccount(page,name,url='/'){
  await page.goto(url);await page.waitForURL(/app-/)
  await page.getByRole('tab',{name:'Hesap oluştur',exact:true}).click();await page.getByLabel('E-posta adresin').fill(`cozy-${name}-${Date.now()}@example.com`);await page.getByLabel('Şifren').fill('Test12345!');await page.getByRole('button',{name:'Ücretsiz hesap oluştur',exact:true}).click();await page.getByLabel('Sana nasıl seslenelim?').fill(name)
 }
-async function addCactus(page){await page.getByRole('button',{name:'Evi düzenle',exact:true}).click();await page.getByRole('button',{name:'Bitkiler',exact:true}).click();await page.getByRole('button',{name:'Kaktüs ekle',exact:true}).click()}
+async function addCactus(page){await page.getByRole('button',{name:'Evi düzenle',exact:true}).click();await page.getByLabel('Eşya kategorisi').selectOption('plants');await page.getByRole('button',{name:'Kaktüs ekle',exact:true}).click()}
 async function cachedLayout(page){return page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('bizim-home-cache-'));return key?JSON.parse(localStorage.getItem(key)).roomLayouts?.home:null})}
 test('çizgisel oda ve alttan katalog: yerleştir, döndür, geri al, kaydet ve yeniden yükle',async({page})=>{
  test.setTimeout(90000);const errors=[];page.on('pageerror',e=>errors.push(e.message))
@@ -15,7 +15,7 @@ test('çizgisel oda ve alttan katalog: yerleştir, döndür, geri al, kaydet ve 
  await page.getByRole('button',{name:'Eşya #ed9ba4',exact:true}).click();const selected=await scene.getAttribute('data-selected')
  // A real pointer drag has one checkpoint; DOM arrows remain an accessible alternative.
  const canvas=scene.locator('canvas'),rect=await canvas.boundingBox(),coords=(await scene.getAttribute('data-selection-screen')).split(',').map(Number)
- await page.mouse.move(rect.x+coords[0],rect.y+coords[1]);await page.mouse.down();await page.mouse.move(rect.x+coords[0]+12,rect.y+coords[1]+5,{steps:4});await page.mouse.up()
+ await page.mouse.move(rect.x+coords[0],rect.y+coords[1]);await page.mouse.down();await page.mouse.move(rect.x+coords[0]+12,rect.y+coords[1]+5,{steps:4});await page.mouse.up();await expect(scene).not.toHaveAttribute('data-selection-screen',coords.map(n=>n.toFixed(1)).join(','))
  await page.locator('.drawer-footer .primary-button').click();await expect(page.getByRole('dialog',{name:'Oda düzenleme',exact:true})).toHaveCount(0);await expect.poll(()=>cachedLayout(page).then(v=>v?.revision)).toBe(1)
  const saved=await cachedLayout(page);expect(saved.items[selected].color).toBe('#ed9ba4');expect(saved.items[selected].rotation).toBe(90);expect(Object.keys(saved.items)).toHaveLength(count+1)
  await page.reload();await expect(scene).toHaveAttribute('data-item-count',String(count+1));expect(await cachedLayout(page)).toEqual(saved);expect(errors).toEqual([])
@@ -26,4 +26,16 @@ test('iki kişinin eşzamanlı düzenlemesinde eski revizyon ortak düzenin üst
  await addCactus(owner);await addCactus(partner);await owner.locator('.drawer-footer .primary-button').click();await expect.poll(()=>cachedLayout(owner).then(v=>v?.revision)).toBe(1);await partner.getByRole('button',{name:'Eşya #ed9ba4',exact:true}).click();await partner.locator('.drawer-footer .primary-button').click();await expect(partner.locator('.drawer-footer')).toContainText('Partnerin bu odanın düzenini değiştirdi');await expect(partner.getByRole('dialog',{name:'Oda düzenleme',exact:true})).toBeVisible();expect((await cachedLayout(owner)).revision).toBe(1)
  partner.once('dialog',d=>d.accept());await partner.getByRole('button',{name:'Düzenlemeyi iptal et',exact:true}).click();await partner.getByRole('button',{name:'Evi düzenle',exact:true}).click();expect((await cachedLayout(partner)).items).toEqual((await cachedLayout(owner)).items)
  }finally{await a.close();await b.close()}
+})
+test('her odada ürün kartına dokunarak farklı eşyalar ve aksesuarlar eklenir, kaydedilir ve yenilemede korunur',async({page})=>{
+ test.setTimeout(180000);await createAccount(page,'Dekor');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();const scene=page.locator('.illustrated-scene');await expect(scene).toHaveAttribute('data-room','home')
+ for(const area of ['home','sleep','feed','bath']){
+  if(area!=='home'){if(await scene.getAttribute('data-room')!=='home'){await page.locator('.house-compass button').filter({hasText:'Salon'}).click();await expect(scene).toHaveAttribute('data-room','home',{timeout:20000});await expect(scene).toHaveAttribute('data-journey','idle',{timeout:15000})}await page.locator('.house-compass button').filter({hasText:({sleep:'Yatak Odası',feed:'Mutfak',bath:'Banyo'})[area]}).click();await expect(scene).toHaveAttribute('data-room',area,{timeout:20000});await expect(scene).toHaveAttribute('data-journey','idle',{timeout:15000})}
+  const count=Number(await scene.getAttribute('data-item-count'));await page.getByRole('button',{name:'Evi düzenle',exact:true}).click()
+  await page.getByLabel('Eşya kategorisi').selectOption('plants');const card=page.getByRole('button',{name:'Kaktüs ekle',exact:true});await card.locator('img').click();await expect(scene).toHaveAttribute('data-item-count',String(count+1));await expect(page.locator('.drawer-footer .primary-button')).toBeEnabled()
+  await page.getByRole('button',{name:'＋ Başka eşya ekle',exact:true}).click();await page.getByLabel('Eşya kategorisi').selectOption('cat');await page.getByRole('button',{name:'Örgü Oyuncak Sepeti ekle',exact:true}).click();await expect(scene).toHaveAttribute('data-item-count',String(count+2));await expect(page.locator('.drawer-footer .primary-button')).toBeEnabled()
+  await page.getByRole('button',{name:'＋ Başka eşya ekle',exact:true}).click();await page.getByLabel('Eşya kategorisi').selectOption('decor');await page.getByRole('button',{name:'Tilkiyle Dostluk tablosunu ekle',exact:true}).click();await expect(scene).toHaveAttribute('data-item-count',String(count+3));await expect(page.locator('.drawer-footer .primary-button')).toBeEnabled()
+  await page.locator('.drawer-footer .primary-button').click();await expect(page.getByRole('dialog',{name:'Oda düzenleme',exact:true})).toHaveCount(0)
+ }
+ await page.reload();await expect(scene).toHaveAttribute('data-room','home');const saved=await page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('bizim-home-cache-'));return JSON.parse(localStorage.getItem(key)).roomLayouts});for(const area of ['home','sleep','feed','bath']){expect(saved[area].revision).toBe(1);expect(Object.values(saved[area].items).some(v=>v.product==='cactus')).toBe(true)}
 })

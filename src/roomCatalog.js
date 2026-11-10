@@ -1,3 +1,4 @@
+import {DOORS} from './houseNavigation.js'
 export const ARTWORKS=[
  ...[['home','Tilkiyle Dostluk'],['sleep','B-612 ve Yıldızlar'],['feed','Biricik Gül'],['bath','Gün Batımı'],['journey','Yıldızlara Yolculuk'],['garden','Güller Bahçesi'],['comet','Kayan Yıldız'],['baobab','Baobab ve Gezegen']].map(([scene,title])=>({id:`prince-${scene}`,scene,title,collection:'Küçük Prens',aspect:1.6,width:2560,height:1600,credit:'Bizim Kedimiz için özgün Küçük Prens esinli çizim'})),
  {id:'classic-mona',title:'Mona Lisa',artist:'Leonardo da Vinci',collection:'Klasikler',src:'/art/mona.webp',thumb:'/art/mona-thumb.webp',aspect:1692/2560,width:1692,height:2560,source:'https://commons.wikimedia.org/wiki/File:Mona_Lisa.jpg',credit:'Kamu malı · Wikimedia Commons / Louvre'},
@@ -17,7 +18,7 @@ export const COLORS=['#b2d970','#ed9ba4','#f5dbb8','#a9c8db','#b79bc9','#edc76c'
 export const MAX_ITEMS=32
 export const productById=id=>PRODUCTS.find(p=>p.id===id)
 export const artworkById=id=>ARTWORKS.find(a=>a.id===id)
-export function productColor(id){return {sofa:'#cb7c6e',chair:'#7d9d92',plant:'#7d9d92',palm:'#7d9d92',cactus:'#8ba47c',lamp:'#dfc28e',tableLamp:'#dfc28e',starLamp:'#dfc28e',painting:'#b78259',rug:'#e3d5b8',cushion:'#cb7c6e',water:'#a9c8db',food:'#c69569',bed:'#bd8e89'}[id]||'#bc9a75'}
+export function productColor(id){return {window:'#a8bf88',counter:'#b5bc93',cabinet:'#b5bc93',sofa:'#cb7c6e',chair:'#7d9d92',plant:'#7d9d92',palm:'#7d9d92',cactus:'#8ba47c',lamp:'#dfc28e',tableLamp:'#dfc28e',starLamp:'#dfc28e',painting:'#b78259',rug:'#e3d5b8',cushion:'#cb7c6e',water:'#a9c8db',food:'#c69569',bed:'#bd8e89'}[id]||'#bc9a75'}
 export function item(product,x,z,extra={}){const p=productById(product);return {product,x,z,y:p?.mount==='wall'?3:0,rotation:0,color:productColor(product),scale:1,art:'prince-home',wall:p?.mount==='wall'?'back':'floor',...extra}}
 export function defaultRoomLayout(room){
  const list=[item('painting',-3.3,-5.72,{y:3.35,art:`prince-${room}`,color:'#c69569'}),item('window',-5.72,-3.5,{y:2.7,wall:'left'}),item('plant',4.8,-2.6),item('rug',0,-.7,{color:'#b2d970'})]
@@ -52,15 +53,32 @@ export function placementIssue(value,all,room,id){
  const doorZones=[{x:-5.4,z:0,w:1.6,d:3},...(room==='home'?[{x:0,z:-5.4,w:3,d:1.6},{x:4,z:-5.4,w:3,d:1.6}]:[])]
  if(p.solid&&doorZones.some(zone=>overlap({...value,...b},zone)))return 'Kapıya giden yolu açık bırak.'
  if(p.solid)for(const other of Object.values(all)){const op=dimensions(other);if(op?.mount!=='wall')continue;const near=other.wall==='back'?Math.abs(value.z+5.72)<b.d/2+.28:Math.abs(value.x+5.72)<b.w/2+.28,along=other.wall==='back'?value.x:value.z,oa=other.wall==='back'?other.x:other.z,w=other.wall==='back'?b.w:b.d;if(near&&Math.abs(along-oa)<(w+op.w*other.scale)/2&&value.y+b.h>other.y-op.h*other.scale/2-.02)return 'Duvar eşyasının önünü açık bırak.'}
- if(p.solid||['food','water','litter'].includes(p.id))for(const [key,other] of Object.entries(all)){if(key===id||!productById(other.product)?.solid)continue;if(overlap({...value,...b},{...other,...bounds(other)},.05))return 'Burada başka bir eşya var.'}
+ if(p.solid||['food','water','litter'].includes(p.id))for(const [key,other] of Object.entries(all)){const op=productById(other.product);if(key===id||!(op?.solid||p.solid&&['food','water','litter'].includes(op?.id)))continue;if(overlap({...value,...b},{...other,...bounds(other)},.05))return 'Burada başka bir eşya var.'}
  return ''
 }
-export function newPlacement(product,all,room,art,template={}){
- const id=Array.from({length:MAX_ITEMS},(_,i)=>String(i)).find(i=>!all[i]);if(id===undefined)throw new Error('Bu odada en fazla 32 eşya bulunabilir.')
- const base=item(product,0,0,{...(art?{art}:{}),color:productColor(product),...template}),p=dimensions(base)
- if(p.mount==='wall'){for(const wall of ['back','left'])for(const y of [Math.min(4.2,4.34-p.h/2),3.3,2.5,1.7])for(let along=-4.5;along<=4.5;along+=.5){const candidate={...base,wall,y,x:wall==='left'?-5.72:along,z:wall==='back'?-5.72:along};if(!placementIssue(candidate,all,room,id))return {id,value:candidate}}}
- else for(const z of [1,2,3,4,0,-1,-2,-3,-4])for(const x of [0,1,-1,2,-2,3,-3,4,-4]){const candidate={...base,x,z};if(!placementIssue(candidate,all,room,id))return {id,value:candidate}}
- throw new Error('Bu eşya için uygun boşluk bulunamadı. Önce bir eşyayı taşı veya kaldır.')
+// Use the same checks when adding and saving, including the cat and door routes.
+export function layoutIssue(items,room,cat){
+ for(const [id,value] of Object.entries(items)){const problem=placementIssue(value,items,room,id);if(problem)return `${productById(value.product)?.title||'Eşya'}: ${problem}`}
+ if(cat)for(const value of Object.values(items)){const b=bounds(value);if(productById(value.product)?.solid&&Math.abs(value.x-cat.x)<b.w/2+.4&&Math.abs(value.z-cat.z)<b.d/2+.4)return 'Kedinin bulunduğu alanı boş bırak.'}
+ return ''
+}
+export function doorAccessIssue(items,room,cat={x:0,z:2.4}){
+ for(const target of room==='home'?['sleep','feed','bath']:['home']){const door=DOORS[target],goal={x:door.x*.97,z:door.z*.97},path=findWalkPath(cat,goal,items);if(!path.length||Math.hypot(path.at(-1).x-goal.x,path.at(-1).z-goal.z)>.4)return 'Kapılara ulaşmak için odada geçiş alanı bırak.'}return ''
+}
+export function newPlacement(product,all,room,art,template={},constraints={}){
+ const id=Array.from({length:MAX_ITEMS},(_,i)=>String(i)).find(i=>!all[i]);if(id===undefined)throw new Error('Bu odada en fazla 32 eşya bulunabilir. Odadakiler bölümünden bir eşyayı kaldır.')
+ const original=item(product,0,0,{...(art?{art}:{}),color:productColor(product),...template}),p=dimensions(original)
+ if(!p)throw new Error('Bu eşya katalogda bulunamadı.')
+ const accept=candidate=>{if(placementIssue(candidate,all,room,id))return false;const items={...all,[id]:candidate};if(layoutIssue(items,room,constraints.cat))return false;return !constraints.checkDoors||!doorAccessIssue(items,room,constraints.cat)}
+ // Start at normal size; offer a smaller footprint only when no normal slot fits.
+ const scales=template.scale?[template.scale]:[1,.75,.5]
+ for(const scale of scales){const base={...original,scale};if(p.mount==='wall'){
+  const h=p.h*scale;for(const wall of ['back','left'])for(const y of [Math.min(4.2,4.34-h/2),3.3,2.5,1.7])for(let along=-5.25;along<=5.25;along+=.25){const candidate={...base,wall,y,x:wall==='left'?-5.72:along,z:wall==='back'?-5.72:along};if(accept(candidate))return {id,value:candidate}}
+ }else{
+  const points=[];for(let z=-5.25;z<=5.25;z+=.5)for(let x=-5.25;x<=5.25;x+=.5)points.push({x,z});points.sort((a,b)=>Math.hypot(a.x,a.z-1)-Math.hypot(b.x,b.z-1));
+  for(const rotation of [original.rotation,(original.rotation+90)%360])for(const point of points){const candidate={...base,...point,rotation};if(accept(candidate))return {id,value:candidate}}
+ }}
+ throw new Error('Bu eşya için açık bir alan yok. Odadakiler bölümünden bir eşyayı taşı veya kaldır.')
 }
 // A small walk grid prevents the cat from walking through user-placed furniture.
 export function findWalkPath(start,target,items){

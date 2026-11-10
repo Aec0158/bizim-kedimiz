@@ -14,7 +14,7 @@ test('çevrimdışı oyun rekoru doğru hesaba eşitlenir ve oda taslağı kurta
  const room=new URL(page.url()).searchParams.get('room')
  await page.locator('.house-webgl canvas').waitFor()
  await page.getByRole('button',{name:'Evi düzenle',exact:true}).click()
- await page.getByRole('button',{name:/Bitkiler/}).click()
+ await page.getByLabel('Eşya kategorisi').selectOption('plants')
  await page.locator('.catalog-grid article').filter({hasText:'Kaktüs'}).getByRole('button',{name:'Kaktüs ekle',exact:true}).click()
  await page.waitForTimeout(450);await page.reload()
  await page.getByRole('button',{name:'Evi düzenle',exact:true}).click()

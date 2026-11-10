@@ -25,3 +25,12 @@ test('cat routes around moved furniture rather than crossing it',()=>{
 test('portrait classic paintings keep their natural frame proportions',async()=>{
  const {dimensions}=await import('../src/roomCatalog.js');const portrait=dimensions(item('painting',0,0,{art:'classic-mona'}));assert.ok(portrait.h>portrait.w);const placed=newPlacement('painting',defaultRoomLayout('home'),'home','classic-mona');assert.equal(placementIssue(placed.value,defaultRoomLayout('home'),'home',placed.id),'')
 })
+test('adding furniture avoids a cat standing on the preferred placement and preserves door access',async()=>{
+ const {layoutIssue,doorAccessIssue,PRODUCTS}=await import('../src/roomCatalog.js')
+ for(const room of ['home','sleep','feed','bath'])for(const {id:product} of PRODUCTS){
+  const items=defaultRoomLayout(room),cat={x:0,z:1},next=newPlacement(product,items,room,undefined,{}, {cat,checkDoors:true}),all={...items,[next.id]:next.value};assert.equal(layoutIssue(all,room,cat),'',`${room}/${product}`);assert.equal(doorAccessIssue(all,room,cat),'',`${room}/${product}`)
+ }
+})
+test('a new solid object cannot cover existing food, water or litter even though those are walkable',()=>{
+ for(const product of ['food','water','litter']){const items={'0':item(product,0,1)};assert.match(placementIssue(item('chair',0,1),items,'home','1'),/başka/);const next=newPlacement('chair',items,'home');const all={...items,[next.id]:next.value};for(const [id,v] of Object.entries(all))assert.equal(placementIssue(v,all,'home',id),'')}
+})

@@ -34,3 +34,6 @@ test('all door journeys retain one cat, walk before changing rooms and enter thr
  behavior.update(p(),.02)
  for(const target of ['sleep','home','feed','home','bath','home']){const before=changes;behavior.travel(target);assert.equal(busy,true);assert.equal(changes,before);let steps=0;while((busy||area!==target)&&steps++<1400)behavior.update(p(),.025);assert.ok(steps<1400,`journey to ${target} finishes`);assert.equal(area,target);assert.equal(behavior.state.id,id);assert.equal(behavior.state.journey,null);assert.equal(changes,before+1)}
 })
+test('scene objects retain placement IDs instead of being overwritten by product catalog IDs',async()=>{
+ const {assetDescriptor}=await import('../src/illustratedAssets.js');const a=assetDescriptor('15',item('cactus',0,1),'home'),b=assetDescriptor('16',item('cactus',2,1),'home');assert.equal(a.id,'15');assert.equal(b.id,'16');assert.equal(a.assetId,'cactus');assert.equal(a.roomId,'home');assert.equal(a.renderAnchor,'floor-center');assert.equal(assetDescriptor('3',item('painting',-3,-5.72),'home').renderAnchor,'wall-center')
+})

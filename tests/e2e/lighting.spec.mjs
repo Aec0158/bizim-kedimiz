@@ -31,6 +31,7 @@ test('gündüz, gün batımı ve lambalar oda yüzeylerini gerçekten aydınlat�
  const nightOff=await roomBrightness(page)
  await page.getByRole('button',{name:'Oda lambalarını aç veya kapat',exact:true}).click()
  const nightOn=await roomBrightness(page)
+ await test.info().attach('oda-isik-olcumleri',{body:JSON.stringify({day,sunset,nightOff,nightOn}),contentType:'application/json'})
  expect(day).toBeGreaterThan(nightOff*1.3);expect(Math.abs(day-sunset)).toBeGreaterThan(5);expect(nightOn).toBeGreaterThan(nightOff+5)
  await page.reload();await room.locator('canvas').waitFor();await room.scrollIntoViewIfNeeded()
  await expect(room).toHaveAttribute('data-light','night');await expect(room).toHaveAttribute('data-lamps','on')

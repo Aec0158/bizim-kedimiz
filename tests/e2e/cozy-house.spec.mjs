@@ -42,9 +42,19 @@ test('her odada ürün kartına dokunarak farklı eşyalar ve aksesuarlar ekleni
 test('katalog yukarı sürüklenince büyür, ev küçülür; eşya seçince standart boyuta döner',async({page})=>{
  await createAccount(page,'Katalog');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();await page.getByRole('button',{name:'Evi düzenle',exact:true}).click()
  const drawer=page.locator('.illustrated-drawer'),view=page.locator('.house-view'),grip=page.locator('.drawer-grip'),normal=await drawer.boundingBox(),house=await view.boundingBox(),handle=await grip.boundingBox()
- await page.mouse.move(handle.x+handle.width/2,handle.y+20);await page.mouse.down();await page.mouse.move(handle.x+handle.width/2,handle.y-130,{steps:8});await page.mouse.up()
+ await page.mouse.move(handle.x+handle.width/2,handle.y+20);await page.mouse.down();await page.mouse.move(handle.x+handle.width/2,handle.y-60,{steps:4});expect((await drawer.boundingBox()).height).toBeGreaterThan(normal.height+40);await page.mouse.move(handle.x+handle.width/2,handle.y-130,{steps:4});await page.mouse.up()
  await expect(grip).toHaveAttribute('aria-expanded','true');await expect.poll(async()=>(await drawer.boundingBox()).height).toBeGreaterThan(normal.height+100);expect((await view.boundingBox()).height).toBeLessThan(house.height-100)
  await page.getByLabel('Eşya kategorisi').selectOption('plants');await page.getByRole('button',{name:'Kaktüs ekle',exact:true}).click();await expect(grip).toHaveAttribute('aria-expanded','false');await expect.poll(async()=>Math.abs((await drawer.boundingBox()).height-normal.height)).toBeLessThan(2)
  for(const [width,height] of [[360,800],[390,844],[412,915],[1280,900]]){await page.setViewportSize({width,height});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.waitForTimeout(300);await page.screenshot({path:`test-results/editor-${width}.png`})}
  await page.setViewportSize({width:390,height:844});const rail=await page.locator('.editor-side-actions').boundingBox();expect(rail.x).toBeGreaterThan(300);await expect(page.locator('.drawer-footer button')).toHaveCount(0);await expect(page.getByRole('button',{name:'Düzeni kaydet',exact:true})).toBeEnabled()
+})
+
+test('sayfa ve katalog menüleri animasyonla geçer; hareket azaltma tercihi korunur',async({page})=>{
+ await createAccount(page,'Hareket');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();
+ const transition=async()=>page.evaluate(()=>document.querySelector('main').getAnimations().length);
+ await page.locator('.mobile-dock button').filter({hasText:'Oyunlar'}).click();expect(await transition()).toBeGreaterThan(0);
+ await page.locator('.mobile-dock button').filter({hasText:'Kedim'}).click();await page.getByRole('button',{name:'Evi düzenle',exact:true}).click();
+ await page.getByRole('button',{name:'Yüzeyler',exact:true}).click();expect(await page.locator('.drawer-content').evaluate(e=>e.getAnimations().length)).toBeGreaterThan(0);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:'Katalog',exact:true}).click();expect(await page.locator('.drawer-content').evaluate(e=>e.getAnimations().length)).toBe(0);
+ await page.getByRole('button',{name:'Düzenlemeyi iptal et',exact:true}).click();await page.locator('.mobile-dock button').filter({hasText:'Oyunlar'}).click();expect(await transition()).toBe(0);
 })

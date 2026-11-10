@@ -51,3 +51,15 @@
 }
 @media(prefers-reduced-motion:reduce){.tower-perfect-stars{display:none}.editing-house .illustrated-drawer{transition:none}}
 .difficulty,.difficulty button,.game-catalog h3,.game-fullscreen.arcade-3d h2{font-family:'Rye',Georgia,serif;font-weight:400}
+/* Short, consistent motion for navigation and the adjustable catalog. */
+.section-nav button,.mobile-dock button,.drawer-sections button{transition:background-color .22s ease,color .22s ease,box-shadow .22s ease}
+.mobile-dock button>span{transition:transform .22s cubic-bezier(.2,.75,.25,1),background-color .22s ease}
+.mobile-dock button[aria-current=page]>span{transform:translateY(-2px)}
+@media(max-width:899px){
+ .editing-house .illustrated-drawer{transition:height .32s cubic-bezier(.2,.75,.25,1)}
+ .editing-house .illustrated-drawer.drawer-dragging{transition:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .section-nav button,.mobile-dock button,.drawer-sections button,.mobile-dock button>span,.editing-house .illustrated-drawer{transition:none}
+ .mobile-dock button[aria-current=page]>span{transform:none}
+}

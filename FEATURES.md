@@ -66,3 +66,14 @@ Doğrulama: `node --test tests/*.test.mjs`; Auth+RTDB+Functions emülatörleriyl
 Lambader, masa lambası ve yıldız lambası artık yerleştirildikleri konumdan sıcak ışık yayar; aydınlık malzemeleri diğer mobilyaların malzemelerinden ayrıdır. Dekoratif lamba olmayan mutfak, banyo veya boş odada tavan ışığı devreye girer. Oda üstündeki kontrollerden gündüz/gün batımı/gece seçilir ve lambalar açılıp kapatılır; aynı tercihler ses/ışık ayarlarında da vardır ve cihazda saklanır. Otomatik lamba ayarı akşam/gecede açılır. Işık havuzu en fazla dört dekoratif ışık kullanır, ışıklara ek gölge haritası oluşturulmaz; pil tasarrufunda da gerçek aydınlatma çalışır. Tablolar da ortam ışığından etkilenir, HD görüntüleyici özgün görseli gösterir.
 
 `tests/e2e/lighting.spec.mjs` yalnızca durum etiketini kontrol etmez: gerçek oda ekran görüntüsündeki yüzey parlaklığını karşılaştırır, gündüz/gece ve açık/kapalı lamba farkını, tercihin yeniden açılışta korunmasını ve lambasız mutfaktaki tavan ışığını doğrular.
+
+## Kısa mobil sayfalar ve alt menüler
+
+- Kedim: Evimiz / Bakım / Görevler. Oda ve kedi bölümler arasında gizlenir; aynı 3D karakter ve düzenleme taslağı korunur. Bakım ekranından mutfağa/yatak odasına yönlendirme kapı yürüyüşünü kullanır; odalar arası rota salondan geçer.
+- Oyunlar: Oyunlar / Gelişim / Görünüm. Dört oyun iki sütunlu kısa kartlarda; gelişim ve görünüm içerikleri oyun listesinin üstünde tekrarlanmaz. Tam ekran oyun ve kişi bazlı skor panosu korunur.
+- Biz: Günün sorusu / Planlarımız / Günlük. Kavuşma, ruh hali ve son hareket günlük bölümündedir. Soru ve plan taslakları alt menü değiştirince silinmez.
+- Diğer bir menü listesidir: albüm, bakım geçmişi, bildirimler, oda yönetimi ve hesap. Ayrıntı sayfalarının geri düğmesi vardır. Profil simgesi hesap sayfasını açar; doğrudan çıkış yapmaz. Hesap silme ayrı açılan bölümde ve mevcut yazılı onayla çalışır.
+- Albüm: Albüm / Anı ekle; galeri sayfa başına dört fotoğraf gösterir. Bakım geçmişi: Özet / Kişiler / Bakımlar. Notlarda kaydırılan mesaj alanı ve sabit kalan yazma alanı bulunur.
+- Sıcak renkler ve oda illüstrasyonları korunur; çizgi ikonlar, düz düğmeler, tutarlı aralıklar ve daha hafif kartlar kullanılır. Oda ayarları üç nokta menüsündedir; ışık kontrolleri odanın üstünde kalır.
+
+`tests/e2e/mobile-navigation.spec.mjs` telefon boyunda yatay taşmayı ve ana sayfa uzunluklarını, alt menü erişimini, form taslaklarını, bakım yönlendirmesindeki kedi kimliğini ve profil davranışını doğrular. Albüm ve hesap testleri yeni menü akışına uyarlanmıştır.

@@ -9,7 +9,7 @@ import {DOORS} from './houseNavigation.js'
 import RoomDesigner,{ArtPreview} from './RoomDesigner.jsx'
 const House3D=lazy(()=>import('./House3D.jsx'))
 export const rooms={home:'Salon',sleep:'Yatak Odası',feed:'Mutfak',bath:'Banyo'}
-export default function HouseScene({room,onRoomChange,pet,onGames,now=Date.now(),houseCare={},onMaintain,onFeed,onPet,interior={},roomLayouts={},onSaveLayout,storageScope='demo',stars=0}){
+export default function HouseScene({room,onRoomChange,pet,onGames,now=Date.now(),houseCare={},onMaintain,onFeed,onPet,interior={},roomLayouts={},onSaveLayout,storageScope='demo',stars=0,travelRequest,onTravelComplete}){
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[reaction,setReaction]=useState(''),[editing,setEditing]=useState(false),[saving,setSaving]=useState(false),[command,setCommand]=useState(null),[draft,setDraft]=useState(null),[selected,setSelected]=useState(null),[dirty,setDirty]=useState(false),[preview,setPreview]=useState(null),sequence=useRef(0),baseRevision=useRef(0),sceneHost=useRef(null),frozenCat=useRef(null),history=useRef({undo:[],redo:[]}),draftRef=useRef(null),gesture=useRef(false),[preferences,setPreferences]=useState(readPreferences),[draftWarning,setDraftWarning]=useState('')
  const live=useMemo(()=>resolveLayout(room,roomLayouts?.[room],interior||{},pet),[room,roomLayouts?.[room],interior,pet.roomStyle]),layout=editing?draft:live
  const issue=editing?(Object.entries(layout.items).map(([id,v])=>placementIssue(v,layout.items,room,id)).find(Boolean)||((frozenCat.current&&Object.values(layout.items).some(v=>{const b=bounds(v);return productById(v.product).solid&&Math.abs(v.x-frozenCat.current.x)<b.w/2+.4&&Math.abs(v.z-frozenCat.current.z)<b.d/2+.4})?'Kedinin bulunduğu alanı boş bırak.':''))):''
@@ -17,6 +17,7 @@ export default function HouseScene({room,onRoomChange,pet,onGames,now=Date.now()
  function toggleLights(){changePreferences({lamps:lighting.lampsOn?'off':'on'})}
  const waterDue=waterNeedsChanging(houseCare?.water,now),litterDue=litterNeedsCleaning(houseCare?.litter,now)
  function send(type,target){setCommand({id:++sequence.current,type,room:target})}
+ useEffect(()=>{if(!travelRequest||busy||editing)return;if(room===travelRequest.target){onTravelComplete?.();return}send('travel',room==='home'?travelRequest.target:'home')},[travelRequest?.id,busy,room,editing])
  const draftState=useRef(null)
  const draftKey=`bizim-layout-draft-${storageScope}-${room}`
  draftState.current={key:draftKey,dirty,editing}

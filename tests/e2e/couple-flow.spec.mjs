@@ -7,6 +7,7 @@ let sequence = 0
 const uniqueEmail = label => `${label}-${Date.now()}-${sequence++}@example.com`
 
 async function register(page, { email, name, url = '/' }) {
+  await page.addInitScript(()=>{if(!localStorage.getItem('bizim-experience'))localStorage.setItem('bizim-experience',JSON.stringify({motion:false,lighting:'day',lamps:'off',quality:'economy'}))})
   await page.goto(url)
   await page.waitForURL(/app-/)
   await page.getByRole('tab', { name: 'Hesap oluştur' }).click()
@@ -64,8 +65,8 @@ test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedili
     await dock(owner,'Kedim')
     await dock(partner,'Kedim')
     await owner.getByRole('button',{name:/Mutfak.*Kapıdan geç/}).click()
-    await expect(owner.locator('.house-webgl')).toHaveAttribute('data-room','feed')
-    await expect(owner.locator('.house-webgl')).toHaveAttribute('data-journey','idle')
+    await expect(owner.locator('.house-webgl')).toHaveAttribute('data-room','feed',{timeout:20000})
+    await expect(owner.locator('.house-webgl')).toHaveAttribute('data-journey','idle',{timeout:15000})
     await owner.getByRole('button',{name:/Mama ver$/}).click()
     await expect(partner.locator('.need-row').filter({hasText:'Yemek'}).locator('.need-title span')).toHaveText('100%')
 
@@ -76,6 +77,7 @@ test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedili
     await owner.getByRole('button',{name:'✕ Çık',exact:true}).click()
     await dock(owner,'Diğer')
     await owner.getByRole('button',{name:/Anı albümü/}).click()
+    await owner.getByRole('button',{name:'Anı ekle',exact:true}).click()
     await owner.locator('input[type=file]').setInputFiles({name:'ani.png',mimeType:'image/png',buffer:Buffer.from(await owner.evaluate(() => { const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;const context=canvas.getContext('2d');context.fillStyle='#e0a088';context.fillRect(0,0,32,32);return canvas.toDataURL('image/png').split(',')[1] }),'base64')})
     await owner.getByLabel('Anı açıklaması').fill('İlk fotoğrafımız')
     await owner.getByRole('button',{name:'Anıyı kaydet'}).click()
@@ -100,10 +102,13 @@ test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedili
     await expect(outsider.getByText('Odaya katılınamadı. Kod yanlış olabilir veya oda iki kişiyle doludur.')).toBeVisible()
     await expect(outsider.getByRole('button', { name: `Odaya katıl · ${roomCode}` })).toBeVisible()
     await dock(partner,'Diğer')
+    await partner.locator('.menu-row').filter({hasText:'Oda yönetimi'}).click()
     partner.once('dialog',dialog=>dialog.accept())
     await partner.getByRole('button',{name:'Odadan ayrıl',exact:true}).click()
     await expect(partner.getByRole('button',{name:'Ortak oda oluştur',exact:true})).toBeVisible()
     await dock(owner,'Diğer')
+    await owner.locator('.menu-row').filter({hasText:'Hesabım'}).click()
+    await owner.getByText('Hesabımı sil',{exact:true}).click()
     await owner.getByLabel('Hesap silme onayı').fill('SİL')
     await owner.getByRole('button',{name:'Hesabımı kalıcı olarak sil',exact:true}).click()
     await expect(owner.getByRole('tab',{name:'Giriş yap',exact:true})).toBeVisible()

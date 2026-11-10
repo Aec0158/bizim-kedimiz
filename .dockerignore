@@ -1,0 +1,5 @@
+**
+!server/
+!server/legacy-origin.mjs
+!Dockerfile
+!.dockerignore

@@ -17,6 +17,9 @@ function versionWorker() {
    await writeFile(filename,versioned)
    await writeFile(resolve(output,`sw-${appRelease}.js`),versioned)
    await writeFile(resolve(output,`app-${appRelease}.html`),html)
+   // Old workers pin old entry/worker URLs. Keep them as aliases of this build.
+   const previous=JSON.parse(await readFile(resolve('legacy-releases.json'),'utf8'))
+   for(const release of previous.filter(v=>/^[a-f0-9]{40}$/.test(v))){await writeFile(resolve(output,`sw-${release}.js`),versioned);await writeFile(resolve(output,`app-${release}.html`),html)}
    console.log(`Published versioned app: /app-${appRelease}.html`)
  }}
 }

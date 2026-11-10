@@ -29,7 +29,7 @@ self.addEventListener('activate', event => {
     await self.clients.claim()
     for (const client of await self.clients.matchAll({ type: 'window' })) {
       const url = new URL(client.url)
-      if (url.origin === self.location.origin && (url.pathname === '/' || url.pathname === '/index.html') && url.searchParams.get('release') !== RELEASE) {
+      if (url.origin === self.location.origin && (/^\/(?:index\.html|app-[a-zA-Z0-9-]+\.html)?$/.test(url.pathname)) && url.pathname !== APP_ENTRY) {
         url.pathname = APP_ENTRY
         url.searchParams.set('release', RELEASE)
         client.navigate(url.href).catch(() => {})

@@ -60,3 +60,9 @@ Ek doğrulama: `node --test tests/roomCatalog.test.mjs`; RTDB emülatörü altı
 - Cloud Functions/FCM ve hesap yaşam döngüsünün canlıya alınması için yukarıdaki Firebase faturalandırma ve bildirim anahtarı koşulları hâlâ geçerlidir; bu sürüm bu ücretli hizmetleri etkinleştirmez.
 
 Doğrulama: `node --test tests/*.test.mjs`; Auth+RTDB+Functions emülatörleriyle `node --test tests/integration/database.rules.test.mjs`; `tests/e2e/experience.spec.mjs` gerçek Firebase istemcisinde çevrimdışı skor kuyruğunu ve yeniden bağlantıda doğru hesaba kaydı kontrol eder. Mobil düzenleyicide çoğaltma, geri alma, taslak kurtarma, koleksiyon kaydı; 3D kedide boş kap/mama/uyku davranışları ayrıca kontrol edilir.
+
+### Gerçek oda aydınlatması
+
+Lambader, masa lambası ve yıldız lambası artık yerleştirildikleri konumdan sıcak ışık yayar; aydınlık malzemeleri diğer mobilyaların malzemelerinden ayrıdır. Dekoratif lamba olmayan mutfak, banyo veya boş odada tavan ışığı devreye girer. Oda üstündeki kontrollerden gündüz/gün batımı/gece seçilir ve lambalar açılıp kapatılır; aynı tercihler ses/ışık ayarlarında da vardır ve cihazda saklanır. Otomatik lamba ayarı akşam/gecede açılır. Işık havuzu en fazla dört dekoratif ışık kullanır, ışıklara ek gölge haritası oluşturulmaz; pil tasarrufunda da gerçek aydınlatma çalışır. Tablolar da ortam ışığından etkilenir, HD görüntüleyici özgün görseli gösterir.
+
+`tests/e2e/lighting.spec.mjs` yalnızca durum etiketini kontrol etmez: gerçek oda ekran görüntüsündeki yüzey parlaklığını karşılaştırır, gündüz/gece ve açık/kapalı lamba farkını, tercihin yeniden açılışta korunmasını ve lambasız mutfaktaki tavan ışığını doğrular.

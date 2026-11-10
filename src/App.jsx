@@ -256,7 +256,7 @@ export default function App() {
   useEffect(() => {
     if (!room || !person || !firebaseReady || !authUser) return
     const cachedKey=`bizim-home-cache-${room}-${authUser.uid}`
-    try{const cached=JSON.parse(localStorage.getItem(cachedKey));if(cached?.pet&&Object.values(cached.members||{}).includes(authUser.uid))setData({...initial,...cached})}catch{}
+    try{const cached=JSON.parse(localStorage.getItem(cachedKey));if(cached?.pet&&Object.values(cached.members||{}).includes(authUser.uid))setData({...initial,...Object.fromEntries(Object.entries(cached).filter(([,value])=>value!=null))})}catch{}
     let off
     let cancelled = false
     Promise.all([import('./firebase'), import('firebase/database')]).then(async ([client, database]) => {
@@ -270,7 +270,7 @@ export default function App() {
       const fields = ['pet', 'members', 'profiles', 'mood', 'reunion', 'activity', 'careLog', 'bucketList', 'memories', 'gameScores', 'houseCare', 'interior', 'roomLayouts']
       const subscriptions = fields.map(key => database.onValue(database.ref(client.db, `${roomPath(room)}/${key}`), snap => {
         const value = snap.val()
-        if(['pet','members','profiles','careLog','gameScores','houseCare','interior','roomLayouts'].includes(key)){try{const cached=JSON.parse(localStorage.getItem(cachedKey))||{};cached[key]=value;localStorage.setItem(cachedKey,JSON.stringify(cached))}catch{}}
+        if(['pet','members','profiles','careLog','gameScores','houseCare','interior','roomLayouts'].includes(key)){try{const cached=JSON.parse(localStorage.getItem(cachedKey))||{};if(value===null)delete cached[key];else cached[key]=value;localStorage.setItem(cachedKey,JSON.stringify(cached))}catch{}}
         setData(previous => ({ ...previous, [key]: key === 'pet' ? { ...initial.pet, ...value } : key === 'careLog' ? careLogList(value) : value ?? initial[key] }))
       }, () => { localStorage.removeItem(cachedKey);setData(initial); setPerson(''); setToast('Oda erişimin sona erdi.'); }))
       subscriptions.push(database.onValue(database.query(database.ref(client.db, `${roomPath(room)}/messages`), database.orderByChild('at'), database.limitToLast(messageLimit)), snap => setData(previous => ({ ...previous, messages: messageList(snap.val()) }))))

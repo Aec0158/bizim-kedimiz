@@ -1,4 +1,4 @@
-export const DEFAULT_PREFERENCES={sound:false,volume:.35,lighting:'auto',quality:'balanced',motion:true}
+export const DEFAULT_PREFERENCES={sound:false,volume:.35,lighting:'auto',lamps:'auto',quality:'balanced',motion:true}
 export function readPreferences(){try{return {...DEFAULT_PREFERENCES,motion:!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,...JSON.parse(localStorage.getItem('bizim-experience'))}}catch{return {...DEFAULT_PREFERENCES}}}
 let context
 export function playSound(kind,preferences=readPreferences()){

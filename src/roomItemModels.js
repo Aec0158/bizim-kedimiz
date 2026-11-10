@@ -39,5 +39,11 @@ export function createRoomItem(value,ctx){
  case 'litter':b(color,0,.2,0,1.4,.4,1);b('#d9caaa',0,.42,0,1.24,.03,.8);if(litterDue)for(const x of [-.3,.22])s('#9e8060',x,.48,0,.12,.04,.07);g.userData.action='litter';break
  default:break
  }
+ if(['lamp','tableLamp','starLamp'].includes(p.id)){
+  const h=p.id==='lamp'?2.5:p.id==='starLamp'?1.3:.8
+  g.userData.lightHeight=p.id==='starLamp'?.96:h*.85
+  g.userData.action='light'
+  g.traverse(o=>{if(o.isMesh&&!o.userData.outline&&o.position.y>h*.6)o.userData.lampShade=true})
+ }
  return g
 }

@@ -8,9 +8,21 @@ export default function IllustratedHouse(props){
  useEffect(()=>{
   const el=host.current,canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false}),base=document.createElement('canvas'),baseCtx=base.getContext('2d',{alpha:false}),assets=new IllustratedAssets(),cat=createCatBehavior(props.room)
   canvas.setAttribute('aria-hidden','true');el.appendChild(canvas);let width=0,height=0,dpr=1,view,frame=0,last=performance.now(),lastPaint=0,alive=true,visible=true,baseKey='',hits=[],drag=null,zoom=1,commandId=0,samples=[],metricsAt=0
-  function resize(){width=el.clientWidth;height=el.clientHeight;dpr=Math.min(devicePixelRatio||1,latest.current.preferences?.quality==='economy'?1:2);for(const c of [canvas,base]){c.width=Math.round(width*dpr);c.height=Math.round(height*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);baseCtx.setTransform(dpr,0,0,dpr,0,0);baseKey=''}
+  function resize(){
+   const nextWidth=el.clientWidth,nextHeight=el.clientHeight,nextDpr=Math.min(devicePixelRatio||1,latest.current.preferences?.quality==='economy'?1:2)
+   if(nextWidth===width&&nextHeight===height&&nextDpr===dpr)return
+   width=nextWidth;height=nextHeight;dpr=nextDpr
+   if(!width||!height)return
+   for(const c of [canvas,base]){c.width=Math.round(width*dpr);c.height=Math.round(height*dpr)}
+   ctx.setTransform(dpr,0,0,dpr,0,0);baseCtx.setTransform(dpr,0,0,dpr,0,0);baseKey=''
+   // Resizing an opaque canvas erases it to black. Repaint in this same observer
+   // callback: a throttled animation frame must never expose the erased buffer.
+   paint(performance.now(),0)
+   active()
+  }
   const observer=new ResizeObserver(resize);observer.observe(el)
-  function animate(now){frame=0;if(!alive||document.hidden||!visible)return;frame=requestAnimationFrame(animate);const p=latest.current,fps=p.preferences?.quality==='high'?60:p.preferences?.quality==='economy'?24:30;if(now-lastPaint<1000/fps-1)return;const dt=Math.min((now-last)/1000,.06);last=now;lastPaint=now
+  function animate(now){frame=0;if(!alive||document.hidden||(!visible&&!latest.current.editing))return;frame=requestAnimationFrame(animate);const p=latest.current,fps=p.preferences?.quality==='high'?60:p.preferences?.quality==='economy'?24:30;if(now-lastPaint<1000/fps-1)return;const dt=Math.min((now-last)/1000,.06);last=now;lastPaint=now;paint(now,dt)}
+  function paint(now,dt){if(!alive||!width||!height)return;const p=latest.current
    if(p.command&&p.command.id!==commandId){commandId=p.command.id;if(p.command.type==='follow')zoom=zoom===1?1.25:1;if(p.command.type==='overview')zoom=1}
    const paintStarted=import.meta.env.DEV?performance.now():0;const state=cat.update(p,dt);view=makeView(width,height,zoom,zoom>1?{x:state.x,z:state.z,y:0}:null)
    const key=JSON.stringify([width,height,p.room,p.layout.look,view.cx,view.cy,view.scale,assets.revision]);if(key!==baseKey){baseKey=key;drawRoomBase(baseCtx,view,p.layout,p.room,assets)}
@@ -19,7 +31,7 @@ export default function IllustratedHouse(props){
    if(import.meta.env.DEV){samples.push(performance.now()-paintStarted);if(samples.length>120)samples.shift();if(now-metricsAt>1000){metricsAt=now;el.dataset.renderP95Ms=[...samples].sort((a,b)=>a-b)[Math.floor((samples.length-1)*.95)].toFixed(2)}}
    if(p.selected!=null&&p.layout.items[p.selected]){const v=p.layout.items[p.selected],point=project({x:v.x,y:v.y+(v.wall==='floor'?.5:0),z:v.z},view);el.dataset.selectionScreen=`${point.x.toFixed(1)},${point.y.toFixed(1)}`}
   }
-  function active(){if(document.hidden||!visible){cancelAnimationFrame(frame);frame=0}else if(!frame){last=performance.now();frame=requestAnimationFrame(animate)}}
+  function active(){if(document.hidden||(!visible&&!latest.current.editing)){cancelAnimationFrame(frame);frame=0}else if(!frame){last=performance.now();frame=requestAnimationFrame(animate)}}
   const intersection=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;active()},{rootMargin:'40px'});intersection.observe(el);document.addEventListener('visibilitychange',active)
   const local=e=>{const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
   function place(point,id){const p=latest.current,v=p.layout.items[id];if(!v)return;const world=v.wall==='floor'?unproject(point,view,v.y):wallPoint(point,view,v.wall),offset=drag?.offset||{x:0,y:0,z:0},value={x:world.x+offset.x,y:world.y+offset.y,z:world.z+offset.z};p.onPlace(id,snapPosition(value,v.wall))}

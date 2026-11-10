@@ -58,3 +58,13 @@ test('sayfa ve katalog menüleri animasyonla geçer; hareket azaltma tercihi kor
  await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:'Katalog',exact:true}).click();expect(await page.locator('.drawer-content').evaluate(e=>e.getAnimations().length)).toBe(0);
  await page.getByRole('button',{name:'Düzenlemeyi iptal et',exact:true}).click();await page.locator('.mobile-dock button').filter({hasText:'Oyunlar'}).click();expect(await transition()).toBe(0);
 })
+test('katalog hareketinde yeniden boyutlanan oda aynı karede çizilir, siyah ara kare göstermez',async({page})=>{
+ await createAccount(page,'Kesintisiz');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();await page.getByRole('button',{name:'Evi düzenle',exact:true}).click();await page.locator('.illustrated-scene canvas').waitFor()
+ await page.evaluate(()=>{
+  const host=document.querySelector('.illustrated-scene');window.resizePaintSamples=[]
+  window.paintObserver=new ResizeObserver(()=>{const canvas=host.querySelector('canvas');if(!canvas.width||!canvas.height)return;const ctx=canvas.getContext('2d'),pixel=ctx.getImageData(5,5,1,1).data;window.resizePaintSamples.push(Array.from(pixel))});window.paintObserver.observe(host)
+ })
+ const grip=page.locator('.drawer-grip');await grip.click();await expect(grip).toHaveAttribute('aria-expanded','true');await page.waitForTimeout(400);await grip.click();await expect(grip).toHaveAttribute('aria-expanded','false');await page.waitForTimeout(400)
+ const pixels=await page.evaluate(()=>{window.paintObserver.disconnect();return window.resizePaintSamples});expect(pixels.length).toBeGreaterThan(4);for(const rgba of pixels)expect(rgba[0]+rgba[1]+rgba[2]).toBeGreaterThan(100)
+ await page.screenshot({path:'test-results/editor-continuous-paint.png'})
+})

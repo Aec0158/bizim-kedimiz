@@ -22,7 +22,7 @@ export function drawIllustratedCat(ctx,point,unit,pet,state,time,motion=true){
  oval(.1,bodyY,.64,seated?.55:.38,cream);oval(.35,bodyY-.13,.37,.28,fur,false)
  line(()=>{ctx.moveTo(.39,bodyY-.36);ctx.quadraticCurveTo(.31,bodyY-.26,.37,bodyY-.14)},stripe,.055)
  for(let i=0;i<4;i++){const x=(i<2?-.4:.36)+(i%2)*.14,y=-.11+(moving?Math.sin(t*10+(i===0||i===3?0:Math.PI))*.075:0);oval(x,y,.145,.13,cream);line(()=>{ctx.moveTo(x-.035,y+.015);ctx.lineTo(x-.035,y+.065)},'#c9b79b',.018)}
- ctx.save();ctx.translate(-.37,mode==='eat'||mode==='drink'?-.6:seated?-1.03:-.91);if(mode==='pet')ctx.rotate(Math.sin(t*3)*.07);if(mode==='stretch')ctx.translate(-.12,.15)
+ ctx.save();ctx.translate(-.37,mode==='eat'||mode==='drink'?-.6:seated?-1.03:-.91);if(mode==='curious')ctx.rotate(.12);if(mode==='excited')ctx.translate(0,-Math.abs(Math.sin(t*5))*.09);if(mode==='pet')ctx.rotate(Math.sin(t*3)*.07);if(mode==='stretch')ctx.translate(-.12,.15)
  ear(-.29,-1);ear(.29,1)
  shape(()=>{ctx.moveTo(-.49,-.26);ctx.bezierCurveTo(-.61,.02,-.45,.35,-.12,.39);ctx.bezierCurveTo(.3,.47,.61,.2,.51,-.12);ctx.quadraticCurveTo(.4,-.47,.01,-.44);ctx.quadraticCurveTo(-.3,-.48,-.49,-.26)},cream)
  shape(()=>{ctx.moveTo(-.4,-.27);ctx.quadraticCurveTo(-.22,-.52,.1,-.42);ctx.lineTo(.28,-.23);ctx.quadraticCurveTo(.07,-.3,-.04,-.09);ctx.lineTo(-.17,-.2);ctx.lineTo(-.27,-.09);ctx.closePath()},fur,false)
@@ -37,6 +37,6 @@ export function drawIllustratedCat(ctx,point,unit,pet,state,time,motion=true){
  if(pet.accessory==='crown')shape(()=>{ctx.moveTo(-.23,-.45);ctx.lineTo(-.3,-.73);ctx.lineTo(-.1,-.61);ctx.lineTo(.03,-.83);ctx.lineTo(.14,-.61);ctx.lineTo(.3,-.73);ctx.lineTo(.23,-.45)},'#e1bd6e')
  ctx.restore()
  if(mode==='groom'){line(()=>{ctx.moveTo(-.35,-.22);ctx.lineTo(-.57,-.82)});oval(-.57,-.82,.14,.11,cream)}
- if(['pet','angry','play'].includes(mode)){ctx.save();ctx.scale(state.facing||1,1);ctx.fillStyle=mode==='angry'?'#9f6d44':'#bc777b';ctx.font='.34px sans-serif';ctx.fillText(mode==='pet'?'♥':mode==='angry'?'!':'✦',.35,-1.75-Math.sin(t*3)*.06);ctx.restore()}
+ if(['pet','angry','play','curious','excited'].includes(mode)){ctx.save();ctx.scale(state.facing||1,1);ctx.fillStyle=mode==='angry'?'#9f6d44':'#bc777b';ctx.font='.34px sans-serif';ctx.fillText(mode==='pet'?'♥':mode==='angry'?'!':mode==='curious'?'?':'✦',.35,-1.75-Math.sin(t*3)*.06);ctx.restore()}
  ctx.restore()
 }

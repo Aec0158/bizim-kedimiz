@@ -4,7 +4,7 @@
       "$roomId": {
         ".read": false,
         ".write": "auth != null && !data.exists() && newData.child('members').child('ownerUid').val() == auth.uid && $roomId.matches(/^[A-Z0-9]{10}$/) && !newData.child('members/partnerUid').exists() && newData.child('profiles').child(auth.uid).child('name').isString() && !newData.child('dailyAnswers').exists() && !newData.child('careLog').exists() && !newData.child('messages').exists() && newData.parent().parent().child('userRooms').child(auth.uid).val() == $roomId && !newData.child('joinRequests').exists() && !newData.child('answerTimes').exists() && !newData.child('messageTimes').exists() && !newData.child('memories').exists()",
-        ".validate": "newData.hasChildren(['members', 'pet']) && (data.exists() || (newData.child('pet/hunger').val() == 84 && newData.child('pet/joy').val() == 91 && newData.child('pet/energy').val() == 76 && !newData.child('pet/actions').exists() && !newData.child('pet/coat').exists() && !newData.child('pet/decor').exists())) && (data.exists() || (!newData.child('pet/careCount').exists() && !newData.child('mood').exists() && !newData.child('bucketList').exists() && !newData.child('activity').exists())) && (data.exists() || !newData.child('pet/accessory').exists()) && (data.exists() || !newData.child('pet/roomStyle').exists()) && (data.exists() || !newData.child('pet/toy').exists()) && (data.exists() || !newData.child('houseCare').exists()) && (data.exists() || !newData.child('interior').exists()) && (data.exists() || !newData.child('roomLayouts').exists())",
+        ".validate": "newData.hasChildren(['members', 'pet']) && (data.exists() || (newData.child('pet/hunger').val() == 84 && newData.child('pet/joy').val() == 91 && newData.child('pet/energy').val() == 76 && !newData.child('pet/actions').exists() && !newData.child('pet/coat').exists() && !newData.child('pet/decor').exists())) && (data.exists() || (!newData.child('pet/careCount').exists() && !newData.child('mood').exists() && !newData.child('bucketList').exists() && !newData.child('activity').exists())) && (data.exists() || !newData.child('pet/accessory').exists()) && (data.exists() || !newData.child('pet/roomStyle').exists()) && (data.exists() || !newData.child('pet/toy').exists()) && (data.exists() || !newData.child('houseCare').exists()) && (data.exists() || !newData.child('interior').exists()) && (data.exists() || !newData.child('roomLayouts').exists()) && (data.exists() || !newData.child('gifts').exists())",
         "members": {
           ".validate": "newData.hasChildren(['ownerUid']) && (!newData.child('partnerUid').exists() || newData.child('partnerUid').val() != newData.child('ownerUid').val())",
           "ownerUid": {
@@ -367,6 +367,39 @@
             "at": {},
             "$other": {
               ".validate": false
+            }
+          }
+        },
+        "gifts": {
+          ".read": "auth != null && (root.child('rooms').child($roomId).child('members/ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members/partnerUid').val() == auth.uid)",
+          "$sender": {
+            "$slot": {
+              ".write": "auth != null && (root.child('rooms').child($roomId).child('members/ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members/partnerUid').val() == auth.uid) && newData.exists() && ((newData.child('sender').val() == auth.uid && (($sender == 'owner' && root.child('rooms').child($roomId).child('members/ownerUid').val() == auth.uid) || ($sender == 'partner' && root.child('rooms').child($roomId).child('members/partnerUid').val() == auth.uid)) && (!data.exists() || data.child('day').val() <= (((now + 10800000) - ((now + 10800000) % 86400000)) / 86400000) - 14) && newData.child('day').val() == (((now + 10800000) - ((now + 10800000) % 86400000)) / 86400000) && !newData.child('openedAt').exists() && newData.child('at').val() == now) || (data.exists() && data.child('recipient').val() == auth.uid && !data.child('openedAt').exists() && newData.child('openedAt').val() == now && newData.child('sender').val() == data.child('sender').val() && newData.child('recipient').val() == data.child('recipient').val() && newData.child('kind').val() == data.child('kind').val() && newData.child('note').val() == data.child('note').val() && newData.child('day').val() == data.child('day').val() && newData.child('at').val() == data.child('at').val()))",
+              ".validate": "$slot.matches(/^([0-9]|1[0-3])$/) && newData.hasChildren(['sender','recipient','kind','note','day','at']) && ($sender == 'owner' || $sender == 'partner') && newData.child('sender').val() != newData.child('recipient').val() && (newData.child('recipient').val() == root.child('rooms').child($roomId).child('members/ownerUid').val() || newData.child('recipient').val() == root.child('rooms').child($roomId).child('members/partnerUid').val()) && $slot == ('' + (newData.child('day').val() % 14))",
+              "sender": {
+                ".validate": "newData.isString() && newData.val().length <= 128"
+              },
+              "recipient": {
+                ".validate": "newData.isString() && newData.val().length <= 128"
+              },
+              "kind": {
+                ".validate": "newData.val() == 'flower' || newData.val() == 'tea' || newData.val() == 'star'"
+              },
+              "note": {
+                ".validate": "newData.isString() && newData.val().length <= 160"
+              },
+              "day": {
+                ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() > 0"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() <= now"
+              },
+              "openedAt": {
+                ".validate": "newData.isNumber() && newData.val() >= newData.parent().child('at').val() && newData.val() <= now"
+              },
+              "$other": {
+                ".validate": false
+              }
             }
           }
         }

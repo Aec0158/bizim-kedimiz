@@ -12,6 +12,7 @@ export function removePersonalData(room, uid, deletePersonal = false) {
   for(const entry of Object.values(next.houseCare || {})) if(entry.uid===uid) delete entry.uid
   for(const game of Object.values(next.gameScores || {})) for(const level of Object.values(game)) delete level[uid]
   for(const field of ['messages','memories']) for(const [key,item] of Object.entries(next[field] || {})) if(item?.senderUid===uid || item?.uid===uid) delete next[field][key]
+  for(const slots of Object.values(next.gifts || {})) for(const [key,gift] of Object.entries(slots)) if(gift.sender===uid || gift.recipient===uid) delete slots[key]
   // Keep validated, non-identifying care counts so the partner's progression survives.
   for(const event of Object.values(next.careLog || {})) if(event?.actorUid===uid){event.actor='Eski üye';delete event.actorUid}
   if(next.activity?.actorUid===uid) delete next.activity

@@ -70,7 +70,7 @@ test('katalog hareketinde yeniden boyutlanan oda aynı karede çizilir, siyah ar
 })
 test('yön tuşunu basılı tutmak hareketi tekrarlar, bırakmak durdurur ve tek geri al yeterlidir',async({page})=>{
  await createAccount(page,'Basili');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();await addCactus(page)
- const scene=page.locator('.illustrated-scene'),before=await scene.getAttribute('data-selection-screen'),button=page.getByRole('button',{name:'Sağa taşı',exact:true}),rect=await button.boundingBox()
+ const scene=page.locator('.illustrated-scene');await expect(scene).toHaveAttribute('data-selection-screen',/^-?[\d.]+,-?[\d.]+$/);const before=await scene.getAttribute('data-selection-screen'),button=page.getByRole('button',{name:'Sağa taşı',exact:true}),rect=await button.boundingBox()
  await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2);await page.mouse.down();await page.waitForTimeout(650);await page.mouse.up();await page.waitForTimeout(100)
  const after=await scene.getAttribute('data-selection-screen');expect(after).not.toBe(before);await page.waitForTimeout(300);expect(await scene.getAttribute('data-selection-screen')).toBe(after)
  await page.getByRole('button',{name:'Geri al',exact:true}).click();await expect(scene).toHaveAttribute('data-selection-screen',before)

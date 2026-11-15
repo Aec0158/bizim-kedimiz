@@ -199,3 +199,18 @@ test('room layouts are shared, bounded and require a fresh revision',async()=>{
  await assertFails(db(owner).ref(target).set({...value,revision,items:{'0':{...item('bench',0,1),product:'unknown'}}}))
  await assertFails(db(owner).ref(target).set({...value,revision,items:{'0':{...item('bench',0,1),wall:'back'}}}))
 })
+
+test('gifts require two members, server day/time and bounded input; only recipient acknowledges without editing',async()=>{
+ const {giftPeriod,giftSlot}=await import('../../src/sharedLife.js'),at=Date.now(),slot=giftSlot(at),target=`${path}/gifts/owner/${slot}`,gift={sender:owner,recipient:partner,kind:'tea',note:'Birlikte',day:giftPeriod(at),at:{'.sv':'timestamp'}}
+ await assertFails(db('outsider').ref(`${path}/gifts`).once('value'));await assertFails(db('outsider').ref(target).set(gift));await assertFails(db(partner).ref(target).set(gift));await assertFails(db(owner).ref(target).set({...gift,note:'x'.repeat(161)}));await assertFails(db(owner).ref(target).set({...gift,recipient:owner}));await assertFails(db(owner).ref(target).set({...gift,day:gift.day+1}));await assertFails(db(owner).ref(target).set({...gift,openedAt:at}));await assertFails(db(owner).ref(target).set({...gift,balance:100}));await assertSucceeds(db(owner).ref(target).set(gift));await assertFails(db(owner).ref(target).set(gift))
+ await assertFails(db(owner).ref(`${target}/openedAt`).set({'.sv':'timestamp'}));await assertFails(db(partner).ref(target).update({openedAt:{'.sv':'timestamp'},note:'Değişti'}));await assertSucceeds(db(partner).ref(`${target}/openedAt`).set({'.sv':'timestamp'}));await assertFails(db(partner).ref(`${target}/openedAt`).set({'.sv':'timestamp'}));await assertFails(db(owner).ref(target).remove())
+})
+test('simultaneous gift submissions commit once and revoked members lose gift access',async()=>{
+ const {giftPeriod,giftSlot}=await import('../../src/sharedLife.js'),at=Date.now(),target=`${path}/gifts/owner/${giftSlot(at)}`,gift={sender:owner,recipient:partner,kind:'flower',note:'',day:giftPeriod(at),at:{'.sv':'timestamp'}}
+ const outcomes=await Promise.allSettled([db(owner).ref(target).set(gift),db(owner).ref(target).set(gift)]);if(outcomes.filter(v=>v.status==='fulfilled').length!==1)throw new Error('Exactly one gift must commit')
+ await assertSucceeds(db(partner).ref(`${path}/gifts`).once('value'));await env.withSecurityRulesDisabled(c=>c.database().ref(`${path}/members/partnerUid`).remove());await assertFails(db(partner).ref(`${path}/gifts`).once('value'));await assertFails(db(owner).ref(target).update({openedAt:{'.sv':'timestamp'}}))
+})
+test('room creation cannot preseed gift history through its broader root create permission',async()=>{
+ const uid='gift-creator',room='GIFTCREATE',value={members:{ownerUid:uid},profiles:{[uid]:{name:'Yeni'}},pet:pet(),gifts:{[uid]:{0:{sender:uid,recipient:partner,kind:'tea',note:'',day:1,at:Date.now()}}}}
+ await assertFails(db(uid).ref().update({[`userRooms/${uid}`]:room,[`rooms/${room}`]:value}))
+})

@@ -50,4 +50,14 @@ Bu dilimde arşivden dosya kopyalanmadı. Mevcut çizgisel Canvas perspektifiyle
 
 ## Yayın
 
-Bu dosyanın bulunduğu commit doğrulanmış yayın adayıdır. Canlı sürüm ve commit, yayın tamamlandıktan sonra ek bir `[skip render]` kayıt commit'iyle güncellenir. Veri silme, ücretli hizmet açma veya kullanıcı kayıtlarını dönüştürme yapılmadı.
+- Sürüm: `2026.11.16-cozy-emotions`
+- Kaynak commit: `dc5ee2e15caed878e8f797a021b388bcbdd2afc7`
+- Durum: Firebase kuralı yayımlandı; Render statik site ve uyumluluk web servisi `live`.
+- Statik deploy: `dep-dbt3nktbedkc73cremb0`
+- Uyumluluk deploy: `dep-dbt3nktbedkc73cremlg`
+- Canlı adres: `https://bizim-kedimiz.onrender.com`
+- Doğrulama: kök ve sürümlü HTML HTTP 200; service worker doğru commit'i gösteriyor; canlı JS sohbet iyileştirmesini ve `stringLights` varlığını içeriyor.
+- Bilinen sınır: canlı UI tarayıcı yüzeyi altyapı hatasıyla açılamadı; görsel kontrol aynı adayın yerel Playwright üretim sunucusunda 360×800, 390×844, 412×915 ve 1280×900 boyutlarında yapıldı. Fiziksel telefon testi değildir.
+- Geri dönüş referansı: önceki canlı commit `a85e91ebc3a5425b4563a5aba5d91ee0347975ae`. Firebase kuralı yeni ürüne yalnız ek izin verdiği için eski istemciyle geriye uyumludur; kullanıcı verisi geri alınmaz veya silinmez.
+
+Veri silme, ücretli hizmet açma veya kullanıcı kayıtlarını dönüştürme yapılmadı.

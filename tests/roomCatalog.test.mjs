@@ -34,3 +34,13 @@ test('adding furniture avoids a cat standing on the preferred placement and pres
 test('a new solid object cannot cover existing food, water or litter even though those are walkable',()=>{
  for(const product of ['food','water','litter']){const items={'0':item(product,0,1)};assert.match(placementIssue(item('chair',0,1),items,'home','1'),/başka/);const next=newPlacement('chair',items,'home');const all={...items,[next.id]:next.value};for(const [id,v] of Object.entries(all))assert.equal(placementIssue(v,all,'home',id),'')}
 })
+test('every starter room includes one editable warm wall light',async()=>{
+ const {assetDescriptor}=await import('../src/illustratedAssets.js')
+ for(const room of ['home','sleep','feed','bath']){
+  const entries=Object.entries(defaultRoomLayout(room)).filter(([,value])=>value.product==='stringLights')
+  assert.equal(entries.length,1,room)
+  const [id,value]=entries[0]
+  assert.equal(value.wall,'left')
+  assert.equal(assetDescriptor(id,value,room).interaction,'light')
+ }
+})

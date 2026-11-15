@@ -61,6 +61,8 @@ test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedili
     await partner.getByRole('button', { name: 'Gönder' }).click()
     await dock(owner,'Notlar')
     await expect(owner.getByText('Eşzamanlı sohbet testi 💛')).toBeVisible()
+    await expect(owner.locator('.chat-head')).toContainText('Partnerin çevrimiçi')
+    await expect.poll(()=>owner.locator('.messages').evaluate(element=>element.scrollHeight-element.scrollTop-element.clientHeight)).toBeLessThan(4)
 
     await dock(owner,'Kedim')
     await dock(partner,'Kedim')

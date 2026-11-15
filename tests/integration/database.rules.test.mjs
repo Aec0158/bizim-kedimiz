@@ -195,7 +195,8 @@ test('room layouts are shared, bounded and require a fresh revision',async()=>{
  await assertSucceeds(db(partner).ref(target).set({...value,uid:partner,revision:2,items:{}}))
  await assertFails(db(owner).ref(`${path}/roomLayouts/invalid`).set(value))
  let revision=3
- for(const product of ['bench','pouf','tv','basket','scratchingPost','starLamp']){await assertSucceeds(db(owner).ref(target).set({...value,revision:revision++,look:{...value.look,wallpaper:'stars'},items:{'0':item(product,0,1)}}))}
+ for(const product of ['bench','pouf','tv','basket','scratchingPost','starLamp','stringLights']){await assertSucceeds(db(owner).ref(target).set({...value,revision:revision++,look:{...value.look,wallpaper:'stars'},items:{'0':item(product,0,1)}}))}
+ await assertFails(db(owner).ref(target).set({...value,revision,items:{'0':{...item('stringLights',0,1),wall:'floor',y:0}}}))
  await assertFails(db(owner).ref(target).set({...value,revision,items:{'0':{...item('bench',0,1),product:'unknown'}}}))
  await assertFails(db(owner).ref(target).set({...value,revision,items:{'0':{...item('bench',0,1),wall:'back'}}}))
 })

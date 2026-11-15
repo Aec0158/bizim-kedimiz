@@ -78,6 +78,6 @@ Lambader, masa lambası ve yıldız lambası artık yerleştirildikleri konumdan
 
 `tests/e2e/mobile-navigation.spec.mjs` telefon boyunda yatay taşmayı ve ana sayfa uzunluklarını, alt menü erişimini, form taslaklarını, bakım yönlendirmesindeki kedi kimliğini ve profil davranışını doğrular. Albüm ve hesap testleri yeni menü akışına uyarlanmıştır.
 
-## Geliştirme V1 — ilk dilim (yerel, henüz yayınlanmadı)
+## Geliştirme V1 — ilk dilim (yayın sürümü)
 
-Kodun gerçek durum denetimi [AUDIT-TR.md](docs/development-v1/AUDIT-TR.md), yeni kişilik/hatıra/hediye ve eşya etkileşimlerinin kapsamı, veri kuralları ve kalan aşamalar [RESULTS-TR.md](docs/development-v1/RESULTS-TR.md) içindedir. Bu not, yukarıdaki tarihsel 3D anlatımını değiştirmez: aktif oda renderer'ı Canvas 2D izometriktir. Katalog sahip olunan envanter, yıldızlar harcanabilir para ve yerel mini oyunlar eşzamanlı multiplayer değildir.
+RTDB kuralları ve frontend yayın kapsamındadır; faturalandırma kapalı olduğundan Functions hesap temizleme değişikliği canlıya alınmadı. Kodun gerçek durum denetimi [AUDIT-TR.md](docs/development-v1/AUDIT-TR.md), yeni kişilik/hatıra/hediye ve eşya etkileşimlerinin kapsamı, veri kuralları ve kalan aşamalar [RESULTS-TR.md](docs/development-v1/RESULTS-TR.md) içindedir. Bu not, yukarıdaki tarihsel 3D anlatımını değiştirmez: aktif oda renderer'ı Canvas 2D izometriktir. Katalog sahip olunan envanter, yıldızlar harcanabilir para ve yerel mini oyunlar eşzamanlı multiplayer değildir.

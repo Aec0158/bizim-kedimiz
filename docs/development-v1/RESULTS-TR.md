@@ -33,7 +33,7 @@ Kesin son komut/sonuçlar çalışma tamamlanırken bu bölüme eklenir. Başlan
 
 ## Yayın sırası
 
-Bu dilim **canlıya dağıtılmadı**. Frontend'i eski kurallara karşı tek başına yayınlamak hediye işlemlerini reddettirir. Yayın öncesi:
+16 Kasım yayın kapsamı: RTDB kuralları ve frontend. Faturalandırma kapalı ve canlı Functions listesi boş olduğundan, ücretli bir hizmet açılmadı; Functions hesap temizleme değişikliği yalnız kaynakta hazırdır. Frontend'i eski kurallara karşı tek başına yayınlamak hediye işlemlerini reddettirir. Yayın öncesi:
 1. Hedef Firebase proje/ortamı doğrulansın; yedek ve kural farkı incelensin.
 2. Mevcut ücretli Functions koşulları ayrıca değerlendirilerek hesap temizleme değişikliği planlansın; bu çalışma faturalandırmayı açmaz.
 3. Eklemeli RTDB kuralları yayınlansın, sonra frontend yayımlansın; iki gerçek test hesabıyla gönder/al/aç/yenile ve üyelik iptali kontrol edilsin.
@@ -55,4 +55,8 @@ A1 ilk sürümü uygulanmıştır; A2/C3/B3/B5 kapsamı genişletilmiştir fakat
 - Frontend ve `functions/` için ayrı `pnpm audit --json`: **0 açık**. Yeni paket veya ücretli hizmet eklenmedi.
 - Chromium'da 360×800, 390×844, 412×915, 1280×900 yatay taşma kontrolü; sürpriz ekranının telefon ve masaüstü görüntüleri gözle incelendi. Kanıtlar `screenshots/` altında sentetik test hesaplarıyla alındı. Fiziksel Android/iPhone ve gerçek FCM teslimatı yapılmadı.
 
-Yayın veya uzaktaki kullanıcı verisine yazma yapılmadı. `assets.zip` korunmuştur. Hazır sürüm kaynak kod ve testleriyle yerel dalda tutulur; üretim kurallarına dokunulmadan incelenebilir.
+Geliştirme sırasında yayın veya uzaktaki kullanıcı verisine yazma yapılmadı. Sonraki yayın talebiyle eklemeli RTDB kuralları yayımlandı; uygulama verisine toplu yazma yapılmadı. `assets.zip` korunmuştur. Kaynak sürümün testleri ve kanıtları bu raporda korunur. Canlı hesap silme hizmeti henüz etkin değildir; mevcut arayüzün hizmet-kapalı durumu korunur.
+
+### 16 Kasım yayın kaydı
+
+Kullanıcının yayın talebiyle Firebase projesi `bizim-kedimiz` doğrulandı. Faturalandırma durumu salt okunur API ile `false`, Functions listesi boş bulundu. Cloud Functions/Cloud Scheduler veya ücretli API etkinleştirilmedi. Yayın öncesi canlı kuralların önceki kaynak sürümü `b75a118` ile birebir eşleştiği doğrulandı ve geçici, özel izinli dosyada yedeği alındı. `firebase deploy --only database --project bizim-kedimiz --non-interactive` başarıyla tamamlandı. Yeni hediye kuralları canlıya alındı; kişi/oda verisi değiştirilmedi. Frontend main dalının mevcut Render otomatik yayın akışıyla dağıtılır. Functions değişikliği yayınlanmış gibi raporlanmaz.

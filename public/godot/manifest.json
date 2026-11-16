@@ -3,7 +3,7 @@
   "files": {
     "index.html": {
       "bytes": 6100,
-      "sha256": "4ecbdcfb643418e56c273fa50f2253623e5d2272e6eac85f3130d0102509b846"
+      "sha256": "65637477ab9cdd0f417d9456a4c74a89e60a0178bf720bca106e89fc0a422b59"
     },
     "index.js": {
       "bytes": 279815,
@@ -14,8 +14,8 @@
       "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
     },
     "index.pck": {
-      "bytes": 17262652,
-      "sha256": "35fccd0d0fe902525ff7e86c6a551bbef74d09790c0afde13734b274032ae1ac"
+      "bytes": 17262716,
+      "sha256": "f9feeecbc43a9ca18799897bf438671606e97e301cb8fb52b66fbdcb4140495d"
     },
     "index.audio.worklet.js": {
       "bytes": 7298,
@@ -40,7 +40,7 @@
   },
   "sources": {
     "godot/room.gd": "6b1fbb88f2f7622ceb6a29eb9f7bbd352c05b25fed125abd9b0909f1cc114f09",
-    "godot/integrated.gd": "335b53fc7ed38be303cd11bce3a52105838e41f670026739fcfeb9621851e907",
+    "godot/integrated.gd": "3ea0795349ab943707e26eb230b0cde284ac2ced2e92753cf3546ce1963272d8",
     "godot/main.tscn": "b2bc88c53ef870e019b1a4a15786d6996efe44159ba41623aa02b7a5846d7fb6",
     "godot/project.godot": "ceb0e5b989f5d1675d123845a392f6a5f70b9d27e242b5c282d5c00beb8a0c15",
     "godot/export_presets.cfg": "27a008ef8760a00e6c84d67c16d3908f6579154528672266c637c4a44537ccba",

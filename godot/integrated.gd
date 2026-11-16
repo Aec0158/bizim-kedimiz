@@ -8,6 +8,7 @@ var dragging := false
 var press_position := Vector2.ZERO
 var last_cat := Vector3.ZERO
 var last_command := -1
+var zoomed := false
 var bubble: Label3D
 var sun_light: DirectionalLight3D
 var item_nodes: Dictionary = {}
@@ -336,6 +337,8 @@ func _process(delta: float) -> void:
 		layout_key = key
 		rebuild()
 	var state: Dictionary = payload.cat
+	var visible_size := get_viewport().get_visible_rect().size
+	camera.size = (7.8 if zoomed else 9.6)/minf(visible_size.x/maxf(visible_size.y,1),1)
 	for id in door_leaves:
 		var journey = state.get("journey")
 		var angle := -1.3 if journey is Dictionary and journey.get("door") == id else 0.0
@@ -398,9 +401,9 @@ func _process(delta: float) -> void:
 	if cmd is Dictionary and int(cmd.id) != last_command:
 		last_command = int(cmd.id)
 		if cmd.type == "follow":
-			camera.size = 7.8 if camera.size > 8 else 9.6
+			zoomed = not zoomed
 		if cmd.type == "overview":
-			camera.size = 9.6
+			zoomed = false
 
 func pick(point: Vector2) -> Dictionary:
 	var from := camera.project_ray_origin(point)

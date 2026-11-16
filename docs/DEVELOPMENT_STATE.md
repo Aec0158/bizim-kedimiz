@@ -35,7 +35,7 @@ Son güncelleme: 16 Kasım 2026. Bu belge güncel kaynak kodunun kısa devir not
 - `GodotHouse.jsx`: same-origin ve iframe kaynağı denetimli sahne köprüsü. Firebase token'ı veya özel mesaj gönderilmez. Davranış kareleri veritabanına yazılmaz.
 - `godot/integrated.gd`: katalog boyutlarına uyan GLB/prosedürel ürünler, açık cepheli dört oda, fiziksel derinlik ve ışık, gerçek tablo dokuları, seçili eşya ve geçersiz yerleşim halkası; mobil koordinat dönüşümü; kapı açılma, yürüme/uyuma/göz kırpma/baş-kuyruk hareketleri. Kedi rengi ve aksesuarı mevcut kayıttan okunur.
 - `scripts/export-godot*.mjs`, `verify-godot.mjs`: yerel Godot web çıktısı ve özgün tablo dokuları; kaynak ve çıktı SHA-256 doğrulaması. Render'da Godot kurulması gerekmez; `pnpm build` güncel web çıktısını denetler.
-- Mevcut PWA service worker indirilen 3D dosyalarını sürüm önbelleğinde saklar. İkinci bir Godot worker kurulmaz.
+- Mevcut PWA service worker değişmez 3D dosyalarını uygulama sürümlerinden bağımsız önbellekte saklar. İkinci bir Godot worker kurulmaz.
 - Renderer yüklenmeden katalog açılırsa null kedi konumunun yerleşimi bozması düzeltildi; regresyon testi eklendi.
 - Yeni şema veya üretim verisi dönüşümü yok. Yeni backend/ücretli hizmet açılmadı.
 
@@ -79,15 +79,15 @@ Kullanıcının proje kökündeki `assets.zip` dosyası salt okunur incelendi ve
 
 ## Yayın
 
-- Sürüm: `2026.11.16-animated-cat-performance`
-- Kaynak commit: `a20c493171ba90ec3e457099c70a4cd2dc8bfb07`
+- Sürüm: `2026.11.16-startup-room-cache`
+- Kaynak commit: `286605bd70d3cc44eeebbdf4eb6b78671c2bcabb`
 - Durum: Godot 3D entegre uygulama Render statik site ve uyumluluk web servisinde `live`. Firebase şeması/kuralı bu sürümde değişmedi.
-- Statik deploy: `dep-dbt8funf3r2c73f72v00`
-- Uyumluluk deploy: `dep-dbt8funf3r2c73f72v60`
+- Statik deploy: `dep-dbt94vdbedkc73d0ovdg`
+- Uyumluluk deploy: `dep-dbt94vdbedkc73d0ovig`
 - Canlı adres: `https://bizim-kedimiz.onrender.com`
-- Doğrulama: kök HTML HTTP 200; service worker doğru commit'i gösteriyor. Yeni sahne revizyon köprüsü canlı JS'de mevcut. Canlı manifest yerel doğrulanan paketle eşleşiyor; WASM HTTP/MIME doğru. `scripts/smoke-godot-release.mjs` hem ana hem eski adreste 390×844 Chromium ile animasyonlu kedili gerçek Godot 3D sahnesini hatasız açtı. Kullanıcı hesabı veya üretim verisi değiştirilmedi; görüntü `test-results/godot-production.png`.
+- Doğrulama: service worker doğru commit'i gösteriyor. Canlı manifest yerel doğrulanan paketle eşleşiyor; hash'li WASM HTTP/MIME doğru, statik CDN Brotli sunuyor. `scripts/smoke-godot-release.mjs` hem ana hem eski adreste 390×844 Chromium ile gerçek Godot 3D sahnesini hatasız açtı; mutfağa geçiş ve salona dönüşte `cacheHit=true` doğrulandı. Kullanıcı hesabı veya üretim verisi değiştirilmedi; görüntü `test-results/godot-production.png`.
 - Bilinen sınır: fiziksel Android/iPhone performans ölçümü yok. Native editör proje önizlemesidir; hesap ve ortak kayıt React/Firebase kabuğunda çalışır. Menüler, sohbet ve albüm erişilebilir DOM arayüzleridir.
 - Dar/dikey ekran kadrajı ekran oranına göre düzeltilmiştir. 360×800, 390×844, 412×915 ve 1280×900 ek 3D kareleri gözle incelendi; son düzeltmede renderer ve aydınlatma testleri tekrar 2/2 geçti.
-- Geri dönüş referansı: önceki canlı uygulama commit'i `d3a8443f372efe26e3c34226d0597a3804bf36f2`. Şema değişmediğinden önceki uygulama verilerle uyumludur; veri geri alınmaz veya silinmez.
+- Geri dönüş referansı: önceki canlı uygulama commit'i `a20c493171ba90ec3e457099c70a4cd2dc8bfb07`. Şema değişmediğinden önceki uygulama verilerle uyumludur; veri geri alınmaz veya silinmez.
 
 Veri silme, ücretli hizmet açma veya kullanıcı kayıtlarını dönüştürme yapılmadı.

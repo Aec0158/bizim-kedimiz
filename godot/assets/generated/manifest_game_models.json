@@ -1,0 +1,128 @@
+[
+  {
+    "id": "stack_block_sky",
+    "group": "stack",
+    "blend": "source/individual/games/stack/stack_block_sky.blend",
+    "glb": "models/games/stack/stack_block_sky.glb",
+    "meshes": 1
+  },
+  {
+    "id": "stack_block_rose",
+    "group": "stack",
+    "blend": "source/individual/games/stack/stack_block_rose.blend",
+    "glb": "models/games/stack/stack_block_rose.glb",
+    "meshes": 1
+  },
+  {
+    "id": "stack_block_gold",
+    "group": "stack",
+    "blend": "source/individual/games/stack/stack_block_gold.blend",
+    "glb": "models/games/stack/stack_block_gold.glb",
+    "meshes": 1
+  },
+  {
+    "id": "stack_platform",
+    "group": "stack",
+    "blend": "source/individual/games/stack/stack_platform.blend",
+    "glb": "models/games/stack/stack_platform.glb",
+    "meshes": 1
+  },
+  {
+    "id": "stack_falling",
+    "group": "stack",
+    "blend": "source/individual/games/stack/stack_falling.blend",
+    "glb": "models/games/stack/stack_falling.glb",
+    "meshes": 1
+  },
+  {
+    "id": "stack_perfect",
+    "group": "stack",
+    "blend": "source/individual/games/stack/stack_perfect.blend",
+    "glb": "models/games/stack/stack_perfect.glb",
+    "meshes": 1
+  },
+  {
+    "id": "catch_yarn",
+    "group": "catch",
+    "blend": "source/individual/games/catch/catch_yarn.blend",
+    "glb": "models/games/catch/catch_yarn.glb",
+    "meshes": 1
+  },
+  {
+    "id": "catch_mouse",
+    "group": "catch",
+    "blend": "source/individual/games/catch/catch_mouse.blend",
+    "glb": "models/games/catch/catch_mouse.glb",
+    "meshes": 1
+  },
+  {
+    "id": "catch_ball",
+    "group": "catch",
+    "blend": "source/individual/games/catch/catch_ball.blend",
+    "glb": "models/games/catch/catch_ball.glb",
+    "meshes": 1
+  },
+  {
+    "id": "catch_paw",
+    "group": "catch",
+    "blend": "source/individual/games/catch/catch_paw.blend",
+    "glb": "models/games/catch/catch_paw.glb",
+    "meshes": 1
+  },
+  {
+    "id": "catch_target",
+    "group": "catch",
+    "blend": "source/individual/games/catch/catch_target.blend",
+    "glb": "models/games/catch/catch_target.glb",
+    "meshes": 1
+  },
+  {
+    "id": "memory_card_back",
+    "group": "memory",
+    "blend": "source/individual/games/memory/memory_card_back.blend",
+    "glb": "models/games/memory/memory_card_back.glb",
+    "meshes": 1
+  },
+  {
+    "id": "memory_card_paw",
+    "group": "memory",
+    "blend": "source/individual/games/memory/memory_card_paw.blend",
+    "glb": "models/games/memory/memory_card_paw.glb",
+    "meshes": 2
+  },
+  {
+    "id": "memory_card_number",
+    "group": "memory",
+    "blend": "source/individual/games/memory/memory_card_number.blend",
+    "glb": "models/games/memory/memory_card_number.glb",
+    "meshes": 3
+  },
+  {
+    "id": "memory_deck",
+    "group": "memory",
+    "blend": "source/individual/games/memory/memory_deck.blend",
+    "glb": "models/games/memory/memory_deck.glb",
+    "meshes": 1
+  },
+  {
+    "id": "number_tile",
+    "group": "number",
+    "blend": "source/individual/games/number/number_tile.blend",
+    "glb": "models/games/number/number_tile.glb",
+    "meshes": 1
+  },
+  {
+    "id": "number_display",
+    "group": "number",
+    "blend": "source/individual/games/number/number_display.blend",
+    "glb": "models/games/number/number_display.glb",
+    "meshes": 1
+  },
+  {
+    "id": "number_cursor",
+    "group": "number",
+    "blend": "source/individual/games/number/number_cursor.blend",
+    "glb": "models/games/number/number_cursor.glb",
+    "meshes": 1
+  }
+]

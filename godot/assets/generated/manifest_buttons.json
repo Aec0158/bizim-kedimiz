@@ -1,0 +1,92 @@
+[
+  {
+    "id": "btn_primary",
+    "file": "source/individual/ui/buttons/btn_primary.blend",
+    "meshes": 3
+  },
+  {
+    "id": "btn_primary_hover",
+    "file": "source/individual/ui/buttons/btn_primary_hover.blend",
+    "meshes": 3
+  },
+  {
+    "id": "btn_secondary",
+    "file": "source/individual/ui/buttons/btn_secondary.blend",
+    "meshes": 2
+  },
+  {
+    "id": "btn_danger",
+    "file": "source/individual/ui/buttons/btn_danger.blend",
+    "meshes": 3
+  },
+  {
+    "id": "btn_success",
+    "file": "source/individual/ui/buttons/btn_success.blend",
+    "meshes": 3
+  },
+  {
+    "id": "btn_warning",
+    "file": "source/individual/ui/buttons/btn_warning.blend",
+    "meshes": 3
+  },
+  {
+    "id": "btn_info",
+    "file": "source/individual/ui/buttons/btn_info.blend",
+    "meshes": 2
+  },
+  {
+    "id": "btn_ghost",
+    "file": "source/individual/ui/buttons/btn_ghost.blend",
+    "meshes": 2
+  },
+  {
+    "id": "btn_close",
+    "file": "source/individual/ui/buttons/btn_close.blend",
+    "meshes": 3
+  },
+  {
+    "id": "btn_toggle_on",
+    "file": "source/individual/ui/buttons/btn_toggle_on.blend",
+    "meshes": 3
+  },
+  {
+    "id": "btn_toggle_off",
+    "file": "source/individual/ui/buttons/btn_toggle_off.blend",
+    "meshes": 2
+  },
+  {
+    "id": "btn_icon_square",
+    "file": "source/individual/ui/buttons/btn_icon_square.blend",
+    "meshes": 3
+  },
+  {
+    "id": "btn_icon_circle",
+    "file": "source/individual/ui/buttons/btn_icon_circle.blend",
+    "meshes": 3
+  },
+  {
+    "id": "btn_arrow_right",
+    "file": "source/individual/ui/buttons/btn_arrow_right.blend",
+    "meshes": 2
+  },
+  {
+    "id": "btn_arrow_left",
+    "file": "source/individual/ui/buttons/btn_arrow_left.blend",
+    "meshes": 2
+  },
+  {
+    "id": "btn_dropdown",
+    "file": "source/individual/ui/buttons/btn_dropdown.blend",
+    "meshes": 2
+  },
+  {
+    "id": "ui_slider_handle",
+    "file": "source/individual/ui/buttons/ui_slider_handle.blend",
+    "meshes": 1
+  },
+  {
+    "id": "ui_progress_segment",
+    "file": "source/individual/ui/buttons/ui_progress_segment.blend",
+    "meshes": 1
+  }
+]

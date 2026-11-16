@@ -53,7 +53,10 @@ void fragment(){vec3 c=texture(atlas,UV).rgb;float lightness=dot(c,vec3(.299,.58
 		find_rig(child,coat)
 
 func configure(pet: Dictionary) -> void:
-	var rig := (load("res://assets/cat/quaternius-cat.glb") as PackedScene).instantiate() as Node3D
+	var cat_path := "res://assets/generated/cat/misket.glb"
+	if not ResourceLoader.exists(cat_path):
+		cat_path = "res://assets/cat/quaternius-cat.glb"
+	var rig := (load(cat_path) as PackedScene).instantiate() as Node3D
 	var box := bounds_of(rig)
 	add_child(rig)
 	var factor := .95/maxf(box.size.x,maxf(box.size.y,box.size.z))

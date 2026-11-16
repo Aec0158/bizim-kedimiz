@@ -44,7 +44,9 @@ func sphere(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> MeshIn
 	return node
 
 func prop(id: String, pos: Vector3, angle := 0.0, solid := true) -> void:
-	var path := "res://assets/private/" + id + ".glb"
+	var path := "res://assets/generated/furniture/" + id + ".glb"
+	if not ResourceLoader.exists(path):
+		path = "res://assets/private/" + id + ".glb"
 	if not ResourceLoader.exists(path):
 		push_error("Eksik 3D model: " + path)
 		return

@@ -1,0 +1,515 @@
+[
+  {
+    "id": "wall_section",
+    "group": "duvar",
+    "file": "source/individual/duvar/wall_section.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "wall_corner",
+    "group": "duvar",
+    "file": "source/individual/duvar/wall_corner.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "wall_window_frame",
+    "group": "duvar",
+    "file": "source/individual/duvar/wall_window_frame.blend",
+    "vertices": 112,
+    "triangles": 216,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "wall_door_frame",
+    "group": "duvar",
+    "file": "source/individual/duvar/wall_door_frame.blend",
+    "vertices": 112,
+    "triangles": 216,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "wall_baseboard",
+    "group": "duvar",
+    "file": "source/individual/duvar/wall_baseboard.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "wall_skirting",
+    "group": "duvar",
+    "file": "source/individual/duvar/wall_skirting.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "floor_tile",
+    "group": "zemin",
+    "file": "source/individual/zemin/floor_tile.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "floor_plank",
+    "group": "zemin",
+    "file": "source/individual/zemin/floor_plank.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "floor_rug",
+    "group": "zemin",
+    "file": "source/individual/zemin/floor_rug.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "sofa",
+    "group": "furniture",
+    "file": "source/individual/furniture/sofa.blend",
+    "vertices": 336,
+    "triangles": 648,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "chair",
+    "group": "furniture",
+    "file": "source/individual/furniture/chair.blend",
+    "vertices": 112,
+    "triangles": 216,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "bed",
+    "group": "furniture",
+    "file": "source/individual/furniture/bed.blend",
+    "vertices": 168,
+    "triangles": 324,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "table",
+    "group": "furniture",
+    "file": "source/individual/furniture/table.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "dining",
+    "group": "furniture",
+    "file": "source/individual/furniture/dining.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "shelf",
+    "group": "furniture",
+    "file": "source/individual/furniture/shelf.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "nightstand",
+    "group": "furniture",
+    "file": "source/individual/furniture/nightstand.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "desk",
+    "group": "furniture",
+    "file": "source/individual/furniture/desk.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "piano",
+    "group": "furniture",
+    "file": "source/individual/furniture/piano.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "bench",
+    "group": "furniture",
+    "file": "source/individual/furniture/bench.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "pouf",
+    "group": "furniture",
+    "file": "source/individual/furniture/pouf.blend",
+    "vertices": 224,
+    "triangles": 384,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "tv",
+    "group": "furniture",
+    "file": "source/individual/furniture/tv.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "lamp",
+    "group": "furniture",
+    "file": "source/individual/furniture/lamp.blend",
+    "vertices": 144,
+    "triangles": 284,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "catHouse",
+    "group": "furniture",
+    "file": "source/individual/furniture/catHouse.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "plant",
+    "group": "plants",
+    "file": "source/individual/plants/plant.blend",
+    "vertices": 1389,
+    "triangles": 2620,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "palm",
+    "group": "plants",
+    "file": "source/individual/plants/palm.blend",
+    "vertices": 1050,
+    "triangles": 1948,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "cactus",
+    "group": "plants",
+    "file": "source/individual/plants/cactus.blend",
+    "vertices": 456,
+    "triangles": 840,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "clock",
+    "group": "decor",
+    "file": "source/individual/decor/clock.blend",
+    "vertices": 240,
+    "triangles": 476,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "tableLamp",
+    "group": "decor",
+    "file": "source/individual/decor/tableLamp.blend",
+    "vertices": 160,
+    "triangles": 256,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "stringLights",
+    "group": "decor",
+    "file": "source/individual/decor/stringLights.blend",
+    "vertices": 102,
+    "triangles": 192,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "starLamp",
+    "group": "decor",
+    "file": "source/individual/decor/starLamp.blend",
+    "vertices": 140,
+    "triangles": 276,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "painting",
+    "group": "decor",
+    "file": "source/individual/decor/painting.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "window",
+    "group": "decor",
+    "file": "source/individual/decor/window.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "basket",
+    "group": "decor",
+    "file": "source/individual/decor/basket.blend",
+    "vertices": 192,
+    "triangles": 320,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "giftBox",
+    "group": "decor",
+    "file": "source/individual/decor/giftBox.blend",
+    "vertices": 544,
+    "triangles": 1060,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "letter",
+    "group": "decor",
+    "file": "source/individual/decor/letter.blend",
+    "vertices": 432,
+    "triangles": 848,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "counter",
+    "group": "kitchen",
+    "file": "source/individual/kitchen/counter.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "cabinet",
+    "group": "kitchen",
+    "file": "source/individual/kitchen/cabinet.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "fridge",
+    "group": "kitchen",
+    "file": "source/individual/kitchen/fridge.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "vanity",
+    "group": "bath",
+    "file": "source/individual/bath/vanity.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "bath",
+    "group": "bath",
+    "file": "source/individual/bath/bath.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "mirror",
+    "group": "bath",
+    "file": "source/individual/bath/mirror.blend",
+    "vertices": 610,
+    "triangles": 1216,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "cushion",
+    "group": "care",
+    "file": "source/individual/care/cushion.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "food_full",
+    "group": "care",
+    "file": "source/individual/care/food_full.blend",
+    "vertices": 2258,
+    "triangles": 4372,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "food_empty",
+    "group": "care",
+    "file": "source/individual/care/food_empty.blend",
+    "vertices": 624,
+    "triangles": 1180,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "water_fresh",
+    "group": "care",
+    "file": "source/individual/care/water_fresh.blend",
+    "vertices": 816,
+    "triangles": 1564,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "water_stale",
+    "group": "care",
+    "file": "source/individual/care/water_stale.blend",
+    "vertices": 624,
+    "triangles": 1180,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "litter_clean",
+    "group": "care",
+    "file": "source/individual/care/litter_clean.blend",
+    "vertices": 460,
+    "triangles": 888,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "litter_due",
+    "group": "care",
+    "file": "source/individual/care/litter_due.blend",
+    "vertices": 508,
+    "triangles": 984,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "scratchingPost",
+    "group": "care",
+    "file": "source/individual/care/scratchingPost.blend",
+    "vertices": 56,
+    "triangles": 108,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "yarn",
+    "group": "toys",
+    "file": "source/individual/toys/yarn.blend",
+    "vertices": 2864,
+    "triangles": 5712,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "ball",
+    "group": "toys",
+    "file": "source/individual/toys/ball.blend",
+    "vertices": 1078,
+    "triangles": 2148,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "mouse",
+    "group": "toys",
+    "file": "source/individual/toys/mouse.blend",
+    "vertices": 1524,
+    "triangles": 3008,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "featherWand",
+    "group": "toys",
+    "file": "source/individual/toys/featherWand.blend",
+    "vertices": 236,
+    "triangles": 420,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "pawCard",
+    "group": "toys",
+    "file": "source/individual/toys/pawCard.blend",
+    "vertices": 694,
+    "triangles": 1364,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "towerBlock",
+    "group": "toys",
+    "file": "source/individual/toys/towerBlock.blend",
+    "vertices": 530,
+    "triangles": 1028,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "bow",
+    "group": "accessories",
+    "file": "source/individual/accessories/bow.blend",
+    "vertices": 612,
+    "triangles": 1204,
+    "parts": 1,
+    "materials": 0
+  },
+  {
+    "id": "crown",
+    "group": "accessories",
+    "file": "source/individual/accessories/crown.blend",
+    "vertices": 1850,
+    "triangles": 3576,
+    "parts": 1,
+    "materials": 0
+  }
+]

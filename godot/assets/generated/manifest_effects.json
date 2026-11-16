@@ -1,0 +1,62 @@
+[
+  {
+    "id": "star_success",
+    "group": "success",
+    "blend": "source/individual/effects/success/star_success.blend",
+    "glb": "models/effects/success/star_success.glb"
+  },
+  {
+    "id": "confetti_success",
+    "group": "success",
+    "blend": "source/individual/effects/success/confetti_success.blend",
+    "glb": "models/effects/success/confetti_success.glb"
+  },
+  {
+    "id": "check_success",
+    "group": "success",
+    "blend": "source/individual/effects/success/check_success.blend",
+    "glb": "models/effects/success/check_success.glb"
+  },
+  {
+    "id": "sparkle_success",
+    "group": "success",
+    "blend": "source/individual/effects/success/sparkle_success.blend",
+    "glb": "models/effects/success/sparkle_success.glb"
+  },
+  {
+    "id": "levelup_success",
+    "group": "success",
+    "blend": "source/individual/effects/success/levelup_success.blend",
+    "glb": "models/effects/success/levelup_success.glb"
+  },
+  {
+    "id": "x_fail",
+    "group": "fail",
+    "blend": "source/individual/effects/fail/x_fail.blend",
+    "glb": "models/effects/fail/x_fail.glb"
+  },
+  {
+    "id": "bomb_fail",
+    "group": "fail",
+    "blend": "source/individual/effects/fail/bomb_fail.blend",
+    "glb": "models/effects/fail/bomb_fail.glb"
+  },
+  {
+    "id": "shake_fail",
+    "group": "fail",
+    "blend": "source/individual/effects/fail/shake_fail.blend",
+    "glb": "models/effects/fail/shake_fail.glb"
+  },
+  {
+    "id": "error_fail",
+    "group": "fail",
+    "blend": "source/individual/effects/fail/error_fail.blend",
+    "glb": "models/effects/fail/error_fail.glb"
+  },
+  {
+    "id": "all_effects",
+    "group": "master",
+    "blend": "source/individual/effects/master/all_effects.blend",
+    "glb": "models/effects/master/all_effects.glb"
+  }
+]

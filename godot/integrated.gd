@@ -79,6 +79,16 @@ const MODELS := {
 	"basket":"basket_storage", "starLamp":"table_lamp", "painting":"picture_frame", "mirror":"mirror_arch"
 }
 
+const GENERATED_MODELS := {
+	"sofa":"furniture/sofa", "chair":"furniture/chair", "bed":"furniture/bed", "table":"furniture/table",
+	"dining":"furniture/dining", "shelf":"furniture/shelf", "nightstand":"furniture/nightstand", "desk":"furniture/desk",
+	"plant":"plants/plant", "palm":"plants/palm", "cactus":"plants/cactus", "flowers":"decor/flowers",
+	"clock":"decor/clock", "lamp":"furniture/lamp", "tableLamp":"furniture/tableLamp", "stringLights":"decor/stringLights",
+	"rug":"furniture/rug", "cushion":"care/cushion", "basket":"care/basket", "pouf":"furniture/pouf", "tv":"furniture/tv",
+	"painting":"decor/painting", "mirror":"bath/mirror", "counter":"kitchen/counter", "vanity":"bath/vanity",
+	"catHouse":"furniture/catHouse", "piano":"furniture/piano", "bench":"furniture/bench"
+}
+
 func _ready() -> void:
 	Engine.max_fps = 30
 	setup_world()
@@ -170,7 +180,9 @@ func model(id: String, parent: Node3D, size: Vector3) -> void:
 	var node: Node3D
 	var aabb: AABB
 	if not model_cache.has(id):
-		var resource := load("res://assets/private/"+id+".glb") as PackedScene
+		var generated_path := "res://assets/generated/" + id + ".glb"
+		var legacy_path := "res://assets/private/" + id + ".glb"
+		var resource := load(generated_path if ResourceLoader.exists(generated_path) else legacy_path) as PackedScene
 		node = resource.instantiate() as Node3D
 		aabb = collect_bounds(node)
 		model_cache[id] = {"scene":resource,"bounds":aabb}
@@ -218,7 +230,7 @@ func make_item(id: String, value: Dictionary) -> void:
 	var color := Color(str(value.color))
 	var product := str(value.product)
 	if MODELS.has(product):
-		model(MODELS[product],root,size)
+		model(GENERATED_MODELS.get(product,MODELS[product]),root,size)
 		var palette := str({"sofa":"navy","chair":"mustard","bed":"blush","table":"oak","shelf":"oak","rug":"terracotta","cushion":"blush","basket":"linen","pouf":"linen","painting":"oak"}.get(product,""))
 		if palette == "":
 			palette = first_palette(root)

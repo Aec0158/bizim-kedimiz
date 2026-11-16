@@ -12,7 +12,7 @@ test('çevrimdışı oyun rekoru doğru hesaba eşitlenir ve oda taslağı kurta
  await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click()
  await page.getByRole('button',{name:'Evi düzenle',exact:true}).waitFor()
  const room=new URL(page.url()).searchParams.get('room')
- await page.locator('.house-webgl canvas').waitFor()
+ await expect(page.locator('.house-webgl')).toHaveAttribute('data-renderer','godot-3d',{timeout:45000})
  await page.getByRole('button',{name:'Evi düzenle',exact:true}).click()
  await page.getByLabel('Eşya kategorisi').selectOption('plants')
  await page.locator('.catalog-grid article').filter({hasText:'Kaktüs'}).getByRole('button',{name:'Kaktüs ekle',exact:true}).click()

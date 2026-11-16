@@ -9,12 +9,12 @@ async function addCactus(page){await page.getByRole('button',{name:'Evi düzenle
 async function cachedLayout(page){return page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('bizim-home-cache-'));return key?JSON.parse(localStorage.getItem(key)).roomLayouts?.home:null})}
 test('çizgisel oda ve alttan katalog: yerleştir, döndür, geri al, kaydet ve yeniden yükle',async({page})=>{
  test.setTimeout(90000);const errors=[];page.on('pageerror',e=>errors.push(e.message))
- await createAccount(page,'Sahne');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();const scene=page.locator('.illustrated-scene');await expect(scene).toHaveAttribute('data-renderer','canvas-2d');await expect(scene).toHaveAttribute('data-emotion','happy');const count=Number(await scene.getAttribute('data-item-count'))
+ await createAccount(page,'Sahne');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();const scene=page.locator('.illustrated-scene');await expect(scene).toHaveAttribute('data-renderer','godot-3d',{timeout:45000});await expect(scene).toHaveAttribute('data-emotion','happy');const count=Number(await scene.getAttribute('data-item-count'))
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+2&&document.documentElement.scrollWidth<=innerWidth)).toBe(true)
  await addCactus(page);await expect(page.getByRole('dialog',{name:'Oda düzenleme',exact:true})).toBeVisible();await expect(scene).toHaveAttribute('data-item-count',String(count+1));await page.getByRole('button',{name:'Sağa taşı',exact:true}).click();await page.getByRole('button',{name:'Döndür ↻',exact:true}).click();await expect(page.getByLabel('Eşyanın yönü')).toHaveText('90°');await page.getByRole('button',{name:'Geri al',exact:true}).click();await expect(page.getByLabel('Eşyanın yönü')).toHaveText('0°');await page.getByRole('button',{name:'İleri al',exact:true}).click();await expect(page.getByLabel('Eşyanın yönü')).toHaveText('90°')
  await page.getByRole('button',{name:'Eşya #ed9ba4',exact:true}).click();const selected=await scene.getAttribute('data-selected')
  // A real pointer drag has one checkpoint; DOM arrows remain an accessible alternative.
- const canvas=scene.locator('canvas'),rect=await canvas.boundingBox(),coords=(await scene.getAttribute('data-selection-screen')).split(',').map(Number)
+ const canvas=scene.locator('iframe'),rect=await canvas.boundingBox();await expect(scene).toHaveAttribute('data-selection-screen',/^-?[\d.]+,-?[\d.]+$/);const coords=(await scene.getAttribute('data-selection-screen')).split(',').map(Number)
  await page.mouse.move(rect.x+coords[0],rect.y+coords[1]);await page.mouse.down();await page.mouse.move(rect.x+coords[0]+12,rect.y+coords[1]+5,{steps:4});await page.mouse.up();await expect(scene).not.toHaveAttribute('data-selection-screen',coords.map(n=>n.toFixed(1)).join(','))
  await page.locator('.editor-side-actions .primary-button').click();await expect(page.getByRole('dialog',{name:'Oda düzenleme',exact:true})).toHaveCount(0);await expect.poll(()=>cachedLayout(page).then(v=>v?.revision)).toBe(1)
  const saved=await cachedLayout(page);expect(saved.items[selected].color).toBe('#ed9ba4');expect(saved.items[selected].rotation).toBe(90);expect(Object.keys(saved.items)).toHaveLength(count+1)
@@ -58,14 +58,11 @@ test('sayfa ve katalog menüleri animasyonla geçer; hareket azaltma tercihi kor
  await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:'Katalog',exact:true}).click();expect(await page.locator('.drawer-content').evaluate(e=>e.getAnimations().length)).toBe(0);
  await page.getByRole('button',{name:'Düzenlemeyi iptal et',exact:true}).click();await page.locator('.mobile-dock button').filter({hasText:'Oyunlar'}).click();expect(await transition()).toBe(0);
 })
-test('katalog hareketinde yeniden boyutlanan oda aynı karede çizilir, siyah ara kare göstermez',async({page})=>{
- await createAccount(page,'Kesintisiz');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();await page.getByRole('button',{name:'Evi düzenle',exact:true}).click();await page.locator('.illustrated-scene canvas').waitFor()
- await page.evaluate(()=>{
-  const host=document.querySelector('.illustrated-scene');window.resizePaintSamples=[]
-  window.paintObserver=new ResizeObserver(()=>{const canvas=host.querySelector('canvas');if(!canvas.width||!canvas.height)return;const ctx=canvas.getContext('2d'),pixel=ctx.getImageData(5,5,1,1).data;window.resizePaintSamples.push(Array.from(pixel))});window.paintObserver.observe(host)
- })
+test('katalog hareketinde Godot sahnesi ve WebGL bağlamı korunur',async({page})=>{
+ await createAccount(page,'Kesintisiz');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();await expect(page.locator('.illustrated-scene')).toHaveAttribute('data-renderer','godot-3d',{timeout:45000});await page.getByRole('button',{name:'Evi düzenle',exact:true}).click()
+ const frame=page.frameLocator('.illustrated-scene iframe'),canvas=frame.locator('canvas');await canvas.waitFor();const instance=await canvas.getAttribute('id')
  const grip=page.locator('.drawer-grip');await grip.click();await expect(grip).toHaveAttribute('aria-expanded','true');await page.waitForTimeout(400);await grip.click();await expect(grip).toHaveAttribute('aria-expanded','false');await page.waitForTimeout(400)
- const pixels=await page.evaluate(()=>{window.paintObserver.disconnect();return window.resizePaintSamples});expect(pixels.length).toBeGreaterThan(4);for(const rgba of pixels)expect(rgba[0]+rgba[1]+rgba[2]).toBeGreaterThan(100)
+ await expect(canvas).toHaveAttribute('id',instance);expect(await canvas.evaluate(c=>c.width>0&&c.height>0&&!c.getContext('webgl2').isContextLost())).toBe(true)
  await page.screenshot({path:'test-results/editor-continuous-paint.png'})
 })
 test('yön tuşunu basılı tutmak hareketi tekrarlar, bırakmak durdurur ve tek geri al yeterlidir',async({page})=>{

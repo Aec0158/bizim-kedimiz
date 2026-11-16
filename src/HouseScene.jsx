@@ -9,7 +9,7 @@ import ExperienceSettings from './ExperienceSettings.jsx'
 import {COLLECTIONS,collectionLayout,readDraft,keepDraft} from './homeExperience.js'
 import {readPreferences,playSound} from './experiencePreferences.js'
 import RoomDesigner,{ArtPreview} from './RoomDesigner.jsx'
-const HouseRenderer=lazy(()=>import('./IllustratedHouse.jsx'))
+const HouseRenderer=lazy(()=>import('./GodotHouse.jsx'))
 export const rooms={home:'Salon',sleep:'Yatak Odası',feed:'Mutfak',bath:'Banyo'}
 export default function HouseScene({room,onRoomChange,pet,onGames,now=Date.now(),houseCare={},onMaintain,onFeed,onPet,onSleep,interior={},roomLayouts={},onSaveLayout,storageScope='demo',personality,stars=0,travelRequest,onTravelComplete}){
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[reaction,setReaction]=useState(''),[editing,setEditing]=useState(false),[saving,setSaving]=useState(false),[command,setCommand]=useState(null),[draft,setDraft]=useState(null),[selected,setSelected]=useState(null),[dirty,setDirty]=useState(false),[preview,setPreview]=useState(null),sequence=useRef(0),baseRevision=useRef(0),sceneHost=useRef(null),frozenCat=useRef(null),history=useRef({undo:[],redo:[]}),draftRef=useRef(null),gesture=useRef(false),[preferences,setPreferences]=useState(readPreferences),[draftWarning,setDraftWarning]=useState(''),[petMenu,setPetMenu]=useState(false),[acting,setActing]=useState(false),[drawerExpanded,setDrawerExpanded]=useState(false),[furniture,setFurniture]=useState({})

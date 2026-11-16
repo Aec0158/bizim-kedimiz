@@ -63,9 +63,11 @@ export function layoutIssue(items,room,cat){
  return ''
 }
 export function doorAccessIssue(items,room,cat={x:0,z:2.4}){
+ cat=cat||{x:0,z:2.4}
  for(const target of room==='home'?['sleep','feed','bath']:['home']){const door=DOORS[target],goal={x:door.x*.97,z:door.z*.97},path=findWalkPath(cat,goal,items);if(!path.length||Math.hypot(path.at(-1).x-goal.x,path.at(-1).z-goal.z)>.4)return 'Kapılara ulaşmak için odada geçiş alanı bırak.'}return ''
 }
 export function newPlacement(product,all,room,art,template={},constraints={}){
+ if(constraints.cat===null)constraints={...constraints,cat:{x:0,z:2.4}}
  const id=Array.from({length:MAX_ITEMS},(_,i)=>String(i)).find(i=>!all[i]);if(id===undefined)throw new Error('Bu odada en fazla 32 eşya bulunabilir. Odadakiler bölümünden bir eşyayı kaldır.')
  const original=item(product,0,0,{...(art?{art}:{}),color:productColor(product),...template}),p=dimensions(original)
  if(!p)throw new Error('Bu eşya katalogda bulunamadı.')

@@ -4,13 +4,24 @@ Son güncelleme: 16 Kasım 2026. Bu belge güncel kaynak kodunun kısa devir not
 
 ## Mimari
 
+16 Kasım ek yönlendirme: kullanıcı gerçek 3D ve Godot kullanımını açıkça istedi; önceki motor yasağı kaldırıldı. `godot/` altında Godot 4.7.2 Compatibility projesi ve `src/GodotHouse.jsx` React adaptörü kuruldu. Gerçek oda yerleşimleri, kedi davranışları, bakım, kapılar, eşya seçimi/sürükleme, ışık ve tablo önizlemeleri mevcut uygulamaya bağlandı. Yerel izinli GLB modelleri `godot/assets/private/` içinde Git dışında; yalnız paketlenmiş oyun çıktısı dağıtılır. Ayrıntı ve yeniden üretim: `godot/README.md`.
+
 - React 18 + Vite 6 mobil öncelikli PWA.
 - Ortak veri: Firebase Authentication ve Realtime Database; oda üyeliği kurallarla korunur.
-- Ev: ekran boyutundan bağımsız oda koordinatları kullanan Canvas 2D izometrik renderer. Katman sırası ayak izi/derinlik ile hesaplanır; düzenleme geçmişi, çakışma ve kapı erişimi ayrı modüllerdir.
+- Ev: Godot WebAssembly/WebGL2 gerçek 3D renderer. Ekran boyutundan bağımsız oda koordinatları Godot'a 0.5 katsayısıyla aktarılır. Çizim derinlik tamponuyla, seçim ray/collider ile çözülür. Düzenleme geçmişi, çakışma ve kapı erişimi mevcut JS modüllerinde korunur. WebGL2/engine yükleme hatasında kullanıcıya bilgi verilerek Canvas uyumlu görünüm açılır.
 - Mini oyunlar: mevcut Three.js oyunları dinamik yüklenir. Yerel oyunlar gerçek eşzamanlı multiplayer olarak sunulmaz.
 - Dağıtım: Render statik site, `main` dalı otomatik yayın. Sürümlemeli giriş dosyası ve service worker eski PWA oturumlarını güvenli biçimde yükseltir.
 
 ## Bu geliştirme diliminde eklenenler
+
+### Godot 3D entegrasyonu
+
+- `GodotHouse.jsx`: same-origin ve iframe kaynağı denetimli sahne köprüsü. Firebase token'ı veya özel mesaj gönderilmez. Davranış kareleri veritabanına yazılmaz.
+- `godot/integrated.gd`: katalog boyutlarına uyan GLB/prosedürel ürünler, açık cepheli dört oda, fiziksel derinlik ve ışık, gerçek tablo dokuları, seçili eşya ve geçersiz yerleşim halkası; mobil koordinat dönüşümü; kapı açılma, yürüme/uyuma/göz kırpma/baş-kuyruk hareketleri. Kedi rengi ve aksesuarı mevcut kayıttan okunur.
+- `scripts/export-godot*.mjs`, `verify-godot.mjs`: yerel Godot web çıktısı ve özgün tablo dokuları; kaynak ve çıktı SHA-256 doğrulaması. Render'da Godot kurulması gerekmez; `pnpm build` güncel web çıktısını denetler.
+- Mevcut PWA service worker indirilen 3D dosyalarını sürüm önbelleğinde saklar. İkinci bir Godot worker kurulmaz.
+- Renderer yüklenmeden katalog açılırsa null kedi konumunun yerleşimi bozması düzeltildi; regresyon testi eklendi.
+- Yeni şema veya üretim verisi dönüşümü yok. Yeni backend/ücretli hizmet açılmadı.
 
 - Misket'in fiziksel ihtiyaçlarından ayrı, deterministik duygu katmanı: uykulu, aç, sıkılmış, sevecen, oyuncu, meraklı, sabırsız, mutlu ve huzurlu.
 - Düşük enerjide daha yavaş yürüme; yatağa yönelme, oyuncak/tırmalama arama, ilgi isteme; kısa ve hız sınırı olan düşünce balonları. Kozmetik balonlar veritabanına yazılmaz.
@@ -30,14 +41,15 @@ Kullanıcının proje kökündeki `assets.zip` dosyası salt okunur incelendi ve
 - `assets/cozy-town-200x5-*`: çok sayıda ikon; ticari proje kullanımına izin veriyor, tek başına yeniden dağıtımı yasaklıyor.
 - Bazı piksel kedi paketlerinde doğrulanabilir lisans dosyası bulunmadı.
 
-Bu dilimde arşivden dosya kopyalanmadı. Mevcut çizgisel Canvas perspektifiyle 3B/piksel paketlerin sanat dili uyuşmadığı ve bazı lisanslar belirsiz olduğu için özgün, kodla çizilen varlıklar tercih edildi. Referans ekran görüntüleri yalnız sanat yönü olarak kullanıldı.
+3D geçişinde Little Cozy Room GLB modelleri yerel özel varlık klasörüne kopyalandı. Kaynak GLB'ler ve `assets.zip` Git'e eklenmez. Referans ekran görüntüleri yalnız sanat yönüdür. Diğer lisansı belirsiz paketler kullanılmadı. Özgün Küçük Prens çizimleri ve mevcut kamu malı klasikler sahne dokularına dönüştürüldü; tam çözünürlüklü DOM önizlemeleri korundu. Motor lisansı ve üçüncü taraf bildirimleri `public/godot/` içindedir.
 
 ## Test ve kalite durumu
 
-- Birim testleri: 55/55 geçti.
+- Birim testleri: 56/56 geçti.
 - Firebase Auth/RTDB/Functions emülatör kuralları: 23/23 geçti.
-- Playwright tarayıcı paketi: 22/22 geçti. İki gerçek SDK istemcisi, sohbet son konumu/presence, dört oda kaydı, eşzamanlı düzenleme çatışması, ışık ölçümü, otomatik PWA güncellemesi ve mobil geri tuşu dahildir.
+- Playwright tarayıcı paketi: 23/23 geçti (6.5 dakika). İki gerçek SDK istemcisi, sohbet son konumu/presence, Godot WebAssembly dört oda ve katalog çizimi, dört oda kaydı, gerçek sürükleme, eşzamanlı düzenleme çatışması, ışık ölçümü, otomatik PWA güncellemesi ve mobil geri tuşu dahildir. 360×800, 390×844, 412×915 ve 1280×900 görüntüleri kontrol edildi.
 - Üretim derlemesi geçti. Mevcut `WebGLScene` parçasının 500 kB üzeri uyarısı devam ediyor.
+- Son duvar desenleri/eşya malzeme düzenlemelerinden sonra Godot render ve piksel tabanlı aydınlatma testleri ayrıca 2/2 geçti. Null konumda ilk kedi alanını koruyan ek yerleşim kontrolünden sonra 56/56 birim testi ve üretim build tekrar geçti. Native Godot smoke testi başarılı.
 - `pnpm audit --json`: 0 açık.
 - Ayrı lint/typecheck betiği yoktur.
 
@@ -46,7 +58,7 @@ Bu dilimde arşivden dosya kopyalanmadı. Mevcut çizgisel Canvas perspektifiyle
 1. Sohbette veritabanı kurallarıyla korunan geçici yazıyor göstergesi ve çok cihazlı presence gizlilik ayarı.
 2. Sunucu otoriteli Coin/Elmas cüzdanı, idempotent ödül defteri, sahip olunan eşya envanteri ve mağaza.
 3. WAITING → READY → COUNTDOWN → PLAYING → FINISHED durumlarını kullanan gerçek iki cihazlı ortak mini oyun.
-4. Tutarlı lisanslı/özgün yüksek kaliteli 2.5D varlık üretim hattı, ses paketi ve fiziksel Android/iPhone ölçümü.
+4. 3D karakter/model sanatını daha ayrıntılı hale getirmek, ses paketi ve fiziksel Android/iPhone performans ölçümü. Mevcut kedi özgün, parçalı stilize modeldir; ticari rigli karakter değildir.
 
 ## Yayın
 

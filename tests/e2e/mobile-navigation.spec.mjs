@@ -11,7 +11,7 @@ test('kısa mobil sayfalar alt menülerle açılır; form taslakları ve kedi ko
  await page.getByRole('button',{name:'Ücretsiz hesap oluştur',exact:true}).click()
  await page.getByLabel('Sana nasıl seslenelim?').fill('Mobil')
  await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click()
- const scene=page.locator('.house-webgl');await scene.locator('canvas').waitFor();const catId=await scene.getAttribute('data-cat-id')
+ const scene=page.locator('.house-webgl');await expect(scene).toHaveAttribute('data-renderer','godot-3d',{timeout:45000});const catId=await scene.getAttribute('data-cat-id')
  const dock=label=>page.locator('.mobile-dock button').filter({hasText:label}).click()
  const section=name=>page.getByRole('navigation',{name:'Kedim bölümleri'}).getByRole('button',{name,exact:true}).click()
  async function compact(max=930){await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThanOrEqual(max)}

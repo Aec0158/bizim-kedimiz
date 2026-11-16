@@ -50,6 +50,10 @@ self.addEventListener('fetch', event => {
   const request = event.request
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return
   const requestUrl = new URL(request.url)
+  if(requestUrl.pathname.startsWith('/godot/')){
+    event.respondWith(fetch(request,{cache:'no-cache'}).then(response=>{if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(request,copy)))}return response}).catch(()=>caches.match(request).then(value=>value||Response.error())))
+    return
+  }
   if (requestUrl.pathname.startsWith('/__/') || requestUrl.pathname.startsWith('/api/')) {
     const helper = htmlHelpers.get(requestUrl.pathname)
     if (helper) requestUrl.pathname = helper

@@ -17,6 +17,12 @@ test('catalog chooses a valid free slot and refuses to exceed the bounded room c
  const items=defaultRoomLayout('home'),placed=newPlacement('painting',items,'home','classic-wave');assert.equal(placementIssue(placed.value,items,'home',placed.id),'');assert.equal(placed.value.art,'classic-wave')
  const full=Object.fromEntries(Array.from({length:MAX_ITEMS},(_,i)=>[String(i),item('rug',0,0)]));assert.throws(()=>newPlacement('plant',full,'home'),/32/)
 })
+test('catalog can add while a lazy 3D renderer has not supplied a cat position yet',()=>{
+ const items=defaultRoomLayout('home'),placed=newPlacement('cactus',items,'home',undefined,{}, {cat:null,checkDoors:true})
+ assert.equal(placementIssue(placed.value,items,'home',placed.id),'')
+ const bed=newPlacement('bed',{},'sleep',undefined,{}, {cat:null,checkDoors:true})
+ assert.ok(Math.abs(bed.value.x)>(3.2*bed.value.scale)/2+.4||Math.abs(bed.value.z-2.4)>(4.4*bed.value.scale)/2+.4)
+})
 test('cat routes around moved furniture rather than crossing it',()=>{
  const objects={'0':item('bed',0,0)},path=findWalkPath({x:-4,z:0},{x:4,z:0},objects);assert.ok(path.length>0);assert.ok(Math.hypot(path.at(-1).x-4,path.at(-1).z)<.1)
  for(const point of path)assert.equal(Math.abs(point.x)<1.6+.31&&Math.abs(point.z)<2.2+.31,false)

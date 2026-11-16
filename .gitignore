@@ -11,3 +11,6 @@ firebase-debug.log
 !.env.example
 
 .playwright-dist/
+godot/.godot/
+godot/assets/private/
+godot/build/

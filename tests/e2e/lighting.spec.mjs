@@ -23,7 +23,7 @@ test('gündüz, gün batımı ve lambalar oda yüzeylerini gerçekten aydınlat�
  await page.getByRole('button',{name:'Ücretsiz hesap oluştur',exact:true}).click()
  await page.getByLabel('Sana nasıl seslenelim?').fill('Işık')
  await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click()
- const room=page.locator('.house-webgl');await room.locator('canvas').waitFor()
+ const room=page.locator('.house-webgl');await expect(room).toHaveAttribute('data-renderer','godot-3d',{timeout:45000})
  const day=await roomBrightness(page)
  await page.getByRole('button',{name:'Oda ışığını değiştir',exact:true}).click()
  const sunset=await roomBrightness(page)
@@ -33,7 +33,7 @@ test('gündüz, gün batımı ve lambalar oda yüzeylerini gerçekten aydınlat�
  const nightOn=await roomBrightness(page)
  await test.info().attach('oda-isik-olcumleri',{body:JSON.stringify({day,sunset,nightOff,nightOn}),contentType:'application/json'})
  expect(day).toBeGreaterThan(nightOff*1.3);expect(Math.abs(day-sunset)).toBeGreaterThan(5);expect(nightOn).toBeGreaterThan(nightOff+5)
- await page.reload();await room.locator('canvas').waitFor();await room.scrollIntoViewIfNeeded()
+ await page.reload();await expect(room).toHaveAttribute('data-renderer','godot-3d',{timeout:45000});await room.scrollIntoViewIfNeeded()
  await expect(room).toHaveAttribute('data-light','night');await expect(room).toHaveAttribute('data-lamps','on')
  // No movable lamp exists in the default kitchen; its overhead light must still work.
  await page.locator('.house-compass button').filter({hasText:'Mutfak'}).click()

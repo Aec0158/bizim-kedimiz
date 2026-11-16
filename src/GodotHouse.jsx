@@ -24,8 +24,8 @@ export default function GodotHouse(props){
   return()=>{alive=false;window.removeEventListener('pointerdown',persist)}
  },[retry])
  useEffect(()=>{
-  if(!painted||props.editing)return
-  const timer=setTimeout(()=>{if(!document.hidden)frame.current?.contentWindow?.postMessage({type:'bizim-capture'},location.origin)},800)
+  if(!painted||props.editing||readHomePreview(localStorage,scope,props.room,signature))return
+  const timer=setTimeout(()=>{if(!document.hidden)frame.current?.contentWindow?.postMessage({type:'bizim-capture'},location.origin)},1800)
   return()=>clearTimeout(timer)
  },[painted,props.editing,signature,captureVersion])
  useEffect(()=>{

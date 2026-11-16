@@ -21,6 +21,54 @@ var model_cache: Dictionary = {}
 var room_cache: Dictionary = {}
 var active_room := ""
 var last_revision := ""
+var scene_description: Dictionary = {}
+
+func remember_scene() -> void:
+	scene_description = {"look":payload.layout.look,"items":payload.layout.items,"pet":payload.pet,"care":payload.get("care",{})}
+
+func item_shape(value: Dictionary) -> Dictionary:
+	var shape := value.duplicate()
+	for field in ["x","y","z","rotation","bounds"]:
+		shape.erase(field)
+	return shape
+
+func patch_scene(key: String) -> bool:
+	if active_room != str(payload.room) or scene_description.is_empty():
+		return false
+	if scene_description.look != payload.layout.look or scene_description.pet != payload.pet or scene_description.care != payload.get("care",{}):
+		return false
+	var started := Time.get_ticks_usec()
+	var previous: Dictionary = scene_description.items
+	var next: Dictionary = payload.layout.items
+	var changed := 0
+	for id in item_nodes.keys():
+		if not next.has(id):
+			item_nodes[id].free()
+			item_nodes.erase(id)
+			changed += 1
+	# Filter freed item lights before adding replacements. The ceiling stays alive.
+	lamps = lamps.filter(func(light): return is_instance_valid(light))
+	for id in next:
+		var value: Dictionary = next[id]
+		if previous.has(id) and previous[id] == value:
+			continue
+		changed += 1
+		if previous.has(id) and item_nodes.has(id) and item_shape(previous[id]) == item_shape(value):
+			var node: Node3D = item_nodes[id]
+			node.position = Vector3(value.x,value.y,value.z)*.5
+			node.rotation.y = PI/2 if value.wall == "left" else deg_to_rad(float(value.rotation))
+		else:
+			if item_nodes.has(id):
+				item_nodes[id].free()
+				item_nodes.erase(id)
+			lamps = lamps.filter(func(light): return is_instance_valid(light))
+			make_item(id,value)
+	layout_key = key
+	remember_scene()
+	var notification := {"action":"sceneReady","room":active_room,"incremental":true,"changedItems":changed,"rootId":room_root.get_instance_id(),"cacheHit":false,"buildMs":(Time.get_ticks_usec()-started)/1000.0}
+	notification["selectedInstance"] = item_nodes[str(payload.selected)].get_instance_id() if item_nodes.has(str(payload.selected)) else 0
+	RenderingServer.frame_post_draw.connect(func(): emit_event(notification),CONNECT_ONE_SHOT)
+	return true
 
 const MODELS := {
 	"sofa":"sofa", "chair":"armchair", "bed":"bed", "table":"coffee_table",
@@ -387,7 +435,9 @@ func change_scene(key: String) -> void:
 			cached.root.free()
 		rebuild()
 	layout_key = key
-	var notification := {"action":"sceneReady","room":active_room,"cacheHit":hit,"buildMs":(Time.get_ticks_usec()-started)/1000.0}
+	remember_scene()
+	var notification := {"action":"sceneReady","room":active_room,"incremental":false,"rootId":room_root.get_instance_id(),"cacheHit":hit,"buildMs":(Time.get_ticks_usec()-started)/1000.0}
+	notification["selectedInstance"] = item_nodes[str(payload.selected)].get_instance_id() if item_nodes.has(str(payload.selected)) else 0
 	RenderingServer.frame_post_draw.connect(func(): emit_event(notification),CONNECT_ONE_SHOT)
 
 func _exit_tree() -> void:
@@ -403,7 +453,8 @@ func _process(delta: float) -> void:
 		last_revision = revision
 		var key := JSON.stringify([payload.room,payload.layout,payload.pet,payload.get("care",{})])
 		if key != layout_key:
-			change_scene(key)
+			if not patch_scene(key):
+				change_scene(key)
 	var state: Dictionary = payload.cat
 	var visible_size := get_viewport().get_visible_rect().size
 	camera.size = (7.8 if zoomed else 9.6)/minf(visible_size.x/maxf(visible_size.y,1),1)

@@ -14,6 +14,14 @@ Son güncelleme: 16 Kasım 2026. Bu belge güncel kaynak kodunun kısa devir not
 
 ## Bu geliştirme diliminde eklenenler
 
+### 16 Kasım — düzenleme sırasında artımlı 3D güncelleme
+
+- Oda/duvar görünümü, kedi ve bakım görünümü aynıyken bütün sahneyi silip kurmak yerine eşya farkları uygulanır. Taşıma/döndürme aynı Node3D ve collider'ı korur; renk/boyut/ürün değişikliği yalnız o eşyayı yeniler. Silme/çoğaltma da eşya düzeyindedir. Kedi, zemin, duvarlar ve diğer mobilyalar korunur. Silinen lambaların geçersiz referansları temizlenir; oda önbelleği güncel içerikle saklanır.
+- Duvar/zemin yapısı, oda veya kedi/bakım görünümü değişince mevcut tam kurulum yolu korunur. Kaydetme/çakışma kuralları ve sunucu kayıt biçimi değişmedi.
+- Geçerli yerel önizleme varken GPU'dan tekrar görüntü okunmaz. Yeni görünüm kaydı düzenleme dışında 1,8 saniye sakinlikten sonra yapılır; sürükleme sırasında görüntü sıkıştırılmaz.
+- Regresyon testi 20 taşıma/döndürme, tek eşya rengi değiştirme, lamba silme/geri ekleme ve duvar deseni değiştirmeyi kontrol eder. Oda kökü ve taşınan eşyanın örnek kimliği sabit kalmalıdır. Yerel kurulum süreleri ayrıca test çıktısında ölçülür; fiziksel telefon FPS iddiası yoktur.
+- Son üretilen paketin ayrı tarayıcı koşusu 3/3 geçti: ilk oda kurulumu 286 ms, 20 taşıma/döndürme güncellemesi ortalama 0,215 ms ve en çok 1,1 ms. Bunlar yerel Chromium sahne güncelleme CPU süreleridir; GPU kare süresi veya fiziksel Android sonucu değildir. Tam oda kurulumu ile tek eşya işi aynı işlem değildir; bir FPS artışı oranı olarak yorumlanmaz.
+
 ### 16 Kasım — kapat/aç sonrası yerel kurulum
 
 - `homeFiles.js` ve export tarafından üretilen `godotBundle.json`: değişmez launcher, JS, WASM, iki ses işleyicisi ve tüm odaların modellerini içeren PCK, motor açılmadan cihazın uygulamaya ait CacheStorage alanında tamamlanır. Sonraki açılışta önce bu dosyalar okunur; yalnız eksik/değişmiş dosyalar indirilir. Launcher da değişmez ve yerelden açılır. Gereksiz Godot splash/ikon ağ istekleri kaldırıldı.
@@ -69,6 +77,8 @@ Kullanıcının proje kökündeki `assets.zip` dosyası salt okunur incelendi ve
 3D geçişinde Little Cozy Room GLB modelleri yerel özel varlık klasörüne kopyalandı. Kaynak GLB'ler ve `assets.zip` Git'e eklenmez. Referans ekran görüntüleri yalnız sanat yönüdür. Diğer lisansı belirsiz paketler kullanılmadı. Özgün Küçük Prens çizimleri ve mevcut kamu malı klasikler sahne dokularına dönüştürüldü; tam çözünürlüklü DOM önizlemeleri korundu. Motor lisansı ve üçüncü taraf bildirimleri `public/godot/` içindedir.
 
 ## Test ve kalite durumu
+
+- Son düzenleme optimizasyonu: 64/64 birim, 23/23 güvenlik ve 28/28 E2E geçti. Son paket üzerinde eşya kimliğini de doğrulayan ayrı Godot render koşusu 3/3 geçti. Üretim build ve kaynak/paket bütünlük kontrolü başarılı. Şema ve güvenlik kuralları değiştirilmedi.
 
 - Birim testleri: 64/64 geçti; tam paket yerel kurulum/eksik dosya tamamlama, kota ve hata durumu, önizleme hesap ayrımı ve geçersizleşmesi, değişmez motor önbelleği ve paket bütçesi dahil. Ek testler, ağ cevabı henüz gelmeden kurulu giriş sayfasının döndüğünü ve JS kodunun ağ isteği olmadan okunduğunu doğrular.
 - Firebase Auth/RTDB/Functions emülatör kuralları: 23/23 geçti.

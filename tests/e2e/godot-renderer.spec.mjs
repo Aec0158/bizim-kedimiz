@@ -4,6 +4,30 @@ function snapshot(room='home'){
  const items=defaultRoomLayout(room)
  return {room,layout:{items:Object.fromEntries(Object.entries(items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}])),look:defaultLook(room)},cat:{x:0,z:2.4,route:[],mode:'idle',elapsed:0,thought:'',emotion:'happy'},lighting:{mode:'day',sunColor:'#fff1d6',lampsOn:true,background:'#fff3dd'},pet:{name:'Misket'},motion:false,selected:null,editing:false}
 }
+test('editing updates only affected items and preserves the room root during repeated moves',async({page})=>{
+ test.setTimeout(90000)
+ const errors=[];page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ await page.addInitScript(()=>{window.updates=[];window.addEventListener('message',e=>{if(e.data?.action==='sceneReady')window.updates.push(e.data)})})
+ await page.goto('/godot/index.html');await page.waitForFunction(()=>typeof window.bizimReceive==='function')
+ const data=snapshot();data.editing=true
+ async function send(){const count=await page.evaluate(()=>window.updates.length);await page.evaluate(v=>window.bizimReceive(JSON.stringify(v)),data);await page.waitForFunction(n=>window.updates.length>n,count);return page.evaluate(()=>window.updates.at(-1))}
+ const id=Object.keys(data.layout.items).find(id=>data.layout.items[id].product==='sofa');data.selected=id
+ const initial=await send(),durations=[]
+ expect(initial.selectedInstance).toBeGreaterThan(0)
+ for(let i=0;i<20;i++){
+  data.layout.items[id].x+=.02
+  data.layout.items[id].rotation=i%2?90:0;data.layout.items[id].bounds=bounds(data.layout.items[id])
+  const update=await send();expect(update.rootId).toBe(initial.rootId);expect(update.selectedInstance).toBe(initial.selectedInstance);expect(update.incremental).toBe(true);expect(update.changedItems).toBe(1);durations.push(update.buildMs)
+ }
+ // Material/scale replacement, deletion, undo and light removal share this path.
+ data.layout.items[id].color='#aabbcc';expect((await send()).rootId).toBe(initial.rootId)
+ const lamp=Object.keys(data.layout.items).find(id=>data.layout.items[id].product==='lamp'),saved=data.layout.items[lamp]
+ delete data.layout.items[lamp];expect((await send()).changedItems).toBe(1)
+ data.layout.items[lamp]=saved;expect((await send()).changedItems).toBe(1)
+ data.layout.look.wallpaper='stars';expect((await send()).incremental).toBe(false)
+ console.log('Incremental editing build milliseconds:',JSON.stringify({initial:initial.buildMs,maxMove:Math.max(...durations),averageMove:durations.reduce((a,b)=>a+b,0)/durations.length}))
+ expect(errors).toEqual([])
+})
 test('web boot waits for saved data and returning rooms reuse their prepared scene',async({page})=>{
  test.setTimeout(90000)
  await page.addInitScript(()=>{window.preparedScenes=[];window.addEventListener('message',e=>{if(e.data?.type==='bizim-3d'&&e.data.action==='sceneReady')window.preparedScenes.push(e.data)})})

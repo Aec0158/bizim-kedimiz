@@ -504,6 +504,31 @@ func _process(delta: float) -> void:
 		if state.mode in ["play","excited"]:
 			cat.position.y = absf(sin(time*5))*.18
 	bubble.text = "Zzz" if sleeping else str(state.thought)
+	update_visuals()
+	selected_id = str(payload.selected) if payload.selected != null else ""
+	selection.visible = payload.editing and item_nodes.has(selected_id)
+	(selection.material_override as StandardMaterial3D).albedo_color = Color("c45e54") if payload.get("issue","") != "" else Color("5ea7a3")
+	if selection.visible:
+		var item: Node3D = item_nodes[selected_id]
+		selection.position = item.position + Vector3(0,.03,0)
+		var screen := camera.unproject_position(item.position+Vector3(0,.4,0))
+		var viewport_size := get_viewport().get_visible_rect().size
+		emit_event({"action":"projection","point":[screen.x/viewport_size.x,screen.y/viewport_size.y]})
+	var cmd = payload.get("command")
+	if cmd is Dictionary and int(cmd.id) != last_command:
+		last_command = int(cmd.id)
+		if cmd.type == "follow":
+			zoomed = not zoomed
+		if cmd.type == "overview":
+			zoomed = false
+
+var visual_state: Array = []
+
+func update_visuals() -> void:
+	var next := [payload.lighting,payload.get("furniture",{}),payload.get("quality","balanced"),last_revision,room_root.get_instance_id()]
+	if next == visual_state:
+		return
+	visual_state = next.duplicate(true)
 	var lighting: Dictionary = payload.lighting
 	sun_light.light_energy = .3 if lighting.mode == "day" else .18 if lighting.mode == "sunset" else .025
 	sun_light.light_color = Color(str(lighting.sunColor))
@@ -525,22 +550,6 @@ func _process(delta: float) -> void:
 	if environment:
 		environment.environment.background_color = Color(str(payload.layout.look.background)) if lighting.mode == "day" else Color(str(lighting.background))
 		environment.environment.ambient_light_energy = .32 if lighting.mode == "day" else .18 if lighting.mode == "sunset" else .055
-	selected_id = str(payload.selected) if payload.selected != null else ""
-	selection.visible = payload.editing and item_nodes.has(selected_id)
-	(selection.material_override as StandardMaterial3D).albedo_color = Color("c45e54") if payload.get("issue","") != "" else Color("5ea7a3")
-	if selection.visible:
-		var item: Node3D = item_nodes[selected_id]
-		selection.position = item.position + Vector3(0,.03,0)
-		var screen := camera.unproject_position(item.position+Vector3(0,.4,0))
-		var viewport_size := get_viewport().get_visible_rect().size
-		emit_event({"action":"projection","point":[screen.x/viewport_size.x,screen.y/viewport_size.y]})
-	var cmd = payload.get("command")
-	if cmd is Dictionary and int(cmd.id) != last_command:
-		last_command = int(cmd.id)
-		if cmd.type == "follow":
-			zoomed = not zoomed
-		if cmd.type == "overview":
-			zoomed = false
 
 func pick(point: Vector2) -> Dictionary:
 	var from := camera.project_ray_origin(point)

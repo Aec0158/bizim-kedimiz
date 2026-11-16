@@ -3,7 +3,7 @@
   "files": {
     "index.html": {
       "bytes": 8018,
-      "sha256": "a49af22c3c39890e40819851d86abb3a3d204f50b714f02527f9b433a2fef84b"
+      "sha256": "c023cc5fbea2a57290af77398649642e79471797f0cad7430b64f321ab677054"
     },
     "index.js": {
       "bytes": 279815,
@@ -22,12 +22,12 @@
       "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
     },
     "index.pck": {
-      "bytes": 2565640,
-      "sha256": "8e7306773f16b7f0920ea68152ca1666df9e3852ce2011e3e268906b0b2aba7a"
+      "bytes": 2565864,
+      "sha256": "1482bd530474d8ca74108ec543060ed96e2ce03e3c5fdcc142d685b283c7ab4d"
     },
-    "home-8e7306773f16b7f0.pck": {
-      "bytes": 2565640,
-      "sha256": "8e7306773f16b7f0920ea68152ca1666df9e3852ce2011e3e268906b0b2aba7a"
+    "home-1482bd530474d8ca.pck": {
+      "bytes": 2565864,
+      "sha256": "1482bd530474d8ca74108ec543060ed96e2ce03e3c5fdcc142d685b283c7ab4d"
     },
     "index.audio.worklet.js": {
       "bytes": 7298,
@@ -57,14 +57,14 @@
       "bytes": 11944,
       "sha256": "01d4f63e525941e06ce74f5187dad030d20a8d52a07ce365ae4e94af97a3b1f5"
     },
-    "launcher-e669e31ef96681f2.html": {
+    "launcher-14b783e4a64b74e4.html": {
       "bytes": 8018,
-      "sha256": "a49af22c3c39890e40819851d86abb3a3d204f50b714f02527f9b433a2fef84b"
+      "sha256": "c023cc5fbea2a57290af77398649642e79471797f0cad7430b64f321ab677054"
     }
   },
   "sources": {
     "godot/room.gd": "377b4644d517ce6ff9380109a5aaf764af48366f4e303f32f77a6ba6e1865f1c",
-    "godot/integrated.gd": "19aee0cf470922df52488d0b7cf4f52269b870c8ec4d7c55bd99e9e3667f5096",
+    "godot/integrated.gd": "485d45a259bfb76e34a8d956afe23b0ce0b51fc730aeefde6ace0dcf3a0ab6eb",
     "godot/animated_cat.gd": "957f2e028079a1ed5eab1c43b140c31ee001a38bd770cca1874d47f1edbe3dec",
     "godot/assets/cat/quaternius-cat.glb": "842c5f96c480b9a7800994345ed83be5e9ba5fc8e18be633f2b7cfe09cf8fef7",
     "godot/main.tscn": "b2bc88c53ef870e019b1a4a15786d6996efe44159ba41623aa02b7a5846d7fb6",
@@ -76,6 +76,6 @@
     "godot/assets/art/classic-wave.webp.import": "e8cfa0710fe4a1db5b32c54c747993425052ac21e54b2444e816a672f0f4c3c6"
   },
   "integration": {
-    "src/godotBundle.json": "01d298dc051f2a2b7e9bcead73ae612dc6a7fd32379a78f80478a9b406b921c7"
+    "src/godotBundle.json": "69b03a78be5a23109cb3f4442cbb61bec54e6b9ed99203280ab8845608e88771"
   }
 }

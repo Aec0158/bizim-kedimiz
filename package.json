@@ -16,6 +16,8 @@
     "test:all": "pnpm test:unit && pnpm test:integration"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/core": "^8.6.2",
     "canvas-confetti": "^1.9.3",
     "firebase": "^13.2.0",
     "lucide-react": "^0.468.0",
@@ -24,6 +26,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.6.2",
     "@firebase/rules-unit-testing": "^6.0.0",
     "@playwright/test": "^1.65.0",
     "@vitejs/plugin-react": "^4.3.4",

@@ -14,3 +14,9 @@ firebase-debug.log
 godot/.godot/
 godot/assets/private/
 godot/build/
+
+# Capacitor / Android generated files
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

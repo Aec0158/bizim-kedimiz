@@ -1,6 +1,6 @@
 ## 17 Kasım — sabit sahne ayarlarının tekrarını kaldırma
 
-Godot ışık/gölge/MSAA, çevre ve etkileşimli mobilya ayarları her kare yerine yalnız durum/revizyon/oda kökü değişince uygulanır. Kedi hareketi kare döngüsünde kalır. 65 birim, 6 ilgili tarayıcı testi ve üretim build geçti. Gerçek telefon FPS ölçümü yok; önceki açılış uzun görevinin çözüldüğü iddia edilmiyor. Yayın hazırlanıyor.
+Godot ışık/gölge/MSAA, çevre ve etkileşimli mobilya ayarları her kare yerine yalnız durum/revizyon/oda kökü değişince uygulanır. Kedi hareketi kare döngüsünde kalır. 65 birim, 6 ilgili tarayıcı testi ve üretim build geçti. Gerçek telefon FPS ölçümü yok; önceki açılış uzun görevinin çözüldüğü iddia edilmiyor. Yayınlandı ve ana adreste doğrulandı: 338e515fe9d0d3cfddf6380307959862f62f8937, deploy dep-dbtnc58ae00c739o18t0 live. Canlı manifest/3D/oda önbelleği/çevrimdışı kabuk smoke geçti. Geri dönüş: b213b2811d084729a7f2ffa695a5f6d8b183394a.
 
 ## 17 Kasım — mobil kaynak ve hareket düzeltmeleri
 

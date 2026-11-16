@@ -15,6 +15,7 @@ var item_nodes: Dictionary = {}
 var door_leaves: Dictionary = {}
 var selection: MeshInstance3D
 var snapshot_callback: JavaScriptObject
+var model_cache: Dictionary = {}
 
 const MODELS := {
 	"sofa":"sofa", "chair":"armchair", "bed":"bed", "table":"coffee_table",
@@ -43,7 +44,16 @@ func take_snapshot(args: Array) -> void:
 		return
 	var parsed = JSON.parse_string(str(args[0]))
 	if parsed is Dictionary:
+		if not parsed.has("layout") and payload.has("layout"):
+			parsed["layout"] = payload.layout
 		payload = parsed
+
+func build_cat() -> void:
+	cat = preload("res://animated_cat.gd").new()
+	room_root.add_child(cat)
+	cat.configure(payload.get("pet",{}))
+	cat.position = Vector3(0,0,1.5)
+	target = cat.position
 
 func emit_event(event: Dictionary) -> void:
 	if not OS.has_feature("web"):
@@ -79,9 +89,17 @@ func collect_bounds(node: Node3D, transform_acc := Transform3D.IDENTITY) -> AABB
 	return combined
 
 func model(id: String, parent: Node3D, size: Vector3) -> void:
-	var scene := load("res://assets/private/"+id+".glb") as PackedScene
-	var node := scene.instantiate() as Node3D
-	var aabb := collect_bounds(node)
+	var node: Node3D
+	var aabb: AABB
+	if not model_cache.has(id):
+		var resource := load("res://assets/private/"+id+".glb") as PackedScene
+		node = resource.instantiate() as Node3D
+		aabb = collect_bounds(node)
+		model_cache[id] = {"scene":resource,"bounds":aabb}
+	else:
+		var scene: PackedScene = model_cache[id].scene
+		node = scene.instantiate() as Node3D
+		aabb = model_cache[id].bounds
 	parent.add_child(node)
 	var factor := Vector3(size.x/maxf(aabb.size.x,0.01),size.y/maxf(aabb.size.y,0.01),size.z/maxf(aabb.size.z,0.01))
 	node.scale = factor
@@ -255,16 +273,8 @@ func rebuild() -> void:
 	if payload.room == "home":
 		make_door("feed",Vector3(0,0,-2.96),0)
 		make_door("bath",Vector3(2,0,-2.96),0)
-	cat_fur = {"silver":Color("a9aaa3"),"cocoa":Color("aa7957")}.get(payload.pet.get("coat",""),Color("c98b4d"))
 	build_cat()
-	if payload.pet.get("accessory") == "bow":
-		for x in [-.065,.065]:
-			sphere(cat_head,Vector3(x-.15,.86,.43),Vector3(.12,.08,.05),Color("cb7c82"))
-	if payload.pet.get("accessory") == "crown":
-		box(cat_head,Vector3(0,1,.25),Vector3(.32,.08,.2),Color("dcb85d"))
-		for x in [-.13,0,.13]:
-			box(cat_head,Vector3(x,1.08,.25),Vector3(.045,.16,.08),Color("dcb85d"))
-	collider(cat,Vector3(.5,.9,.7),Vector3(0,.45,0),"cat","")
+	collider(cat,Vector3(.55,.8,.95),Vector3(0,.4,0),"cat","")
 	bubble = Label3D.new()
 	cat.add_child(bubble)
 	bubble.position.y = 1.1
@@ -332,7 +342,7 @@ func make_door(id: String, pos: Vector3, angle: float) -> void:
 func _process(delta: float) -> void:
 	if payload.is_empty():
 		return
-	var key := JSON.stringify([payload.room,payload.layout,payload.pet,payload.get("care",{})])
+	var key := str(payload.sceneRevision) if payload.has("sceneRevision") else JSON.stringify([payload.room,payload.layout,payload.pet,payload.get("care",{})])
 	if key != layout_key:
 		layout_key = key
 		rebuild()
@@ -353,19 +363,16 @@ func _process(delta: float) -> void:
 	cat.position = point
 	var walking: bool = not state.route.is_empty()
 	var sleeping: bool = state.mode == "sleep"
-	cat.rotation.z = .9 if sleeping else 0.0
-	cat.scale.y = .75 if state.mode in ["sit","eat","drink"] else 1.0
+	cat.rotation.z = .12 if sleeping else 0.0
+	cat.scale.y = .5 if sleeping else .85 if state.mode in ["sit","eat","drink"] else 1.0
+	if sleeping:
+		cat.position.y = .04
+	cat.animate(state,payload.motion)
 	if payload.motion:
 		cat.scale.y += sin(float(state.elapsed)*2)*.012
 		var time := float(state.elapsed)
-		cat_head.rotation.x = sin(time*6)*.12 if state.mode in ["eat","drink","groom"] else sin(time*2)*.025
-		cat.get_node("Tail").rotation.z = sin(time*3)*(.3 if state.mode == "angry" else .12)
 		if state.mode in ["play","excited"]:
 			cat.position.y = absf(sin(time*5))*.18
-		for i in range(paws.size()):
-			paws[i].position.y = .12 + (sin(float(state.elapsed)*12+i*PI/2)*.035 if walking else 0)
-	for eye in eyes:
-		eye.scale.y = .008 if sleeping or (payload.motion and fmod(float(state.elapsed),5)<.13) else .07
 	bubble.text = "Zzz" if sleeping else str(state.thought)
 	var lighting: Dictionary = payload.lighting
 	sun_light.light_energy = .3 if lighting.mode == "day" else .18 if lighting.mode == "sunset" else .025

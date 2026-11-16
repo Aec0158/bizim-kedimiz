@@ -12,12 +12,12 @@ export default function GodotHouse(props){
  latest.current=props
  useEffect(()=>{
   if(failed)return
-  const cat=createCatBehavior(props.room);let ready=false,alive=true,last=performance.now(),elapsed=0,layoutSource=null,layout=null,raf=0,nextSend=0
+  const cat=createCatBehavior(props.room);let ready=false,alive=true,last=performance.now(),elapsed=0,layoutSource=null,layout=null,layoutSignature='',raf=0,nextSend=0,sceneKey='',sceneRevision=0
   const origin=location.origin
   function receive(e){
    if(e.origin!==origin||e.source!==frame.current?.contentWindow||e.data?.type!=='bizim-3d')return
    const p=latest.current,{action,id,point}=e.data
-   if(action==='ready'){ready=true;host.current.dataset.ready='true';return}
+   if(action==='ready'){ready=true;layoutSource=null;layoutSignature='';host.current.dataset.ready='true';return}
    if(action==='error'){setFailed(true);return}
    if(action==='projection'&&Array.isArray(point)){host.current.dataset.selectionScreen=[Number(point[0])*host.current.clientWidth,Number(point[1])*host.current.clientHeight].map(v=>v.toFixed(1)).join(',');return}
    if(p.editing){
@@ -50,12 +50,15 @@ export default function GodotHouse(props){
    const p=latest.current;elapsed+=dt
    let remaining=dt,state=cat.state
    while(remaining>0){const step=Math.min(remaining,.05);state=cat.update(p,step);remaining-=step}
-   if(layoutSource!==p.layout){layoutSource=p.layout;layout={...p.layout,items:Object.fromEntries(Object.entries(p.layout.items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))}}
+   let layoutChanged=false
+   if(layoutSource!==p.layout){layoutSource=p.layout;const signature=JSON.stringify([p.room,p.layout]);if(signature!==layoutSignature){layoutSignature=signature;layoutChanged=true;layout={...p.layout,items:Object.fromEntries(Object.entries(p.layout.items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))}}}
    const lighting=lightingFor(p.preferences,p.now)
-   const data={room:p.room,layout,editing:p.editing,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet:{name:p.pet.name,coat:p.pet.coat,accessory:p.pet.accessory},care:{food:bowlHasFood(p.pet,p.now),waterDue:waterNeedsChanging(p.houseCare?.water,p.now),litterDue:litterNeedsCleaning(p.houseCare?.litter,p.now)},furniture:p.furniture,motion:p.preferences?.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches,quality:p.preferences?.quality||'balanced',command:p.command}
+   const pet={name:p.pet.name,coat:p.pet.coat,accessory:p.pet.accessory},care={food:bowlHasFood(p.pet,p.now),waterDue:waterNeedsChanging(p.houseCare?.water,p.now),litterDue:litterNeedsCleaning(p.houseCare?.litter,p.now)},key=JSON.stringify([p.room,pet,care])
+   if(layoutChanged||sceneKey!==key){sceneKey=key;sceneRevision++}
+   const data={room:p.room,sceneRevision,...(layoutChanged?{layout}:{}),editing:p.editing,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet,care,furniture:p.furniture,motion:p.preferences?.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches,quality:p.preferences?.quality||'balanced',command:p.command}
    frame.current?.contentWindow?.postMessage({type:'bizim-state',payload:data},origin)
    const diagnostics={renderer:'godot-3d',room:p.room,catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,catId:state.id,emotion:state.emotion,behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length),light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:String(lighting.lampsOn?Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights'].includes(v.product)).length):0)}
-   Object.assign(host.current.dataset,diagnostics)
+   for(const [key,value] of Object.entries(diagnostics))if(host.current.dataset[key]!==value)host.current.dataset[key]=value
   }
   raf=requestAnimationFrame(tick)
   return()=>{alive=false;cancelAnimationFrame(raf);clearTimeout(timeout);window.removeEventListener('message',receive)}

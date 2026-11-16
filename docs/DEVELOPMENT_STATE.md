@@ -16,6 +16,13 @@ Son güncelleme: 16 Kasım 2026. Bu belge güncel kaynak kodunun kısa devir not
 
 ### Godot 3D entegrasyonu
 
+### Animasyonlu kedi ve geçiş performansı
+
+- Quaternius Cat (CC0): `godot/assets/cat/quaternius-cat.glb`, 238672 bayt; kaynak/lisans `godot/assets/cat/LICENSE.md`. `animated_cat.gd` modelin kendi iskelet ve Idle, Walk, Run, Idle_Eating kliplerini kullanır; kürk ve başı izleyen aksesuar korunur. Model tüm oyunla birlikte paketlenir.
+- Geçiş hareket hesabında tüm zaman bütçesi yol düğümlerinde tüketilir; amaçlı geçişte koşu kullanılır. Aynı 60 Hz varsayılan rota simülasyonunda önce mutfak/yatak/banyo 5.62/4.73/6.37 s; sonra 1.78/1.73/1.78 s. Bu fiziksel cihaz ölçümü değildir. Yeni birim testi 10/30/60 Hz'de süreyi ve mobilya engellerini doğrular.
+- Oda geometrisi içerik değişiminde bir kez gönderilir; dinamik karelerde geometri yoktur. `sceneRevision` Godot'un büyük düzeni her karede serialize etmesini kaldırır. React boş varsayılanları sabitlenmiştir; saat/duygu render'ları sahneyi yeniden oluşturmaz. Model kaynakları ve AABB'ler önbellektedir.
+- Yeni E2E testi motor iframe'inin oda geçişinde değişmediğini, aynı kedi kimliğini ve durağan karelerde sıfır geometri paketi gönderilmesini doğrular.
+
 - `GodotHouse.jsx`: same-origin ve iframe kaynağı denetimli sahne köprüsü. Firebase token'ı veya özel mesaj gönderilmez. Davranış kareleri veritabanına yazılmaz.
 - `godot/integrated.gd`: katalog boyutlarına uyan GLB/prosedürel ürünler, açık cepheli dört oda, fiziksel derinlik ve ışık, gerçek tablo dokuları, seçili eşya ve geçersiz yerleşim halkası; mobil koordinat dönüşümü; kapı açılma, yürüme/uyuma/göz kırpma/baş-kuyruk hareketleri. Kedi rengi ve aksesuarı mevcut kayıttan okunur.
 - `scripts/export-godot*.mjs`, `verify-godot.mjs`: yerel Godot web çıktısı ve özgün tablo dokuları; kaynak ve çıktı SHA-256 doğrulaması. Render'da Godot kurulması gerekmez; `pnpm build` güncel web çıktısını denetler.
@@ -45,9 +52,9 @@ Kullanıcının proje kökündeki `assets.zip` dosyası salt okunur incelendi ve
 
 ## Test ve kalite durumu
 
-- Birim testleri: 56/56 geçti.
+- Birim testleri: 57/57 geçti.
 - Firebase Auth/RTDB/Functions emülatör kuralları: 23/23 geçti.
-- Playwright tarayıcı paketi: 23/23 geçti (6.5 dakika). İki gerçek SDK istemcisi, sohbet son konumu/presence, Godot WebAssembly dört oda ve katalog çizimi, dört oda kaydı, gerçek sürükleme, eşzamanlı düzenleme çatışması, ışık ölçümü, otomatik PWA güncellemesi ve mobil geri tuşu dahildir. 360×800, 390×844, 412×915 ve 1280×900 görüntüleri kontrol edildi.
+- Playwright tarayıcı paketi: 24/24 geçti (6.8 dakika). İki gerçek SDK istemcisi, sohbet son konumu/presence, animasyonlu CC0 kedi, Godot WebAssembly dört oda ve katalog çizimi, dört oda kaydı, gerçek sürükleme, eşzamanlı düzenleme çatışması, ışık ölçümü, otomatik PWA güncellemesi ve mobil geri tuşu dahildir. Yeni performans testi mevcut motoru koruyan oda geçişini ve durağan karelerde sıfır geometri aktarımını doğrular. 360×800, 390×844, 412×915 ve 1280×900 görüntüleri kontrol edildi.
 - Üretim derlemesi geçti. Mevcut `WebGLScene` parçasının 500 kB üzeri uyarısı devam ediyor.
 - Son duvar desenleri/eşya malzeme düzenlemelerinden sonra Godot render ve piksel tabanlı aydınlatma testleri ayrıca 2/2 geçti. Null konumda ilk kedi alanını koruyan ek yerleşim kontrolünden sonra 56/56 birim testi ve üretim build tekrar geçti. Native Godot smoke testi başarılı.
 - `pnpm audit --json`: 0 açık.
@@ -58,7 +65,7 @@ Kullanıcının proje kökündeki `assets.zip` dosyası salt okunur incelendi ve
 1. Sohbette veritabanı kurallarıyla korunan geçici yazıyor göstergesi ve çok cihazlı presence gizlilik ayarı.
 2. Sunucu otoriteli Coin/Elmas cüzdanı, idempotent ödül defteri, sahip olunan eşya envanteri ve mağaza.
 3. WAITING → READY → COUNTDOWN → PLAYING → FINISHED durumlarını kullanan gerçek iki cihazlı ortak mini oyun.
-4. 3D karakter/model sanatını daha ayrıntılı hale getirmek, ses paketi ve fiziksel Android/iPhone performans ölçümü. Mevcut kedi özgün, parçalı stilize modeldir; ticari rigli karakter değildir.
+4. Ses paketi ve fiziksel Android/iPhone performans ölçümü. Mevcut kedi CC0 düşük poligonlu rigli modeldir; ayrıca uyku klibi yoktur.
 
 ## Yayın
 

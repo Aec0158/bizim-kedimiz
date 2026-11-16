@@ -69,15 +69,15 @@ Kullanıcının proje kökündeki `assets.zip` dosyası salt okunur incelendi ve
 
 ## Yayın
 
-- Sürüm: `2026.11.16-godot-3d.1`
-- Kaynak commit: `d3a8443f372efe26e3c34226d0597a3804bf36f2`
+- Sürüm: `2026.11.16-animated-cat-performance`
+- Kaynak commit: `a20c493171ba90ec3e457099c70a4cd2dc8bfb07`
 - Durum: Godot 3D entegre uygulama Render statik site ve uyumluluk web servisinde `live`. Firebase şeması/kuralı bu sürümde değişmedi.
-- Statik deploy: `dep-dbt4ipm8bjmc73f7tobg`
-- Uyumluluk deploy: `dep-dbt4ipm8bjmc73f7tog0`
+- Statik deploy: `dep-dbt8funf3r2c73f72v00`
+- Uyumluluk deploy: `dep-dbt8funf3r2c73f72v60`
 - Canlı adres: `https://bizim-kedimiz.onrender.com`
-- Doğrulama: kök ve sürümlü HTML HTTP 200; service worker doğru commit'i gösteriyor. Canlı manifest yerel doğrulanan paketle eşleşiyor; WASM HTTP/MIME doğru. `scripts/smoke-godot-release.mjs` canlı sitede 390×844 Chromium ile gerçek Godot 3D sahnesini hatasız açtı. Kullanıcı hesabı veya üretim verisi değiştirilmedi; görüntü `test-results/godot-production.png`.
+- Doğrulama: kök HTML HTTP 200; service worker doğru commit'i gösteriyor. Yeni sahne revizyon köprüsü canlı JS'de mevcut. Canlı manifest yerel doğrulanan paketle eşleşiyor; WASM HTTP/MIME doğru. `scripts/smoke-godot-release.mjs` hem ana hem eski adreste 390×844 Chromium ile animasyonlu kedili gerçek Godot 3D sahnesini hatasız açtı. Kullanıcı hesabı veya üretim verisi değiştirilmedi; görüntü `test-results/godot-production.png`.
 - Bilinen sınır: fiziksel Android/iPhone performans ölçümü yok. Native editör proje önizlemesidir; hesap ve ortak kayıt React/Firebase kabuğunda çalışır. Menüler, sohbet ve albüm erişilebilir DOM arayüzleridir.
 - Dar/dikey ekran kadrajı ekran oranına göre düzeltilmiştir. 360×800, 390×844, 412×915 ve 1280×900 ek 3D kareleri gözle incelendi; son düzeltmede renderer ve aydınlatma testleri tekrar 2/2 geçti.
-- Geri dönüş referansı: önceki canlı uygulama commit'i `dc5ee2e15caed878e8f797a021b388bcbdd2afc7`. Şema değişmediğinden önceki uygulama verilerle uyumludur; veri geri alınmaz veya silinmez.
+- Geri dönüş referansı: önceki canlı uygulama commit'i `d3a8443f372efe26e3c34226d0597a3804bf36f2`. Şema değişmediğinden önceki uygulama verilerle uyumludur; veri geri alınmaz veya silinmez.
 
 Veri silme, ücretli hizmet açma veya kullanıcı kayıtlarını dönüştürme yapılmadı.

@@ -89,15 +89,16 @@ Kullanıcının proje kökündeki `assets.zip` dosyası salt okunur incelendi ve
 
 ## Yayın
 
-- Sürüm: `2026.11.16-startup-room-cache`
-- Kaynak commit: `286605bd70d3cc44eeebbdf4eb6b78671c2bcabb`
+- Sürüm: `2026.11.16-device-home-installation`
+- Kaynak commit: `4b4944702df475f7476443c75f2e1926fab3439b`
 - Durum: Godot 3D entegre uygulama Render statik site ve uyumluluk web servisinde `live`. Firebase şeması/kuralı bu sürümde değişmedi.
-- Statik deploy: `dep-dbt94vdbedkc73d0ovdg`
-- Uyumluluk deploy: `dep-dbt94vdbedkc73d0ovig`
+- Statik deploy: `dep-dbt9pcff3r2c73f89og0`
+- Uyumluluk deploy: `dep-dbt9pcff3r2c73f89okg`
+- Ara paket sürümü `693ee7b478ed4e8679da359c6a852bf16116c525`, `dep-dbt9k0tbedkc73d17ogg` / `dep-dbt9k0tbedkc73d17ol0` ile iki adreste doğrulandı; son sürüm buna giriş HTML/JS yerel açılışını ekler.
 - Canlı adres: `https://bizim-kedimiz.onrender.com`
-- Doğrulama: service worker doğru commit'i gösteriyor. Canlı manifest yerel doğrulanan paketle eşleşiyor; hash'li WASM HTTP/MIME doğru, statik CDN Brotli sunuyor. `scripts/smoke-godot-release.mjs` hem ana hem eski adreste 390×844 Chromium ile gerçek Godot 3D sahnesini hatasız açtı; mutfağa geçiş ve salona dönüşte `cacheHit=true` doğrulandı. Kullanıcı hesabı veya üretim verisi değiştirilmedi; görüntü `test-results/godot-production.png`.
+- Doğrulama: service worker doğru commit'i gösteriyor. Canlı manifest yerel paketle eşleşiyor; hash'li WASM HTTP/MIME doğru. `scripts/smoke-godot-release.mjs` hem ana hem eski adreste 390×844 Chromium ile değişmez launcher'dan gerçek 3D sahneyi hatasız açtı; mutfağa geçiş/salona dönüşte `cacheHit=true` ve kurulu giriş ekranının internetsiz yeniden açılması doğrulandı. Kullanıcı hesabı veya üretim verisi değiştirilmedi; görüntü `test-results/godot-production.png`.
 - Bilinen sınır: fiziksel Android/iPhone performans ölçümü yok. Native editör proje önizlemesidir; hesap ve ortak kayıt React/Firebase kabuğunda çalışır. Menüler, sohbet ve albüm erişilebilir DOM arayüzleridir.
 - Dar/dikey ekran kadrajı ekran oranına göre düzeltilmiştir. 360×800, 390×844, 412×915 ve 1280×900 ek 3D kareleri gözle incelendi; son düzeltmede renderer ve aydınlatma testleri tekrar 2/2 geçti.
-- Geri dönüş referansı: önceki canlı uygulama commit'i `a20c493171ba90ec3e457099c70a4cd2dc8bfb07`. Şema değişmediğinden önceki uygulama verilerle uyumludur; veri geri alınmaz veya silinmez.
+- Geri dönüş referansı: önceki doğrulanan uygulama commit'i `693ee7b478ed4e8679da359c6a852bf16116c525`. Şema değişmediğinden önceki uygulama verilerle uyumludur; veri geri alınmaz veya silinmez.
 
 Veri silme, ücretli hizmet açma veya kullanıcı kayıtlarını dönüştürme yapılmadı.

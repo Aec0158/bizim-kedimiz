@@ -1,6 +1,6 @@
 ## 17 Kasım — mobil kaynak ve hareket düzeltmeleri
 
-Oturum içinde ev motoru alt menülerde korunur ve görünmezken durur. DPI tamponu 720 piksel ile sınırlandı; parke MultiMesh kullanır. Oda dışına yürüyüş reddedilir; azaltılmış harekette bacak animasyonu korunur. 65 birim, 23 güvenlik, ayrı gruplarda 4+7+18 tarayıcı testi geçti. İlk açılışta 742 ms uzun görev hâlâ ölçüldü; fiziksel telefon doğrulaması yok. Ayrıntılar PERFORMANCE_REVIEW_2026-11-16.md ve TOUCH_METRICS_2026-11-16.json. Yayın hazırlanıyor; önceki yayın aşağıdadır.
+Oturum içinde ev motoru alt menülerde korunur ve görünmezken durur. DPI tamponu 720 piksel ile sınırlandı; parke MultiMesh kullanır. Oda dışına yürüyüş reddedilir; azaltılmış harekette bacak animasyonu korunur. 65 birim, 23 güvenlik, ayrı gruplarda 4+7+18 tarayıcı testi geçti. İlk açılışta 742 ms uzun görev hâlâ ölçüldü; fiziksel telefon doğrulaması yok. Ayrıntılar PERFORMANCE_REVIEW_2026-11-16.md ve TOUCH_METRICS_2026-11-16.json. Yayınlandı: b213b2811d084729a7f2ffa695a5f6d8b183394a. Ana deploy dep-dbtn6rlbedkc73egjba0, uyumluluk dep-dbtn6rlbedkc73egjbeg live. Ana adreste manifest, gerçek 3D, oda önbelleği ve çevrimdışı kabuk smoke geçti. Geri dönüş: aaa17be604911c208a6cc6a5f0597d1d016330fa. Önceki yayın ayrıntıları aşağıdadır.
 
 # Bizim Kedimiz — geliştirme durumu
 

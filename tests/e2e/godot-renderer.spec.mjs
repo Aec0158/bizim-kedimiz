@@ -4,6 +4,21 @@ function snapshot(room='home'){
  const items=defaultRoomLayout(room)
  return {room,layout:{items:Object.fromEntries(Object.entries(items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}])),look:defaultLook(room)},cat:{x:0,z:2.4,route:[],mode:'idle',elapsed:0,thought:'',emotion:'happy'},lighting:{mode:'day',sunColor:'#fff1d6',lampsOn:true,background:'#fff3dd'},pet:{name:'Misket'},motion:false,selected:null,editing:false}
 }
+test('high DPI render budget is bounded and outside-floor taps do not request walking',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true})
+ const page=await context.newPage()
+ try{
+  await page.addInitScript(()=>{window.walkEvents=[];window.addEventListener('message',e=>{if(e.data?.action==='walk')window.walkEvents.push(e.data)})})
+  await page.goto('/godot/index.html');await page.waitForFunction(()=>typeof window.bizimReceive==='function')
+  await page.evaluate(data=>window.bizimReceive(JSON.stringify(data)),snapshot())
+  await page.waitForTimeout(500)
+  const size=await page.locator('canvas').evaluate(c=>({width:c.width,height:c.height}))
+  expect(Math.max(size.width,size.height)).toBeLessThanOrEqual(720)
+  await page.touchscreen.tap(195,820);await page.touchscreen.tap(5,820)
+  await page.waitForTimeout(150)
+  expect(await page.evaluate(()=>window.walkEvents)).toEqual([])
+ }finally{await context.close()}
+})
 test('editing updates only affected items and preserves the room root during repeated moves',async({page})=>{
  test.setTimeout(90000)
  const errors=[];page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})

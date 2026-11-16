@@ -60,10 +60,15 @@ export default function GodotHouse(props){
    }
   }
   window.addEventListener('message',receive)
+  let visible=true
+  const syncVisibility=()=>frame.current?.contentWindow?.postMessage({type:'bizim-visibility',paused:document.hidden||!visible},origin)
+  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;syncVisibility()})
+  observer.observe(host.current)
+  document.addEventListener('visibilitychange',syncVisibility)
   const timeout=setTimeout(()=>{if(!scenePainted&&alive)setFailed(true)},45000)
   function tick(now){
    if(!alive)return;raf=requestAnimationFrame(tick)
-   if(document.hidden||!ready){last=now;return}
+   if(document.hidden||!visible||!ready){last=now;return}
    if(now<nextSend)return
    const dt=Math.min((now-last)/1000,1);last=now
    nextSend=now+1000/(latest.current.preferences?.quality==='economy'?20:30)
@@ -82,7 +87,7 @@ export default function GodotHouse(props){
    for(const [key,value] of Object.entries(diagnostics))if(host.current.dataset[key]!==value)host.current.dataset[key]=value
   }
   raf=requestAnimationFrame(tick)
-  return()=>{alive=false;cancelAnimationFrame(raf);clearTimeout(timeout);window.removeEventListener('message',receive)}
+  return()=>{alive=false;cancelAnimationFrame(raf);clearTimeout(timeout);observer.disconnect();document.removeEventListener('visibilitychange',syncVisibility);window.removeEventListener('message',receive)}
  },[failed,installation.ready])
  if(failed)return <><IllustratedHouse {...props}/><span role="status" style={{position:'absolute',bottom:4,left:8,fontSize:11,background:'#fff8eb',padding:4,borderRadius:6}}>3D açılamadı; uyumlu görünüm etkin.</span></>
  return <div ref={host} className="house-webgl illustrated-scene godot-scene" data-renderer="godot-loading" role="group" aria-busy={!painted} aria-label="Düzenlenebilir gerçek 3D oda">

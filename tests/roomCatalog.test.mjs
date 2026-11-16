@@ -1,6 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {defaultRoomLayout,placementIssue,newPlacement,item,findWalkPath,resolveLayout,MAX_ITEMS} from '../src/roomCatalog.js'
+test('outside and invalid walking targets never append a point beyond the room',()=>{
+ for(const target of [{x:0,z:9},{x:-8,z:0},{x:Infinity,z:0},{x:0,z:NaN}])assert.deepEqual(findWalkPath({x:0,z:0},target,{}),[])
+ assert.ok(findWalkPath({x:0,z:0},{x:0,z:-5.723},{}).length>0)
+})
 test('all default rooms have valid placements and preserve a deliberately empty saved room',()=>{
  for(const room of ['home','sleep','feed','bath']){const items=defaultRoomLayout(room);for(const [id,v] of Object.entries(items))assert.equal(placementIssue(v,items,room,id),'',`${room}/${v.product}`)}
  assert.deepEqual(resolveLayout('home',{revision:1,look:{wall:'#ffffff'}}).items,{})

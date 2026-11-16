@@ -93,6 +93,7 @@ func animate(state: Dictionary, motion: bool) -> void:
 	if clip != current_clip:
 		current_clip = clip
 		player.play(clips.get(clip,clips.get("Idle")),.12 if motion else 0)
-	player.speed_scale = (1.3 if clip == "Run" else .12 if state.mode == "sleep" else 1.0) if motion else 0.0
+	# Gait conveys actual movement, even with decorative motion disabled.
+	player.speed_scale = (1.3 if clip == "Run" else 1.0) if walking else (.12 if state.mode == "sleep" else 1.0) if motion else 0.0
 	if skeleton and head_bone>=0:
 		accessory_root.position = to_local(skeleton.to_global(skeleton.get_bone_global_pose(head_bone).origin))

@@ -95,6 +95,12 @@ func _ready() -> void:
 		capture_callback = JavaScriptBridge.create_callback(capture_preview)
 		JavaScriptBridge.get_interface("window").bizimCapture = capture_callback
 		emit_event({"action":"ready"})
+		pause_callback = JavaScriptBridge.create_callback(func(args):
+			get_tree().paused = bool(args[0])
+			RenderingServer.render_loop_enabled = not bool(args[0]))
+		JavaScriptBridge.get_interface("window").bizimPause = pause_callback
+
+var pause_callback: JavaScriptObject
 
 func take_snapshot(args: Array) -> void:
 	if args.size() != 1:
@@ -315,12 +321,27 @@ func rebuild() -> void:
 	box(room_root,Vector3(0,-.12,0),Vector3(6,.22,6),Color("a37963"))
 	var rows := 8 if look.floor == "stone" else 16
 	var spacing := 6.0/rows
+	var tiles := MultiMeshInstance3D.new()
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = true
+	var tile := BoxMesh.new()
+	tile.size = Vector3(.986,.02,spacing-.015)
+	var paint := StandardMaterial3D.new()
+	paint.vertex_color_use_as_albedo = true
+	paint.roughness = .85
+	tile.material = paint
+	batch.mesh = tile
+	batch.instance_count = rows*6
+	tiles.multimesh = batch
+	room_root.add_child(tiles)
 	for row in range(rows):
 		for col in range(6):
 			var color := Color(str(look.floorColor)).lightened(float((row+col)%3)*.04)
 			if look.floor == "walnut":
 				color = color.darkened(.25)
-			box(room_root,Vector3(-2.5+col,0,-3+spacing/2+row*spacing),Vector3(.986,.02,spacing-.015),color)
+			batch.set_instance_transform(row*6+col,Transform3D(Basis.IDENTITY,Vector3(-2.5+col,0,-3+spacing/2+row*spacing)))
+			batch.set_instance_color(row*6+col,color)
 	# Actual openings, not door meshes painted onto an unbroken wall.
 	wall_segment(Vector3(-3,1.15,-1.8),Vector3(.1,2.3,2.4),Color(str(look.wall)))
 	wall_segment(Vector3(-3,1.15,1.8),Vector3(.1,2.3,2.4),Color(str(look.wall)))
@@ -568,7 +589,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				emit_event({"action":str(hit.collider.get_meta("kind","")),"id":str(hit.collider.get_meta("id",""))})
 			else:
 				var point = Plane(Vector3.UP,0).intersects_ray(camera.project_ray_origin(event.position),camera.project_ray_normal(event.position))
-				if point != null:
+				if point != null and absf(point.x)<=2.7 and absf(point.z)<=2.7:
 					emit_event({"action":"walk","point":{"x":point.x*2,"z":point.z*2}})
 	if event is InputEventMouseMotion and drag_id != "" and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		if event.position.distance_to(press_position)>5:

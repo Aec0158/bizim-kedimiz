@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-test.use({viewport:{width:390,height:844}})
+test.use({viewport:{width:390,height:844},hasTouch:true})
 test('room change keeps the engine alive and sends geometry only when it changes',async({page})=>{
  test.setTimeout(90000)
  await page.addInitScript(()=>localStorage.setItem('bizim-experience',JSON.stringify({lighting:'day',lamps:'off',motion:false,quality:'economy'})))
@@ -30,4 +30,11 @@ test('room change keeps the engine alive and sends geometry only when it changes
  await page.locator('.house-compass button').filter({hasText:'Salon'}).click()
  await expect(scene).toHaveAttribute('data-rendered-room','home',{timeout:6500})
  await expect(scene).toHaveAttribute('data-cache-hit','true')
+ await page.locator('.mobile-dock button').filter({hasText:'Oyunlar'}).tap()
+ await page.waitForTimeout(250)
+ const paused=await frame.locator('canvas').evaluate(()=>window.sceneTraffic.frames)
+ await page.waitForTimeout(350)
+ expect(await frame.locator('canvas').evaluate(()=>window.sceneTraffic.frames)).toBe(paused)
+ await page.locator('.mobile-dock button').filter({hasText:'Kedim'}).tap()
+ await expect.poll(()=>frame.locator('canvas').evaluate(()=>window.sceneTraffic.frames)).toBeGreaterThan(paused)
 })

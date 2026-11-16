@@ -84,6 +84,7 @@ export function newPlacement(product,all,room,art,template={},constraints={}){
 }
 // A small walk grid prevents the cat from walking through user-placed furniture.
 export function findWalkPath(start,target,items){
+ if(!target||![target.x,target.z].every(Number.isFinite)||Math.abs(target.x)>5.8||Math.abs(target.z)>5.8)return []
  const objects=Object.values(items).filter(i=>productById(i.product)?.solid).map(i=>({...i,...bounds(i)})),size=25,step=.45,offset=5.4
  const cell=p=>[Math.max(0,Math.min(size-1,Math.round((p.x+offset)/step))),Math.max(0,Math.min(size-1,Math.round((p.z+offset)/step)))]
  const world=([x,z])=>({x:x*step-offset,z:z*step-offset})

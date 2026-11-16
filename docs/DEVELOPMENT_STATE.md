@@ -1,3 +1,7 @@
+## 17 Kasım — mobil kaynak ve hareket düzeltmeleri
+
+Oturum içinde ev motoru alt menülerde korunur ve görünmezken durur. DPI tamponu 720 piksel ile sınırlandı; parke MultiMesh kullanır. Oda dışına yürüyüş reddedilir; azaltılmış harekette bacak animasyonu korunur. 65 birim, 23 güvenlik, ayrı gruplarda 4+7+18 tarayıcı testi geçti. İlk açılışta 742 ms uzun görev hâlâ ölçüldü; fiziksel telefon doğrulaması yok. Ayrıntılar PERFORMANCE_REVIEW_2026-11-16.md ve TOUCH_METRICS_2026-11-16.json. Yayın hazırlanıyor; önceki yayın aşağıdadır.
+
 # Bizim Kedimiz — geliştirme durumu
 
 Son güncelleme: 16 Kasım 2026. Bu belge güncel kaynak kodunun kısa devir notudur; kod ve testler belgeye göre önceliklidir.

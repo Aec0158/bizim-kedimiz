@@ -19,16 +19,19 @@ let html=await readFile('godot/build/index.html','utf8')
 const emptyImage='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E'
 for(const image of ['index.apple-touch-icon.png','index.icon.png','index.png'])html=html.replaceAll(image,emptyImage)
 html=html.replace('src="index.js"',`src="${executable}.js"`).replace(/const GODOT_CONFIG = (.+);/,(_,json)=>{
- const config=JSON.parse(json);config.executable=executable;config.mainPack=pack
+ const config=JSON.parse(json);config.executable=executable;config.mainPack=pack;config.canvasResizePolicy=0
  config.fileSizes=Object.fromEntries(Object.entries(config.fileSizes).map(([key,value])=>[aliases[key]||key,value]))
  return 'const GODOT_CONFIG = '+JSON.stringify(config)+';'
 })
 const bridge=`<script>
+// Bound actual GPU pixels, independently of high-DPI phone screens.
+addEventListener('DOMContentLoaded',()=>{const canvas=document.getElementById('canvas');const resize=()=>{const w=innerWidth,h=innerHeight,scale=Math.min(1,720/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));canvas.style.width='100%';canvas.style.height='100%';};resize();addEventListener('resize',resize);});
 // The first launch can start before the PWA worker controls this frame. Use the
 // same permanent file store in that case, too, rather than downloading twice.
 const nativeFetch=window.fetch.bind(window),localFiles=new Set(${JSON.stringify(Object.values(aliases))});
 window.fetch=async(input,options)=>{const url=new URL(typeof input==='string'?input:input.url,location.href);if(url.origin!==location.origin||!localFiles.has(url.pathname.split('/').pop())||options?.method&&options.method!=='GET')return nativeFetch(input,options);let cache;try{cache=await caches.open('bizim-godot-immutable-v1');const saved=await cache.match(url.href,{ignoreVary:true});if(saved)return saved}catch{}const response=await nativeFetch(input,options);if(cache&&response.ok)try{await cache.put(url.href,response.clone())}catch{}return response;};
 addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;if(e.data?.type==='bizim-state'&&window.bizimReceive)window.bizimReceive(JSON.stringify(e.data.payload));if(e.data?.type==='bizim-capture'&&window.bizimCapture)window.bizimCapture();});
+addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='bizim-visibility'&&window.bizimPause)window.bizimPause(e.data.paused);});
 addEventListener('error',()=>parent.postMessage({type:'bizim-3d',action:'error'},location.origin));
 </script>`
 html=html.replace('</head>',bridge+`<style>body,#canvas{background:#e8cbb0!important}#status-splash{visibility:hidden}#status-progress{accent-color:#9d7954}#status::after{content:'Evimiz hazırlanıyor…';position:absolute;top:57%;width:100%;text-align:center;color:#5b4537;font:16px sans-serif}</style>\n</head>`).replace('function displayFailureNotice(err) {',"function displayFailureNotice(err) { parent.postMessage({type:'bizim-3d',action:'error'},location.origin);")

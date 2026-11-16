@@ -16,6 +16,9 @@ var door_leaves: Dictionary = {}
 var selection: MeshInstance3D
 var snapshot_callback: JavaScriptObject
 var model_cache: Dictionary = {}
+var room_cache: Dictionary = {}
+var active_room := ""
+var last_revision := ""
 
 const MODELS := {
 	"sofa":"sofa", "chair":"armchair", "bed":"bed", "table":"coffee_table",
@@ -28,7 +31,9 @@ const MODELS := {
 
 func _ready() -> void:
 	Engine.max_fps = 30
-	super._ready()
+	setup_world()
+	if not OS.has_feature("web"):
+		build_room("Salon")
 	for child in get_children():
 		if child is CanvasLayer:
 			child.queue_free()
@@ -235,10 +240,10 @@ func rebuild() -> void:
 		room_root.queue_free()
 	room_root = Node3D.new()
 	add_child(room_root)
-	lamps.clear()
-	paws.clear()
-	item_nodes.clear()
-	door_leaves.clear()
+	lamps = []
+	paws = []
+	item_nodes = {}
+	door_leaves = {}
 	var look: Dictionary = payload.layout.look
 	box(room_root,Vector3(0,-.12,0),Vector3(6,.22,6),Color("a37963"))
 	var rows := 8 if look.floor == "stone" else 16
@@ -339,13 +344,47 @@ func make_door(id: String, pos: Vector3, angle: float) -> void:
 	label.pixel_size = .003
 	label.modulate = Color("5b4537")
 
+func change_scene(key: String) -> void:
+	var started := Time.get_ticks_usec()
+	if active_room != "" and is_instance_valid(room_root):
+		room_cache[active_room] = {"key":layout_key,"root":room_root,"lamps":lamps,"items":item_nodes,"doors":door_leaves,"cat":cat,"bubble":bubble,"selection":selection}
+		remove_child(room_root)
+		room_root = null
+	active_room = str(payload.room)
+	var cached: Dictionary = room_cache.get(active_room,{})
+	var hit: bool = cached.get("key","") == key
+	room_cache.erase(active_room)
+	if hit:
+		room_root = cached.root
+		add_child(room_root)
+		lamps = cached.lamps
+		item_nodes = cached.items
+		door_leaves = cached.doors
+		cat = cached.cat
+		bubble = cached.bubble
+		selection = cached.selection
+	else:
+		if cached.has("root"):
+			cached.root.free()
+		rebuild()
+	layout_key = key
+	var notification := {"action":"sceneReady","room":active_room,"cacheHit":hit,"buildMs":(Time.get_ticks_usec()-started)/1000.0}
+	RenderingServer.frame_post_draw.connect(func(): emit_event(notification),CONNECT_ONE_SHOT)
+
+func _exit_tree() -> void:
+	for saved in room_cache.values():
+		saved.root.free()
+	room_cache.clear()
+
 func _process(delta: float) -> void:
 	if payload.is_empty():
 		return
-	var key := str(payload.sceneRevision) if payload.has("sceneRevision") else JSON.stringify([payload.room,payload.layout,payload.pet,payload.get("care",{})])
-	if key != layout_key:
-		layout_key = key
-		rebuild()
+	var revision := str(payload.sceneRevision) if payload.has("sceneRevision") else JSON.stringify([payload.room,payload.layout,payload.pet,payload.get("care",{})])
+	if revision != last_revision:
+		last_revision = revision
+		var key := JSON.stringify([payload.room,payload.layout,payload.pet,payload.get("care",{})])
+		if key != layout_key:
+			change_scene(key)
 	var state: Dictionary = payload.cat
 	var visible_size := get_viewport().get_visible_rect().size
 	camera.size = (7.8 if zoomed else 9.6)/minf(visible_size.x/maxf(visible_size.y,1),1)

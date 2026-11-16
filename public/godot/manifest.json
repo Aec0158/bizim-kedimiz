@@ -2,10 +2,14 @@
   "engine": "Godot 4.7.2",
   "files": {
     "index.html": {
-      "bytes": 6100,
-      "sha256": "88129bcb67fddd9f9293974c94df663079d8ea157bd4e6b6472d6953c6573c7c"
+      "bytes": 6208,
+      "sha256": "d4b554ae479b8582511efe5c2d20023ba59eaa786efe8602aefd9c947d8933dc"
     },
     "index.js": {
+      "bytes": 279815,
+      "sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba"
+    },
+    "engine-a08de66e6e0ae454.js": {
       "bytes": 279815,
       "sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba"
     },
@@ -13,15 +17,31 @@
       "bytes": 39514754,
       "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
     },
+    "engine-a08de66e6e0ae454.wasm": {
+      "bytes": 39514754,
+      "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
+    },
     "index.pck": {
-      "bytes": 17334408,
-      "sha256": "63f9c69279b49de17d449a771c96b90e2e84288fdec9e7dfebd315eba608a14c"
+      "bytes": 2561912,
+      "sha256": "834ae6495007d42ae4186a35b0a7dd0a6a900bf447804393244bf1f7dfd385a4"
+    },
+    "home-834ae6495007d42a.pck": {
+      "bytes": 2561912,
+      "sha256": "834ae6495007d42ae4186a35b0a7dd0a6a900bf447804393244bf1f7dfd385a4"
     },
     "index.audio.worklet.js": {
       "bytes": 7298,
       "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
     },
+    "engine-a08de66e6e0ae454.audio.worklet.js": {
+      "bytes": 7298,
+      "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
+    },
     "index.audio.position.worklet.js": {
+      "bytes": 2973,
+      "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
+    },
+    "engine-a08de66e6e0ae454.audio.position.worklet.js": {
       "bytes": 2973,
       "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
     },
@@ -39,13 +59,16 @@
     }
   },
   "sources": {
-    "godot/room.gd": "6b1fbb88f2f7622ceb6a29eb9f7bbd352c05b25fed125abd9b0909f1cc114f09",
-    "godot/integrated.gd": "8f9995d790558b150fb79f52f2e08020fa0155eedf1e081145f084bfd77796e7",
+    "godot/room.gd": "377b4644d517ce6ff9380109a5aaf764af48366f4e303f32f77a6ba6e1865f1c",
+    "godot/integrated.gd": "cc8f6dc564c4b28de14ec8384ed9edfe1d6de5822911b37e6435961d074d1d03",
     "godot/animated_cat.gd": "8947ed25f8294871d51b6cb7cde5d60e060bc01d9927b155867fd00f1259b054",
     "godot/assets/cat/quaternius-cat.glb": "842c5f96c480b9a7800994345ed83be5e9ba5fc8e18be633f2b7cfe09cf8fef7",
     "godot/main.tscn": "b2bc88c53ef870e019b1a4a15786d6996efe44159ba41623aa02b7a5846d7fb6",
     "godot/project.godot": "ceb0e5b989f5d1675d123845a392f6a5f70b9d27e242b5c282d5c00beb8a0c15",
     "godot/export_presets.cfg": "27a008ef8760a00e6c84d67c16d3908f6579154528672266c637c4a44537ccba",
-    "scripts/export-godot.mjs": "ad41bbf8c7be6501189fef6ebfd77fea5160d09de9407773f8dff9a90e7f2150"
+    "scripts/export-godot.mjs": "7c0d4294951c2a5dd7e7d08b5bbf542f3fbed7f85e1a34549587637cd0728e29",
+    "godot/assets/art/classic-mona.webp.import": "c8f3fb6105fa2af1f9fcc0d17e090678213f3327d9b8e60abf697dac453d7ee5",
+    "godot/assets/art/classic-pearl.webp.import": "d56a045c6477dc0f4c74a95435d651a5202cc6c1c30a3840448a368bb6a55435",
+    "godot/assets/art/classic-wave.webp.import": "e8cfa0710fe4a1db5b32c54c747993425052ac21e54b2444e816a672f0f4c3c6"
   }
 }

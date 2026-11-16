@@ -4,6 +4,29 @@ function snapshot(room='home'){
  const items=defaultRoomLayout(room)
  return {room,layout:{items:Object.fromEntries(Object.entries(items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}])),look:defaultLook(room)},cat:{x:0,z:2.4,route:[],mode:'idle',elapsed:0,thought:'',emotion:'happy'},lighting:{mode:'day',sunColor:'#fff1d6',lampsOn:true,background:'#fff3dd'},pet:{name:'Misket'},motion:false,selected:null,editing:false}
 }
+test('web boot waits for saved data and returning rooms reuse their prepared scene',async({page})=>{
+ test.setTimeout(90000)
+ await page.addInitScript(()=>{window.preparedScenes=[];window.addEventListener('message',e=>{if(e.data?.type==='bizim-3d'&&e.data.action==='sceneReady')window.preparedScenes.push(e.data)})})
+ const started=Date.now()
+ await page.goto('/godot/index.html')
+ await page.waitForFunction(()=>typeof window.bizimReceive==='function',null,{timeout:60000})
+ const engineMs=Date.now()-started
+ await page.waitForTimeout(300)
+ expect(await page.evaluate(()=>window.preparedScenes.length)).toBe(0)
+ for(const [index,room] of ['home','feed','home'].entries()){
+  await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),{...snapshot(room),sceneRevision:index+1})
+  await page.waitForFunction(count=>window.preparedScenes.length===count,index+1)
+ }
+ const scenes=await page.evaluate(()=>window.preparedScenes)
+ console.log('Godot startup/scene metrics:',JSON.stringify({engineMs,scenes}))
+ expect(scenes.map(s=>s.cacheHit)).toEqual([false,false,true])
+ expect(scenes[2].buildMs).toBeLessThan(scenes[0].buildMs)
+ // A new protocol revision containing identical geometry must not rebuild it.
+ await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),{...snapshot(),sceneRevision:99})
+ await page.waitForTimeout(300)
+ expect(await page.evaluate(()=>window.preparedScenes.length)).toBe(3)
+ await test.info().attach('startup-and-scene-metrics',{body:JSON.stringify({engineMs,scenes}),contentType:'application/json'})
+})
 test('Godot WebAssembly dört odanın gerçek 3D sahnesini ve katalog ürünlerini çizer',async({page})=>{
  test.setTimeout(120000)
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})

@@ -2,6 +2,7 @@ const RELEASE = 'home-doors-v8'
 const APP_ENTRY = '/index.html'
 const PRELOAD = []
 const CACHE = `bizim-kedimiz-${RELEASE}`
+const GODOT_CACHE = 'bizim-godot-immutable-v1'
 const htmlHelpers = new Map([
   ['/__/auth/handler', '/__/auth/handler.html'],
   ['/__/auth/iframe', '/__/auth/iframe.html'],
@@ -30,7 +31,7 @@ self.addEventListener('message', event => {
 })
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    await Promise.all((await caches.keys()).filter(key => key !== CACHE).map(key => caches.delete(key)))
+    await Promise.all((await caches.keys()).filter(key => key !== CACHE && key !== GODOT_CACHE).map(key => caches.delete(key)))
     await self.clients.claim()
     for (const client of await self.clients.matchAll({ type: 'window' })) {
       const url = new URL(client.url)
@@ -51,6 +52,16 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return
   const requestUrl = new URL(request.url)
   if(requestUrl.pathname.startsWith('/godot/')){
+    if(/^\/godot\/(?:engine|home)-[a-f0-9]{16}\.(?:js|wasm|pck|audio\.worklet\.js|audio\.position\.worklet\.js)$/.test(requestUrl.pathname)){
+      event.respondWith((async()=>{
+        const cache=await caches.open(GODOT_CACHE),cached=await cache.match(request)
+        if(cached)return cached
+        const response=await fetch(request)
+        if(response.ok){try{await cache.put(request,response.clone());const keys=await cache.keys();while(keys.length>16)await cache.delete(keys.shift())}catch{/* Storage quota must not prevent the downloaded game from starting. */}}
+        return response
+      })().catch(()=>Response.error()))
+      return
+    }
     event.respondWith(fetch(request,{cache:'no-cache'}).then(response=>{if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(request,copy)))}return response}).catch(()=>caches.match(request).then(value=>value||Response.error())))
     return
   }

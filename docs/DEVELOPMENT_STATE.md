@@ -14,6 +14,15 @@ Son güncelleme: 16 Kasım 2026. Bu belge güncel kaynak kodunun kısa devir not
 
 ## Bu geliştirme diliminde eklenenler
 
+### 16 Kasım — motor açılışı ve oda önbelleği
+
+- Web'de `super._ready()` kaynaklı varsayılan örnek oda kaldırıldı. Yalnız dünya/kamera hazırlanır; gerçek kayıt gelince sahne kurulur. React iframe'i gerçek ilk `frame_post_draw` / `sceneReady` bildirimine kadar gizler; siyah motor tamponu ve yanlış örnek oda yerine krem DOM yükleme durumu görünür. Native editör önizlemesi korunur.
+- Dört odanın pasif sahneleri ağaç dışında saklanır. Aynı içerikle geri dönüldüğünde kök düğüm, kedi, lambalar, seçme halkası ve etkileşim referansları yeniden kullanılır. Düzen/kedi/bakım görünümü değişirse o odanın önceki sahnesi serbest bırakılır. Her karede JSON hesaplanmaz; içerik anahtarı yalnız revizyon değiştiğinde hesaplanır.
+- Üç klasik tablo dokusuna yalnız Godot içe aktarımında 1024 piksel/kayıplı sıkıştırma uygulandı. PCK: 17.334.408 → 2.561.912 bayt (%85,2 azalma). Kaynak görseller ve tam boy DOM önizlemeleri değişmedi.
+- WASM/JS motoru ile oyun paketi bağımsız içerik hash'li adresler kullanır. `bizim-godot-immutable-v1` worker önbelleği uygulama güncellemelerinde korunur, en çok 16 dosya saklar. Yalnız değişen paket indirilir; aynı motor yeniden indirilmez. Depolama kotası hatası başarılı ağ cevabını bozmaz. Eski `index.*` adresleri uyumluluk için durur.
+- Yerel Chromium ölçümü: motor veri köprüsü 1936 ms; ilk salon kurma 200,2 ms, ilk mutfak kurma 41,6 ms, önbellekteki salona dönüş kurma 1,8 ms. Bunlar yerel makine/yerel ağ ölçümüdür; sahne kurma süreleri GPU çizimi, kedi yürüyüşü ve internet indirme süresini içermez. Fiziksel Android sonucu değildir.
+- Ek kontroller: veri gelmeden `sceneReady` yok; değişmeyen içerikle yeni revizyon sahneyi kurmaz; gerçek uygulamada salona dönüşte `cacheHit=true`; kurulu worker ile 3D motor internetsiz yeniden açılır. Firebase şeması veya kuralları değişmedi.
+
 ### Godot 3D entegrasyonu
 
 ### Animasyonlu kedi ve geçiş performansı
@@ -52,9 +61,10 @@ Kullanıcının proje kökündeki `assets.zip` dosyası salt okunur incelendi ve
 
 ## Test ve kalite durumu
 
-- Birim testleri: 57/57 geçti.
+- Birim testleri: 59/59 geçti; değişmez motor önbelleği ve sürümlemeli paket bütçesi kontrolleri dahil.
 - Firebase Auth/RTDB/Functions emülatör kuralları: 23/23 geçti.
-- Playwright tarayıcı paketi: 24/24 geçti (6.8 dakika). İki gerçek SDK istemcisi, sohbet son konumu/presence, animasyonlu CC0 kedi, Godot WebAssembly dört oda ve katalog çizimi, dört oda kaydı, gerçek sürükleme, eşzamanlı düzenleme çatışması, ışık ölçümü, otomatik PWA güncellemesi ve mobil geri tuşu dahildir. Yeni performans testi mevcut motoru koruyan oda geçişini ve durağan karelerde sıfır geometri aktarımını doğrular. 360×800, 390×844, 412×915 ve 1280×900 görüntüleri kontrol edildi.
+- Playwright tarayıcı paketi: 25/25 geçti (7,0 dakika). Ek hedefli koşu 3/3 geçti: gerçek çizilmiş oda/önbellek dönüşü, örnek oda olmadan veri bekleme ve kurulu worker ile 3D motorun çevrimdışı yeniden açılması. Toplam 26 farklı E2E senaryosu doğrulandı. İki SDK istemcisi, sohbet/presence, dört odanın ve katalog ürünlerinin çizimi, kayıt/sürükleme, düzenleme çatışması, ışık ölçümü, PWA güncellemesi ve mobil geri tuşu korundu. 360×800, 390×844, 412×915 ve 1280×900 görüntüleri kontrol edildi.
+- Native dört oda smoke kontrolünün assertion'ları geçti. Headless dummy renderer `material is null` günlüğü verdi; aynı durum önceki commit'in renderer koduyla da tekrarlandı. Gerçek WebGL tarayıcı sahnesi testlerinde bu hata görülmedi.
 - Üretim derlemesi geçti. Mevcut `WebGLScene` parçasının 500 kB üzeri uyarısı devam ediyor.
 - Son duvar desenleri/eşya malzeme düzenlemelerinden sonra Godot render ve piksel tabanlı aydınlatma testleri ayrıca 2/2 geçti. Null konumda ilk kedi alanını koruyan ek yerleşim kontrolünden sonra 56/56 birim testi ve üretim build tekrar geçti. Native Godot smoke testi başarılı.
 - `pnpm audit --json`: 0 açık.

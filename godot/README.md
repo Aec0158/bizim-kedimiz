@@ -24,6 +24,12 @@ Kedi davranışları ve yol bulma `catBehavior.js` içinde çalışır; Godot ha
 
 ### Geçiş optimizasyonu
 
+Web açılışında örnek oda kurulmaz. Motorun `ready` bildirimi yalnız veri köprüsünü açar; React, gerçek kayıtlı sahnenin ilk çiziminden gelen `sceneReady` bildirimine kadar iframe'i gizler. İlk açılışta krem renkli DOM yükleme durumu vardır; oda değişirken motor yeniden başlatılmaz.
+
+Son dört oda sahnesi, geometrisi ve kedi/bakım görünümü eşleştiğinde yeniden kullanılır. Pasif odalar sahne ağacından çıkarılır; animasyon/fizik çalıştırmaz. Düzenlenen odanın eski sürümü silinir, değişen kayıt yeni sahne oluşturur. Oda belleği ekran kapatıldığında temizlenir.
+
+Motor dosyaları ve oyun paketi birbirinden bağımsız içerik hash'i taşıyan adreslerle yüklenir. Service worker bu değişmez adresleri uygulama sürümleri arasında korur; güncellenen oyun paketi aynı WASM motorunu yeniden indirtmez. En çok 16 dosya tutulur. Eski `index.*` adresleri önceki istemcilerle uyumluluk için korunur. Üç büyük klasik tablo dokusu yalnız 3D içe aktarımda 1024 pikselle ve kayıplı sıkıştırmayla sınırlıdır; asıl önizlemeler değişmez.
+
 Oda geometrisi yalnız içerik değiştiğinde gönderilir. Dinamik kareler `sceneRevision` ile bu geometriyi yeniden kullanır; Godot her karede tüm düzeni JSON'a çevirmez. React'in boş varsayılan nesneleri sabittir; saat ve duygu güncellemeleri odayı yeniden kurdurmaz. Mobilya PackedScene kaynakları ve ayak izi ölçüleri önbellektedir. Geçiş rotası gerçek yürüme/koşma ile yaklaşık iki saniyeyi hedefler; bir karede birden fazla kısa yol düğümü tüketilir, engel kontrolleri korunur.
 
 ## Varlıklar

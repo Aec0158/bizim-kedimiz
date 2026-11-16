@@ -59,6 +59,11 @@ func prop(id: String, pos: Vector3, angle := 0.0, solid := true) -> void:
 		obstacles.append(Rect2(Vector2(pos.x, pos.z) - extent, extent * 2))
 
 func _ready() -> void:
+	setup_world()
+	build_room("Salon")
+	build_ui()
+
+func setup_world() -> void:
 	rng.seed = 42
 	var env := WorldEnvironment.new()
 	env.name = "WorldEnvironment"
@@ -83,8 +88,6 @@ func _ready() -> void:
 	camera.size = 9.6
 	camera.position = Vector3(9, 8, 10)
 	camera.look_at(Vector3(0, 0.9, 0))
-	build_room("Salon")
-	build_ui()
 
 func build_room(title: String) -> void:
 	if is_instance_valid(room_root):

@@ -52,9 +52,9 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return
   const requestUrl = new URL(request.url)
   if(requestUrl.pathname.startsWith('/godot/')){
-    if(/^\/godot\/(?:engine|home)-[a-f0-9]{16}\.(?:js|wasm|pck|audio\.worklet\.js|audio\.position\.worklet\.js)$/.test(requestUrl.pathname)){
+    if(/^\/godot\/(?:engine|home|launcher)-[a-f0-9]{16}\.(?:html|js|wasm|pck|audio\.worklet\.js|audio\.position\.worklet\.js)$/.test(requestUrl.pathname)){
       event.respondWith((async()=>{
-        const cache=await caches.open(GODOT_CACHE),cached=await cache.match(request)
+        const cache=await caches.open(GODOT_CACHE),cached=await cache.match(request,{ignoreVary:true})
         if(cached)return cached
         const response=await fetch(request)
         if(response.ok){try{await cache.put(request,response.clone());const keys=await cache.keys();while(keys.length>16)await cache.delete(keys.shift())}catch{/* Storage quota must not prevent the downloaded game from starting. */}}

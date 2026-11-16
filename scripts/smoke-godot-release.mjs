@@ -3,6 +3,7 @@ import {readFile,mkdir} from 'node:fs/promises'
 import {defaultRoomLayout,defaultLook,dimensions,bounds} from '../src/roomCatalog.js'
 const base=process.argv[2]||'https://bizim-kedimiz.onrender.com'
 const local=JSON.parse(await readFile('public/godot/manifest.json','utf8'))
+const bundle=JSON.parse(await readFile('src/godotBundle.json','utf8'))
 const remote=await fetch(base+'/godot/manifest.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Manifest HTTP '+r.status);return r.json()})
 if(JSON.stringify(local)!==JSON.stringify(remote))throw Error('Canlı Godot sürümü doğrulanan paketle eşleşmiyor.')
 const wasmFile=Object.keys(local.files).find(file=>/^engine-.*\.wasm$/.test(file))||'index.wasm'
@@ -13,7 +14,7 @@ try{
  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[]
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  await page.addInitScript(()=>{window.preparedScenes=[];window.addEventListener('message',e=>{if(e.data?.type==='bizim-3d'&&e.data.action==='sceneReady')window.preparedScenes.push(e.data)})})
- await page.goto(base+'/godot/index.html')
+ await page.goto(base+'/godot/'+bundle.entry)
  await page.waitForFunction(()=>typeof window.bizimReceive==='function',null,{timeout:60000})
  const items=defaultRoomLayout('home')
  const snapshot={room:'home',layout:{items:Object.fromEntries(Object.entries(items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}])),look:defaultLook('home')},cat:{x:0,z:2.4,route:[],mode:'idle',elapsed:1,thought:'',emotion:'happy'},lighting:{mode:'day',sunColor:'#fff1d6',lampsOn:true,background:'#fff3dd'},pet:{name:'Misket'},quality:'balanced',motion:false,selected:null,editing:false}

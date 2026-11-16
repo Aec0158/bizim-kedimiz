@@ -14,6 +14,14 @@ Son güncelleme: 16 Kasım 2026. Bu belge güncel kaynak kodunun kısa devir not
 
 ## Bu geliştirme diliminde eklenenler
 
+### 16 Kasım — kapat/aç sonrası yerel kurulum
+
+- `homeFiles.js` ve export tarafından üretilen `godotBundle.json`: değişmez launcher, JS, WASM, iki ses işleyicisi ve tüm odaların modellerini içeren PCK, motor açılmadan cihazın uygulamaya ait CacheStorage alanında tamamlanır. Sonraki açılışta önce bu dosyalar okunur; yalnız eksik/değişmiş dosyalar indirilir. Launcher da değişmez ve yerelden açılır. Gereksiz Godot splash/ikon ağ istekleri kaldırıldı.
+- İlk iframe service worker kontrolüne girmeden açılırsa aynı yerel depoyu kullanan fetch köprüsü vardır. Worklet/normal fetch isteklerindeki `Vary: Origin` farklılıkları yalnız hash'li herkese açık oyun dosyalarında yok sayılır. Tam kapat/aç çevrimdışı testi bu başlık farkından doğan yeniden indirme hatasını yakaladı ve düzeltildi.
+- Mevcut üyelik kontrollü `bizim-home-cache-${room}-${uid}` ev verisi kopyası aynen kullanılır; ikinci bir veri şeması eklenmedi. Ortak değişiklikler çevrimiçiyken Firebase üzerinden eşitlenmeye devam eder.
+- Düzenleme dışındaki gerçek sahne, kısa bir boşlukta en çok 720 piksel WebP olarak kaydedilir. Yerel görünüm oda ve hesap/ortak ev kimliğiyle ayrılır, düzen/kedi/ışık tercihi eşleşmiyorsa gösterilmez; 200 kB sınırı vardır. Kapat/aç sırasında son görünüm hemen görünür, canlı motor hazır olunca yerini etkileşimli 3D'ye bırakır. Kaydedilmemiş düzenin görüntüsü saklanmaz.
+- İlk dokunuşta desteklenen tarayıcıdan kalıcı depolama istenir. Depolama/kota hatası kalıcı kurulum gibi sunulmaz. Özel alan normal telefon klasörü değildir; tarayıcı verileri silinirse dosyalar yeniden gerekir. Canlı Godot/GPU belleği kapanıştan sonra korunamaz; her yeni süreçte yerel dosyalardan yeniden başlatılır.
+
 ### 16 Kasım — motor açılışı ve oda önbelleği
 
 - Web'de `super._ready()` kaynaklı varsayılan örnek oda kaldırıldı. Yalnız dünya/kamera hazırlanır; gerçek kayıt gelince sahne kurulur. React iframe'i gerçek ilk `frame_post_draw` / `sceneReady` bildirimine kadar gizler; siyah motor tamponu ve yanlış örnek oda yerine krem DOM yükleme durumu görünür. Native editör önizlemesi korunur.
@@ -61,9 +69,9 @@ Kullanıcının proje kökündeki `assets.zip` dosyası salt okunur incelendi ve
 
 ## Test ve kalite durumu
 
-- Birim testleri: 59/59 geçti; değişmez motor önbelleği ve sürümlemeli paket bütçesi kontrolleri dahil.
+- Birim testleri: 62/62 geçti; tam paket yerel kurulum/eksik dosya tamamlama, kota ve hata durumu, önizleme hesap ayrımı ve geçersizleşmesi, değişmez motor önbelleği ve paket bütçesi dahil.
 - Firebase Auth/RTDB/Functions emülatör kuralları: 23/23 geçti.
-- Playwright tarayıcı paketi: 25/25 geçti (7,0 dakika). Ek hedefli koşu 3/3 geçti: gerçek çizilmiş oda/önbellek dönüşü, örnek oda olmadan veri bekleme ve kurulu worker ile 3D motorun çevrimdışı yeniden açılması. Toplam 26 farklı E2E senaryosu doğrulandı. İki SDK istemcisi, sohbet/presence, dört odanın ve katalog ürünlerinin çizimi, kayıt/sürükleme, düzenleme çatışması, ışık ölçümü, PWA güncellemesi ve mobil geri tuşu korundu. 360×800, 390×844, 412×915 ve 1280×900 görüntüleri kontrol edildi.
+- Playwright tarayıcı paketi: 27/27 geçti (7,3 dakika). Son Vary/launcher/yerel kurulum düzeltmelerinden sonra ek koşular 3/3 ve 5/5 geçti: üç yeni disk profiliyle gerçek Chromium süreci kapatılıp internetsiz açıldı; son görünüm, canlı 3D ve oda değişimi çalıştı, oyun dosyası listesi değişmedi. Genişletilmiş koşuda aynı kapat/aç senaryosu dördüncü kez ve ilk kurulum/önbellek/oda çizimi tekrar geçti. İki SDK istemcisi, sohbet/presence, kayıt/sürükleme, düzenleme çatışması, ışık ölçümü, PWA güncellemesi ve mobil geri tuşu korundu. 360×800, 390×844, 412×915 ve 1280×900 görüntüleri kontrol edildi; yeniden açılış görüntüsü `test-results/home-reopen-preview.png`.
 - Native dört oda smoke kontrolünün assertion'ları geçti. Headless dummy renderer `material is null` günlüğü verdi; aynı durum önceki commit'in renderer koduyla da tekrarlandı. Gerçek WebGL tarayıcı sahnesi testlerinde bu hata görülmedi.
 - Üretim derlemesi geçti. Mevcut `WebGLScene` parçasının 500 kB üzeri uyarısı devam ediyor.
 - Son duvar desenleri/eşya malzeme düzenlemelerinden sonra Godot render ve piksel tabanlı aydınlatma testleri ayrıca 2/2 geçti. Null konumda ilk kedi alanını koruyan ek yerleşim kontrolünden sonra 56/56 birim testi ve üretim build tekrar geçti. Native Godot smoke testi başarılı.

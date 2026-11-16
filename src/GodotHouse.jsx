@@ -4,21 +4,40 @@ import {dimensions,bounds} from './roomCatalog.js'
 import {lightingFor} from './houseLighting.js'
 import {bowlHasFood,waterNeedsChanging,litterNeedsCleaning} from './houseCare.js'
 import IllustratedHouse from './IllustratedHouse.jsx'
+import bundle from './godotBundle.json'
+import {prepareHomeFiles,requestHomePersistence,previewSignature,readHomePreview,saveHomePreview} from './homeFiles.js'
 
 // Firebase and domain rules stay in the authenticated parent. The iframe receives
 // only render data, never credentials, tokens, messages or write capabilities.
 export default function GodotHouse(props){
  const host=useRef(null),frame=useRef(null),latest=useRef(props),[failed,setFailed]=useState(false),[painted,setPainted]=useState(false)
  latest.current=props
+ const [installation,setInstallation]=useState({ready:false,done:0,total:bundle.files.length,error:''}),[retry,setRetry]=useState(0),[captureVersion,setCaptureVersion]=useState(0)
+ const signature=previewSignature(props),scope=props.storageScope||'demo'
+ const preview=painted?null:readHomePreview(localStorage,scope,props.room,signature)
  useEffect(()=>{
-  if(failed)return
+  let alive=true
+  setInstallation({ready:false,done:0,total:bundle.files.length,error:''})
+  prepareHomeFiles(bundle,{onProgress:progress=>{if(alive)setInstallation(previous=>({...previous,...progress}))}}).then(result=>{if(alive)setInstallation(previous=>({...previous,ready:true,persisted:result.persisted}))}).catch(()=>{if(alive)setInstallation(previous=>({...previous,error:'Ev dosyaları alınamadı. Bağlantını kontrol edip yeniden dene.'}))})
+  const persist=()=>{requestHomePersistence()}
+  window.addEventListener('pointerdown',persist,{once:true})
+  return()=>{alive=false;window.removeEventListener('pointerdown',persist)}
+ },[retry])
+ useEffect(()=>{
+  if(!painted||props.editing)return
+  const timer=setTimeout(()=>{if(!document.hidden)frame.current?.contentWindow?.postMessage({type:'bizim-capture'},location.origin)},800)
+  return()=>clearTimeout(timer)
+ },[painted,props.editing,signature,captureVersion])
+ useEffect(()=>{
+  if(failed||!installation.ready)return
   const cat=createCatBehavior(props.room);let ready=false,alive=true,last=performance.now(),elapsed=0,layoutSource=null,layout=null,layoutSignature='',raf=0,nextSend=0,sceneKey='',sceneRevision=0
   const origin=location.origin;let scenePainted=false
   function receive(e){
    if(e.origin!==origin||e.source!==frame.current?.contentWindow||e.data?.type!=='bizim-3d')return
    const p=latest.current,{action,id,point}=e.data
    if(action==='ready'){ready=true;layoutSource=null;layoutSignature='';host.current.dataset.ready='true';return}
-   if(action==='sceneReady'){scenePainted=true;setPainted(true);host.current.dataset.renderedRoom=e.data.room;host.current.dataset.cacheHit=String(e.data.cacheHit);host.current.dataset.buildMs=String(e.data.buildMs);return}
+   if(action==='sceneReady'){scenePainted=true;setPainted(true);setCaptureVersion(value=>value+1);host.current.dataset.renderedRoom=e.data.room;host.current.dataset.cacheHit=String(e.data.cacheHit);host.current.dataset.buildMs=String(e.data.buildMs);return}
+   if(action==='preview'){if(!p.editing&&e.data.room===p.room&&e.data.revision===sceneRevision)saveHomePreview(localStorage,p.storageScope||'demo',p.room,previewSignature(p),e.data.image);return}
    if(action==='error'){setFailed(true);return}
    if(action==='projection'&&Array.isArray(point)){host.current.dataset.selectionScreen=[Number(point[0])*host.current.clientWidth,Number(point[1])*host.current.clientHeight].map(v=>v.toFixed(1)).join(',');return}
    if(p.editing){
@@ -64,10 +83,14 @@ export default function GodotHouse(props){
   }
   raf=requestAnimationFrame(tick)
   return()=>{alive=false;cancelAnimationFrame(raf);clearTimeout(timeout);window.removeEventListener('message',receive)}
- },[failed])
+ },[failed,installation.ready])
  if(failed)return <><IllustratedHouse {...props}/><span role="status" style={{position:'absolute',bottom:4,left:8,fontSize:11,background:'#fff8eb',padding:4,borderRadius:6}}>3D açılamadı; uyumlu görünüm etkin.</span></>
- return <div ref={host} className="house-webgl illustrated-scene godot-scene" data-renderer="godot-loading" role="img" aria-label="Düzenlenebilir gerçek 3D oda">
-  {!painted&&<div role="status" style={{position:'absolute',inset:0,display:'grid',placeContent:'center',background:'#e8cbb0',color:'#5b4537',textAlign:'center',padding:24}}>Evimiz hazırlanıyor…</div>}
-  <iframe ref={frame} src="/godot/index.html" title="Bizim Kedimiz 3D ev" style={{width:'100%',height:'100%',border:0,display:'block',visibility:painted?'visible':'hidden',background:'#e8cbb0'}} allow="autoplay"/>
+ return <div ref={host} className="house-webgl illustrated-scene godot-scene" data-renderer="godot-loading" role="group" aria-busy={!painted} aria-label="Düzenlenebilir gerçek 3D oda">
+  {!painted&&<div role="status" className="home-local-preview" style={{position:'absolute',inset:0,display:'grid',placeContent:'center',background:'#e8cbb0',color:'#5b4537',textAlign:'center'}}>
+   {preview&&<img src={preview} alt="Evimizin cihazda saklanan son görünümü" style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'contain'}}/>}
+   <div style={{position:preview?'absolute':'relative',bottom:preview?12:undefined,left:preview?12:undefined,right:preview?12:undefined,background:'#fff8eb',borderRadius:12,padding:12}}>{installation.error||(installation.ready?(preview?'Son görünüm · ev canlandırılıyor…':'Ev canlandırılıyor…'):`Ev dosyaları cihaza alınıyor… ${installation.done}/${installation.total}`)}{installation.error&&<button onClick={()=>setRetry(value=>value+1)}>Yeniden dene</button>}</div>
+  </div>}
+  {installation.ready&&<iframe ref={frame} src={'/godot/'+bundle.entry} title="Bizim Kedimiz 3D ev" style={{width:'100%',height:'100%',border:0,display:'block',visibility:painted?'visible':'hidden',background:'#e8cbb0'}} allow="autoplay"/>}
+  {painted&&installation.persisted===false&&<span role="status" style={{position:'absolute',bottom:8,left:8,right:8,background:'#fff8eb',padding:8,borderRadius:8,fontSize:12}}>Cihaz depolaması kullanılamadı; ev dosyaları sonraki açılışta yeniden indirilebilir.</span>}
  </div>
 }

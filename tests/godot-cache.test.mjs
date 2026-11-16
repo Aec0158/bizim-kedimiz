@@ -4,7 +4,7 @@ import vm from 'node:vm'
 import {readFile} from 'node:fs/promises'
 test('immutable Godot engine survives app updates and is not downloaded twice',async()=>{
  const handlers={},stored=new Map(),deleted=[];let downloads=0
- const cache={match:async r=>stored.get(r.url)?.clone(),put:async(r,v)=>stored.set(r.url,v),keys:async()=>[...stored.keys()].map(url=>({url})),delete:async r=>stored.delete(r.url)}
+ const cache={match:async(r,options)=>{assert.equal(options.ignoreVary,true);return stored.get(r.url)?.clone()},put:async(r,v)=>stored.set(r.url,v),keys:async()=>[...stored.keys()].map(url=>({url})),delete:async r=>stored.delete(r.url)}
  const self={location:{origin:'https://cat.test'},addEventListener:(name,fn)=>handlers[name]=fn,clients:{claim:async()=>{},matchAll:async()=>[]}}
  vm.runInNewContext(await readFile('public/sw.js','utf8'),{self,URL,Map,Set,Response,caches:{open:async()=>cache,keys:async()=>['old-app','bizim-godot-immutable-v1'],delete:async key=>deleted.push(key)},fetch:async()=>{downloads++;return new Response('engine')}})
  const request={url:'https://cat.test/godot/engine-0123456789abcdef.wasm',method:'GET'}

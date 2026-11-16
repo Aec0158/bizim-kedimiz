@@ -15,6 +15,8 @@ var item_nodes: Dictionary = {}
 var door_leaves: Dictionary = {}
 var selection: MeshInstance3D
 var snapshot_callback: JavaScriptObject
+var capture_callback: JavaScriptObject
+var capture_pending := false
 var model_cache: Dictionary = {}
 var room_cache: Dictionary = {}
 var active_room := ""
@@ -42,6 +44,8 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		snapshot_callback = JavaScriptBridge.create_callback(take_snapshot)
 		JavaScriptBridge.get_interface("window").bizimReceive = snapshot_callback
+		capture_callback = JavaScriptBridge.create_callback(capture_preview)
+		JavaScriptBridge.get_interface("window").bizimCapture = capture_callback
 		emit_event({"action":"ready"})
 
 func take_snapshot(args: Array) -> void:
@@ -52,6 +56,21 @@ func take_snapshot(args: Array) -> void:
 		if not parsed.has("layout") and payload.has("layout"):
 			parsed["layout"] = payload.layout
 		payload = parsed
+
+func capture_preview(_args: Array) -> void:
+	if capture_pending or payload.is_empty() or payload.get("editing",false):
+		return
+	capture_pending = true
+	RenderingServer.frame_post_draw.connect(func():
+		capture_pending = false
+		if payload.is_empty() or payload.get("editing",false):
+			return
+		var image := get_viewport().get_texture().get_image()
+		var factor := minf(720.0/maxf(image.get_width(),image.get_height()),1.0)
+		if factor < 1:
+			image.resize(maxi(1,int(image.get_width()*factor)),maxi(1,int(image.get_height()*factor)),Image.INTERPOLATE_BILINEAR)
+		emit_event({"action":"preview","room":payload.room,"revision":payload.get("sceneRevision",0),"image":"data:image/webp;base64,"+Marshalls.raw_to_base64(image.save_webp_to_buffer(false,.72))})
+	,CONNECT_ONE_SHOT)
 
 func build_cat() -> void:
 	cat = preload("res://animated_cat.gd").new()

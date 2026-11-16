@@ -83,10 +83,31 @@ self.addEventListener('fetch', event => {
   if (isPage) { freshUrl.pathname=APP_ENTRY; freshUrl.searchParams.set('release', RELEASE) }
   const artwork=requestUrl.pathname.startsWith('/art/')||requestUrl.pathname.startsWith('/catalog/')||requestUrl.pathname.startsWith('/catalog-illustrated/')
   if(artwork){event.respondWith((async()=>{const cache=await caches.open(CACHE),cached=await cache.match(request);if(cached)return cached;const response=await fetch(request);if(response.ok){await cache.put(request,response.clone());const keys=(await cache.keys()).filter(r=>new URL(r.url).pathname.startsWith('/art/'));while(keys.length>16)await cache.delete(keys.shift())}return response})().catch(()=>Response.error()));return}
+  // Build-hashed application code is immutable. Reopening an installed app
+  // must not wait for its JavaScript/CSS to be revalidated over the network.
+  if(requestUrl.pathname.startsWith('/assets/')){
+    event.respondWith((async()=>{
+      const cache=await caches.open(CACHE),cached=await cache.match(request,{ignoreVary:true})
+      if(cached)return cached
+      const response=await fetch(request)
+      if(response.ok)try{await cache.put(request,response.clone())}catch{}
+      return response
+    })().catch(()=>Response.error()))
+    return
+  }
   const networkResponse = isPage ? fetch(freshUrl, { cache: 'no-store', credentials: 'same-origin' }) : fetch(request)
   event.waitUntil(networkResponse.then(response => {
     if (response.ok) return caches.open(CACHE).then(cache => cache.put(request, response.clone()))
   }).catch(() => {}))
+  if(isPage){
+    // Show the installed shell immediately; refresh it in the background.
+    // The existing update protocol still applies new releases safely.
+    event.respondWith((async()=>{
+      try{const cache=await caches.open(CACHE),saved=await cache.match(APP_ENTRY);if(saved)return saved}catch{}
+      return networkResponse.catch(()=>caches.match('/index.html'))
+    })())
+    return
+  }
   event.respondWith(networkResponse.catch(async () => {
     const cached = await caches.match(request, { ignoreVary: true })
     if (cached) return cached

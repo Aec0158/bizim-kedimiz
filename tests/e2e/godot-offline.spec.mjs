@@ -48,7 +48,7 @@ test('closing the entire browser preserves the installed home, preview and offli
   context=await chromium.launchPersistentContext(profile,options)
   await context.setOffline(true)
   page=await context.newPage()
-  await page.goto('http://127.0.0.1:4173/')
+  await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'})
   await expect(page.getByAltText('Evimizin cihazda saklanan son görünümü')).toBeVisible({timeout:15000})
   await page.screenshot({path:'test-results/home-reopen-preview.png'})
   const scene=page.locator('.godot-scene')

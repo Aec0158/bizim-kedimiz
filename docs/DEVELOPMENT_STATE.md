@@ -62,14 +62,15 @@ Kullanıcının proje kökündeki `assets.zip` dosyası salt okunur incelendi ve
 
 ## Yayın
 
-- Sürüm: `2026.11.16-godot-3d`
-- Kaynak commit: `eae0d50592d073e8869be7c50bae3be42fc0d88c`
+- Sürüm: `2026.11.16-godot-3d.1`
+- Kaynak commit: `d3a8443f372efe26e3c34226d0597a3804bf36f2`
 - Durum: Godot 3D entegre uygulama Render statik site ve uyumluluk web servisinde `live`. Firebase şeması/kuralı bu sürümde değişmedi.
-- Statik deploy: `dep-dbt4gilckfvc73e9q0bg`
-- Uyumluluk deploy: `dep-dbt4gilckfvc73e9q0g0`
+- Statik deploy: `dep-dbt4ipm8bjmc73f7tobg`
+- Uyumluluk deploy: `dep-dbt4ipm8bjmc73f7tog0`
 - Canlı adres: `https://bizim-kedimiz.onrender.com`
 - Doğrulama: kök ve sürümlü HTML HTTP 200; service worker doğru commit'i gösteriyor. Canlı manifest yerel doğrulanan paketle eşleşiyor; WASM HTTP/MIME doğru. `scripts/smoke-godot-release.mjs` canlı sitede 390×844 Chromium ile gerçek Godot 3D sahnesini hatasız açtı. Kullanıcı hesabı veya üretim verisi değiştirilmedi; görüntü `test-results/godot-production.png`.
 - Bilinen sınır: fiziksel Android/iPhone performans ölçümü yok. Native editör proje önizlemesidir; hesap ve ortak kayıt React/Firebase kabuğunda çalışır. Menüler, sohbet ve albüm erişilebilir DOM arayüzleridir.
+- Dar/dikey ekran kadrajı ekran oranına göre düzeltilmiştir. 360×800, 390×844, 412×915 ve 1280×900 ek 3D kareleri gözle incelendi; son düzeltmede renderer ve aydınlatma testleri tekrar 2/2 geçti.
 - Geri dönüş referansı: önceki canlı uygulama commit'i `dc5ee2e15caed878e8f797a021b388bcbdd2afc7`. Şema değişmediğinden önceki uygulama verilerle uyumludur; veri geri alınmaz veya silinmez.
 
 Veri silme, ücretli hizmet açma veya kullanıcı kayıtlarını dönüştürme yapılmadı.

@@ -81,3 +81,32 @@ Lambader, masa lambası ve yıldız lambası artık yerleştirildikleri konumdan
 ## Geliştirme V1 — ilk dilim (yayın sürümü)
 
 RTDB kuralları ve frontend yayın kapsamındadır; faturalandırma kapalı olduğundan Functions hesap temizleme değişikliği canlıya alınmadı. Kodun gerçek durum denetimi [AUDIT-TR.md](docs/development-v1/AUDIT-TR.md), yeni kişilik/hatıra/hediye ve eşya etkileşimlerinin kapsamı, veri kuralları ve kalan aşamalar [RESULTS-TR.md](docs/development-v1/RESULTS-TR.md) içindedir. Bu not, yukarıdaki tarihsel 3D anlatımını değiştirmez: aktif oda renderer'ı Canvas 2D izometriktir. Katalog sahip olunan envanter, yıldızlar harcanabilir para ve yerel mini oyunlar eşzamanlı multiplayer değildir.
+
+## Mağaza
+
+Pati Parası ortak oda cüzdanıdır: benzersiz bakım başına 3, iki kişinin günlük ortak bakım görevi başına 15, oyun rekorundan gelen her yıldız başına 1 kazanılır. Yıldızlar harcanmaz; ürün kilitlerini açar. Satın almadan önce onay istenir. Çevrimdışıyken satın alma, ikram ve hediye gönderme kapalıdır.
+
+- Kadife Kanepe: 160 Pati Parası.
+- Ay Lambası: 120 Pati Parası.
+- Bulut Halı: 90 Pati Parası.
+- Kedi Şatosu: 220 Pati Parası, 150 yıldızda açılır.
+- Kalpli Duvar Kâğıdı: 80 Pati Parası.
+- Dalgalı Duvar Kâğıdı: 80 Pati Parası, 80 yıldızda açılır.
+- Lavanta Tüy: 150 Pati Parası.
+- Yıldızlı Gece Tüyü: 250 Pati Parası, 200 yıldızda açılır.
+- Örgü Atkı: 70 Pati Parası.
+- Yuvarlak Gözlük: 90 Pati Parası.
+- Çiçek Tacı: 140 Pati Parası, 100 yıldızda açılır.
+- Tüy Oltası: 60 Pati Parası.
+- Lazer Işığı: 100 Pati Parası, 50 yıldızda açılır.
+- Ton Balıklı Ödül: 25 Pati Parası.
+- Kedi Kreması: 30 Pati Parası.
+- Taze Kedi Otu: 40 Pati Parası, 60 yıldızda açılır.
+- Mühürlü Mektup: 20 Pati Parası.
+- Kırmızı Gül: 30 Pati Parası.
+- Kalp Balon: 35 Pati Parası.
+- Çikolata Kutusu: 45 Pati Parası, 40 yıldızda açılır.
+
+Dekor ve görünüm bir kez alınır, iki üyenin ortak envanterine eklenir. İkramlar ve hediyeler stoktur (en fazla 99); kullanımda bir adet düşer. Son ikram mutluluğa geçici bonus verir, altı saatte doğrusal azalır; pet veritabanı değerleri değişmez. Mağazadan gönderilen sürpriz de kişi başına günlük tek hediye sınırına dahildir; mağazada Gönder notsuz gönderir, yaşam panelinde isteğe bağlı not eklenebilir.
+
+rooms/{room}/shop altında meta/count ve meta/spent, değiştirilemeyen sıralı purchases defteri, owned, stock ve son treat tutulur. Kurallar üyeliği, katalog fiyatını, sıra artışını, stok hareketlerini ve sahipliği denetler. Ücretli dekor ve duvar kâğıdı kaydı sahiplik ister. Bakiye istemcide kontrol edilir: kurallar kazanılmış toplamı Cloud Functions olmadan doğrulayamaz; bu sunucuda doğrulanmış bir ekonomi değildir. Demo aynı yamaları cihazın localStorage kaydına uygular. Gerçek para paketleri Blaze planıyla daha sonra gelecek; bu sürümde ödeme yoktur.

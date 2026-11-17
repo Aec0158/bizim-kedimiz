@@ -52,6 +52,8 @@ func configure(pet: Dictionary) -> void:
 	rig.scale *= factor
 	rig.position = -Vector3(box.get_center().x,box.position.y,box.get_center().z)*factor
 	find_rig(rig)
+	if coat in ["lavender","galaxy"]:
+		tint_shop(rig,Color("b9a3d6") if coat == "lavender" else Color("2f3a63"))
 	var body_bone := skeleton.find_bone("Spine")
 	if body_bone<0:
 		body_bone = skeleton.find_bone("Body")
@@ -78,6 +80,63 @@ func configure(pet: Dictionary) -> void:
 		var offset := Vector3(.20,.29,.02) if accessory == "bow" else Vector3(0,.38,0)
 		var mount := Transform3D(Basis.IDENTITY.scaled(rest_head.basis.get_scale()),rest_head.origin+offset)
 		piece.transform = rest_head.affine_inverse() * mount
+
+	if accessory in ["scarf","glasses","flowerCrown"]:
+		var piece := Node3D.new()
+		accessory_root.add_child(piece)
+		var paint := StandardMaterial3D.new()
+		paint.albedo_color = Color("bd7199") if accessory != "glasses" else Color("343c4c")
+		if accessory == "scarf":
+			var mesh := BoxMesh.new()
+			mesh.size = Vector3(.35,.09,.25)
+			shop_piece(piece,mesh,paint,Vector3.ZERO)
+		elif accessory == "glasses":
+			for x in [-.1,.1]:
+				var mesh := TorusMesh.new()
+				mesh.inner_radius = .065
+				mesh.outer_radius = .08
+				var lens := shop_piece(piece,mesh,paint,Vector3(x,0,-.08))
+				lens.rotation.x = PI/2
+		else:
+			for x in [-.16,-.08,0,.08,.16]:
+				var mesh := SphereMesh.new()
+				mesh.radius = .045
+				mesh.height = .09
+				shop_piece(piece,mesh,paint,Vector3(x,0,0))
+		var rest_head := global_transform.affine_inverse() * skeleton.global_transform * skeleton.get_bone_global_pose(head_bone)
+		var offset := Vector3(0,.38,0) if accessory == "flowerCrown" else Vector3(0,-.07,0) if accessory == "scarf" else Vector3(0,.07,-.08)
+		piece.transform = rest_head.affine_inverse() * Transform3D(Basis.IDENTITY,rest_head.origin+offset)
+
+	if str(pet.get("toy","")) in ["feather","laser"]:
+		var toy := MeshInstance3D.new()
+		var mesh := SphereMesh.new()
+		mesh.radius = .055
+		mesh.height = .11
+		toy.mesh = mesh
+		var paint := StandardMaterial3D.new()
+		paint.albedo_color = Color("ff244a") if pet.toy == "laser" else Color("b9a3d6")
+		toy.material_override = paint
+		toy.position = Vector3(.65,.08,0)
+		add_child(toy)
+
+func shop_piece(parent: Node3D, mesh: Mesh, paint: Material, pos: Vector3) -> MeshInstance3D:
+	var piece := MeshInstance3D.new()
+	piece.mesh = mesh
+	piece.material_override = paint
+	piece.position = pos
+	parent.add_child(piece)
+	return piece
+
+func tint_shop(node: Node, color: Color) -> void:
+	if node is MeshInstance3D:
+		for surface in node.mesh.get_surface_count():
+			var source = node.get_active_material(surface)
+			if source is StandardMaterial3D:
+				var paint = source.duplicate()
+				paint.albedo_color = color
+				node.set_surface_override_material(surface,paint)
+	for child in node.get_children():
+		tint_shop(child,color)
 
 func animate(state: Dictionary, motion: bool) -> void:
 	var walking: bool = not state.route.is_empty()

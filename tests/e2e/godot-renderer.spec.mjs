@@ -117,17 +117,23 @@ test('CC0 cat authored postures, coats and head accessories render in the furnis
   await page.screenshot({path:`${output}/${mode}.png`})
   await page.screenshot({path:`test-results/cat-${mode}.png`})
  }
- for(const coat of ['peach','beyaz','kara','kiremit','sari']){
+ for(const coat of ['peach','beyaz','kara','kiremit','sari','lavender','galaxy']){
   const data=snapshot();data.pet.coat=coat
   await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),data)
   await page.waitForTimeout(350)
   await page.screenshot({path:`${output}/coat-${coat}.png`})
  }
- for(const accessory of ['bow','crown']){
+ for(const accessory of ['bow','crown','scarf','glasses','flowerCrown']){
   const data=snapshot();data.pet.accessory=accessory;data.cat.mode='sit'
   await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),data)
   await page.waitForTimeout(350)
   await page.screenshot({path:`${output}/${accessory}.png`})
+ }
+ for(const toy of ['feather','laser']){
+  const data=snapshot();data.pet.toy=toy
+  await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),data)
+  await page.waitForTimeout(350)
+  await page.screenshot({path:`${output}/toy-${toy}.png`})
  }
  expect(errors).toEqual([])
 })

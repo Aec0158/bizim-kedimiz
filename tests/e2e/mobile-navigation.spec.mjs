@@ -17,6 +17,7 @@ test('kısa mobil sayfalar alt menülerle açılır; form taslakları ve kedi ko
  await page.getByLabel('Sana nasıl seslenelim?').fill('Mobil')
  await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).tap()
  const scene=page.locator('.house-webgl');await expect(scene).toHaveAttribute('data-renderer','godot-3d',{timeout:45000});const catId=await scene.getAttribute('data-cat-id')
+ await expect(page.locator('.mobile-dock button')).toHaveCount(6)
  const dock=label=>page.locator('.mobile-dock button').filter({hasText:label}).tap()
  const section=name=>page.getByRole('navigation',{name:'Kedim bölümleri'}).getByRole('button',{name,exact:true}).tap()
  // The new co-op catalog is an additional section above the original playroom.
@@ -28,6 +29,7 @@ test('kısa mobil sayfalar alt menülerle açılır; form taslakları ve kedi ko
  await section('Görevler');await expect(page.locator('.experience-panel')).toBeVisible();await expect(page.locator('.care-card')).toBeHidden();await compact(970)
  await dock('Oyunlar');await expect(page.locator('.game-card')).toHaveCount(4);await compact()
  await page.getByRole('navigation',{name:'Oyun menüsü'}).getByRole('button',{name:'Gelişim',exact:true}).tap();await expect(page.getByText('Birlikte büyüyor',{exact:true})).toBeVisible();await compact()
+ await dock('Mağaza');await expect(page.getByRole('heading',{name:'Mağaza',exact:true})).toBeVisible();await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
  await dock('Biz');await page.getByLabel('Günün sorusuna cevabın').fill('Kaybolmayan cevap taslağı')
  await page.getByRole('button',{name:'Planlarımız',exact:true}).tap();await expect(page.getByLabel('Günün sorusuna cevabın')).toBeHidden()
  await page.getByLabel('Birlikte yapılacak yeni etkinlik').fill('Birlikte piknik')

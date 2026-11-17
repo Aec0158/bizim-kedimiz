@@ -65,11 +65,11 @@ export default function GodotHouse(props){
    if(action==='item'){
     const v=p.layout.items[id];if(!v)return
     if(['tv','basket','window'].includes(v.product))p.onFurniture?.(id)
-    if(['lamp','tableLamp','starLamp','stringLights'].includes(v.product))p.onToggleLights?.()
+    if(['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product))p.onToggleLights?.()
     if(v.product==='painting')p.onArt?.(v.art)
     if(v.product==='food')p.onFeed?.()
     if(['water','litter'].includes(v.product))p.onMaintain?.(v.product)
-    if(!['tv','basket','window','lamp','tableLamp','starLamp','stringLights','painting','food','water','litter'].includes(v.product))cat.moveTo({x:v.x,z:v.z})
+    if(!['tv','basket','window','lamp','tableLamp','starLamp','stringLights','moonLamp','painting','food','water','litter'].includes(v.product))cat.moveTo({x:v.x,z:v.z})
    }
   }
   window.addEventListener('message',receive)
@@ -96,12 +96,12 @@ export default function GodotHouse(props){
    let layoutChanged=false
    if(layoutSource!==p.layout){layoutSource=p.layout;const signature=JSON.stringify([p.room,p.layout]);if(signature!==layoutSignature){layoutSignature=signature;layoutChanged=true;layout={...p.layout,items:Object.fromEntries(Object.entries(p.layout.items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))}}}
    const lighting=lightingFor(p.preferences,p.now)
-   const pet={name:p.pet.name,coat:p.pet.coat,accessory:p.pet.accessory},care={food:bowlHasFood(p.pet,p.now),waterDue:waterNeedsChanging(p.houseCare?.water,p.now),litterDue:litterNeedsCleaning(p.houseCare?.litter,p.now)},key=JSON.stringify([p.room,pet,care])
+   const pet={name:p.pet.name,coat:p.pet.coat,accessory:p.pet.accessory,toy:p.pet.toy},care={food:bowlHasFood(p.pet,p.now),waterDue:waterNeedsChanging(p.houseCare?.water,p.now),litterDue:litterNeedsCleaning(p.houseCare?.litter,p.now)},key=JSON.stringify([p.room,pet,care])
    if(layoutChanged||sceneKey!==key){sceneKey=key;sceneRevision++}
    const prewarm=!warmComplete&&p.preparedLayouts?Object.entries(p.preparedLayouts).filter(([id])=>id!==p.room).map(([room,value])=>({room,layout:{...value,look:{...value.look,background:themedExterior(value.look?.background,readTheme())},items:Object.fromEntries(Object.entries(value.items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))}})):[]
    const data={room:p.room,sceneRevision,prewarm,...(layoutChanged?{layout}:{}),editing:p.editing,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet,care,furniture:p.furniture,motion:p.preferences?.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches,quality:p.preferences?.quality||'balanced',command:p.command}
    frame.current?.contentWindow?.postMessage({type:'bizim-state',payload:data},origin)
-   const diagnostics={renderer:'godot-3d',room:p.room,catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,catId:state.id,emotion:state.emotion,behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length),light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:String(lighting.lampsOn?Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights'].includes(v.product)).length):0)}
+   const diagnostics={renderer:'godot-3d',room:p.room,catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,catId:state.id,emotion:state.emotion,behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length),light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:String(lighting.lampsOn?Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product)).length):0)}
    if(!scenePainted)diagnostics.renderer='godot-loading'
    for(const [key,value] of Object.entries(diagnostics))if(host.current.dataset[key]!==value)host.current.dataset[key]=value
   }

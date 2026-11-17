@@ -1,3 +1,4 @@
+import {SHOP_ITEMS,SHOP_INDEX} from './shopCatalog.js'
 import {DOORS} from './houseNavigation.js'
 export const ARTWORKS=[
  ...[['home','Tilkiyle Dostluk'],['sleep','B-612 ve Yıldızlar'],['feed','Biricik Gül'],['bath','Gün Batımı'],['journey','Yıldızlara Yolculuk'],['garden','Güller Bahçesi'],['comet','Kayan Yıldız'],['baobab','Baobab ve Gezegen']].map(([scene,title])=>({id:`prince-${scene}`,scene,title,collection:'Küçük Prens',aspect:1.6,width:2560,height:1600,credit:'Bizim Kedimiz için özgün Küçük Prens esinli çizim'})),
@@ -14,11 +15,12 @@ export const PRODUCTS=[
  ['bench','Ahşap Dinlenme Bankı','furniture',2.2,.8,1.1,true],['pouf','Kadife Puf','furniture',.95,.65,.95,true],['tv','Retro Televizyon Ünitesi','furniture',2.2,1.9,.7,true],['basket','Örgü Oyuncak Sepeti','decor',.9,.45,.9,true],['scratchingPost','Kedi Tırmalama Ağacı','decor',.9,1.8,.9,true],['starLamp','Yıldız Gece Lambası','lights',.9,1.3,.9,true],
  ['painting','Çerçeveli Tablo','art',2.4,1.5,.12,false,'wall'],['window','Perdeli Pencere','fixtures',2.6,2.7,.25,false,'wall'],['counter','Mutfak Tezgâhı','fixtures',3,1.8,1.3,true],['cabinet','Asma Dolap','fixtures',2.7,1,.55,false,'wall'],['fridge','Buzdolabı','fixtures',1.4,2.8,1.3,true],['vanity','Lavabolu Dolap','fixtures',2,1.8,1,true],['bath','Küvet','fixtures',2.5,1.1,1.5,true],['mirror','Duvar Aynası','fixtures',1.5,1.5,.1,false,'wall'],['food','Mama Kabı','fixtures',.8,.3,.8,false],['water','Su Kabı','fixtures',.8,.3,.8,false],['litter','Kum Kabı','fixtures',1.4,.45,1,false]
 ].map(([id,title,category,w,h,d,solid,mount='floor'])=>({id,title,category,w,h,d,solid,mount}))
+for(const i of SHOP_ITEMS.filter(i=>i.product)){const base=PRODUCTS.find(p=>p.id===i.base);PRODUCTS.push({...base,id:i.id,title:i.title,base:i.base,color:i.color})}
 export const COLORS=['#b2d970','#ed9ba4','#f5dbb8','#a9c8db','#b79bc9','#edc76c','#c69569','#76523e','#f0eadc','#7d9d92','#cb7c6e','#343c4c']
 export const MAX_ITEMS=32
 export const productById=id=>PRODUCTS.find(p=>p.id===id)
 export const artworkById=id=>ARTWORKS.find(a=>a.id===id)
-export function productColor(id){return {window:'#a8bf88',counter:'#b5bc93',cabinet:'#b5bc93',sofa:'#cb7c6e',chair:'#7d9d92',plant:'#7d9d92',palm:'#7d9d92',cactus:'#8ba47c',lamp:'#dfc28e',tableLamp:'#dfc28e',starLamp:'#dfc28e',stringLights:'#edc76c',painting:'#b78259',rug:'#e3d5b8',cushion:'#cb7c6e',water:'#a9c8db',food:'#c69569',bed:'#bd8e89'}[id]||'#bc9a75'}
+export function productColor(id){return SHOP_INDEX[id]?.color||{window:'#a8bf88',counter:'#b5bc93',cabinet:'#b5bc93',sofa:'#cb7c6e',chair:'#7d9d92',plant:'#7d9d92',palm:'#7d9d92',cactus:'#8ba47c',lamp:'#dfc28e',tableLamp:'#dfc28e',starLamp:'#dfc28e',stringLights:'#edc76c',painting:'#b78259',rug:'#e3d5b8',cushion:'#cb7c6e',water:'#a9c8db',food:'#c69569',bed:'#bd8e89'}[id]||'#bc9a75'}
 export function item(product,x,z,extra={}){const p=productById(product);return {product,x,z,y:p?.mount==='wall'?3:0,rotation:0,color:productColor(product),scale:1,art:'prince-home',wall:p?.mount==='wall'?'back':'floor',...extra}}
 export function defaultRoomLayout(room){
  const list=[item('painting',-3.3,-5.72,{y:3.35,art:`prince-${room}`,color:'#c69569'}),item('window',-5.72,-3.5,{y:2.7,wall:'left'}),item('stringLights',-5.72,2.8,{y:4,wall:'left'}),item('plant',4.8,-2.6),item('rug',0,-.7,{color:'#b2d970'})]

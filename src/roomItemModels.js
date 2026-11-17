@@ -1,6 +1,7 @@
 import * as T from 'three'
-import {artworkById,dimensions} from './roomCatalog.js'
+import {artworkById,dimensions,productById} from './roomCatalog.js'
 export function createRoomItem(value,ctx){
+ value={...value,product:productById(value.product)?.base||value.product}
  const {box,ball,shape,cylinder,ring,plane,artMaterial,food,waterDue,litterDue}=ctx,g=new T.Group(),color=value.color,p=dimensions(value),wood='#ac7952',cream='#f5e6c9',dark='#79533b'
  const b=(...args)=>box(g,...args),s=(...args)=>ball(g,...args)
  const legs=(w,d,y=.3)=>{for(const x of [-w/2+.15,w/2-.15])for(const z of [-d/2+.15,d/2-.15])b(dark,x,y/2,z,.1,y,.1)}

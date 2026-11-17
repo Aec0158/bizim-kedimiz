@@ -82,5 +82,10 @@ if(!w.includes(anchor))throw new Error('Gift write rule changed; update scripts/
 slot['.write']=w.replace(anchor,anchor+stockCheck)
 // Rooms cannot be created with a pre-filled shop.
 if(!roomRules['.write'].includes("!newData.child('shop').exists()"))roomRules['.write']+=" && !newData.child('shop').exists()"
+// Keep free whitelists intact; append ownership-gated shop variants idempotently.
+for(const [node,key] of [[roomRules.roomLayouts.$area.items.$slot.product,'product'],[roomRules.roomLayouts.$area.look.wallpaper,'wallpaper']]){
+ const old=node['.validate'],base=old.match(/newData\.isString\(\) && newData\.val\(\)\.matches\(\/\^.*?\$\/\)/)?.[0];if(!base)throw new Error('Room whitelist changed')
+ node['.validate']=`(${base}) || ${any(durable.filter(i=>i[key]),i=>`(newData.val() == '${i[key]}' && ${R}.child('shop/owned/${i.id}').exists())`)}`
+}
 writeFileSync(file,JSON.stringify(rules,null,2)+'\n')
 console.log(`shop rules: ${SHOP_ITEMS.length} items (${durable.length} durable, ${consumable.length} consumable)`)

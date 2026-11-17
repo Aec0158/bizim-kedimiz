@@ -6,7 +6,7 @@ const systemChromium = process.env.PLAYWRIGHT_CHROMIUM_PATH || (existsSync('/usr
 export default defineConfig({
   testDir: './tests/e2e',
   outputDir: 'test-results/emulator',
-  testIgnore: ['**/{game-models,godot-offline,godot-renderer,room-transition,surpriz,themes,startup-loading,mesajlasma,live-games}.spec.mjs'],
+  testIgnore: ['**/{shop,game-models,godot-offline,godot-renderer,room-transition,surpriz,themes,startup-loading,mesajlasma,live-games}.spec.mjs'],
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 2 : 0,

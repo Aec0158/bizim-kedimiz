@@ -331,3 +331,14 @@ test('shop: purchased cosmetics unlock pet fields; free gifts still work', async
  const { giftPeriod, giftSlot } = await import('../../src/sharedLife.js')
  await assertSucceeds(db(owner).ref(`${path}/gifts/owner/${giftSlot(Date.now())}`).set({ sender: owner, recipient: partner, kind: 'tea', note: '', day: giftPeriod(Date.now()), at: sv }))
 })
+
+test('shop: room products and wallpapers require purchased ownership',async()=>{
+ const {item,defaultLook}=await import('../../src/roomCatalog.js'),{SHOP_ITEMS}=await import('../../src/shopModel.js'),target=`${path}/roomLayouts/home`
+ let revision=1
+ for(const i of SHOP_ITEMS.filter(i=>i.product||i.wallpaper)){
+  const value={items:i.product?{'0':item(i.product,0,1)}:{},look:{...defaultLook('home'),...(i.wallpaper?{wallpaper:i.wallpaper}:{})},revision,uid:owner,at:sv}
+  await assertFails(db(owner).ref(target).set(value))
+  await env.withSecurityRulesDisabled(c=>c.database().ref(`${path}/shop/owned/${i.id}`).set(0))
+  await assertSucceeds(db(owner).ref(target).set(value));revision++
+ }
+})

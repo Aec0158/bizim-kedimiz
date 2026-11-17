@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Bell,BellOff,DoorOpen,LogOut,ShieldCheck,Trash2} from 'lucide-react'
+import {Bell, BellSlash as BellOff, DoorOpen, SignOut as LogOut, ShieldCheck, Trash as Trash2} from '@phosphor-icons/react'
 export default function AccountPanel({section='notifications',owner,live,onLeave,onDelete,onNotifications,onDisableNotifications,onLogout}){
  const [confirm,setConfirm]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState('')
  async function run(fn){setBusy(true);setNotice('');try{const result=await fn();setNotice(result||'İşlem tamamlandı.')}catch(e){setNotice(e.message||'İşlem tamamlanamadı.')}finally{setBusy(false)}}

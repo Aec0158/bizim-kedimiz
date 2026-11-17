@@ -1,6 +1,6 @@
 import {useSectionBack,useBackLayer} from './appBack.js'
 import {Subnav} from './MobileNavigation.jsx'
-import {Camera,ImagePlus,ChevronLeft,ChevronRight} from 'lucide-react'
+import {Camera, ImageSquare as ImagePlus, CaretLeft as ChevronLeft, CaretRight as ChevronRight} from '@phosphor-icons/react'
 import { useState } from 'react'
 export async function preparePhoto(file) {
  if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 10*1024*1024) throw new Error('En fazla 10 MB JPEG, PNG veya WebP seç.')

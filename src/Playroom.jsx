@@ -2,7 +2,7 @@ import {useSectionBack} from './appBack.js'
 import Arcade from './Arcade.jsx'
 import {Subnav} from './MobileNavigation.jsx'
 import {useState} from 'react'
-import {Gamepad2,TrendingUp,Palette,ArrowUpRight} from 'lucide-react'
+import {GameController as Gamepad2, TrendUp as TrendingUp, Palette, ArrowUpRight} from '@phosphor-icons/react'
 import {growthStage,badgesFor,accessories,toys} from './petLife.js'
 import {progressFor} from './progression.js'
 export default function Playroom({data,now,onPlay,onCustomize,onScore,uid,onHome,onGoals}){

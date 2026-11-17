@@ -1,5 +1,5 @@
 import {useBackLayer} from './appBack.js'
-import {Sun,Moon,LampDesk,Pencil,Check,X} from 'lucide-react'
+import {Sun, MoonStars as Moon, Lamp as LampDesk, PencilSimple as Pencil, Check, X} from '@phosphor-icons/react'
 import {historyChange,historyStep} from './isometric.js'
 import {lightingFor} from './houseLighting.js'
 import {lazy,Suspense,useRef,useState,useEffect,useMemo} from 'react'

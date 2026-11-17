@@ -1,0 +1,41 @@
+[
+  {
+    "url": "http://127.0.0.1:4193/",
+    "isRepresentativeRun": false,
+    "htmlPath": "/home/ahmet/.t3/worktrees/eda ve ben/t3-d62febee/docs/performance/lhci/after/127_0_0_1--2026_11_17_16_50_16.report.html",
+    "jsonPath": "/home/ahmet/.t3/worktrees/eda ve ben/t3-d62febee/docs/performance/lhci/after/127_0_0_1--2026_11_17_16_50_16.report.json",
+    "summary": {
+      "performance": 0.44,
+      "accessibility": 0.95,
+      "best-practices": 1,
+      "seo": 0.91,
+      "agentic-browsing": 0.5
+    }
+  },
+  {
+    "url": "http://127.0.0.1:4193/",
+    "isRepresentativeRun": false,
+    "htmlPath": "/home/ahmet/.t3/worktrees/eda ve ben/t3-d62febee/docs/performance/lhci/after/127_0_0_1--2026_11_17_16_50_40.report.html",
+    "jsonPath": "/home/ahmet/.t3/worktrees/eda ve ben/t3-d62febee/docs/performance/lhci/after/127_0_0_1--2026_11_17_16_50_40.report.json",
+    "summary": {
+      "performance": 0.45,
+      "accessibility": 0.95,
+      "best-practices": 1,
+      "seo": 0.91,
+      "agentic-browsing": 0.5
+    }
+  },
+  {
+    "url": "http://127.0.0.1:4193/",
+    "isRepresentativeRun": true,
+    "htmlPath": "/home/ahmet/.t3/worktrees/eda ve ben/t3-d62febee/docs/performance/lhci/after/127_0_0_1--2026_11_17_16_49_51.report.html",
+    "jsonPath": "/home/ahmet/.t3/worktrees/eda ve ben/t3-d62febee/docs/performance/lhci/after/127_0_0_1--2026_11_17_16_49_51.report.json",
+    "summary": {
+      "performance": 0.43,
+      "accessibility": 0.95,
+      "best-practices": 1,
+      "seo": 0.91,
+      "agentic-browsing": 0.5
+    }
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "js": [
+    {
+      "name": "GodotHouse-B4WOctwM.js",
+      "bytes": 49888,
+      "gzipBytes": 19185
+    },
+    {
+      "name": "WebGLScene-6z7xj7K-.js",
+      "bytes": 638182,
+      "gzipBytes": 163177
+    },
+    {
+      "name": "index-DkYdSF2T.js",
+      "bytes": 901526,
+      "gzipBytes": 243293
+    }
+  ],
+  "initialJS": {
+    "files": [
+      "index-DkYdSF2T.js"
+    ],
+    "bytes": 901526,
+    "gzipBytes": 243293
+  }
+}

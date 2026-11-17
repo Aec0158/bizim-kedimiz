@@ -30,7 +30,10 @@ export default defineConfig({
       VITE_FIREBASE_PROJECT_ID: 'bizim-kedimiz',
       VITE_FIREBASE_APP_ID: '1:28724468949:web:test',
       VITE_USE_FIREBASE_EMULATORS: 'true',
-      VITE_BACKEND_ENABLED: 'true'
+      VITE_BACKEND_ENABLED: 'true',
+      VITE_AUTH_EMULATOR_PORT: process.env.FIREBASE_AUTH_EMULATOR_HOST?.split(':').pop() || '9099',
+      VITE_DATABASE_EMULATOR_PORT: process.env.FIREBASE_DATABASE_EMULATOR_HOST?.split(':').pop() || '9000',
+      VITE_FUNCTIONS_EMULATOR_PORT: process.env.FUNCTIONS_EMULATOR_HOST?.split(':').pop() || '5001'
     }
   }
 })

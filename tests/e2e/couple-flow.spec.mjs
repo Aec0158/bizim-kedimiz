@@ -25,7 +25,7 @@ test('Google düğmesi Firebase Auth sağlayıcı akışını başlatır', async
   await page.getByRole('button', { name: 'Google ile devam et' }).click()
   const popup = await popupPromise
   await popup.waitForLoadState('domcontentloaded')
-  expect(popup.url()).toContain('127.0.0.1:9099')
+  expect(popup.url()).toContain(process.env.FIREBASE_AUTH_EMULATOR_HOST||'127.0.0.1:9099')
   await expect(popup.getByText('Sign-in with Google.com')).toBeVisible()
   await expect(popup.getByText('Add new account')).toBeVisible()
   await popup.close()

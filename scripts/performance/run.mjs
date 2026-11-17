@@ -9,7 +9,7 @@ const env={...process.env,VITE_FIREBASE_API_KEY:'',VITE_FIREBASE_DATABASE_URL:''
 function run(cmd,args){return new Promise((ok,fail)=>{const p=spawn(cmd,args,{env,stdio:'inherit'});p.on('exit',code=>code===0?ok():fail(new Error(`${cmd}: ${code}`)))})}
 if(!process.env.PERF_SKIP_BUILD)await run('pnpm',['exec','vite','build','--outDir','.perf-dist'])
 const assets=await readdir('.perf-dist/assets');await writeFile(out+'/bundles.json',JSON.stringify(await Promise.all(assets.filter(n=>n.endsWith('.js')).map(async name=>({name,bytes:(await stat('.perf-dist/assets/'+name)).size}))),null,2))
-const server=spawn('pnpm',['exec','vite','preview','--outDir','.perf-dist','--host','127.0.0.1','--port','4194','--strictPort'],{env,stdio:'inherit'})
+const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--outDir','.perf-dist','--host','127.0.0.1','--port','4194','--strictPort'],{env,stdio:'inherit'})
 const proxy=await networkProxy()
 try{
  for(let n=0;n<100;n++){try{if((await fetch('http://127.0.0.1:4194')).ok)break}catch{}await new Promise(r=>setTimeout(r,200))}
@@ -19,11 +19,14 @@ try{
  for(const [network,latency,kbps] of [['Fast3G',562.5,1500],['Slow4G',150,1600]]){
   const context=await browser.newContext({viewport:{width:412,height:915},deviceScaleFactor:2.6,isMobile:true,hasTouch:true})
   await context.addInitScript(()=>{
+   if(window!==parent)return
    localStorage.setItem('bizim-room','PERFTEST01');localStorage.setItem('bizim-person','Ölçüm')
-   window.perfData={longTasks:[],frames:[],splash100:null,splashGone:null,commits:0}
+   window.perfData={longTasks:[],frames:[],splash100:null,splashGone:null,commits:0,renders:{},events:[]}
    // React's commit hook works in production without adding application code.
-   window.__REACT_DEVTOOLS_GLOBAL_HOOK__={supportsFiber:true,inject:()=>1,onCommitFiberRoot:()=>window.perfData.commits++,onCommitFiberUnmount:()=>{}}
+   window.__REACT_DEVTOOLS_GLOBAL_HOOK__={supportsFiber:true,inject:()=>1,onCommitFiberRoot:(_,root)=>{window.perfData.commits++;function visit(f){if(!f)return;if((f.flags&1)&&typeof f.type==='function'){const name=f.type.name||'anonymous';window.perfData.renders[name]=(window.perfData.renders[name]||0)+1}visit(f.child);visit(f.sibling)}visit(root.current)},onCommitFiberUnmount:()=>{}}
    new PerformanceObserver(list=>{window.perfData.longTasks.push(...list.getEntries().map(e=>({start:e.startTime,duration:e.duration})))}).observe({type:'longtask',buffered:true})
+   new PerformanceObserver(list=>window.perfData.events.push(...list.getEntries().filter(e=>e.interactionId).map(e=>({id:e.interactionId,duration:e.duration})))).observe({type:'event',buffered:true,durationThreshold:16})
+   const save=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='bizim-startup-log'){try{const log=JSON.parse(value).at(-1);if(log?.events.some(e=>e.event==='scene'&&e.value===1)&&!window.perfData.splash100)window.perfData.splash100=performance.now()}catch{}}return save.call(this,key,value)}
    let last;function frame(t){if(last)window.perfData.frames.push({at:t,ms:t-last});last=t;requestAnimationFrame(frame)}requestAnimationFrame(frame)
    new MutationObserver(()=>{const p=document.querySelector('[aria-label="Açılış ilerlemesi"]');if(p?.getAttribute('aria-valuenow')==='100'&&!window.perfData.splash100)window.perfData.splash100=performance.now();if(!document.querySelector('.startup-loader')&&document.querySelector('.godot-scene[data-rendered-room="home"]')&&!window.perfData.splashGone)window.perfData.splashGone=performance.now()}).observe(document,{subtree:true,childList:true,attributes:true})
   })
@@ -34,12 +37,14 @@ try{
    proxy.reset()
    await page.goto('http://127.0.0.1:4193')
    let error;try{await page.waitForFunction(()=>window.perfData.splashGone,null,{timeout:240000})}catch(e){error=e.message}
-   const bytesAtReady=proxy.bytes,start=await page.evaluate(()=>({at:performance.now(),commits:window.perfData.commits}))
+   const bytesAtReady=proxy.bytes,start=await page.evaluate(()=>({at:performance.now(),commits:window.perfData.commits,renders:{...window.perfData.renders}}))
    await page.waitForTimeout(10000)
-   const home=await page.evaluate(start=>{const p=window.perfData,t=p.longTasks.filter(t=>t.start>=start.at),f=p.frames.filter(f=>f.at>=start.at);return {splash100:p.splash100,splashGone:p.splashGone,longTasks:t.length,longTaskMs:t.reduce((n,t)=>n+t.duration,0),fps:f.length/10,frameP95:f.map(f=>f.ms).sort((a,b)=>a-b)[Math.floor(f.length*.95)],reactCommits:p.commits-start.commits}},start)
+   const home=await page.evaluate(start=>{const p=window.perfData,t=p.longTasks.filter(t=>t.start>=start.at),f=p.frames.filter(f=>f.at>=start.at);return {splash100:p.splash100,splashGone:p.splashGone,longTasks:t.length,longTaskMs:t.reduce((n,t)=>n+t.duration,0),fps:f.length/10,frameP95:f.map(f=>f.ms).sort((a,b)=>a-b)[Math.floor(f.length*.95)],reactCommits:p.commits-start.commits,renders:Object.fromEntries(Object.entries(p.renders).map(([name,n])=>[name,n-(start.renders[name]||0)]).filter(([,n])=>n>0))}},start)
    const tabs=[]
    if(!error)for(const name of ['Oyunlar','Notlar','Biz','Kedim']){const start=await page.evaluate(()=>performance.now());await page.getByRole('navigation',{name:'Ana menü'}).getByRole('button',{name,exact:true}).click();await page.waitForFunction(()=>!document.querySelector('main [data-perf-pending]'));await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));tabs.push({name,ms:await page.evaluate(start=>performance.now()-start,start)})}
-   const result={network,mode,bytesAtReady,bytesTotal:proxy.bytes,...home,tabs,error};results.push(result);console.log('PERF',JSON.stringify(result));await writeFile(out+'/runtime.json',JSON.stringify(results,null,2))
+   await page.waitForTimeout(200)
+   const inpCandidateMs=await page.evaluate(()=>Math.max(0,...window.perfData.events.map(e=>e.duration)))
+   const result={inpCandidateMs,network,mode,bytesAtReady,bytesTotal:proxy.bytes,...home,tabs,error};results.push(result);console.log('PERF',JSON.stringify(result));await writeFile(out+'/runtime.json',JSON.stringify(results,null,2))
   }
   await context.close()
  }

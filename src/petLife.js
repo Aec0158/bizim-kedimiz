@@ -14,3 +14,5 @@ export const accessories = [['none', 'Sade', 0], ['bow', '🎀 Fiyonk', 5], ['cr
 export const roomStyles = [['warm', 'Doğal Ahşap', 0], ['garden', 'Adaçayı & Keten', 10], ['night', 'Gece Mavisi', 20]]
 
 export const toys = [['yarn', '🧶 Yumak', 0], ['ball', '⚽ Top', 5], ['mouse', '🐭 Fare', 15]]
+
+export const coats = [['peach','Turuncu tekir',1,'#efa04b'],['silver','Beyaz',2,'#ece9df'],['cocoa','Kiremit',3,'#a84529'],['kara','Kara',3,'#23252b'],['sari','Sarı',2,'#ffc14d']]

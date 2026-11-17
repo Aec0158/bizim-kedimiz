@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test'
 import {mkdir} from 'node:fs/promises'
 async function account(page,name,url='/'){await page.goto(url);await page.waitForURL(/app-/);await page.getByRole('tab',{name:'Hesap oluştur',exact:true}).click();await page.getByLabel('E-posta adresin').fill(`live-${name}-${Date.now()}@example.com`);await page.getByLabel('Şifren').fill('Test12345!');await page.getByRole('button',{name:'Ücretsiz hesap oluştur',exact:true}).click();await page.getByLabel('Sana nasıl seslenelim?').fill(name)}
 async function games(p){await p.locator('.mobile-dock button').filter({hasText:'Oyunlar'}).click()}
-async function invite(a,b,title){await a.locator('.live-choices article').filter({hasText:title}).locator('button').click();await expect(b.getByRole('alertdialog')).toContainText(title);await b.getByRole('button',{name:'Katıl',exact:true}).click();await expect(a.getByRole('dialog')).toContainText('Bağlı');await expect(b.getByRole('dialog')).toContainText('Bağlı')}
+async function invite(a,b,title){await a.locator('.live-choices article').filter({hasText:title}).locator('button').click();await expect(b.getByRole('alertdialog')).toContainText(title);await b.getByRole('button',{name:'Katıl',exact:true}).click();await expect(a.getByRole('dialog')).toContainText('Bağlı');await expect(b.getByRole('dialog')).toContainText('Bağlı');await expect(b.getByRole('heading',{name:'Oyun alanı',exact:true})).toBeVisible()}
 async function shot(a,b,name){await mkdir('test-results',{recursive:true});await a.locator('.live-dialog').evaluate(el=>{el.scrollTop=0});await b.locator('.live-dialog').evaluate(el=>{el.scrollTop=0});await a.screenshot({path:`test-results/ortak-${name}-ahmet.png`});await b.screenshot({path:`test-results/ortak-${name}-eda.png`})}
 test('two authenticated phones: invite, three games, reconnect, decline and rematch',async({browser})=>{
  test.setTimeout(160000)
@@ -11,7 +11,7 @@ test('two authenticated phones: invite, three games, reconnect, decline and rema
  try{
  await account(a,'Ahmet');await a.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();await a.getByRole('button',{name:'Evi düzenle',exact:true}).waitFor();const url=a.url(),room=new URL(url).searchParams.get('room')
  await account(b,'Eda',url);await b.getByRole('button',{name:`Odaya katıl · ${room}`,exact:true}).click();await a.getByRole('button',{name:'Onayla',exact:true}).click();await b.getByRole('button',{name:`Odaya katıl · ${room}`,exact:true}).click();await b.getByRole('button',{name:'Evi düzenle',exact:true}).waitFor()
- await games(a);await games(b);await invite(a,b,'Pati XOX');await shot(a,b,'xox-oyun')
+ await games(a);await expect(b.getByRole('button',{name:'Evi düzenle',exact:true})).toBeVisible();await invite(a,b,'Pati XOX');await shot(a,b,'xox-oyun')
  await a.getByRole('button',{name:'Kare 1',exact:true}).click();await b.getByRole('button',{name:'Kare 4',exact:true}).click()
  await cb.setOffline(true);await expect(b.getByRole('dialog')).toContainText('Bağlantın kesildi',{timeout:20000});await cb.setOffline(false);await expect(b.getByRole('dialog')).not.toContainText('Bağlantın kesildi',{timeout:20000})
  await a.getByRole('button',{name:'Kare 2',exact:true}).click();await b.getByRole('button',{name:'Kare 5',exact:true}).click();await a.getByRole('button',{name:'Kare 3',exact:true}).click();await expect(b.getByRole('dialog')).toContainText('Ahmet kazandı');await shot(a,b,'xox')

@@ -1,3 +1,4 @@
+import {coats} from '../src/petLife.js'
 // Generates the rooms/$roomId/shop subtree and patches pet cosmetics, gifts and room creation
 // so they accept shop-owned items. Idempotent: run again after changing SHOP_ITEMS.
 // Usage: node scripts/shop-rules.mjs
@@ -63,10 +64,11 @@ const SHOP_MARK=`) || (${R}.child('shop').exists() && `
 const baseWrite=s=>s.startsWith('(')&&s.includes(SHOP_MARK)?s.slice(1,s.indexOf(SHOP_MARK)):s
 for(const slot of ['coat','accessory','toy']){
  const node=roomRules.pet[slot],items=durable.filter(i=>i.slot===slot)
- const base=baseWrite(node['.write'])
+ const care=`(${R}.child('pet/careCount').exists() ? ${R}.child('pet/careCount').val() : 0)`
+ const base=slot==='coat'?`${member} && ${any(coats,([id,,level])=>`(newData.val() == '${id}' && ${care} >= ${(level-1)*10})`)}`:baseWrite(node['.write'])
  node['.write']=items.length?`(${base}${SHOP_MARK}${member} && ${any(items,i=>`(newData.val() == '${i.value}' && ${R}.child('shop/owned/${i.id}').exists())`)})`:base
  const shopValues=new Set(SHOP_ITEMS.filter(i=>i.slot).map(i=>i.value))
- const values=[...new Set([...node['.validate'].matchAll(/newData\.val\(\) == '([^']+)'/g)].map(m=>m[1]).filter(v=>!shopValues.has(v)).concat(items.map(i=>i.value)))]
+ const values=slot==='coat'?[...coats.map(([id])=>id),...items.map(i=>i.value)]:[...new Set([...node['.validate'].matchAll(/newData\.val\(\) == '([^']+)'/g)].map(m=>m[1]).filter(v=>!shopValues.has(v)).concat(items.map(i=>i.value)))]
  node['.validate']=values.map(v=>`newData.val() == '${v}'`).join(' || ')
 }
 // Gifts: shop gift kinds are valid only when the sender's stock drops by one in the same update.

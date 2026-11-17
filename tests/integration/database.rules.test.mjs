@@ -342,3 +342,14 @@ test('shop: room products and wallpapers require purchased ownership',async()=>{
   await assertSucceeds(db(owner).ref(target).set(value));revision++
  }
 })
+
+test('all care-unlocked coats save while unowned shop coats are denied', async () => {
+ await env.withSecurityRulesDisabled(c => c.database().ref(`${path}/pet/careCount`).set(20))
+ for(const coat of ['peach','silver','cocoa','kara','sari'])await assertSucceeds(db(owner).ref(`${path}/pet/coat`).set(coat))
+ for(const coat of ['lavender','galaxy'])await assertFails(db(owner).ref(`${path}/pet/coat`).set(coat))
+ await env.withSecurityRulesDisabled(c => c.database().ref(`${path}/shop/owned/coatLavender`).set(0))
+ await assertSucceeds(db(owner).ref(`${path}/pet/coat`).set('lavender'))
+ await env.withSecurityRulesDisabled(c => c.database().ref(`${path}/pet/careCount`).set(0))
+ await assertFails(db(owner).ref(`${path}/pet/coat`).set('kara'))
+ await assertFails(db(owner).ref(`${path}/pet/coat`).set('sari'))
+})

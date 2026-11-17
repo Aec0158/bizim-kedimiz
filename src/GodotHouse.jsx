@@ -43,7 +43,7 @@ export default function GodotHouse(props){
   const cat=createCatBehavior(props.room);let ready=false,alive=true,last=performance.now(),elapsed=0,layoutSource=null,layout=null,layoutSignature='',raf=0,nextSend=0,sceneKey='',sceneRevision=0
   const origin=location.origin;let scenePainted=false,warmComplete=false
   function receive(e){
-   if(e.origin!==origin||e.source!==frame.current?.contentWindow||e.data?.type!=='bizim-3d')return
+   if(!alive||!host.current||e.origin!==origin||e.source!==frame.current?.contentWindow||e.data?.type!=='bizim-3d')return
    const p=latest.current,{action,id,point}=e.data
    if(action==='boot'){startupEngineStart(true);setPaintedRoom(null);ready=false;scenePainted=false;warmComplete=false;layoutSource=null;layoutSignature='';armTimeout();return}
    if(action==='ready'){if(ready){armTimeout();startupEngineStart(true);setPaintedRoom(null);scenePainted=false;warmComplete=false;}startupStage('engine',1);ready=true;layoutSource=null;layoutSignature='';host.current.dataset.ready='true';return}
@@ -85,7 +85,7 @@ export default function GodotHouse(props){
   function armTimeout(){clearTimeout(timeout);timeout=setTimeout(()=>{if(alive&&!document.hidden){traceStartup('timeout');startupStage('fallback',1);setFailed(true)}},90000)}
   armTimeout()
   function tick(now){
-   if(!alive)return;raf=requestAnimationFrame(tick)
+   if(!alive||!host.current)return;raf=requestAnimationFrame(tick)
    if(document.hidden||!visible||!ready){last=now;return}
    if(now<nextSend)return
    const dt=Math.min((now-last)/1000,1);last=now

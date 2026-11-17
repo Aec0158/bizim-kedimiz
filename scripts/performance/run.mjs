@@ -6,7 +6,7 @@ import {resolve} from 'node:path'
 import {chromium} from '@playwright/test'
 const label=process.argv[2]||'current',out=resolve('docs/performance/lhci',label)
 await mkdir(out,{recursive:true})
-const env={...process.env,VITE_FIREBASE_API_KEY:'',VITE_FIREBASE_DATABASE_URL:'',VITE_FIREBASE_PROJECT_ID:'',VITE_FIREBASE_APP_ID:'',VITE_BACKEND_ENABLED:'false',PERF_REPORT:out+'/visualizer.html'}
+const env={...process.env,CHROME_PATH:process.env.PLAYWRIGHT_CHROMIUM_PATH||'/usr/bin/chromium',VITE_FIREBASE_API_KEY:'',VITE_FIREBASE_DATABASE_URL:'',VITE_FIREBASE_PROJECT_ID:'',VITE_FIREBASE_APP_ID:'',VITE_BACKEND_ENABLED:'false',PERF_REPORT:out+'/visualizer.html'}
 function run(cmd,args){return new Promise((ok,fail)=>{const p=spawn(cmd,args,{env,stdio:'inherit'});p.on('exit',code=>code===0?ok():fail(new Error(`${cmd}: ${code}`)))})}
 await run(process.execPath,['scripts/verify-godot.mjs'])
 if(!process.env.PERF_SKIP_BUILD)await run('pnpm',['exec','vite','build','--outDir','.perf-dist'])
@@ -14,10 +14,11 @@ const assets=await readdir('.perf-dist/assets')
 const js=await Promise.all(assets.filter(n=>n.endsWith('.js')).map(async name=>{const data=await readFile('.perf-dist/assets/'+name);return {name,bytes:data.length,gzipBytes:gzipSync(data).length}}))
 const html=await readFile('.perf-dist/index.html','utf8'),initialFiles=[...html.matchAll(/(?:src|href)="\/assets\/([^"?]+\.js)"/g)].map(m=>m[1]),initial=js.filter(f=>initialFiles.includes(f.name))
 await writeFile(out+'/bundles.json',JSON.stringify({js,initialJS:{files:initialFiles,bytes:initial.reduce((n,f)=>n+f.bytes,0),gzipBytes:initial.reduce((n,f)=>n+f.gzipBytes,0)}},null,2))
-const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--outDir','.perf-dist','--host','127.0.0.1','--port','4194','--strictPort'],{env,stdio:'inherit'})
-const proxy=await networkProxy()
+const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--outDir','.perf-dist','--host','127.0.0.1','--port','4194','--strictPort'],{env,stdio:['ignore','pipe','pipe']})
+const ready=new Promise((ok,fail)=>{server.stdout.on('data',data=>{process.stdout.write(data);if(String(data).includes('Local:'))ok()});server.stderr.on('data',data=>process.stderr.write(data));server.once('error',fail);server.once('exit',code=>fail(new Error('Preview exited: '+code)))})
+let proxy
 try{
- for(let n=0;n<100;n++){try{if((await fetch('http://127.0.0.1:4194')).ok)break}catch{}await new Promise(r=>setTimeout(r,200))}
+ await ready;proxy=await networkProxy()
  if(!process.env.PERF_SKIP_RUNTIME){
  const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
  try{
@@ -61,6 +62,6 @@ try{
  }
  proxy.set(null)
  await rm('.lighthouseci',{recursive:true,force:true})
- await run('pnpm',['exec','lhci','collect','--url=http://127.0.0.1:4193','--numberOfRuns=3','--puppeteerScript=scripts/performance/storage.cjs','--settings.chromeFlags=--no-sandbox --headless --enable-unsafe-swiftshader','--settings.chromePath=/usr/bin/chromium','--settings.formFactor=mobile','--settings.screenEmulation.width=412','--settings.screenEmulation.height=915','--settings.screenEmulation.deviceScaleFactor=2.6','--settings.throttling.cpuSlowdownMultiplier=4','--settings.throttling.rttMs=150','--settings.throttling.throughputKbps=1600','--settings.maxWaitForLoad=240000'])
+ for(let sample=0;sample<3;sample++)await run('pnpm',['exec','lhci','collect','--url=http://127.0.0.1:4193','--numberOfRuns=1','--additive=true','--puppeteerScript=scripts/performance/storage.cjs','--settings.formFactor=mobile','--settings.screenEmulation.width=412','--settings.screenEmulation.height=915','--settings.screenEmulation.deviceScaleFactor=2.6','--settings.throttling.cpuSlowdownMultiplier=4','--settings.throttling.rttMs=150','--settings.throttling.throughputKbps=1600','--settings.maxWaitForLoad=240000'])
  await run('pnpm',['exec','lhci','upload','--target=filesystem','--outputDir='+out])
-}finally{proxy.close();server.kill('SIGTERM')}
+}finally{proxy?.close();server.kill('SIGTERM')}

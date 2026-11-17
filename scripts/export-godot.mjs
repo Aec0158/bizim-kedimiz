@@ -36,6 +36,9 @@ addEventListener('error',()=>parent.postMessage({type:'bizim-3d',action:'error'}
 html=html.replace('</head>',bridge+`<style>body,#canvas{background:#e8cbb0!important}#status-splash{visibility:hidden}#status-progress{accent-color:#9d7954}#status::after{content:'Evimiz hazırlanıyor…';position:absolute;top:57%;width:100%;text-align:center;color:#5b4537;font:16px sans-serif}</style>\n</head>`).replace('function displayFailureNotice(err) {',"function displayFailureNotice(err) { parent.postMessage({type:'bizim-3d',action:'error'},location.origin);")
 const sources=['godot/room.gd','godot/integrated.gd','godot/animated_cat.gd','godot/assets/cat/quaternius-cat.glb','godot/assets/generated/README.md','godot/assets/generated/manifest.json','godot/assets/generated/KENNEY_MAPPING.md','godot/assets/generated/KENNEY_LICENSE.txt','godot/assets/generated/THIRD_PARTY.md','godot/main.tscn','godot/project.godot','godot/export_presets.cfg','scripts/export-godot.mjs']
 const manifest={engine:'Godot 4.7.2',files:{},sources:{}}
+sources.push(...['misket','beyaz','kara','kiremit','sari'].map(name=>`godot/assets/generated/cat/${name}.glb`),
+ ...['bow','crown'].map(name=>`godot/assets/generated/accessories/${name}.glb`),
+ 'godot/assets/generated/cat/LICENSE.txt','godot/assets/generated/cat/README.md','scripts/prepare-cute-cat.py')
 sources.push(...['mona','pearl','wave'].map(name=>`godot/assets/art/classic-${name}.webp.import`))
 for(const path of sources)manifest.sources[path]=createHash('sha256').update(await readFile(path)).digest('hex')
 // Publish only content-addressed files. Plain index.* copies and stale hashed

@@ -7,7 +7,7 @@ function drawThought(ctx,point,unit,state,time,motion){
 // One original, round storybook character, drawn in poses rather than swapping sprites.
 export function drawIllustratedCat(ctx,point,unit,pet,state,time,motion=true){
  const moving=state.route.length>0,mode=moving?'walk':state.mode,t=motion?time:0,s=unit*1.48
- const fur=pet.coat==='silver'?'#a9aaa3':pet.coat==='cocoa'?'#aa7957':'#d6a15e',cream='#fff0d5',stripe=shade(fur,-38)
+ const fur=({silver:'#ece9df',beyaz:'#ece9df',cocoa:'#a84529',kiremit:'#a84529',kara:'#23252b',sari:'#ffc14d'}[pet.coat]||'#efa04b'),cream='#fff0d5',stripe=shade(fur,-38)
  ctx.save();ctx.translate(point.x,point.y);ctx.fillStyle='#63473122';ctx.beginPath();ctx.ellipse(0,1,s*.91,s*.24,0,0,Math.PI*2);ctx.fill();ctx.scale((state.facing||1)*s,s);ctx.translate(0,moving?Math.sin(t*10)*.025:Math.sin(t*2)*.008);ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=INK;ctx.lineWidth=1.9/s
  const shape=(draw,color,stroke=true)=>{ctx.beginPath();draw();ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=INK;ctx.stroke()}}
  const oval=(x,y,rx,ry,color,stroke=true)=>shape(()=>ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2),color,stroke)

@@ -535,18 +535,11 @@ func _process(delta: float) -> void:
 	elif state.mode in ["idle","sit","pet","attention","play","excited"]:
 		cat.rotation.y = lerp_angle(cat.rotation.y,.65,minf(delta*3,1))
 	cat.position = point
-	var walking: bool = not state.route.is_empty()
 	var sleeping: bool = state.mode == "sleep"
-	cat.rotation.z = .12 if sleeping else 0.0
-	cat.scale.y = .5 if sleeping else .85 if state.mode in ["sit","eat","drink"] else 1.0
-	if sleeping:
-		cat.position.y = .04
+	# Authored clips include their own posture and vertical motion.
+	cat.rotation.z = 0.0
+	cat.scale = Vector3.ONE
 	cat.animate(state,payload.motion)
-	if payload.motion:
-		cat.scale.y += sin(float(state.elapsed)*2)*.012
-		var time := float(state.elapsed)
-		if state.mode in ["play","excited"]:
-			cat.position.y = absf(sin(time*5))*.18
 	bubble.text = "Zzz" if sleeping else str(state.thought)
 	update_visuals()
 	selected_id = str(payload.selected) if payload.selected != null else ""

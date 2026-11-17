@@ -19,3 +19,6 @@ dokusuz PBR malzemeler kullanır. Yeniden üretim: `scripts/kenney_convert.py`
 (Blender, mutlak betik ve repo yolu), ardından `python3 scripts/kenney_catalog.py`.
 Önizlemeler `public/catalog-illustrated` altındadır. Kenney dışındaki kaynaklar
 ve dinamik kedi bakım çizimleri korunmuştur.
+
+Kedi artık CC0 Cute Pets modelidir; kaynak, LOD, renkler ve klip eşlemesi için
+[cat/README.md](cat/README.md) dosyasına bakın. Beş kedi rengi ve iki kafa aksesuarı WebGL paketine dahildir.

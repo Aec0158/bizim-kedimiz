@@ -17,34 +17,44 @@
       "bytes": 2973,
       "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
     },
-    "home-7231f524a06a7ac9.pck": {
-      "bytes": 2876212,
-      "sha256": "7231f524a06a7ac9508623a11c82bed8394ad0acd1d79dbf1703f2c58639c177"
+    "home-c993304ebc5cab8a.pck": {
+      "bytes": 5283328,
+      "sha256": "c993304ebc5cab8aa21f8197f29b07633327c2840ba697dddb081e0c66f03f7b"
     },
-    "launcher-d63ea735700596b8.html": {
+    "launcher-ccbb2f9c62f3f896.html": {
       "bytes": 8046,
-      "sha256": "434ff7a0e7ac0518e80d87553fd5334218155055f734b140214c2ad9344a9101"
+      "sha256": "89b33ea8eb8ba09d147b9f11631137100453ffed48b7d237254c89163944e084"
     }
   },
   "sources": {
     "godot/room.gd": "a5f3952621e1c77352efc83b368212bed508f3a8b0e8eba23ab33f281f1fbb18",
-    "godot/integrated.gd": "cfcc7e6bdd0264ce3bf425d469a3375769b65f5cba6277bd77eefaf13a1e3605",
-    "godot/animated_cat.gd": "c1a35c042e148f83f44e5fdf9da689fd221a522c3ac29b095ac92e9f56db316c",
+    "godot/integrated.gd": "6fb03a18f778c56f740dd6c7d95302ef4f8db45354a62e5a5d0067832e255de8",
+    "godot/animated_cat.gd": "438e6c1c62a15ffd516ab653db75a9afd3f2636d8eb8a0b4d19f435aacf679d2",
     "godot/assets/cat/quaternius-cat.glb": "842c5f96c480b9a7800994345ed83be5e9ba5fc8e18be633f2b7cfe09cf8fef7",
-    "godot/assets/generated/README.md": "81b653eb689fb1ba98b088780a0ddc1ffc9d2ec8cbc5c0b53203e4ffbc7ea7a7",
+    "godot/assets/generated/README.md": "3a4b49d4ae9e0a0eafa9082ec2cac76f837b501fc577597df41afe39c7950af6",
     "godot/assets/generated/manifest.json": "57ea1f3c1b924b6a176fbe4a9ae7bdc3c2b804e33afa0e9efca84dc66e406a91",
     "godot/assets/generated/KENNEY_MAPPING.md": "683da7a3d714659518f79ce8e6650c26209d1dff1a677d306b63c61eafee9493",
     "godot/assets/generated/KENNEY_LICENSE.txt": "73d04cd7a868d76f05e5659812930f54a8de8b24fc3750f13ff0ebcc6d370486",
     "godot/assets/generated/THIRD_PARTY.md": "13f20c5646d3dfe02d8797bc58fe9c9a5c3aea1ac36600ae05729c613965e93d",
     "godot/main.tscn": "b2bc88c53ef870e019b1a4a15786d6996efe44159ba41623aa02b7a5846d7fb6",
     "godot/project.godot": "ceb0e5b989f5d1675d123845a392f6a5f70b9d27e242b5c282d5c00beb8a0c15",
-    "godot/export_presets.cfg": "9d36a1a1dce7fc193b2f19a0bd8e0f951f5a41d5a09cde18ea91d120a49e8f77",
-    "scripts/export-godot.mjs": "150c0639a71f5ef36989c6330a521978b0d6b435fc94f6f1f103a7a729e79ad4",
+    "godot/export_presets.cfg": "aadb7e03a0ea89ee0539cae2b09116a669583f468471b184ec52043c12fd9a65",
+    "scripts/export-godot.mjs": "0d41bf09b6ad05acf68b0b604d769106e58fcba7c4a1bb96aadd0681dcfb5411",
+    "godot/assets/generated/cat/misket.glb": "6d829d50378f595d090f47fa4ec0ba5d0512fe8af16ee75fa8544577ae7efd65",
+    "godot/assets/generated/cat/beyaz.glb": "1513a3c153772eb184e0a1fdd2b580281956a9488ca40ae8b52998059a4034ee",
+    "godot/assets/generated/cat/kara.glb": "44bcd75ba988709bbb379e575c93f8d3a0fa408b532db9c44942b0e03cba51f1",
+    "godot/assets/generated/cat/kiremit.glb": "9a82e551212d9f24099f6707fcb824ea63dfc9042893be4b646a5c21c59ea67f",
+    "godot/assets/generated/cat/sari.glb": "e80e36ea601b25e2c2f07383c0549d76311a9f1538ce1bf2d6b6d185aab79206",
+    "godot/assets/generated/accessories/bow.glb": "4835b3dbdd03ba236fa1c01ed2cce7392ce53b514221fb1bd8ce88e52027b696",
+    "godot/assets/generated/accessories/crown.glb": "7b317f2c42bb23910ca6af2161ff0e25018674b3d6644a36a74a6f1758dfa4c5",
+    "godot/assets/generated/cat/LICENSE.txt": "822f8e5c86a8a43113482bd1bb90efcde2b7483e0b513751e0aedda75c505746",
+    "godot/assets/generated/cat/README.md": "8b9818dae969167bb58e19d51c2a30848ee800fd9a612e6d04208cc58b974819",
+    "scripts/prepare-cute-cat.py": "f4e3de58b6efc191e861649ab5442d0497b3d8241d4f45ea2d6b1d9c18dab92a",
     "godot/assets/art/classic-mona.webp.import": "c8f3fb6105fa2af1f9fcc0d17e090678213f3327d9b8e60abf697dac453d7ee5",
     "godot/assets/art/classic-pearl.webp.import": "d56a045c6477dc0f4c74a95435d651a5202cc6c1c30a3840448a368bb6a55435",
     "godot/assets/art/classic-wave.webp.import": "e8cfa0710fe4a1db5b32c54c747993425052ac21e54b2444e816a672f0f4c3c6"
   },
   "integration": {
-    "src/godotBundle.json": "4aed77a71dabfc3220e386632b6363c702dab90a87959eefb702b874fdd166c5"
+    "src/godotBundle.json": "714c3ac3f4e883197f6a1801e06d37d42e085117ff2862f6ad7ac4d20af595d4"
   }
 }

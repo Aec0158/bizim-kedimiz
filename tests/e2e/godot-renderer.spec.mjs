@@ -93,3 +93,41 @@ test('Godot WebAssembly dört odanın gerçek 3D sahnesini ve katalog ürünleri
  for(const [width,height] of [[360,800],[390,844],[412,915],[1280,900]]){await page.setViewportSize({width,height});await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),snapshot());await page.waitForTimeout(250);await page.screenshot({path:`test-results/godot-framing-${width}.png`})}
  expect(errors).toEqual([])
 })
+
+test('CC0 cat authored postures, coats and head accessories render in the furnished room',async({page})=>{
+ test.setTimeout(120000)
+ const {mkdir}=await import('node:fs/promises')
+ const {homedir}=await import('node:os')
+ const output=process.env.CAT_POSE_OUTPUT || `${homedir()}/Masaüstü/assets/itch/cute-pets/oyunda`
+ await mkdir(output,{recursive:true})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ await page.setViewportSize({width:1280,height:900})
+ await page.goto(GODOT_ENTRY)
+ await page.waitForFunction(()=>typeof window.bizimReceive==='function',null,{timeout:60000})
+ for(const mode of ['walk','eat','sleep','sit']){
+  const data=snapshot()
+  data.cat.mode=mode==='walk'?'idle':mode
+  // Walk uses a real route; a fixed position holds it still for gait inspection.
+  data.cat.route=mode==='walk'?[{x:1,z:2.4}]:[]
+  data.motion=true
+  await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),data)
+  await page.waitForTimeout(1100)
+  await page.screenshot({path:`${output}/${mode}.png`})
+  await page.screenshot({path:`test-results/cat-${mode}.png`})
+ }
+ for(const coat of ['peach','beyaz','kara','kiremit','sari']){
+  const data=snapshot();data.pet.coat=coat
+  await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),data)
+  await page.waitForTimeout(350)
+  await page.screenshot({path:`${output}/coat-${coat}.png`})
+ }
+ for(const accessory of ['bow','crown']){
+  const data=snapshot();data.pet.accessory=accessory;data.cat.mode='sit'
+  await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),data)
+  await page.waitForTimeout(350)
+  await page.screenshot({path:`${output}/${accessory}.png`})
+ }
+ expect(errors).toEqual([])
+})

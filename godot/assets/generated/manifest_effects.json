@@ -3,60 +3,80 @@
     "id": "star_success",
     "group": "success",
     "blend": "source/individual/effects/success/star_success.blend",
-    "glb": "models/effects/success/star_success.glb"
+    "glb": "models/effects/success/star_success.glb",
+    "frames": 45,
+    "objs": 7
   },
   {
     "id": "confetti_success",
     "group": "success",
     "blend": "source/individual/effects/success/confetti_success.blend",
-    "glb": "models/effects/success/confetti_success.glb"
+    "glb": "models/effects/success/confetti_success.glb",
+    "frames": 45,
+    "objs": 36
   },
   {
     "id": "check_success",
     "group": "success",
     "blend": "source/individual/effects/success/check_success.blend",
-    "glb": "models/effects/success/check_success.glb"
+    "glb": "models/effects/success/check_success.glb",
+    "frames": 35,
+    "objs": 4
   },
   {
     "id": "sparkle_success",
     "group": "success",
     "blend": "source/individual/effects/success/sparkle_success.blend",
-    "glb": "models/effects/success/sparkle_success.glb"
+    "glb": "models/effects/success/sparkle_success.glb",
+    "frames": 45,
+    "objs": 7
   },
   {
     "id": "levelup_success",
     "group": "success",
     "blend": "source/individual/effects/success/levelup_success.blend",
-    "glb": "models/effects/success/levelup_success.glb"
+    "glb": "models/effects/success/levelup_success.glb",
+    "frames": 50,
+    "objs": 21
   },
   {
     "id": "x_fail",
     "group": "fail",
     "blend": "source/individual/effects/fail/x_fail.blend",
-    "glb": "models/effects/fail/x_fail.glb"
+    "glb": "models/effects/fail/x_fail.glb",
+    "frames": 30,
+    "objs": 3
   },
   {
     "id": "bomb_fail",
     "group": "fail",
     "blend": "source/individual/effects/fail/bomb_fail.blend",
-    "glb": "models/effects/fail/bomb_fail.glb"
+    "glb": "models/effects/fail/bomb_fail.glb",
+    "frames": 40,
+    "objs": 7
   },
   {
     "id": "shake_fail",
     "group": "fail",
     "blend": "source/individual/effects/fail/shake_fail.blend",
-    "glb": "models/effects/fail/shake_fail.glb"
+    "glb": "models/effects/fail/shake_fail.glb",
+    "frames": 35,
+    "objs": 8
   },
   {
     "id": "error_fail",
     "group": "fail",
     "blend": "source/individual/effects/fail/error_fail.blend",
-    "glb": "models/effects/fail/error_fail.glb"
+    "glb": "models/effects/fail/error_fail.glb",
+    "frames": 30,
+    "objs": 4
   },
   {
     "id": "all_effects",
     "group": "master",
     "blend": "source/individual/effects/master/all_effects.blend",
-    "glb": "models/effects/master/all_effects.glb"
+    "glb": "models/effects/master/all_effects.glb",
+    "frames": 120,
+    "objs": 579
   }
 ]

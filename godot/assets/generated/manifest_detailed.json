@@ -1,0 +1,401 @@
+[
+  {
+    "id": "wall_section",
+    "group": "duvar",
+    "blend": "source/individual/duvar/wall_section.blend",
+    "glb": "models/duvar/wall_section.glb",
+    "meshes": 6
+  },
+  {
+    "id": "wall_corner",
+    "group": "duvar",
+    "blend": "source/individual/duvar/wall_corner.blend",
+    "glb": "models/duvar/wall_corner.glb",
+    "meshes": 3
+  },
+  {
+    "id": "wall_window_frame",
+    "group": "duvar",
+    "blend": "source/individual/duvar/wall_window_frame.blend",
+    "glb": "models/duvar/wall_window_frame.glb",
+    "meshes": 7
+  },
+  {
+    "id": "wall_door_frame",
+    "group": "duvar",
+    "blend": "source/individual/duvar/wall_door_frame.blend",
+    "glb": "models/duvar/wall_door_frame.glb",
+    "meshes": 7
+  },
+  {
+    "id": "wall_baseboard",
+    "group": "duvar",
+    "blend": "source/individual/duvar/wall_baseboard.blend",
+    "glb": "models/duvar/wall_baseboard.glb",
+    "meshes": 2
+  },
+  {
+    "id": "wall_skirting",
+    "group": "duvar",
+    "blend": "source/individual/duvar/wall_skirting.blend",
+    "glb": "models/duvar/wall_skirting.glb",
+    "meshes": 2
+  },
+  {
+    "id": "floor_tile",
+    "group": "zemin",
+    "blend": "source/individual/zemin/floor_tile.blend",
+    "glb": "models/zemin/floor_tile.glb",
+    "meshes": 3
+  },
+  {
+    "id": "floor_plank",
+    "group": "zemin",
+    "blend": "source/individual/zemin/floor_plank.blend",
+    "glb": "models/zemin/floor_plank.glb",
+    "meshes": 4
+  },
+  {
+    "id": "floor_rug",
+    "group": "zemin",
+    "blend": "source/individual/zemin/floor_rug.blend",
+    "glb": "models/zemin/floor_rug.glb",
+    "meshes": 4
+  },
+  {
+    "id": "sofa",
+    "group": "furniture",
+    "blend": "source/individual/furniture/sofa.blend",
+    "glb": "models/furniture/sofa.glb",
+    "meshes": 8
+  },
+  {
+    "id": "chair",
+    "group": "furniture",
+    "blend": "source/individual/furniture/chair.blend",
+    "glb": "models/furniture/chair.glb",
+    "meshes": 5
+  },
+  {
+    "id": "bed",
+    "group": "furniture",
+    "blend": "source/individual/furniture/bed.blend",
+    "glb": "models/furniture/bed.glb",
+    "meshes": 15
+  },
+  {
+    "id": "table",
+    "group": "furniture",
+    "blend": "source/individual/furniture/table.blend",
+    "glb": "models/furniture/table.glb",
+    "meshes": 6
+  },
+  {
+    "id": "dining",
+    "group": "furniture",
+    "blend": "source/individual/furniture/dining.blend",
+    "glb": "models/furniture/dining.glb",
+    "meshes": 15
+  },
+  {
+    "id": "shelf",
+    "group": "furniture",
+    "blend": "source/individual/furniture/shelf.blend",
+    "glb": "models/furniture/shelf.glb",
+    "meshes": 27
+  },
+  {
+    "id": "nightstand",
+    "group": "furniture",
+    "blend": "source/individual/furniture/nightstand.blend",
+    "glb": "models/furniture/nightstand.glb",
+    "meshes": 10
+  },
+  {
+    "id": "desk",
+    "group": "furniture",
+    "blend": "source/individual/furniture/desk.blend",
+    "glb": "models/furniture/desk.glb",
+    "meshes": 13
+  },
+  {
+    "id": "piano",
+    "group": "furniture",
+    "blend": "source/individual/furniture/piano.blend",
+    "glb": "models/furniture/piano.glb",
+    "meshes": 57
+  },
+  {
+    "id": "bench",
+    "group": "furniture",
+    "blend": "source/individual/furniture/bench.blend",
+    "glb": "models/furniture/bench.glb",
+    "meshes": 9
+  },
+  {
+    "id": "pouf",
+    "group": "furniture",
+    "blend": "source/individual/furniture/pouf.blend",
+    "glb": "models/furniture/pouf.glb",
+    "meshes": 1
+  },
+  {
+    "id": "tv",
+    "group": "furniture",
+    "blend": "source/individual/furniture/tv.blend",
+    "glb": "models/furniture/tv.glb",
+    "meshes": 19
+  },
+  {
+    "id": "lamp",
+    "group": "furniture",
+    "blend": "source/individual/furniture/lamp.blend",
+    "glb": "models/furniture/lamp.glb",
+    "meshes": 4
+  },
+  {
+    "id": "catHouse",
+    "group": "furniture",
+    "blend": "source/individual/furniture/catHouse.blend",
+    "glb": "models/furniture/catHouse.glb",
+    "meshes": 11
+  },
+  {
+    "id": "plant",
+    "group": "plants",
+    "blend": "source/individual/plants/plant.blend",
+    "glb": "models/plants/plant.glb",
+    "meshes": 20
+  },
+  {
+    "id": "palm",
+    "group": "plants",
+    "blend": "source/individual/plants/palm.blend",
+    "glb": "models/plants/palm.glb",
+    "meshes": 9
+  },
+  {
+    "id": "cactus",
+    "group": "plants",
+    "blend": "source/individual/plants/cactus.blend",
+    "glb": "models/plants/cactus.glb",
+    "meshes": 16
+  },
+  {
+    "id": "clock",
+    "group": "decor",
+    "blend": "source/individual/decor/clock.blend",
+    "glb": "models/decor/clock.glb",
+    "meshes": 16
+  },
+  {
+    "id": "tableLamp",
+    "group": "decor",
+    "blend": "source/individual/decor/tableLamp.blend",
+    "glb": "models/decor/tableLamp.glb",
+    "meshes": 4
+  },
+  {
+    "id": "stringLights",
+    "group": "decor",
+    "blend": "source/individual/decor/stringLights.blend",
+    "glb": "models/decor/stringLights.glb",
+    "meshes": 7
+  },
+  {
+    "id": "starLamp",
+    "group": "decor",
+    "blend": "source/individual/decor/starLamp.blend",
+    "glb": "models/decor/starLamp.glb",
+    "meshes": 4
+  },
+  {
+    "id": "painting",
+    "group": "decor",
+    "blend": "source/individual/decor/painting.blend",
+    "glb": "models/decor/painting.glb",
+    "meshes": 14
+  },
+  {
+    "id": "window",
+    "group": "decor",
+    "blend": "source/individual/decor/window.blend",
+    "glb": "models/decor/window.glb",
+    "meshes": 19
+  },
+  {
+    "id": "basket",
+    "group": "decor",
+    "blend": "source/individual/decor/basket.blend",
+    "glb": "models/decor/basket.glb",
+    "meshes": 16
+  },
+  {
+    "id": "giftBox",
+    "group": "decor",
+    "blend": "source/individual/decor/giftBox.blend",
+    "glb": "models/decor/giftBox.glb",
+    "meshes": 7
+  },
+  {
+    "id": "letter",
+    "group": "decor",
+    "blend": "source/individual/decor/letter.blend",
+    "glb": "models/decor/letter.glb",
+    "meshes": 4
+  },
+  {
+    "id": "counter",
+    "group": "kitchen",
+    "blend": "source/individual/kitchen/counter.blend",
+    "glb": "models/kitchen/counter.glb",
+    "meshes": 14
+  },
+  {
+    "id": "cabinet",
+    "group": "kitchen",
+    "blend": "source/individual/kitchen/cabinet.blend",
+    "glb": "models/kitchen/cabinet.glb",
+    "meshes": 8
+  },
+  {
+    "id": "fridge",
+    "group": "kitchen",
+    "blend": "source/individual/kitchen/fridge.blend",
+    "glb": "models/kitchen/fridge.glb",
+    "meshes": 14
+  },
+  {
+    "id": "vanity",
+    "group": "bath",
+    "blend": "source/individual/bath/vanity.blend",
+    "glb": "models/bath/vanity.glb",
+    "meshes": 15
+  },
+  {
+    "id": "bath",
+    "group": "bath",
+    "blend": "source/individual/bath/bath.blend",
+    "glb": "models/bath/bath.glb",
+    "meshes": 13
+  },
+  {
+    "id": "mirror",
+    "group": "bath",
+    "blend": "source/individual/bath/mirror.blend",
+    "glb": "models/bath/mirror.glb",
+    "meshes": 3
+  },
+  {
+    "id": "cushion",
+    "group": "care",
+    "blend": "source/individual/care/cushion.blend",
+    "glb": "models/care/cushion.glb",
+    "meshes": 1
+  },
+  {
+    "id": "food_full",
+    "group": "care",
+    "blend": "source/individual/care/food_full.blend",
+    "glb": "models/care/food_full.glb",
+    "meshes": 22
+  },
+  {
+    "id": "food_empty",
+    "group": "care",
+    "blend": "source/individual/care/food_empty.blend",
+    "glb": "models/care/food_empty.glb",
+    "meshes": 3
+  },
+  {
+    "id": "water_fresh",
+    "group": "care",
+    "blend": "source/individual/care/water_fresh.blend",
+    "glb": "models/care/water_fresh.glb",
+    "meshes": 4
+  },
+  {
+    "id": "water_stale",
+    "group": "care",
+    "blend": "source/individual/care/water_stale.blend",
+    "glb": "models/care/water_stale.glb",
+    "meshes": 3
+  },
+  {
+    "id": "litter_clean",
+    "group": "care",
+    "blend": "source/individual/care/litter_clean.blend",
+    "glb": "models/care/litter_clean.glb",
+    "meshes": 8
+  },
+  {
+    "id": "litter_due",
+    "group": "care",
+    "blend": "source/individual/care/litter_due.blend",
+    "glb": "models/care/litter_due.glb",
+    "meshes": 8
+  },
+  {
+    "id": "scratchingPost",
+    "group": "care",
+    "blend": "source/individual/care/scratchingPost.blend",
+    "glb": "models/care/scratchingPost.glb",
+    "meshes": 29
+  },
+  {
+    "id": "yarn",
+    "group": "toys",
+    "blend": "source/individual/toys/yarn.blend",
+    "glb": "models/toys/yarn.glb",
+    "meshes": 14
+  },
+  {
+    "id": "ball",
+    "group": "toys",
+    "blend": "source/individual/toys/ball.blend",
+    "glb": "models/toys/ball.glb",
+    "meshes": 5
+  },
+  {
+    "id": "mouse",
+    "group": "toys",
+    "blend": "source/individual/toys/mouse.blend",
+    "glb": "models/toys/mouse.glb",
+    "meshes": 8
+  },
+  {
+    "id": "featherWand",
+    "group": "toys",
+    "blend": "source/individual/toys/featherWand.blend",
+    "glb": "models/toys/featherWand.glb",
+    "meshes": 8
+  },
+  {
+    "id": "pawCard",
+    "group": "toys",
+    "blend": "source/individual/toys/pawCard.blend",
+    "glb": "models/toys/pawCard.glb",
+    "meshes": 6
+  },
+  {
+    "id": "towerBlock",
+    "group": "toys",
+    "blend": "source/individual/toys/towerBlock.blend",
+    "glb": "models/toys/towerBlock.glb",
+    "meshes": 8
+  },
+  {
+    "id": "bow",
+    "group": "accessories",
+    "blend": "source/individual/accessories/bow.blend",
+    "glb": "models/accessories/bow.glb",
+    "meshes": 5
+  },
+  {
+    "id": "crown",
+    "group": "accessories",
+    "blend": "source/individual/accessories/crown.blend",
+    "glb": "models/accessories/crown.glb",
+    "meshes": 16
+  }
+]

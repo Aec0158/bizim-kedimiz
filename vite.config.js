@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import {visualizer} from 'rollup-plugin-visualizer'
 import { readFile, writeFile, readdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
@@ -24,4 +25,4 @@ function versionWorker() {
    console.log(`Published versioned app: /app-${appRelease}.html`)
  }}
 }
-export default defineConfig({ define:{__APP_RELEASE__:JSON.stringify(appRelease)}, plugins: [react(),versionWorker()] })
+export default defineConfig({ define:{__APP_RELEASE__:JSON.stringify(appRelease)}, plugins: [react(),versionWorker(),...(process.env.PERF_REPORT?[visualizer({filename:process.env.PERF_REPORT,gzipSize:true,brotliSize:true})]:[])] })

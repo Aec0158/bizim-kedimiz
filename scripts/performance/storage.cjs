@@ -1,0 +1,1 @@
+module.exports=async browser=>{const page=await browser.newPage();await page.goto('http://127.0.0.1:4193');await page.evaluate(()=>{localStorage.setItem('bizim-room','PERFTEST01');localStorage.setItem('bizim-person','Ölçüm')});await page.close()}

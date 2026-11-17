@@ -36,7 +36,7 @@ test('kısa mobil sayfalar alt menülerle açılır; form taslakları ve kedi ko
  await dock('Diğer');await compact();await page.locator('.menu-row').filter({hasText:'Anı albümü'}).tap();await expect(page.locator('input[type=file]')).toBeHidden()
  await page.getByRole('button',{name:'Anı ekle',exact:true}).tap();await expect(page.locator('input[type=file]')).toBeVisible()
  await page.getByRole('button',{name:'Diğer menüsüne dön',exact:true}).tap();await page.locator('.menu-row').filter({hasText:'Hesabım'}).tap();await expect(page.getByLabel('Hesap silme onayı')).toBeHidden()
- await page.getByRole('button',{name:'Diğer menüsüne dön',exact:true}).tap();await page.getByRole('button',{name:'Profil menüsünü aç',exact:true}).tap();await expect(page.getByRole('heading',{name:'Hesap güvenliği',exact:true})).toBeVisible()
+ await page.getByRole('button',{name:'Diğer menüsüne dön',exact:true}).tap();await page.getByRole('button',{name:'Profil menüsünü aç',exact:true}).tap();await page.locator('.profile-popover').getByRole('button',{name:'Hesabım',exact:true}).tap();await expect(page.getByRole('heading',{name:'Hesap güvenliği',exact:true})).toBeVisible()
  expect(errors).toEqual([])
  const metrics=await page.evaluate(()=>({touches:window.touchMetrics,longTasks:window.longTasks}))
  console.log('TOUCH_METRICS',JSON.stringify(metrics))

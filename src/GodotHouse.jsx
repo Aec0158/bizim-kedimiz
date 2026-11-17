@@ -1,3 +1,4 @@
+import {themedExterior,readTheme} from './themes.js'
 import {useEffect,useRef,useState} from 'react'
 import {createCatBehavior} from './catBehavior.js'
 import {dimensions,bounds} from './roomCatalog.js'
@@ -11,6 +12,8 @@ import {prepareHomeFiles,requestHomePersistence,previewSignature,readHomePreview
 // only render data, never credentials, tokens, messages or write capabilities.
 export default function GodotHouse(props){
  const host=useRef(null),frame=useRef(null),latest=useRef(props),[failed,setFailed]=useState(false),[painted,setPainted]=useState(false)
+ const exterior=themedExterior(props.layout?.look?.background,readTheme())
+ props={...props,layout:{...props.layout,look:{...props.layout?.look,background:exterior}}}
  latest.current=props
  const [installation,setInstallation]=useState({ready:false,done:0,total:bundle.files.length,error:''}),[retry,setRetry]=useState(0),[captureVersion,setCaptureVersion]=useState(0)
  const signature=previewSignature(props),scope=props.storageScope||'demo'
@@ -89,13 +92,13 @@ export default function GodotHouse(props){
   raf=requestAnimationFrame(tick)
   return()=>{alive=false;cancelAnimationFrame(raf);clearTimeout(timeout);observer.disconnect();document.removeEventListener('visibilitychange',syncVisibility);window.removeEventListener('message',receive)}
  },[failed,installation.ready])
- if(failed)return <><IllustratedHouse {...props}/><span role="status" style={{position:'absolute',bottom:4,left:8,fontSize:11,background:'#fff8eb',padding:4,borderRadius:6}}>3D açılamadı; uyumlu görünüm etkin.</span></>
- return <div ref={host} className="house-webgl illustrated-scene godot-scene" data-renderer="godot-loading" role="group" aria-busy={!painted} aria-label="Düzenlenebilir gerçek 3D oda">
-  {!painted&&<div role="status" className="home-local-preview" style={{position:'absolute',inset:0,display:'grid',placeContent:'center',background:'#e8cbb0',color:'#5b4537',textAlign:'center'}}>
+ if(failed)return <><IllustratedHouse {...props}/><span role="status" style={{position:'absolute',bottom:4,left:8,fontSize:11,background:'var(--card)',padding:4,borderRadius:6}}>3D açılamadı; uyumlu görünüm etkin.</span></>
+ return <div ref={host} className="house-webgl illustrated-scene godot-scene" style={{background:exterior}} data-renderer="godot-loading" role="group" aria-busy={!painted} aria-label="Düzenlenebilir gerçek 3D oda">
+  {!painted&&<div role="status" className="home-local-preview" style={{position:'absolute',inset:0,display:'grid',placeContent:'center',background:exterior,color:'var(--text)',textAlign:'center'}}>
    {preview&&<img src={preview} alt="Evimizin cihazda saklanan son görünümü" style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'contain'}}/>}
-   <div style={{position:preview?'absolute':'relative',bottom:preview?12:undefined,left:preview?12:undefined,right:preview?12:undefined,background:'#fff8eb',borderRadius:12,padding:12}}>{installation.error||(installation.ready?(preview?'Son görünüm · ev canlandırılıyor…':'Ev canlandırılıyor…'):`Ev dosyaları cihaza alınıyor… ${installation.done}/${installation.total}`)}{installation.error&&<button onClick={()=>setRetry(value=>value+1)}>Yeniden dene</button>}</div>
+   <div style={{position:preview?'absolute':'relative',bottom:preview?12:undefined,left:preview?12:undefined,right:preview?12:undefined,background:'var(--card)',borderRadius:12,padding:12}}>{installation.error||(installation.ready?(preview?'Son görünüm · ev canlandırılıyor…':'Ev canlandırılıyor…'):`Ev dosyaları cihaza alınıyor… ${installation.done}/${installation.total}`)}{installation.error&&<button onClick={()=>setRetry(value=>value+1)}>Yeniden dene</button>}</div>
   </div>}
-  {installation.ready&&<iframe ref={frame} src={'/godot/'+bundle.entry} title="Bizim Kedimiz 3D ev" style={{width:'100%',height:'100%',border:0,display:'block',visibility:painted?'visible':'hidden',background:'#e8cbb0'}} allow="autoplay"/>}
-  {painted&&installation.persisted===false&&<span role="status" style={{position:'absolute',bottom:8,left:8,right:8,background:'#fff8eb',padding:8,borderRadius:8,fontSize:12}}>Cihaz depolaması kullanılamadı; ev dosyaları sonraki açılışta yeniden indirilebilir.</span>}
+  {installation.ready&&<iframe ref={frame} src={'/godot/'+bundle.entry} title="Bizim Kedimiz 3D ev" style={{width:'100%',height:'100%',border:0,display:'block',visibility:painted?'visible':'hidden',background:exterior}} allow="autoplay"/>}
+  {painted&&installation.persisted===false&&<span role="status" style={{position:'absolute',bottom:8,left:8,right:8,background:'var(--card)',padding:8,borderRadius:8,fontSize:12}}>Cihaz depolaması kullanılamadı; ev dosyaları sonraki açılışta yeniden indirilebilir.</span>}
  </div>
 }

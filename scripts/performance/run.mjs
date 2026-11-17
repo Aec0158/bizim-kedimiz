@@ -30,7 +30,7 @@ try{
    window.perfData={longTasks:[],frames:[],splash100:null,splashGone:null,commits:0,renders:{},events:[],stateMessages:0}
    // React's commit hook works in production without adding application code.
    const names=new WeakMap()
-   window.__REACT_DEVTOOLS_GLOBAL_HOOK__={supportsFiber:true,inject:()=>1,onCommitFiberRoot:(_,root)=>{window.perfData.commits++;function visit(f){if(!f)return;if((f.flags&1)&&typeof f.type==='function'){let name=names.get(f.type);if(!name){const source=String(f.type);name=source.includes('bizim-data-')&&source.includes('bizim-person')?'App':source.includes('immersive-house')?'HouseScene':source.includes('chat-card')?'ChatPanel':f.type.name||'anonymous';names.set(f.type,name)}window.perfData.renders[name]=(window.perfData.renders[name]||0)+1}visit(f.child);visit(f.sibling)}visit(root.current)},onCommitFiberUnmount:()=>{}}
+   window.__REACT_DEVTOOLS_GLOBAL_HOOK__={supportsFiber:true,inject:()=>1,onCommitFiberRoot:(_,root)=>{window.perfData.commits++;function visit(f,previous){if(!f)return;if(f!==previous&&(f.flags&1)&&typeof f.type==='function'){let name=names.get(f.type);if(!name){const source=String(f.type);name=source.includes('bizim-data-')&&source.includes('bizim-person')?'App':source.includes('immersive-house')?'HouseScene':source.includes('chat-card')?'ChatPanel':f.type.name||'anonymous';names.set(f.type,name)}window.perfData.renders[name]=(window.perfData.renders[name]||0)+1}if(f!==previous)visit(f.child,f.alternate?.child);visit(f.sibling,previous?.sibling)}visit(root.current,root.current.alternate)},onCommitFiberUnmount:()=>{}}
    new PerformanceObserver(list=>{window.perfData.longTasks.push(...list.getEntries().map(e=>({start:e.startTime,duration:e.duration})))}).observe({type:'longtask',buffered:true})
    new PerformanceObserver(list=>window.perfData.events.push(...list.getEntries().filter(e=>e.interactionId).map(e=>({id:e.interactionId,duration:e.duration})))).observe({type:'event',buffered:true,durationThreshold:16})
    const save=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='bizim-startup-log'){try{const log=JSON.parse(value).at(-1);if(log?.events.some(e=>e.event==='scene'&&e.value===1)&&!window.perfData.splash100)window.perfData.splash100=performance.now()}catch{}}return save.call(this,key,value)}
@@ -53,7 +53,7 @@ try{
    await page.waitForTimeout(10000)
    const visitedChatRenders=await page.evaluate(start=>(window.perfData.renders.ChatPanel||0)-start.renders,visitedStart)
    const inpCandidateMs=await page.evaluate(()=>Math.max(0,...window.perfData.events.map(e=>e.duration)))
-   const result={visitedChatRenders,inpCandidateMs,hiddenStateMessages,network,mode,bytesAtReady,bytesTotal:proxy.bytes,resources:proxy.resources,...home,tabs,error};results.push(result);console.log('PERF',JSON.stringify(result));await writeFile(out+'/runtime.json',JSON.stringify(results,null,2))
+   const result={visitedChatRenders,inpCandidateMs,hiddenStateMessages,network,mode,bytesAtReady,bytesTotal:proxy.bytes,resources:proxy.resources,...home,tabs,error};results.push(result);console.log('PERF',JSON.stringify({...result,resources:undefined,renders:Object.fromEntries(Object.entries(home.renders).filter(([name])=>['App','HouseScene','ChatPanel'].includes(name)))}));await writeFile(out+'/runtime.json',JSON.stringify(results,null,2));if(error)throw new Error(error)
   }
   await context.close()
  }

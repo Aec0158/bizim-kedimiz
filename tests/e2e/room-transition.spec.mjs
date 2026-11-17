@@ -1,9 +1,8 @@
 import {test,expect} from '@playwright/test'
 import {writeFileSync} from 'node:fs'
 // Run with playwright.games.config.mjs: real React app + Godot, local demo data.
-test.use({viewport:{width:412,height:915},deviceScaleFactor:2.6,hasTouch:true,headless:false,launchOptions:{executablePath:process.env.PLAYWRIGHT_CHROMIUM_PATH||'/usr/bin/chromium',args:['--enable-gpu']}})
+test.use({viewport:{width:412,height:915},deviceScaleFactor:2.6,hasTouch:true,headless:!(process.env.ROOM_PERF_OUTPUT||process.env.ROOM_PERF_MAX_MS),launchOptions:{...(process.env.PLAYWRIGHT_CHROMIUM_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_PATH}:{}),args:['--enable-gpu']}})
 test('mobile room transition phase timings',async({page,context})=>{
- test.skip(!process.env.ROOM_PERF_OUTPUT&&!process.env.ROOM_PERF_MAX_MS,'Opt in with ROOM_PERF_OUTPUT; use playwright.games.config.mjs for local demo data')
  test.setTimeout(180000)
  await page.addInitScript(()=>{
   localStorage.setItem('bizim-person','Ölçüm');localStorage.setItem('bizim-room','PERFTEST01')

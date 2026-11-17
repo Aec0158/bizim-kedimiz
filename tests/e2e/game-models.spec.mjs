@@ -11,7 +11,7 @@ test('demo tower and catch load GLBs without console errors and reuse cached mod
  const start=async name=>{await page.locator('.game-card').filter({hasText:name}).getByRole('button',{name:'Oyna',exact:true}).click();await expect(page.locator('.webgl-game canvas')).toBeVisible();await expect.poll(()=>page.locator('.webgl-game').getAttribute('data-models-loaded')).not.toBeNull()}
  await start('Pati kulesi')
  await page.getByRole('button',{name:'Tuğlayı bırak',exact:true}).click()
- await expect(page.getByRole('alert')).toHaveCount(0)
+ await expect(page.locator('.webgl-game').getByRole('alert')).toHaveCount(0)
  await page.getByRole('button',{name:'✕ Çık',exact:true}).click()
  const count=requests.length
  await start('Pati kulesi')

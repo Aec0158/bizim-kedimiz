@@ -29,16 +29,12 @@ test('installed game reopens offline with the same cached 3D engine',async({page
 test('closing the entire browser preserves the installed home, preview and offline room changes',async()=>{
  test.setTimeout(120000)
  const profile=await mkdtemp(join(tmpdir(),'bizim-home-reopen-'))
- const options={headless:true,viewport:{width:390,height:844},...(existsSync('/usr/bin/chromium')?{executablePath:'/usr/bin/chromium'}:{})}
+ const options={headless:true,viewport:{width:390,height:844},baseURL:test.info().project.use.baseURL,...(existsSync('/usr/bin/chromium')?{executablePath:'/usr/bin/chromium'}:{})}
  let context
  try{
   context=await chromium.launchPersistentContext(profile,options)
   let page=await context.newPage()
-  await page.goto('http://127.0.0.1:4173/')
-  await page.getByRole('tab',{name:'Hesap oluştur',exact:true}).click()
-  await page.getByLabel('E-posta adresin').fill(`reopen-${Date.now()}@example.com`)
-  await page.getByLabel('Şifren').fill('Test12345!')
-  await page.getByRole('button',{name:'Ücretsiz hesap oluştur',exact:true}).click()
+  await page.goto('/')
   await page.getByLabel('Sana nasıl seslenelim?').fill('Misket')
   await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click()
   await expect(page.locator('.godot-scene')).toHaveAttribute('data-renderer','godot-3d',{timeout:45000})
@@ -50,7 +46,7 @@ test('closing the entire browser preserves the installed home, preview and offli
   context=await chromium.launchPersistentContext(profile,options)
   await context.setOffline(true)
   page=await context.newPage()
-  await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'})
+  await page.goto('/',{waitUntil:'domcontentloaded'})
   await expect(page.getByRole('dialog',{name:'Evimiz yükleniyor'})).toBeVisible({timeout:15000})
   await page.screenshot({path:'test-results/home-reopen-preview.png'})
   const scene=page.locator('.godot-scene')

@@ -23,3 +23,5 @@ android/local.properties
 .startup-dist/
 .playwright-live-dist/
 .chat-dist/
+
+.games-dist/

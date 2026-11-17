@@ -19,7 +19,8 @@ test('kısa mobil sayfalar alt menülerle açılır; form taslakları ve kedi ko
  const scene=page.locator('.house-webgl');await expect(scene).toHaveAttribute('data-renderer','godot-3d',{timeout:45000});const catId=await scene.getAttribute('data-cat-id')
  const dock=label=>page.locator('.mobile-dock button').filter({hasText:label}).tap()
  const section=name=>page.getByRole('navigation',{name:'Kedim bölümleri'}).getByRole('button',{name,exact:true}).tap()
- async function compact(max=930){await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThanOrEqual(max)}
+ // The new co-op catalog is an additional section above the original playroom.
+ async function compact(max=930){const live=page.locator('.live-catalog');if(await live.isVisible())max+=(await live.boundingBox()).height+24;await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThanOrEqual(max)}
  await compact()
  await section('Bakım');await expect(scene).toBeHidden();await expect(page.locator('.care-card')).toBeVisible();await compact()
  await page.getByRole('button',{name:'Mutfağa git →',exact:true}).tap()
@@ -33,8 +34,8 @@ test('kısa mobil sayfalar alt menülerle açılır; form taslakları ve kedi ko
  await page.getByRole('button',{name:'Günlük',exact:true}).tap();await expect(page.getByText('Bugün nasıl hissediyorsun?',{exact:true})).toBeVisible();await compact()
  await page.getByRole('button',{name:'Planlarımız',exact:true}).tap();await expect(page.getByLabel('Birlikte yapılacak yeni etkinlik')).toHaveValue('Birlikte piknik')
  await page.getByRole('button',{name:'Günün sorusu',exact:true}).tap();await expect(page.getByLabel('Günün sorusuna cevabın')).toHaveValue('Kaybolmayan cevap taslağı')
- await dock('Diğer');await compact();await page.locator('.menu-row').filter({hasText:'Anı albümü'}).tap();await expect(page.locator('input[type=file]')).toBeHidden()
- await page.getByRole('button',{name:'Anı ekle',exact:true}).tap();await expect(page.locator('input[type=file]')).toBeVisible()
+ await dock('Diğer');await compact();await page.locator('.menu-row').filter({hasText:'Anı albümü'}).tap();await expect(page.locator('.album-panel input[type=file]')).toBeHidden()
+ await page.getByRole('button',{name:'Anı ekle',exact:true}).tap();await expect(page.locator('.album-panel input[type=file]')).toBeVisible()
  await page.getByRole('button',{name:'Diğer menüsüne dön',exact:true}).tap();await page.locator('.menu-row').filter({hasText:'Hesabım'}).tap();await expect(page.getByLabel('Hesap silme onayı')).toBeHidden()
  await page.getByRole('button',{name:'Diğer menüsüne dön',exact:true}).tap();await page.getByRole('button',{name:'Profil menüsünü aç',exact:true}).tap();await page.locator('.profile-popover').getByRole('button',{name:'Hesabım',exact:true}).tap();await expect(page.getByRole('heading',{name:'Hesap güvenliği',exact:true})).toBeVisible()
  expect(errors).toEqual([])

@@ -51,12 +51,17 @@ test('katalog yukarı sürüklenince büyür, ev küçülür; eşya seçince sta
 
 test('sayfa ve katalog menüleri animasyonla geçer; hareket azaltma tercihi korunur',async({page})=>{
  await createAccount(page,'Hareket');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();
- const transition=async()=>page.evaluate(()=>document.querySelector('main').getAnimations().length);
- await page.locator('.mobile-dock button').filter({hasText:'Oyunlar'}).click();expect(await transition()).toBeGreaterThan(0);
- await page.locator('.mobile-dock button').filter({hasText:'Kedim'}).click();await page.getByRole('button',{name:'Evi düzenle',exact:true}).click();
- await page.getByRole('button',{name:'Yüzeyler',exact:true}).click();expect(await page.locator('.drawer-content').evaluate(e=>e.getAnimations().length)).toBeGreaterThan(0);
- await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:'Katalog',exact:true}).click();expect(await page.locator('.drawer-content').evaluate(e=>e.getAnimations().length)).toBe(0);
- await page.getByRole('button',{name:'Düzenlemeyi iptal et',exact:true}).click();await page.locator('.mobile-dock button').filter({hasText:'Oyunlar'}).click();expect(await transition()).toBe(0);
+ // Record real Web Animations calls: a 230ms animation can finish before
+ // Playwright's click returns on a busy software-rendered browser.
+ await page.evaluate(()=>{window.transitions=[];const animate=Element.prototype.animate;Element.prototype.animate=function(frames,options){window.transitions.push({main:this.matches('main'),drawer:this.matches('.drawer-content'),frames,duration:options.duration});return animate.call(this,frames,options)}})
+ const count=selector=>page.evaluate(selector=>window.transitions.filter(t=>t[selector]&&t.duration===230&&t.frames[0].opacity<1&&t.frames[1].opacity===1).length,selector)
+ await page.locator('.mobile-dock button').filter({hasText:'Oyunlar'}).click();expect(await count('main')).toBe(1)
+ await page.locator('.mobile-dock button').filter({hasText:'Kedim'}).click();await page.getByRole('button',{name:'Evi düzenle',exact:true}).click()
+ await page.getByRole('button',{name:'Yüzeyler',exact:true}).click();expect(await count('drawer')).toBe(1)
+ const before={main:await count('main'),drawer:await count('drawer')}
+ await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:'Katalog',exact:true}).click();expect(await count('drawer')).toBe(before.drawer)
+ await page.getByRole('button',{name:'Düzenlemeyi iptal et',exact:true}).click();await page.locator('.mobile-dock button').filter({hasText:'Oyunlar'}).click();expect(await count('main')).toBe(before.main)
+
 })
 test('katalog hareketinde Godot sahnesi ve WebGL bağlamı korunur',async({page})=>{
  await createAccount(page,'Kesintisiz');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();await expect(page.locator('.illustrated-scene')).toHaveAttribute('data-renderer','godot-3d',{timeout:45000});await page.getByRole('button',{name:'Evi düzenle',exact:true}).click()

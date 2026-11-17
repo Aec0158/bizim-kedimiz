@@ -5,6 +5,8 @@ const systemChromium = process.env.PLAYWRIGHT_CHROMIUM_PATH || (existsSync('/usr
 
 export default defineConfig({
   testDir: './tests/e2e',
+  outputDir: 'test-results/emulator',
+  testIgnore: ['**/{game-models,godot-offline,godot-renderer,room-transition,surpriz,themes,startup-loading,mesajlasma,live-games}.spec.mjs'],
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 2 : 0,
@@ -18,9 +20,9 @@ export default defineConfig({
     launchOptions: systemChromium ? { executablePath: systemChromium } : {},
   },
   webServer: {
-    command: './node_modules/.bin/vite build --outDir .playwright-dist && ./node_modules/.bin/vite preview --outDir .playwright-dist --host 127.0.0.1 --port 4173',
+    command: './node_modules/.bin/vite build --outDir .playwright-dist && ./node_modules/.bin/vite preview --outDir .playwright-dist --host 127.0.0.1 --port 4173 --strictPort',
     url: 'http://127.0.0.1:4173',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 120_000,
     env: {
       VITE_FIREBASE_API_KEY: 'demo-api-key',

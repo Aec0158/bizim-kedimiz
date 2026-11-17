@@ -12,8 +12,11 @@
     "test:unit": "node --test tests/*.test.mjs",
     "test:rules": "node --test tests/integration/*.test.mjs",
     "test:e2e": "playwright test",
-    "test:integration": "firebase emulators:exec --project bizim-kedimiz --only auth,database,functions \"pnpm test:rules && pnpm test:e2e\"",
-    "test:all": "pnpm test:unit && pnpm test:integration"
+    "test:integration": "firebase emulators:exec --project bizim-kedimiz --only auth,database,functions \"pnpm test:rules && pnpm test:e2e:emulator\"",
+    "test:all": "pnpm test:unit && pnpm test:e2e:all",
+    "test:e2e:emulator": "playwright test && playwright test -c playwright.chat.config.mjs && playwright test -c playwright.live.config.mjs",
+    "test:e2e:demo": "playwright test -c playwright.games.config.mjs && playwright test -c playwright.startup.config.mjs",
+    "test:e2e:all": "pnpm test:integration && pnpm test:e2e:demo"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",

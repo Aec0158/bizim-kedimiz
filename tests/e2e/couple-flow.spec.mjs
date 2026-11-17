@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test.use({launchOptions:{args:['--enable-unsafe-swiftshader']}})
-const dock=(page,label)=>page.locator('.mobile-dock button').filter({hasText:label}).click()
+const dock=async(page,label)=>{await page.bringToFront();await expect(page.locator('.startup-loader')).toHaveCount(0,{timeout:90000});await page.locator('.mobile-dock button').filter({hasText:label}).click()}
 const password = 'Test12345!'
 let sequence = 0
 const uniqueEmail = label => `${label}-${Date.now()}-${sequence++}@example.com`
@@ -80,7 +80,7 @@ test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedili
     await dock(owner,'Diğer')
     await owner.getByRole('button',{name:/Anı albümü/}).click()
     await owner.getByRole('button',{name:'Anı ekle',exact:true}).click()
-    await owner.locator('input[type=file]').setInputFiles({name:'ani.png',mimeType:'image/png',buffer:Buffer.from(await owner.evaluate(() => { const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;const context=canvas.getContext('2d');context.fillStyle='#e0a088';context.fillRect(0,0,32,32);return canvas.toDataURL('image/png').split(',')[1] }),'base64')})
+    await owner.locator('.album-panel input[type=file]').setInputFiles({name:'ani.png',mimeType:'image/png',buffer:Buffer.from(await owner.evaluate(() => { const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;const context=canvas.getContext('2d');context.fillStyle='#e0a088';context.fillRect(0,0,32,32);return canvas.toDataURL('image/png').split(',')[1] }),'base64')})
     await owner.getByLabel('Anı açıklaması').fill('İlk fotoğrafımız')
     await owner.getByRole('button',{name:'Anıyı kaydet'}).click()
     await expect(owner.getByText('Anınız albüme eklendi.')).toBeVisible()

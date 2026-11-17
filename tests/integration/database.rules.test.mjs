@@ -215,3 +215,24 @@ test('room creation cannot preseed gift history through its broader root create 
  const uid='gift-creator',room='GIFTCREATE',value={members:{ownerUid:uid},profiles:{[uid]:{name:'Yeni'}},pet:pet(),gifts:{[uid]:{0:{sender:uid,recipient:partner,kind:'tea',note:'',day:1,at:Date.now()}}}}
  await assertFails(db(uid).ref().update({[`userRooms/${uid}`]:room,[`rooms/${room}`]:value}))
 })
+
+test('hug gifts preserve recipient-only acknowledgment and reject forgery',async()=>{
+ const {giftPeriod,giftSlot}=await import('../../src/sharedLife.js'),at=Date.now(),target=`${path}/gifts/owner/${giftSlot(at)}`,gift={sender:owner,recipient:partner,kind:'hug',note:'',day:giftPeriod(at),at:{'.sv':'timestamp'}}
+ await assertFails(db('outsider').ref(target).set(gift))
+ await assertFails(db(partner).ref(target).set(gift))
+ await assertFails(db(owner).ref(target).set({...gift,kind:'unknown'}))
+ await assertSucceeds(db(owner).ref(target).set(gift))
+ await assertFails(db(owner).ref(`${target}/openedAt`).set({'.sv':'timestamp'}))
+ await assertFails(db(partner).ref(target).update({openedAt:{'.sv':'timestamp'},kind:'tea'}))
+ await assertSucceeds(db(partner).ref(`${target}/openedAt`).set({'.sv':'timestamp'}))
+ await assertFails(db(partner).ref(`${target}/openedAt`).remove())
+})
+
+test('fourteen-day slot reuse cannot erase an unread surprise',async()=>{
+ const {giftPeriod,giftSlot}=await import('../../src/sharedLife.js'),at=Date.now(),target=`${path}/gifts/owner/${giftSlot(at)}`,gift={sender:owner,recipient:partner,kind:'flower',note:'',day:giftPeriod(at),at:{'.sv':'timestamp'}}
+ const old={...gift,day:gift.day-14,at:at-14*86400000}
+ await env.withSecurityRulesDisabled(c=>c.database().ref(target).set(old))
+ await assertFails(db(owner).ref(target).set(gift))
+ await assertSucceeds(db(partner).ref(`${target}/openedAt`).set({'.sv':'timestamp'}))
+ await assertSucceeds(db(owner).ref(target).set(gift))
+})

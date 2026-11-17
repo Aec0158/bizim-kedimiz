@@ -6,6 +6,7 @@ import {GameController as Gamepad2, TrendUp as TrendingUp, Palette, ArrowUpRight
 import {growthStage,badgesFor,accessories,toys} from './petLife.js'
 import {progressFor} from './progression.js'
 export default function Playroom({data,now,onPlay,onCustomize,onScore,uid,onHome,onGoals}){
+ data={...data,pet:data?.pet||{}}
  const progress=progressFor(data.careLog,now),unlockLevel=Math.floor((data.pet.careCount||0)/10)+1,[section,setSection]=useState('games')
  useSectionBack(section,setSection,'games')
  return <section className="playroom"><header className="screen-heading"><div><span className="eyebrow">BİRLİKTE DAHA EĞLENCELİ</span><h1>Oyun alanı</h1></div><Gamepad2 size={23}/></header><Subnav label="Oyun menüsü" items={[["games","Oyunlar",Gamepad2],["progress","Gelişim",TrendingUp],["custom","Görünüm",Palette]]} value={section} onChange={setSection}/><div className="playroom-content">

@@ -1,3 +1,4 @@
+import ErrorBoundary from './ErrorBoundary.jsx'
 import {applyTheme,readTheme} from './themes.js'
 import {startAppUpdates} from './appUpdates.js'
 import React from 'react'
@@ -11,6 +12,6 @@ import './themes.css'
 
 applyTheme(readTheme())
 
-createRoot(document.getElementById('root')).render(<React.StrictMode><IconContext.Provider value={{weight: "fill"}}><App /></IconContext.Provider></React.StrictMode>)
+createRoot(document.getElementById('root')).render(<React.StrictMode><IconContext.Provider value={{weight: "fill"}}><ErrorBoundary><App /></ErrorBoundary></IconContext.Provider></React.StrictMode>)
 
 if(import.meta.env.PROD)startAppUpdates()

@@ -22,3 +22,10 @@
 .welcome-card>p,.welcome-card .eyebrow,.welcome-foot{color:var(--text)}
 .welcome-card input::placeholder{color:var(--text);opacity:1}
 .care-house-status{font-size:12px;line-height:1.6;color:var(--text);margin:12px 0 0}
+
+.home-surprise,.section-error{background:var(--card);border:2px solid var(--accent);border-radius:20px;padding:18px;margin:12px 0;box-shadow:var(--shadow)}
+.home-surprise{display:flex;gap:14px;align-items:flex-start;animation:surprise-arrive .3s ease-out}
+.home-surprise>div{min-width:0;flex:1}.home-surprise p{margin:8px 0;overflow-wrap:anywhere;white-space:pre-line}.home-surprise button,.surprise-reminder{background:var(--soft);color:var(--text);border:1px solid var(--accent);border-radius:12px;padding:10px 18px;margin:4px 8px 0 0;min-height:44px}.surprise-icon{font-size:32px}.surprise-preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}.error-records{margin:16px 0}.error-records pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+@keyframes surprise-arrive{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.home-surprise{animation:none}}
+.home-hug{display:block;margin:8px 0 8px auto;padding:10px 16px;min-height:44px;border:1px solid var(--accent);border-radius:18px;background:var(--card);color:var(--text)}

@@ -2,7 +2,7 @@ export function growthStage(count = 0) {
   return count < 10 ? { id: 'kitten', title: 'Yavru', scale: .78 } : count < 30 ? { id: 'young', title: 'Genç kedi', scale: .9 } : { id: 'adult', title: 'Yetişkin', scale: 1.05 }
 }
 export function badgesFor(events = []) {
- const list = Array.isArray(events) ? events : Object.values(events || {})
+ const list = (Array.isArray(events) ? events : Object.values(events || {})).filter(e => e && typeof e === 'object')
  return [
   { id: 'first', title: 'İlk pati', icon: '🐾', earned: list.length >= 1, detail: 'İlk bakımınızı yapın' },
   { id: 'together', title: 'İki kalp', icon: '💞', earned: new Set(list.map(e => e.actorUid || e.actor)).size >= 2, detail: 'İkiniz de bakım yapın' },

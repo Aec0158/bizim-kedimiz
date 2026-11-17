@@ -15,7 +15,7 @@ test('timeline contains one meaningful milestone per threshold, never per frame 
 test('gifts use Istanbul midnight, bounded slots, one sender claim per day and strict input checks',()=>{
  const before=Date.UTC(2026,10,16,20,59,59),after=before+1000;assert.equal(giftPeriod(after),giftPeriod(before)+1);assert.equal(giftSlot(after),String(giftPeriod(after)%14))
  const args={uid:'owner',recipient:'partner',kind:'tea',note:'  Merhaba  ',now};const gift=prepareGift(args);assert.equal(gift.note,'Merhaba');assert.throws(()=>prepareGift(args,gift));assert.throws(()=>prepareGift({...args,recipient:'owner'}));assert.throws(()=>prepareGift({...args,note:'x'.repeat(161)}));assert.throws(()=>prepareGift({...args,kind:'money'}));assert.throws(()=>prepareGift({...args,kind:'constructor'}));assert.throws(()=>prepareGift({...args,now:NaN}))
- assert.doesNotThrow(()=>prepareGift({...args,now:now+14*86400000},gift))
+ assert.throws(()=>prepareGift({...args,now:now+14*86400000},gift));assert.doesNotThrow(()=>prepareGift({...args,now:now+14*86400000},{...gift,openedAt:now}))
 })
 test('account deletion removes private gift notes involving that user and preserves other room state',async()=>{
  const {removePersonalData}=await import('../functions/lifecycle.js');const room={members:{ownerUid:'owner',partnerUid:'partner'},pet:{careCount:8},gifts:{owner:{0:{sender:'owner',recipient:'partner',note:'Özel'}},other:{1:{sender:'other',recipient:'owner',note:'Kalsın'}}}};const result=removePersonalData(room,'partner',true);assert.deepEqual(result.gifts.owner,{});assert.equal(result.gifts.other[1].note,'Kalsın');assert.equal(result.pet.careCount,8);assert.equal(room.gifts.owner[0].note,'Özel')

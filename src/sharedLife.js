@@ -1,5 +1,5 @@
 import {sharedDayKey} from './relationship.js'
-export const GIFT_KINDS={flower:'Bir demet çiçek',tea:'Sıcacık bir çay',star:'Bir avuç yıldız'}
+export const GIFT_KINDS={flower:'Bir demet çiçek',tea:'Sıcacık bir çay',star:'Bir avuç yıldız',hug:'Kocaman bir sarılma'}
 const ACTIONS=['pet','play','feed','sleep']
 export function careEvents(log,now=Date.now()){
  return [...new Map(Object.values(log||{}).filter(e=>e&&ACTIONS.includes(e.action)&&Number.isFinite(e.at)&&e.at>0&&e.at<=now).map(e=>[String(e.id??`${e.actorUid||e.actor}:${e.at}:${e.action}`),e])).values()].sort((a,b)=>a.at-b.at||String(a.id).localeCompare(String(b.id)))
@@ -30,6 +30,12 @@ export function giftPeriod(now){return Math.floor((now+10800000)/86400000)}
 export function giftSlot(now){return String(giftPeriod(now)%14)}
 export function prepareGift({uid,recipient,kind,note='',now},old){
  if(typeof uid!=='string'||!uid||uid.length>128||typeof recipient!=='string'||!recipient||recipient.length>128||uid===recipient||!Object.hasOwn(GIFT_KINDS,kind)||!Number.isFinite(now)||now<=0||typeof note!=='string'||note.trim().length>160)throw new Error('Hediye bilgilerini kontrol et.')
+ if(old&&!old.openedAt&&old.day<giftPeriod(now))throw new Error('Önceki sürprizin henüz açılmadı. Partnerin açınca yeniden gönderebilirsin.')
  const day=giftPeriod(now);if(old?.day>=day)throw new Error('Bugünün sürprizini zaten gönderdin. Yarın yeniden gönderebilirsin.')
  return {sender:uid,recipient,kind,note:note.trim(),day,at:now}
 }
+
+export function giftList(value){
+ return Object.entries(value||{}).filter(([lane])=>['owner','partner'].includes(lane)).flatMap(([lane,slots])=>Object.values(slots||{}).filter(g=>g&&typeof g.sender==='string'&&typeof g.recipient==='string'&&Object.hasOwn(GIFT_KINDS,g.kind)&&Number.isInteger(g.day)&&Number.isFinite(g.at)).map(g=>({...g,note:typeof g.note==='string'?g.note:'',lane}))).sort((a,b)=>b.at-a.at)
+}
+export function unreadGifts(value,uid){return giftList(value).filter(g=>g.recipient===uid&&g.sender!==uid&&!g.openedAt)}

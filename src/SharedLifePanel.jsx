@@ -1,13 +1,13 @@
 import {useMemo,useState} from 'react'
 import {Subnav} from './MobileNavigation.jsx'
 import {useSectionBack} from './appBack.js'
-import {GIFT_KINDS,personalityFor,sharedMilestones,cooperationFor,giftPeriod} from './sharedLife.js'
+import {GIFT_KINDS,giftList,personalityFor,sharedMilestones,cooperationFor,giftPeriod} from './sharedLife.js'
 const labels={affection:'Sevecenlik',playfulness:'Oyunculuk',curiosity:'Merak',independence:'Bağımsızlık',sociability:'Sosyallik',activity:'Hareketlilik'},activities={pet:'Sevilmek',play:'Oynamak',feed:'Mama zamanı',sleep:'Dinlenmek'}
 export default function SharedLifePanel({data,uid,now,onSendGift,onOpenGift,online}){
  const [section,setSection]=useState('personality'),[kind,setKind]=useState('flower'),[note,setNote]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[opened,setOpened]=useState(null)
  useSectionBack(section,setSection,'personality')
  const personality=useMemo(()=>personalityFor(data.careLog,now),[data.careLog,Math.floor(now/1000)]),timeline=useMemo(()=>sharedMilestones(data.careLog,now),[data.careLog,Math.floor(now/1000)]),coop=cooperationFor(data.careLog,now)
- const partner=Object.values(data.members||{}).find(v=>v!==uid),gifts=Object.entries(data.gifts||{}).flatMap(([lane,v])=>Object.values(v||{}).map(gift=>({...gift,lane}))).sort((a,b)=>b.at-a.at),sentToday=gifts.some(v=>v.lane===(data.members?.ownerUid===uid?'owner':'partner')&&v.day===giftPeriod(now))
+ const partner=Object.values(data.members||{}).find(v=>v!==uid),gifts=giftList(data.gifts),sentToday=gifts.some(v=>v.lane===(data.members?.ownerUid===uid?'owner':'partner')&&v.day===giftPeriod(now))
  async function send(e){e.preventDefault();if(busy)return;setBusy(true);setNotice('');try{await onSendGift({kind,note});setNote('');setNotice('Sürprizin ortak evinize kaydedildi.')}catch(e){setNotice(e.message||'Hediye kaydedilemedi. Yeniden dene.')}finally{setBusy(false)}}
  async function open(gift){if(busy)return;setBusy(true);setNotice('');try{await onOpenGift(gift);setOpened(gift);setNotice('Sürpriz açıldı.')}catch(e){setNotice(e.message||'Hediye açılamadı.')}finally{setBusy(false)}}
  return <section className="shared-life-panel"><Subnav label="Misket ile yaşam" items={[["personality","Misket"],["gifts","Sürprizler"],["timeline","Hatıra yolu"]]} value={section} onChange={setSection}/>

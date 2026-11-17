@@ -90,8 +90,8 @@ const GENERATED_MODELS := {
 	"catHouse":"furniture/catHouse", "piano":"furniture/piano", "bench":"furniture/bench"
 }
 
-# Kenney geometry keeps its natural proportions inside the catalog placement bounds.
-const KENNEY_PRODUCTS := ["sofa", "chair", "bed", "table", "dining", "shelf", "nightstand", "desk", "plant", "lamp", "tableLamp", "rug", "bench", "pouf", "tv", "counter", "cabinet", "fridge", "vanity", "bath", "mirror"]
+# Adapted geometry keeps its natural proportions inside the catalog placement bounds.
+const KENNEY_PRODUCTS := ["sofa", "chair", "bed", "table", "dining", "shelf", "nightstand", "desk", "plant", "palm", "cactus", "flowers", "lamp", "tableLamp", "rug", "bench", "pouf", "tv", "counter", "cabinet", "fridge", "vanity", "bath", "mirror"]
 
 func _ready() -> void:
 	Engine.max_fps = 30

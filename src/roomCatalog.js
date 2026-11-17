@@ -32,7 +32,7 @@ export function defaultRoomLayout(room){
  const filtered=['feed','bath'].includes(room)?list.filter(i=>i.product!=='rug'):list
  return Object.fromEntries(filtered.map((value,index)=>[String(index),value]))
 }
-export function defaultLook(room,interior={},pet={}){return {wallpaper:'panels',wall:{linen:'#f6efdb',sage:'#e1edc9',ink:'#c4d5e5'}[interior.palette||({garden:'sage',night:'ink'}[pet.roomStyle]||'linen')],floor:interior.floor||(['feed','bath'].includes(room)?'stone':'oak'),floorColor:interior.floor==='walnut'?'#76523e':room==='bath'?'#a9c8db':room==='feed'?'#edc76c':'#c69569',background:'#e8cbb0'}}
+export function defaultLook(room,interior={},pet={}){return {wallpaper:'panels',wall:{linen:'#f6efdb',sage:'#e1edc9',ink:'#c4d5e5'}[interior.palette||({garden:'sage',night:'ink'}[pet.roomStyle]||'linen')],floor:interior.floor||(['feed','bath'].includes(room)?'stone':'oak'),floorColor:interior.floor==='walnut'?'#76523e':room==='bath'?'#a9c8db':room==='feed'?'#e6d6b9':'#c69569',background:'#e8cbb0'}}
 export function resolveLayout(room,saved,interior,pet){return {items:saved?.revision?saved.items||{}:defaultRoomLayout(room),look:saved?.look||defaultLook(room,interior,pet),revision:saved?.revision||0}}
 export function dimensions(value){const p=productById(value.product);if(p?.id!=='painting')return p;const art=artworkById(value.art),h=art.aspect<1?2.2:1.5;return {...p,h,w:h*art.aspect}}
 export function bounds(value){const p=dimensions(value),swap=value.rotation%180!==0;return {w:(swap?p.d:p.w)*value.scale,d:(swap?p.w:p.d)*value.scale,h:p.h*value.scale}}

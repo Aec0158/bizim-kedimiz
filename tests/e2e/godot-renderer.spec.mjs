@@ -68,6 +68,16 @@ test('web boot waits for saved data and returning rooms reuse their prepared sce
  await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),{...snapshot(),sceneRevision:99})
  await page.waitForTimeout(300)
  expect(await page.evaluate(()=>window.preparedScenes.length)).toBe(3)
+ // Confirmed feeding must update the bowl without invalidating prepared rooms.
+ const fed={...snapshot('feed'),care:{food:true},sceneRevision:100}
+ await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),fed)
+ await page.waitForFunction(()=>window.preparedScenes.length===4)
+ const restored=await page.evaluate(()=>window.preparedScenes.at(-1))
+ expect(restored.cacheHit).toBe(true);expect(restored.rootId).toBe(scenes[1].rootId)
+ await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),{...fed,care:{food:false},sceneRevision:101})
+ await page.waitForFunction(()=>window.preparedScenes.length===5)
+ const bowl=await page.evaluate(()=>window.preparedScenes.at(-1))
+ expect(bowl.incremental).toBe(true);expect(bowl.changedItems).toBe(1);expect(bowl.rootId).toBe(restored.rootId)
  await test.info().attach('startup-and-scene-metrics',{body:JSON.stringify({engineMs,scenes}),contentType:'application/json'})
 })
 test('Godot WebAssembly dört odanın gerçek 3D sahnesini ve katalog ürünlerini çizer',async({page})=>{

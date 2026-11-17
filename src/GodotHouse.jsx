@@ -24,10 +24,10 @@ export default function GodotHouse(props){
   return()=>{alive=false;window.removeEventListener('pointerdown',persist)}
  },[retry])
  useEffect(()=>{
-  if(!painted||props.editing||readHomePreview(localStorage,scope,props.room,signature))return
+  if(!painted||props.editing||props.traveling||readHomePreview(localStorage,scope,props.room,signature))return
   const timer=setTimeout(()=>{if(!document.hidden)frame.current?.contentWindow?.postMessage({type:'bizim-capture'},location.origin)},1800)
   return()=>clearTimeout(timer)
- },[painted,props.editing,signature,captureVersion])
+ },[painted,props.editing,props.traveling,props.command?.id,signature,captureVersion])
  useEffect(()=>{
   if(failed||!installation.ready)return
   const cat=createCatBehavior(props.room);let ready=false,alive=true,last=performance.now(),elapsed=0,layoutSource=null,layout=null,layoutSignature='',raf=0,nextSend=0,sceneKey='',sceneRevision=0

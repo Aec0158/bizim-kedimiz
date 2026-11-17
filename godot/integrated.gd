@@ -32,10 +32,10 @@ func item_shape(value: Dictionary) -> Dictionary:
 		shape.erase(field)
 	return shape
 
-func patch_scene(key: String) -> bool:
+func patch_scene(key: String, notify: bool = true) -> bool:
 	if active_room != str(payload.room) or scene_description.is_empty():
 		return false
-	if scene_description.look != payload.layout.look or scene_description.pet != payload.pet or scene_description.care != payload.get("care",{}):
+	if scene_description.look != payload.layout.look or scene_description.pet != payload.pet:
 		return false
 	var started := Time.get_ticks_usec()
 	var previous: Dictionary = scene_description.items
@@ -50,10 +50,12 @@ func patch_scene(key: String) -> bool:
 	lamps = lamps.filter(func(light): return is_instance_valid(light))
 	for id in next:
 		var value: Dictionary = next[id]
-		if previous.has(id) and previous[id] == value:
+		var care_field: String = {"food":"food","water":"waterDue","litter":"litterDue"}.get(str(value.product),"")
+		var care_changed: bool = care_field != "" and scene_description.care.get(care_field) != payload.get("care",{}).get(care_field)
+		if previous.has(id) and previous[id] == value and not care_changed:
 			continue
 		changed += 1
-		if previous.has(id) and item_nodes.has(id) and item_shape(previous[id]) == item_shape(value):
+		if not care_changed and previous.has(id) and item_nodes.has(id) and item_shape(previous[id]) == item_shape(value):
 			var node: Node3D = item_nodes[id]
 			node.position = Vector3(value.x,value.y,value.z)*.5
 			node.rotation.y = PI/2 if value.wall == "left" else deg_to_rad(float(value.rotation))
@@ -67,7 +69,8 @@ func patch_scene(key: String) -> bool:
 	remember_scene()
 	var notification := {"action":"sceneReady","room":active_room,"incremental":true,"changedItems":changed,"rootId":room_root.get_instance_id(),"cacheHit":false,"buildMs":(Time.get_ticks_usec()-started)/1000.0}
 	notification["selectedInstance"] = item_nodes[str(payload.selected)].get_instance_id() if item_nodes.has(str(payload.selected)) else 0
-	RenderingServer.frame_post_draw.connect(func(): emit_event(notification),CONNECT_ONE_SHOT)
+	if notify:
+		RenderingServer.frame_post_draw.connect(func(): emit_event(notification),CONNECT_ONE_SHOT)
 	return true
 
 const MODELS := {
@@ -456,12 +459,14 @@ func make_door(id: String, pos: Vector3, angle: float) -> void:
 func change_scene(key: String) -> void:
 	var started := Time.get_ticks_usec()
 	if active_room != "" and is_instance_valid(room_root):
-		room_cache[active_room] = {"key":layout_key,"root":room_root,"lamps":lamps,"items":item_nodes,"doors":door_leaves,"cat":cat,"bubble":bubble,"selection":selection}
+		room_cache[active_room] = {"key":layout_key,"root":room_root,"lamps":lamps,"items":item_nodes,"doors":door_leaves,"cat":cat,"bubble":bubble,"selection":selection,"description":scene_description}
 		remove_child(room_root)
 		room_root = null
 	active_room = str(payload.room)
 	var cached: Dictionary = room_cache.get(active_room,{})
-	var hit: bool = cached.get("key","") == key
+	var description: Dictionary = cached.get("description",{})
+	# Care changes affect bowl/litter contents, not the prepared room geometry.
+	var hit: bool = not description.is_empty() and description.look == payload.layout.look and description.items == payload.layout.items and description.pet == payload.pet
 	room_cache.erase(active_room)
 	if hit:
 		room_root = cached.root
@@ -472,6 +477,8 @@ func change_scene(key: String) -> void:
 		cat = cached.cat
 		bubble = cached.bubble
 		selection = cached.selection
+		scene_description = description
+		patch_scene(key,false)
 	else:
 		if cached.has("root"):
 			cached.root.free()

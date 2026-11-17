@@ -1,0 +1,480 @@
+[
+  {
+    "label": "Yatak Odası",
+    "target": "sleep",
+    "totalMs": 2406,
+    "events": [
+      {
+        "phase": "click",
+        "at": 0
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:exit",
+        "at": 16
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:waiting",
+        "at": 1606
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Yatak Odası:waiting",
+        "at": 1632
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Yatak Odası:enter",
+        "at": 1640
+      },
+      {
+        "phase": "iframe-receive",
+        "room": "sleep",
+        "at": 1665
+      },
+      {
+        "phase": "drawn",
+        "at": 2406,
+        "action": "sceneReady",
+        "buildMs": 145.2,
+        "cacheHit": false,
+        "incremental": false,
+        "room": "sleep",
+        "rootId": 41305507911,
+        "selectedInstance": 0,
+        "type": "bizim-3d"
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Yatak Odası:idle",
+        "at": 2411
+      }
+    ]
+  },
+  {
+    "label": "Salon",
+    "target": "home",
+    "totalMs": 647,
+    "events": [
+      {
+        "phase": "click",
+        "at": 0
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Yatak Odası:exit",
+        "at": 17
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Yatak Odası:waiting",
+        "at": 530
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:waiting",
+        "at": 550
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:enter",
+        "at": 566
+      },
+      {
+        "phase": "iframe-receive",
+        "room": "home",
+        "at": 582
+      },
+      {
+        "phase": "drawn",
+        "at": 647,
+        "action": "sceneReady",
+        "buildMs": 12.5,
+        "cacheHit": true,
+        "incremental": false,
+        "room": "home",
+        "rootId": 24830281012,
+        "selectedInstance": 0,
+        "type": "bizim-3d"
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:idle",
+        "at": 1026
+      }
+    ]
+  },
+  {
+    "label": "Mutfak",
+    "target": "feed",
+    "totalMs": 2261,
+    "events": [
+      {
+        "phase": "click",
+        "at": 0
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:exit",
+        "at": 21
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:waiting",
+        "at": 1373
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Mutfak:waiting",
+        "at": 1405
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Mutfak:enter",
+        "at": 1450
+      },
+      {
+        "phase": "iframe-receive",
+        "room": "feed",
+        "at": 1479
+      },
+      {
+        "phase": "drawn",
+        "at": 2261,
+        "action": "sceneReady",
+        "buildMs": 154,
+        "cacheHit": false,
+        "incremental": false,
+        "room": "feed",
+        "rootId": 48989472776,
+        "selectedInstance": 0,
+        "type": "bizim-3d"
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Mutfak:idle",
+        "at": 2266
+      }
+    ]
+  },
+  {
+    "label": "Salon",
+    "target": "home",
+    "totalMs": 1267,
+    "events": [
+      {
+        "phase": "click",
+        "at": 0
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Mutfak:exit",
+        "at": 37
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Mutfak:waiting",
+        "at": 531
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:waiting",
+        "at": 571
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:enter",
+        "at": 616
+      },
+      {
+        "phase": "iframe-receive",
+        "room": "home",
+        "at": 1212
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:idle",
+        "at": 1223
+      },
+      {
+        "phase": "drawn",
+        "at": 1267,
+        "action": "sceneReady",
+        "buildMs": 2.1,
+        "cacheHit": true,
+        "incremental": false,
+        "room": "home",
+        "rootId": 24830281012,
+        "selectedInstance": 0,
+        "type": "bizim-3d"
+      }
+    ]
+  },
+  {
+    "label": "Banyo",
+    "target": "bath",
+    "totalMs": 1811,
+    "events": [
+      {
+        "phase": "click",
+        "at": 0
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:exit",
+        "at": 35
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:waiting",
+        "at": 935
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Banyo:waiting",
+        "at": 981
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Banyo:enter",
+        "at": 991
+      },
+      {
+        "phase": "iframe-receive",
+        "room": "bath",
+        "at": 1022
+      },
+      {
+        "phase": "drawn",
+        "at": 1811,
+        "action": "sceneReady",
+        "buildMs": 118.1,
+        "cacheHit": false,
+        "incremental": false,
+        "room": "bath",
+        "rootId": 56052681106,
+        "selectedInstance": 0,
+        "type": "bizim-3d"
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Banyo:idle",
+        "at": 1812
+      }
+    ]
+  },
+  {
+    "label": "Salon",
+    "target": "home",
+    "totalMs": 1215,
+    "events": [
+      {
+        "phase": "click",
+        "at": 0
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Banyo:exit",
+        "at": 34
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Banyo:waiting",
+        "at": 532
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:waiting",
+        "at": 570
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:enter",
+        "at": 585
+      },
+      {
+        "phase": "iframe-receive",
+        "room": "home",
+        "at": 606
+      },
+      {
+        "phase": "drawn",
+        "at": 1215,
+        "action": "sceneReady",
+        "buildMs": 6.9,
+        "cacheHit": true,
+        "incremental": false,
+        "room": "home",
+        "rootId": 24830281012,
+        "selectedInstance": 0,
+        "type": "bizim-3d"
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:idle",
+        "at": 1217
+      }
+    ]
+  },
+  {
+    "label": "Besle",
+    "target": "feed",
+    "totalMs": 1929,
+    "events": [
+      {
+        "phase": "click",
+        "at": 0
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:exit",
+        "at": 111
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:waiting",
+        "at": 728
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Mutfak:waiting",
+        "at": 733
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Mutfak:enter",
+        "at": 791
+      },
+      {
+        "phase": "iframe-receive",
+        "room": "feed",
+        "at": 793
+      },
+      {
+        "phase": "drawn",
+        "at": 833,
+        "action": "sceneReady",
+        "buildMs": 6,
+        "cacheHit": true,
+        "incremental": false,
+        "room": "feed",
+        "rootId": 48989472776,
+        "selectedInstance": 0,
+        "type": "bizim-3d"
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Mutfak:idle",
+        "at": 1162
+      },
+      {
+        "phase": "drawn",
+        "at": 1929,
+        "action": "sceneReady",
+        "buildMs": 136.2,
+        "cacheHit": false,
+        "incremental": false,
+        "room": "feed",
+        "rootId": 62998448136,
+        "selectedInstance": 0,
+        "type": "bizim-3d"
+      }
+    ]
+  },
+  {
+    "label": "Uyut",
+    "target": "sleep",
+    "totalMs": 4170,
+    "events": [
+      {
+        "phase": "click",
+        "at": 0
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Mutfak:exit",
+        "at": 36
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Mutfak:waiting",
+        "at": 733
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:waiting",
+        "at": 768
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:enter",
+        "at": 771
+      },
+      {
+        "phase": "iframe-receive",
+        "room": "home",
+        "at": 798
+      },
+      {
+        "phase": "drawn",
+        "at": 2114,
+        "action": "sceneReady",
+        "buildMs": 157.6,
+        "cacheHit": false,
+        "incremental": false,
+        "room": "home",
+        "rootId": 69608670516,
+        "selectedInstance": 0,
+        "type": "bizim-3d"
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:idle",
+        "at": 2116
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:exit",
+        "at": 2147
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Salon:waiting",
+        "at": 3457
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Yatak Odası:waiting",
+        "at": 3474
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Yatak Odası:enter",
+        "at": 3493
+      },
+      {
+        "phase": "iframe-receive",
+        "room": "sleep",
+        "at": 3506
+      },
+      {
+        "phase": "drawn",
+        "at": 4170,
+        "action": "sceneReady",
+        "buildMs": 107.7,
+        "cacheHit": false,
+        "incremental": false,
+        "room": "sleep",
+        "rootId": 78332823623,
+        "selectedInstance": 0,
+        "type": "bizim-3d"
+      },
+      {
+        "phase": "react/behavior",
+        "value": "Yatak Odası:idle",
+        "at": 4173
+      }
+    ]
+  }
+]

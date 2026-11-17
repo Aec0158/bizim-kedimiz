@@ -14,6 +14,16 @@ function journey(target,dt){
  }while(cat.state.journey&&elapsed<10)
  return {elapsed,changed,cat}
 }
-test('room journeys stay animated, collision-safe and finish below 2.5 seconds at different frame rates',()=>{
- for(const target of ['feed','sleep','bath'])for(const dt of [1/60,1/30,.1]){const result=journey(target,dt);assert.equal(result.changed,1);assert.equal(result.cat.state.room,target);assert.equal(result.cat.state.journey,null);assert.ok(result.elapsed>1.2&&result.elapsed<2.5,`${target} ${dt}: ${result.elapsed}`)}
+test('room journeys stay animated, collision-safe and finish within 0.5 seconds at different frame rates',()=>{
+ for(const target of ['feed','sleep','bath'])for(const dt of [1/60,1/30,.1]){const result=journey(target,dt);assert.equal(result.changed,1);assert.equal(result.cat.state.room,target);assert.equal(result.cat.state.journey,null);assert.ok(result.elapsed>0&&result.elapsed<=.5,`${target} ${dt}: ${result.elapsed}`)}
+})
+
+test('explicit navigation opens immediately and enters through the destination door with the same cat',()=>{
+ const cat=createCatBehavior(),id=cat.state.id,now=Date.now();let changes=0
+ const props={room:'home',layout:{items:defaultRoomLayout('home')},pet:{hunger:80,energy:80,joy:80,updatedAt:now},now,preferences:{motion:false},onRoomChange:room=>{changes++;props.room=room;props.layout={items:defaultRoomLayout(room)}}}
+ cat.update(props,0);props.command={id:1,type:'navigate',room:'feed'};cat.update(props,0)
+ assert.equal(changes,1);assert.equal(cat.state.journey.stage,'waiting')
+ cat.update(props,0);assert.equal(cat.state.journey.stage,'enter');assert.ok(cat.state.x< -4)
+ for(let i=0;i<10;i++)cat.update(props,.025)
+ assert.equal(cat.state.journey,null);assert.equal(cat.state.id,id);assert.equal(cat.state.room,'feed')
 })

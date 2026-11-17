@@ -20,6 +20,6 @@ export async function networkProxy(){
    resources[req.url]??={requests:0,bytes:0};resources[req.url].requests++;setTimeout(()=>pending.push({res,data,offset:0,path:req.url}),latency)
   }catch{res.writeHead(502);res.end()}
  })
- await new Promise(r=>server.listen(4193,'127.0.0.1',r))
+ try{await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4193,'127.0.0.1',ok)})}catch(error){clearInterval(timer);server.close();throw error}
  return {set(profile){rate=profile?profile.kbps*1000/8:Infinity;latency=profile?.latency||0},reset(){bytes=0;resources={}},get bytes(){return bytes},get resources(){return resources},close(){clearInterval(timer);server.closeAllConnections();server.close()}}
 }

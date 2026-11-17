@@ -1,0 +1,22 @@
+import {test,expect} from '@playwright/test'
+import {mkdir} from 'node:fs/promises'
+async function account(page,name,url='/'){await page.goto(url);await page.waitForURL(/app-/);await page.getByRole('tab',{name:'Hesap oluştur',exact:true}).click();await page.getByLabel('E-posta adresin').fill(`live-${name}-${Date.now()}@example.com`);await page.getByLabel('Şifren').fill('Test12345!');await page.getByRole('button',{name:'Ücretsiz hesap oluştur',exact:true}).click();await page.getByLabel('Sana nasıl seslenelim?').fill(name)}
+async function games(p){await p.locator('.mobile-dock button').filter({hasText:'Oyunlar'}).click()}
+async function invite(a,b,title){await a.locator('.live-choices article').filter({hasText:title}).getByRole('button',{name:'Birlikte oyna'}).click();await expect(b.getByRole('alertdialog')).toContainText(title);await b.getByRole('button',{name:'Katıl',exact:true}).click();await expect(a.getByRole('dialog')).toContainText('Bağlı');await expect(b.getByRole('dialog')).toContainText('Bağlı')}
+async function shot(a,b,name){await mkdir('test-results',{recursive:true});await a.locator('.live-dialog').evaluate(el=>{el.scrollTop=0});await b.locator('.live-dialog').evaluate(el=>{el.scrollTop=0});await a.screenshot({path:`test-results/ortak-${name}-ahmet.png`});await b.screenshot({path:`test-results/ortak-${name}-eda.png`})}
+test('two authenticated phones: invite, three games, reconnect, decline and rematch',async({browser})=>{
+ test.setTimeout(160000)
+ const ca=await browser.newContext({viewport:{width:412,height:915}}),cb=await browser.newContext({viewport:{width:412,height:915}}),a=await ca.newPage(),b=await cb.newPage()
+ const errors=[];a.on('pageerror',e=>errors.push(e.message));b.on('pageerror',e=>errors.push(e.message))
+ try{
+ await account(a,'Ahmet');await a.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();await a.getByRole('button',{name:'Evi düzenle',exact:true}).waitFor();const url=a.url(),room=new URL(url).searchParams.get('room')
+ await account(b,'Eda',url);await b.getByRole('button',{name:`Odaya katıl · ${room}`,exact:true}).click();await a.getByRole('button',{name:'Onayla',exact:true}).click();await b.getByRole('button',{name:`Odaya katıl · ${room}`,exact:true}).click();await b.getByRole('button',{name:'Evi düzenle',exact:true}).waitFor()
+ await games(a);await invite(a,b,'Pati XOX');await shot(a,b,'xox-oyun')
+ await a.getByRole('button',{name:'Kare 1',exact:true}).click();await b.getByRole('button',{name:'Kare 4',exact:true}).click()
+ await cb.setOffline(true);await expect(b.getByRole('dialog')).toContainText('Bağlantın kesildi',{timeout:20000});await cb.setOffline(false);await expect(b.getByRole('dialog')).not.toContainText('Bağlantın kesildi',{timeout:20000})
+ await a.getByRole('button',{name:'Kare 2',exact:true}).click();await b.getByRole('button',{name:'Kare 5',exact:true}).click();await a.getByRole('button',{name:'Kare 3',exact:true}).click();await expect(b.getByRole('dialog')).toContainText('Ahmet kazandı');await shot(a,b,'xox')
+ await a.getByRole('button',{name:'Rövanş',exact:true}).click();await b.getByRole('button',{name:'Küçült',exact:true}).click();await b.getByRole('button',{name:'Şimdi değil',exact:true}).click();await expect(a.getByRole('dialog')).toContainText('Oturum kapandı');await a.getByRole('button',{name:'Küçült',exact:true}).click()
+ await invite(a,b,'Ortak Kule');await shot(a,b,'kule-oyun');for(let i=0;i<22;i++){const dialog=a.getByRole('dialog');if(await dialog.getByText(/Ortak skor:/).count())break;const p=i%2?b:a;await p.getByRole('button',{name:'Bloku bırak',exact:true}).click();await expect(p.getByRole('button',{name:'Bloku bırak',exact:true})).toBeDisabled()}await expect(a.getByRole('dialog')).toContainText('Ortak skor:');await shot(a,b,'kule');await a.getByRole('button',{name:'Küçült',exact:true}).click();await b.getByRole('button',{name:'Küçült',exact:true}).click()
+ await invite(a,b,'Yumak Yarışı');await shot(a,b,'yumak-oyun');const end=Date.now()+21000;while(Date.now()<end){for(const p of [a,b]){const target=p.getByRole('button',{name:'Yumağı yakala',exact:true});if(await target.isVisible())await target.click({timeout:700}).catch(()=>{})}await a.waitForTimeout(120)}await expect(a.getByRole('dialog')).toContainText('Ahmet');await expect(a.getByRole('button',{name:'Rövanş',exact:true})).toBeVisible();await shot(a,b,'yumak');expect(errors).toEqual([])
+ }finally{await ca.close();await cb.close()}
+})

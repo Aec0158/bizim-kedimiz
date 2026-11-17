@@ -28,8 +28,8 @@ if (firebaseReady) {
   db = getDatabase(app)
   auth = getAuth(app)
   if (import.meta.env.VITE_USE_FIREBASE_EMULATORS === 'true') {
-    connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
-    connectDatabaseEmulator(db, '127.0.0.1', 9000)
+    connectAuthEmulator(auth, `http://127.0.0.1:${import.meta.env.VITE_AUTH_EMULATOR_PORT || 9099}`, { disableWarnings: true })
+    connectDatabaseEmulator(db, '127.0.0.1', Number(import.meta.env.VITE_DATABASE_EMULATOR_PORT || 9000))
   }
 }
 export { db, auth, createUserWithEmailAndPassword, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, signOut }

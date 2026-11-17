@@ -25,3 +25,5 @@ android/local.properties
 .chat-dist/
 
 .games-dist/
+.perf-dist/
+.lighthouseci/

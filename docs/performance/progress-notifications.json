@@ -1,0 +1,13 @@
+{
+  "scenario": "1000 file progress updates, data ready; same final visible progress",
+  "before": {
+    "updates": 1000,
+    "notifications": 1000,
+    "percent": 65
+  },
+  "after": {
+    "updates": 1000,
+    "notifications": 55,
+    "percent": 65
+  }
+}

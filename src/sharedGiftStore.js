@@ -1,5 +1,6 @@
+import * as firebaseClient from './firebase.js'
 import {prepareGift,giftSlot} from './sharedLife.js'
-async function connection(){const [{db},database]=await Promise.all([import('./firebase'),import('firebase/database')]);return {db,database}}
+async function connection(){const [{db},database]=await Promise.all([Promise.resolve(firebaseClient),import('firebase/database')]);return {db,database}}
 export async function sendSharedGift(room,input,lane){
  const {db,database}=await connection(),slot=giftSlot(input.now)
  let rejection

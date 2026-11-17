@@ -1,0 +1,150 @@
+{
+  "bundles": {
+    "Ana giriş JS, ham bayt": {
+      "before": 901526,
+      "after": 146425
+    },
+    "HTML giriş bağımlılıkları JS, ham bayt": {
+      "before": 901526,
+      "after": 818055
+    },
+    "HTML giriş bağımlılıkları JS, gzip bayt": {
+      "before": 243293,
+      "after": 213669
+    },
+    "Tüm JS parçaları, ham bayt": {
+      "before": 1589596,
+      "after": 1591169
+    },
+    "Tüm JS parçaları, gzip bayt": {
+      "before": 425655,
+      "after": 429884
+    }
+  },
+  "lighthouse": {
+    "largest-contentful-paint": {
+      "before": 5014.0764,
+      "after": 4298.697,
+      "beforeSamples": [
+        4430.6474,
+        5014.0764,
+        5124.844950000001
+      ],
+      "afterSamples": [
+        4298.697,
+        4230.592699999999,
+        4418.238350000001
+      ]
+    },
+    "total-blocking-time": {
+      "before": 12878.98065,
+      "after": 12032.5,
+      "beforeSamples": [
+        13936.999999999998,
+        12373,
+        12878.98065
+      ],
+      "afterSamples": [
+        12014.168523788452,
+        13461.668523788454,
+        12032.5
+      ]
+    },
+    "cumulative-layout-shift": {
+      "before": 0.002301931049957862,
+      "after": 0.003092800795044424,
+      "beforeSamples": [
+        0.003409148693079049,
+        0.002301931049957862,
+        0.001694747181149469
+      ],
+      "afterSamples": [
+        0.003092800795044424,
+        0.002968557528091386,
+        0.004631170008874093
+      ]
+    }
+  },
+  "runtime": [
+    {
+      "network": "Fast3G",
+      "mode": "cold",
+      "before": {
+        "bytesAtReady": 16997155,
+        "splash100": 102571.5,
+        "fps": 48.2,
+        "inpCandidateMs": 320,
+        "reactCommits": 14,
+        "visitedChatRenders": 7
+      },
+      "after": {
+        "bytesAtReady": 17002282,
+        "splash100": 102691.90000000596,
+        "fps": 47.6,
+        "inpCandidateMs": 3344,
+        "reactCommits": 10,
+        "visitedChatRenders": 0
+      }
+    },
+    {
+      "network": "Fast3G",
+      "mode": "warm",
+      "before": {
+        "bytesAtReady": 100473,
+        "splash100": 5106.199999988079,
+        "fps": 29.8,
+        "inpCandidateMs": 1120,
+        "reactCommits": 14,
+        "visitedChatRenders": 8
+      },
+      "after": {
+        "bytesAtReady": 5029,
+        "splash100": 5167.800000011921,
+        "fps": 29.4,
+        "inpCandidateMs": 200,
+        "reactCommits": 10,
+        "visitedChatRenders": 0
+      }
+    },
+    {
+      "network": "Slow4G",
+      "mode": "cold",
+      "before": {
+        "bytesAtReady": 16997155,
+        "splash100": 94746.69999998808,
+        "fps": 48.4,
+        "inpCandidateMs": 240,
+        "reactCommits": 14,
+        "visitedChatRenders": 8
+      },
+      "after": {
+        "bytesAtReady": 17002282,
+        "splash100": 94700.70000000298,
+        "fps": 47.8,
+        "inpCandidateMs": 192,
+        "reactCommits": 10,
+        "visitedChatRenders": 0
+      }
+    },
+    {
+      "network": "Slow4G",
+      "mode": "warm",
+      "before": {
+        "bytesAtReady": 100858,
+        "splash100": 5156,
+        "fps": 29.3,
+        "inpCandidateMs": 224,
+        "reactCommits": 14,
+        "visitedChatRenders": 8
+      },
+      "after": {
+        "bytesAtReady": 5029,
+        "splash100": 4994.100000008941,
+        "fps": 29.4,
+        "inpCandidateMs": 176,
+        "reactCommits": 10,
+        "visitedChatRenders": 0
+      }
+    }
+  ]
+}

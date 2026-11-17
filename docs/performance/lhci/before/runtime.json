@@ -1,0 +1,1118 @@
+[
+  {
+    "visitedChatRenders": 7,
+    "inpCandidateMs": 320,
+    "hiddenStateMessages": 0,
+    "network": "Fast3G",
+    "mode": "cold",
+    "bytesAtReady": 16997155,
+    "bytesTotal": 17009519,
+    "resources": {
+      "/": {
+        "requests": 1,
+        "bytes": 528
+      },
+      "/fonts/BizimKedimiz.woff2": {
+        "requests": 2,
+        "bytes": 192168
+      },
+      "/assets/index-m1-Kag26.css": {
+        "requests": 1,
+        "bytes": 33591
+      },
+      "/assets/index-DkYdSF2T.js": {
+        "requests": 1,
+        "bytes": 243293
+      },
+      "/sw.js": {
+        "requests": 8,
+        "bytes": 24728
+      },
+      "/cat-icon.svg": {
+        "requests": 4,
+        "bytes": 1540
+      },
+      "/assets/GodotHouse-B4WOctwM.js": {
+        "requests": 1,
+        "bytes": 19185
+      },
+      "/godot/launcher-a28ab2e435c233fa.html": {
+        "requests": 1,
+        "bytes": 3237
+      },
+      "/godot/engine-a08de66e6e0ae454.js": {
+        "requests": 1,
+        "bytes": 69148
+      },
+      "/godot/engine-a08de66e6e0ae454.wasm": {
+        "requests": 1,
+        "bytes": 10185394
+      },
+      "/godot/engine-a08de66e6e0ae454.audio.worklet.js": {
+        "requests": 1,
+        "bytes": 2202
+      },
+      "/godot/engine-a08de66e6e0ae454.audio.position.worklet.js": {
+        "requests": 1,
+        "bytes": 1173
+      },
+      "/godot/home-24b9124ba0766abf.pck": {
+        "requests": 1,
+        "bytes": 5174315
+      },
+      "/manifest.webmanifest": {
+        "requests": 1,
+        "bytes": 323
+      },
+      "/pwa-192.png": {
+        "requests": 1,
+        "bytes": 9832
+      },
+      "/pwa-512.png": {
+        "requests": 1,
+        "bytes": 4716
+      },
+      "/apple-touch-icon.png": {
+        "requests": 1,
+        "bytes": 9453
+      },
+      "/app-build-mwkvp3v0.html": {
+        "requests": 1,
+        "bytes": 528
+      },
+      "/catalog/bath.webp": {
+        "requests": 1,
+        "bytes": 3808
+      },
+      "/catalog/basket.webp": {
+        "requests": 1,
+        "bytes": 6540
+      },
+      "/assets/WebGLScene-6z7xj7K-.js": {
+        "requests": 1,
+        "bytes": 163177
+      },
+      "/catalog/bed.webp": {
+        "requests": 1,
+        "bytes": 5408
+      },
+      "/catalog/bench.webp": {
+        "requests": 1,
+        "bytes": 3234
+      },
+      "/catalog/cabinet.webp": {
+        "requests": 1,
+        "bytes": 2216
+      },
+      "/catalog/cactus.webp": {
+        "requests": 1,
+        "bytes": 2318
+      },
+      "/catalog/catHouse.webp": {
+        "requests": 1,
+        "bytes": 4908
+      },
+      "/catalog/chair.webp": {
+        "requests": 1,
+        "bytes": 5284
+      },
+      "/catalog/clock.webp": {
+        "requests": 1,
+        "bytes": 4366
+      },
+      "/catalog/counter.webp": {
+        "requests": 1,
+        "bytes": 4166
+      },
+      "/catalog/cushion.webp": {
+        "requests": 1,
+        "bytes": 2046
+      },
+      "/catalog/desk.webp": {
+        "requests": 1,
+        "bytes": 3230
+      },
+      "/catalog/dining.webp": {
+        "requests": 1,
+        "bytes": 3076
+      },
+      "/catalog/flowers.webp": {
+        "requests": 1,
+        "bytes": 2984
+      },
+      "/catalog/food.webp": {
+        "requests": 1,
+        "bytes": 4124
+      },
+      "/catalog/fridge.webp": {
+        "requests": 1,
+        "bytes": 2334
+      },
+      "/catalog/lamp.webp": {
+        "requests": 1,
+        "bytes": 1380
+      },
+      "/catalog/litter.webp": {
+        "requests": 1,
+        "bytes": 3802
+      },
+      "/catalog/mirror.webp": {
+        "requests": 1,
+        "bytes": 2994
+      },
+      "/catalog/nightstand.webp": {
+        "requests": 1,
+        "bytes": 3492
+      },
+      "/catalog/palm.webp": {
+        "requests": 1,
+        "bytes": 3410
+      },
+      "/catalog/piano.webp": {
+        "requests": 1,
+        "bytes": 2984
+      },
+      "/catalog/plant.webp": {
+        "requests": 1,
+        "bytes": 2804
+      },
+      "/catalog/pouf.webp": {
+        "requests": 1,
+        "bytes": 4490
+      },
+      "/catalog/rug.webp": {
+        "requests": 1,
+        "bytes": 2078
+      },
+      "/catalog/scratchingPost.webp": {
+        "requests": 1,
+        "bytes": 4220
+      },
+      "/catalog/shelf.webp": {
+        "requests": 1,
+        "bytes": 5298
+      },
+      "/catalog/sofa.webp": {
+        "requests": 1,
+        "bytes": 3746
+      },
+      "/catalog/starLamp.webp": {
+        "requests": 1,
+        "bytes": 3318
+      },
+      "/catalog/table.webp": {
+        "requests": 1,
+        "bytes": 2580
+      },
+      "/catalog/tableLamp.webp": {
+        "requests": 1,
+        "bytes": 3412
+      },
+      "/catalog/tv.webp": {
+        "requests": 1,
+        "bytes": 3646
+      },
+      "/catalog/vanity.webp": {
+        "requests": 1,
+        "bytes": 3808
+      },
+      "/catalog/water.webp": {
+        "requests": 1,
+        "bytes": 3726
+      },
+      "/catalog/window.webp": {
+        "requests": 1,
+        "bytes": 3978
+      },
+      "/catalog-illustrated/basket.webp": {
+        "requests": 1,
+        "bytes": 9964
+      },
+      "/catalog-illustrated/bath.webp": {
+        "requests": 1,
+        "bytes": 9884
+      },
+      "/catalog-illustrated/bed.webp": {
+        "requests": 1,
+        "bytes": 13122
+      },
+      "/catalog-illustrated/bench.webp": {
+        "requests": 1,
+        "bytes": 13250
+      },
+      "/catalog-illustrated/cabinet.webp": {
+        "requests": 1,
+        "bytes": 13018
+      },
+      "/catalog-illustrated/cactus.webp": {
+        "requests": 1,
+        "bytes": 10176
+      },
+      "/catalog-illustrated/catHouse.webp": {
+        "requests": 1,
+        "bytes": 18544
+      },
+      "/catalog-illustrated/chair.webp": {
+        "requests": 1,
+        "bytes": 13864
+      },
+      "/catalog-illustrated/clock.webp": {
+        "requests": 1,
+        "bytes": 12866
+      },
+      "/catalog-illustrated/counter.webp": {
+        "requests": 1,
+        "bytes": 19274
+      },
+      "/catalog-illustrated/cushion.webp": {
+        "requests": 1,
+        "bytes": 8498
+      },
+      "/catalog-illustrated/desk.webp": {
+        "requests": 1,
+        "bytes": 12522
+      },
+      "/catalog-illustrated/dining.webp": {
+        "requests": 1,
+        "bytes": 12306
+      },
+      "/catalog-illustrated/flowers.webp": {
+        "requests": 1,
+        "bytes": 10952
+      },
+      "/catalog-illustrated/food.webp": {
+        "requests": 1,
+        "bytes": 9612
+      },
+      "/catalog-illustrated/fridge.webp": {
+        "requests": 1,
+        "bytes": 9098
+      },
+      "/catalog-illustrated/lamp.webp": {
+        "requests": 1,
+        "bytes": 3440
+      },
+      "/catalog-illustrated/litter.webp": {
+        "requests": 1,
+        "bytes": 12360
+      },
+      "/catalog-illustrated/mirror.webp": {
+        "requests": 1,
+        "bytes": 6512
+      },
+      "/catalog-illustrated/nightstand.webp": {
+        "requests": 1,
+        "bytes": 15464
+      },
+      "/catalog-illustrated/painting.webp": {
+        "requests": 1,
+        "bytes": 19538
+      },
+      "/catalog-illustrated/palm.webp": {
+        "requests": 1,
+        "bytes": 11858
+      },
+      "/catalog-illustrated/piano.webp": {
+        "requests": 1,
+        "bytes": 17664
+      },
+      "/catalog-illustrated/plant.webp": {
+        "requests": 1,
+        "bytes": 9954
+      },
+      "/catalog-illustrated/pouf.webp": {
+        "requests": 1,
+        "bytes": 9004
+      },
+      "/catalog-illustrated/rug.webp": {
+        "requests": 1,
+        "bytes": 6250
+      },
+      "/catalog-illustrated/scratchingPost.webp": {
+        "requests": 1,
+        "bytes": 11598
+      },
+      "/catalog-illustrated/shelf.webp": {
+        "requests": 1,
+        "bytes": 14934
+      },
+      "/catalog-illustrated/sofa.webp": {
+        "requests": 1,
+        "bytes": 13442
+      },
+      "/catalog-illustrated/starLamp.webp": {
+        "requests": 1,
+        "bytes": 8446
+      },
+      "/catalog-illustrated/stringLights.webp": {
+        "requests": 1,
+        "bytes": 2480
+      },
+      "/catalog-illustrated/table.webp": {
+        "requests": 1,
+        "bytes": 12738
+      },
+      "/catalog-illustrated/tableLamp.webp": {
+        "requests": 1,
+        "bytes": 8732
+      },
+      "/catalog-illustrated/tv.webp": {
+        "requests": 1,
+        "bytes": 16746
+      },
+      "/catalog-illustrated/vanity.webp": {
+        "requests": 1,
+        "bytes": 14960
+      },
+      "/catalog-illustrated/water.webp": {
+        "requests": 1,
+        "bytes": 9222
+      },
+      "/catalog-illustrated/window.webp": {
+        "requests": 1,
+        "bytes": 15902
+      },
+      "/art/cozy-paper.webp": {
+        "requests": 1,
+        "bytes": 68622
+      },
+      "/fonts/rye/Rye-Regular.woff2": {
+        "requests": 1,
+        "bytes": 40448
+      },
+      "/models/games/stack/stack_block_gold.glb": {
+        "requests": 1,
+        "bytes": 5684
+      },
+      "/models/games/stack/stack_block_rose.glb": {
+        "requests": 1,
+        "bytes": 5684
+      },
+      "/models/games/stack/stack_block_sky.glb": {
+        "requests": 1,
+        "bytes": 5680
+      },
+      "/models/games/stack/stack_falling.glb": {
+        "requests": 1,
+        "bytes": 5688
+      },
+      "/models/games/stack/stack_perfect.glb": {
+        "requests": 1,
+        "bytes": 19012
+      },
+      "/models/games/stack/stack_platform.glb": {
+        "requests": 1,
+        "bytes": 5972
+      },
+      "/models/games/catch/catch_ball.glb": {
+        "requests": 1,
+        "bytes": 19172
+      },
+      "/models/games/catch/catch_mouse.glb": {
+        "requests": 1,
+        "bytes": 14800
+      },
+      "/models/games/catch/catch_paw.glb": {
+        "requests": 1,
+        "bytes": 5596
+      },
+      "/models/games/catch/catch_target.glb": {
+        "requests": 1,
+        "bytes": 13908
+      },
+      "/models/games/catch/catch_yarn.glb": {
+        "requests": 1,
+        "bytes": 19172
+      },
+      "/models/games/memory/memory_card_back.glb": {
+        "requests": 1,
+        "bytes": 5588
+      },
+      "/models/games/memory/memory_card_number.glb": {
+        "requests": 1,
+        "bytes": 17192
+      },
+      "/models/games/memory/memory_card_paw.glb": {
+        "requests": 1,
+        "bytes": 16144
+      },
+      "/models/games/memory/memory_deck.glb": {
+        "requests": 1,
+        "bytes": 6820
+      },
+      "/models/games/number/number_cursor.glb": {
+        "requests": 1,
+        "bytes": 20608
+      },
+      "/models/games/number/number_display.glb": {
+        "requests": 1,
+        "bytes": 5948
+      },
+      "/models/games/number/number_tile.glb": {
+        "requests": 1,
+        "bytes": 5848
+      }
+    },
+    "splash100": 102571.5,
+    "splashGone": 102573,
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "fps": 48.2,
+    "frameP95": 33.30000000000291,
+    "reactCommits": 14,
+    "stateMessages": 190,
+    "renders": {
+      "id": 20,
+      "SS": 4,
+      "App": 10,
+      "ChatPanel": 10,
+      "mS": 10,
+      "ja": 20,
+      "HouseScene": 10,
+      "$S": 10,
+      "OS": 10,
+      "Mo": 14
+    },
+    "tabs": [
+      {
+        "name": "Oyunlar",
+        "ms": 575.7000000029802
+      },
+      {
+        "name": "Notlar",
+        "ms": 456.29999999701977
+      },
+      {
+        "name": "Biz",
+        "ms": 623.9000000059605
+      },
+      {
+        "name": "Kedim",
+        "ms": 3887.2999999970198
+      }
+    ]
+  },
+  {
+    "visitedChatRenders": 8,
+    "inpCandidateMs": 1120,
+    "hiddenStateMessages": 0,
+    "network": "Fast3G",
+    "mode": "warm",
+    "bytesAtReady": 100473,
+    "bytesTotal": 103949,
+    "resources": {
+      "/app-build-mwkvp3v0.html?release=build-1a610dcbd01f": {
+        "requests": 1,
+        "bytes": 528
+      },
+      "/fonts/BizimKedimiz.woff2": {
+        "requests": 1,
+        "bytes": 96084
+      },
+      "/cat-icon.svg": {
+        "requests": 3,
+        "bytes": 1155
+      },
+      "/sw.js": {
+        "requests": 2,
+        "bytes": 6182
+      }
+    },
+    "splash100": 5106.199999988079,
+    "splashGone": 5109.5999999940395,
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "fps": 29.8,
+    "frameP95": 33.400000000001455,
+    "reactCommits": 14,
+    "stateMessages": 173,
+    "renders": {
+      "id": 22,
+      "SS": 3,
+      "App": 11,
+      "ChatPanel": 11,
+      "mS": 11,
+      "ja": 22,
+      "HouseScene": 11,
+      "$S": 11,
+      "OS": 11,
+      "Mo": 14
+    },
+    "tabs": [
+      {
+        "name": "Oyunlar",
+        "ms": 675.5
+      },
+      {
+        "name": "Notlar",
+        "ms": 463.8999999910593
+      },
+      {
+        "name": "Biz",
+        "ms": 825.5999999940395
+      },
+      {
+        "name": "Kedim",
+        "ms": 1858.4000000059605
+      }
+    ]
+  },
+  {
+    "visitedChatRenders": 8,
+    "inpCandidateMs": 240,
+    "hiddenStateMessages": 0,
+    "network": "Slow4G",
+    "mode": "cold",
+    "bytesAtReady": 16997155,
+    "bytesTotal": 17015701,
+    "resources": {
+      "/": {
+        "requests": 1,
+        "bytes": 528
+      },
+      "/fonts/BizimKedimiz.woff2": {
+        "requests": 2,
+        "bytes": 192168
+      },
+      "/assets/index-m1-Kag26.css": {
+        "requests": 1,
+        "bytes": 33591
+      },
+      "/assets/index-DkYdSF2T.js": {
+        "requests": 1,
+        "bytes": 243293
+      },
+      "/sw.js": {
+        "requests": 10,
+        "bytes": 30910
+      },
+      "/cat-icon.svg": {
+        "requests": 4,
+        "bytes": 1540
+      },
+      "/assets/GodotHouse-B4WOctwM.js": {
+        "requests": 1,
+        "bytes": 19185
+      },
+      "/manifest.webmanifest": {
+        "requests": 1,
+        "bytes": 323
+      },
+      "/pwa-192.png": {
+        "requests": 1,
+        "bytes": 9832
+      },
+      "/godot/launcher-a28ab2e435c233fa.html": {
+        "requests": 1,
+        "bytes": 3237
+      },
+      "/pwa-512.png": {
+        "requests": 1,
+        "bytes": 4716
+      },
+      "/godot/engine-a08de66e6e0ae454.js": {
+        "requests": 1,
+        "bytes": 69148
+      },
+      "/godot/engine-a08de66e6e0ae454.audio.worklet.js": {
+        "requests": 1,
+        "bytes": 2202
+      },
+      "/godot/engine-a08de66e6e0ae454.audio.position.worklet.js": {
+        "requests": 1,
+        "bytes": 1173
+      },
+      "/apple-touch-icon.png": {
+        "requests": 1,
+        "bytes": 9453
+      },
+      "/godot/engine-a08de66e6e0ae454.wasm": {
+        "requests": 1,
+        "bytes": 10185394
+      },
+      "/godot/home-24b9124ba0766abf.pck": {
+        "requests": 1,
+        "bytes": 5174315
+      },
+      "/app-build-mwkvp3v0.html": {
+        "requests": 1,
+        "bytes": 528
+      },
+      "/catalog/basket.webp": {
+        "requests": 1,
+        "bytes": 6540
+      },
+      "/catalog/bath.webp": {
+        "requests": 1,
+        "bytes": 3808
+      },
+      "/assets/WebGLScene-6z7xj7K-.js": {
+        "requests": 1,
+        "bytes": 163177
+      },
+      "/catalog/bed.webp": {
+        "requests": 1,
+        "bytes": 5408
+      },
+      "/catalog/bench.webp": {
+        "requests": 1,
+        "bytes": 3234
+      },
+      "/catalog/cabinet.webp": {
+        "requests": 1,
+        "bytes": 2216
+      },
+      "/catalog/cactus.webp": {
+        "requests": 1,
+        "bytes": 2318
+      },
+      "/catalog/catHouse.webp": {
+        "requests": 1,
+        "bytes": 4908
+      },
+      "/catalog/chair.webp": {
+        "requests": 1,
+        "bytes": 5284
+      },
+      "/catalog/clock.webp": {
+        "requests": 1,
+        "bytes": 4366
+      },
+      "/catalog/counter.webp": {
+        "requests": 1,
+        "bytes": 4166
+      },
+      "/catalog/cushion.webp": {
+        "requests": 1,
+        "bytes": 2046
+      },
+      "/catalog/desk.webp": {
+        "requests": 1,
+        "bytes": 3230
+      },
+      "/catalog/dining.webp": {
+        "requests": 1,
+        "bytes": 3076
+      },
+      "/catalog/flowers.webp": {
+        "requests": 1,
+        "bytes": 2984
+      },
+      "/catalog/food.webp": {
+        "requests": 1,
+        "bytes": 4124
+      },
+      "/catalog/fridge.webp": {
+        "requests": 1,
+        "bytes": 2334
+      },
+      "/catalog/lamp.webp": {
+        "requests": 1,
+        "bytes": 1380
+      },
+      "/catalog/litter.webp": {
+        "requests": 1,
+        "bytes": 3802
+      },
+      "/catalog/mirror.webp": {
+        "requests": 1,
+        "bytes": 2994
+      },
+      "/catalog/nightstand.webp": {
+        "requests": 1,
+        "bytes": 3492
+      },
+      "/catalog/palm.webp": {
+        "requests": 1,
+        "bytes": 3410
+      },
+      "/catalog/piano.webp": {
+        "requests": 1,
+        "bytes": 2984
+      },
+      "/catalog/plant.webp": {
+        "requests": 1,
+        "bytes": 2804
+      },
+      "/catalog/pouf.webp": {
+        "requests": 1,
+        "bytes": 4490
+      },
+      "/catalog/rug.webp": {
+        "requests": 1,
+        "bytes": 2078
+      },
+      "/catalog/scratchingPost.webp": {
+        "requests": 1,
+        "bytes": 4220
+      },
+      "/catalog/shelf.webp": {
+        "requests": 1,
+        "bytes": 5298
+      },
+      "/catalog/sofa.webp": {
+        "requests": 1,
+        "bytes": 3746
+      },
+      "/catalog/starLamp.webp": {
+        "requests": 1,
+        "bytes": 3318
+      },
+      "/catalog/table.webp": {
+        "requests": 1,
+        "bytes": 2580
+      },
+      "/catalog/tableLamp.webp": {
+        "requests": 1,
+        "bytes": 3412
+      },
+      "/catalog/tv.webp": {
+        "requests": 1,
+        "bytes": 3646
+      },
+      "/catalog/vanity.webp": {
+        "requests": 1,
+        "bytes": 3808
+      },
+      "/catalog/water.webp": {
+        "requests": 1,
+        "bytes": 3726
+      },
+      "/catalog/window.webp": {
+        "requests": 1,
+        "bytes": 3978
+      },
+      "/catalog-illustrated/basket.webp": {
+        "requests": 1,
+        "bytes": 9964
+      },
+      "/catalog-illustrated/bath.webp": {
+        "requests": 1,
+        "bytes": 9884
+      },
+      "/catalog-illustrated/bed.webp": {
+        "requests": 1,
+        "bytes": 13122
+      },
+      "/catalog-illustrated/bench.webp": {
+        "requests": 1,
+        "bytes": 13250
+      },
+      "/catalog-illustrated/cabinet.webp": {
+        "requests": 1,
+        "bytes": 13018
+      },
+      "/catalog-illustrated/cactus.webp": {
+        "requests": 1,
+        "bytes": 10176
+      },
+      "/catalog-illustrated/catHouse.webp": {
+        "requests": 1,
+        "bytes": 18544
+      },
+      "/catalog-illustrated/chair.webp": {
+        "requests": 1,
+        "bytes": 13864
+      },
+      "/catalog-illustrated/clock.webp": {
+        "requests": 1,
+        "bytes": 12866
+      },
+      "/catalog-illustrated/counter.webp": {
+        "requests": 1,
+        "bytes": 19274
+      },
+      "/catalog-illustrated/cushion.webp": {
+        "requests": 1,
+        "bytes": 8498
+      },
+      "/catalog-illustrated/desk.webp": {
+        "requests": 1,
+        "bytes": 12522
+      },
+      "/catalog-illustrated/dining.webp": {
+        "requests": 1,
+        "bytes": 12306
+      },
+      "/catalog-illustrated/flowers.webp": {
+        "requests": 1,
+        "bytes": 10952
+      },
+      "/catalog-illustrated/food.webp": {
+        "requests": 1,
+        "bytes": 9612
+      },
+      "/catalog-illustrated/fridge.webp": {
+        "requests": 1,
+        "bytes": 9098
+      },
+      "/catalog-illustrated/lamp.webp": {
+        "requests": 1,
+        "bytes": 3440
+      },
+      "/catalog-illustrated/litter.webp": {
+        "requests": 1,
+        "bytes": 12360
+      },
+      "/catalog-illustrated/mirror.webp": {
+        "requests": 1,
+        "bytes": 6512
+      },
+      "/catalog-illustrated/nightstand.webp": {
+        "requests": 1,
+        "bytes": 15464
+      },
+      "/catalog-illustrated/painting.webp": {
+        "requests": 1,
+        "bytes": 19538
+      },
+      "/catalog-illustrated/palm.webp": {
+        "requests": 1,
+        "bytes": 11858
+      },
+      "/catalog-illustrated/piano.webp": {
+        "requests": 1,
+        "bytes": 17664
+      },
+      "/catalog-illustrated/plant.webp": {
+        "requests": 1,
+        "bytes": 9954
+      },
+      "/catalog-illustrated/pouf.webp": {
+        "requests": 1,
+        "bytes": 9004
+      },
+      "/catalog-illustrated/rug.webp": {
+        "requests": 1,
+        "bytes": 6250
+      },
+      "/catalog-illustrated/scratchingPost.webp": {
+        "requests": 1,
+        "bytes": 11598
+      },
+      "/catalog-illustrated/shelf.webp": {
+        "requests": 1,
+        "bytes": 14934
+      },
+      "/catalog-illustrated/sofa.webp": {
+        "requests": 1,
+        "bytes": 13442
+      },
+      "/catalog-illustrated/starLamp.webp": {
+        "requests": 1,
+        "bytes": 8446
+      },
+      "/catalog-illustrated/stringLights.webp": {
+        "requests": 1,
+        "bytes": 2480
+      },
+      "/catalog-illustrated/table.webp": {
+        "requests": 1,
+        "bytes": 12738
+      },
+      "/catalog-illustrated/tableLamp.webp": {
+        "requests": 1,
+        "bytes": 8732
+      },
+      "/catalog-illustrated/tv.webp": {
+        "requests": 1,
+        "bytes": 16746
+      },
+      "/catalog-illustrated/vanity.webp": {
+        "requests": 1,
+        "bytes": 14960
+      },
+      "/catalog-illustrated/water.webp": {
+        "requests": 1,
+        "bytes": 9222
+      },
+      "/catalog-illustrated/window.webp": {
+        "requests": 1,
+        "bytes": 15902
+      },
+      "/art/cozy-paper.webp": {
+        "requests": 1,
+        "bytes": 68622
+      },
+      "/fonts/rye/Rye-Regular.woff2": {
+        "requests": 1,
+        "bytes": 40448
+      },
+      "/models/games/stack/stack_block_gold.glb": {
+        "requests": 1,
+        "bytes": 5684
+      },
+      "/models/games/stack/stack_block_rose.glb": {
+        "requests": 1,
+        "bytes": 5684
+      },
+      "/models/games/stack/stack_block_sky.glb": {
+        "requests": 1,
+        "bytes": 5680
+      },
+      "/models/games/stack/stack_falling.glb": {
+        "requests": 1,
+        "bytes": 5688
+      },
+      "/models/games/stack/stack_perfect.glb": {
+        "requests": 1,
+        "bytes": 19012
+      },
+      "/models/games/stack/stack_platform.glb": {
+        "requests": 1,
+        "bytes": 5972
+      },
+      "/models/games/catch/catch_ball.glb": {
+        "requests": 1,
+        "bytes": 19172
+      },
+      "/models/games/catch/catch_mouse.glb": {
+        "requests": 1,
+        "bytes": 14800
+      },
+      "/models/games/catch/catch_paw.glb": {
+        "requests": 1,
+        "bytes": 5596
+      },
+      "/models/games/catch/catch_target.glb": {
+        "requests": 1,
+        "bytes": 13908
+      },
+      "/models/games/catch/catch_yarn.glb": {
+        "requests": 1,
+        "bytes": 19172
+      },
+      "/models/games/memory/memory_card_back.glb": {
+        "requests": 1,
+        "bytes": 5588
+      },
+      "/models/games/memory/memory_card_number.glb": {
+        "requests": 1,
+        "bytes": 17192
+      },
+      "/models/games/memory/memory_card_paw.glb": {
+        "requests": 1,
+        "bytes": 16144
+      },
+      "/models/games/memory/memory_deck.glb": {
+        "requests": 1,
+        "bytes": 6820
+      },
+      "/models/games/number/number_cursor.glb": {
+        "requests": 1,
+        "bytes": 20608
+      },
+      "/models/games/number/number_display.glb": {
+        "requests": 1,
+        "bytes": 5948
+      },
+      "/models/games/number/number_tile.glb": {
+        "requests": 1,
+        "bytes": 5848
+      }
+    },
+    "splash100": 94746.69999998808,
+    "splashGone": 94751,
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "fps": 48.4,
+    "frameP95": 33.30000000000291,
+    "reactCommits": 14,
+    "stateMessages": 189,
+    "renders": {
+      "id": 20,
+      "SS": 4,
+      "App": 10,
+      "ChatPanel": 10,
+      "mS": 10,
+      "ja": 20,
+      "HouseScene": 10,
+      "$S": 10,
+      "OS": 10,
+      "Mo": 14
+    },
+    "tabs": [
+      {
+        "name": "Oyunlar",
+        "ms": 509.20000000298023
+      },
+      {
+        "name": "Notlar",
+        "ms": 505
+      },
+      {
+        "name": "Biz",
+        "ms": 2202.2999999970198
+      },
+      {
+        "name": "Kedim",
+        "ms": 1790.2999999970198
+      }
+    ]
+  },
+  {
+    "visitedChatRenders": 8,
+    "inpCandidateMs": 224,
+    "hiddenStateMessages": 0,
+    "network": "Slow4G",
+    "mode": "warm",
+    "bytesAtReady": 100858,
+    "bytesTotal": 103949,
+    "resources": {
+      "/app-build-mwkvp3v0.html?release=build-1a610dcbd01f": {
+        "requests": 1,
+        "bytes": 528
+      },
+      "/fonts/BizimKedimiz.woff2": {
+        "requests": 1,
+        "bytes": 96084
+      },
+      "/cat-icon.svg": {
+        "requests": 3,
+        "bytes": 1155
+      },
+      "/sw.js": {
+        "requests": 2,
+        "bytes": 6182
+      }
+    },
+    "splash100": 5156,
+    "splashGone": 5160.199999988079,
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "fps": 29.3,
+    "frameP95": 33.400000000001455,
+    "reactCommits": 14,
+    "stateMessages": 174,
+    "renders": {
+      "id": 20,
+      "SS": 4,
+      "App": 10,
+      "ChatPanel": 10,
+      "mS": 10,
+      "ja": 20,
+      "HouseScene": 10,
+      "$S": 10,
+      "OS": 10,
+      "Mo": 14
+    },
+    "tabs": [
+      {
+        "name": "Oyunlar",
+        "ms": 648.1000000089407
+      },
+      {
+        "name": "Notlar",
+        "ms": 485.90000000596046
+      },
+      {
+        "name": "Biz",
+        "ms": 604.5
+      },
+      {
+        "name": "Kedim",
+        "ms": 1764.5999999940395
+      }
+    ]
+  }
+]

@@ -18,3 +18,17 @@ test('managed tabs acknowledge an update and keep control of when to reload',asy
  assert.equal(messages[0].entry,'/app-new.html');assert.deepEqual(navigations,[])
  handlers.message({data:{type:'GET_APP_RELEASE'},source:client});assert.equal(messages.length,2)
 })
+
+test('local fonts use the installed cache but a new release fetches the updated font',async()=>{
+ const source=await readFile(new URL('../public/sw.js',import.meta.url),'utf8'),stores=new Map()
+ let downloads=0,font='font-v1'
+ const caches={open:async name=>{if(!stores.has(name))stores.set(name,new Map());const store=stores.get(name);return {match:async request=>store.get(request.url)?.clone(),put:async(request,response)=>store.set(request.url,response.clone())}}}
+ function worker(code){const handlers={};vm.runInNewContext(code,{self:{location:{origin:'https://cat.test'},addEventListener:(name,fn)=>handlers[name]=fn},URL,Map,Set,Response,caches,fetch:async()=>{downloads++;return new Response(font)}});return async()=>{let response;handlers.fetch({request:new Request('https://cat.test/fonts/BizimKedimiz.woff2'),respondWith:p=>response=p});return (await response).text()}}
+ const old=worker(source)
+ assert.equal(await old(),'font-v1');assert.equal(downloads,1)
+ assert.equal(await old(),'font-v1');assert.equal(downloads,1)
+ font='font-v2'
+ const updated=worker(source.replace(/const RELEASE = '[^']+'/,'const RELEASE = "font-v2"'))
+ assert.equal(await updated(),'font-v2');assert.equal(downloads,2)
+ assert.equal(await updated(),'font-v2');assert.equal(downloads,2)
+})

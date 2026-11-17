@@ -16,7 +16,8 @@
     "test:all": "pnpm test:unit && pnpm test:e2e:all",
     "test:e2e:emulator": "playwright test && playwright test -c playwright.chat.config.mjs && playwright test -c playwright.live.config.mjs",
     "test:e2e:demo": "playwright test -c playwright.games.config.mjs && playwright test -c playwright.startup.config.mjs",
-    "test:e2e:all": "pnpm test:integration && pnpm test:e2e:demo"
+    "test:e2e:all": "pnpm test:integration && pnpm test:e2e:demo",
+    "perf": "node scripts/performance/run.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",

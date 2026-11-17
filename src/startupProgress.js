@@ -7,7 +7,7 @@ const listeners=new Set(),stages=Object.fromEntries(Object.keys(weights).map(key
 let state={percent:0,label:'Evimiz hazırlanıyor',complete:false,onboarding:false,dataReady:false}
 export const startupSnapshot=()=>state
 export function subscribeStartup(listener){listeners.add(listener);return()=>listeners.delete(listener)}
-function publish(update){state={...state,...update};for(const listener of listeners)listener()}
+function publish(update){if(Object.entries(update).every(([key,value])=>Object.is(state[key],value)))return;state={...state,...update};for(const listener of listeners)listener()}
 export function startupStage(stage,value){
  if(stage==='fallback'){traceStartup('fallback');publish({complete:true});return}
  if(!(stage in weights))return

@@ -1,0 +1,1 @@
+module.exports={ci:{collect:{chromePath:process.env.PLAYWRIGHT_CHROMIUM_PATH||'/usr/bin/chromium',puppeteerLaunchOptions:{executablePath:process.env.PLAYWRIGHT_CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader']},settings:{disableStorageReset:true}}}}

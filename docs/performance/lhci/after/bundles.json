@@ -1,0 +1,89 @@
+{
+  "js": [
+    {
+      "name": "AccountPanel-zJNnbHcP.js",
+      "bytes": 3743,
+      "gzipBytes": 1580
+    },
+    {
+      "name": "Album-D9dqBPa5.js",
+      "bytes": 3990,
+      "gzipBytes": 1920
+    },
+    {
+      "name": "ChatPanel-BOwh-cGx.js",
+      "bytes": 26791,
+      "gzipBytes": 10287
+    },
+    {
+      "name": "GodotHouse-DswElCjM.js",
+      "bytes": 50023,
+      "gzipBytes": 19263
+    },
+    {
+      "name": "Playroom-D-6ex5gs.js",
+      "bytes": 25470,
+      "gzipBytes": 9850
+    },
+    {
+      "name": "RoomDesigner-BDU2u4jx.js",
+      "bytes": 12543,
+      "gzipBytes": 4551
+    },
+    {
+      "name": "SharedLifePanel-puJQKYTC.js",
+      "bytes": 4840,
+      "gzipBytes": 2181
+    },
+    {
+      "name": "StackGame-DTbCPQNx.js",
+      "bytes": 3772,
+      "gzipBytes": 1775
+    },
+    {
+      "name": "WebGLScene-B4-uBcV4.js",
+      "bytes": 8418,
+      "gzipBytes": 4070
+    },
+    {
+      "name": "firebase-CowRG87B.js",
+      "bytes": 374138,
+      "gzipBytes": 79723
+    },
+    {
+      "name": "index-CjVOdAzk.js",
+      "bytes": 146425,
+      "gzipBytes": 52064
+    },
+    {
+      "name": "phosphor-BURDx1tp.js",
+      "bytes": 154560,
+      "gzipBytes": 36105
+    },
+    {
+      "name": "princeArt-Cz6y2c0W.js",
+      "bytes": 4227,
+      "gzipBytes": 2014
+    },
+    {
+      "name": "react-Dk8-RHi1.js",
+      "bytes": 142932,
+      "gzipBytes": 45777
+    },
+    {
+      "name": "three-Df2FzHM6.js",
+      "bytes": 629297,
+      "gzipBytes": 158724
+    }
+  ],
+  "initialJS": {
+    "files": [
+      "index-CjVOdAzk.js",
+      "react-Dk8-RHi1.js",
+      "firebase-CowRG87B.js",
+      "phosphor-BURDx1tp.js"
+    ],
+    "bytes": 818055,
+    "gzipBytes": 213669
+  }
+}

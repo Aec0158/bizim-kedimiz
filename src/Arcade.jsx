@@ -1,7 +1,8 @@
 import {useBackLayer} from './appBack.js'
 import {Stack as Layers, Cursor as MousePointer2, Brain, SortAscending as ArrowDown01, Play} from '@phosphor-icons/react'
-import GameScene from './GameScene.jsx'
-import StackGame from './StackGame.jsx'
+import deferredPanel from './deferredPanel.jsx'
+const GameScene=deferredPanel(()=>import('./GameScene.jsx'))
+const StackGame=deferredPanel(()=>import('./StackGame.jsx'))
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 const games=[['stack','🧱','Pati kulesi','Blokları hizala, kuleni yükselt. Süresiz!'],['catch','🧶','Oyuncağı yakala','Hareket eden oyuncağa dokun.'],['memory','🐾','Pati hafızası','Kart çiftlerini bul.'],['number','🔢','Pati sıralaması','Sayıları küçükten büyüğe seç.']]

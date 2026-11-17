@@ -86,8 +86,12 @@ const GENERATED_MODELS := {
 	"clock":"decor/clock", "lamp":"furniture/lamp", "tableLamp":"furniture/tableLamp", "stringLights":"decor/stringLights",
 	"rug":"furniture/rug", "cushion":"care/cushion", "basket":"care/basket", "pouf":"furniture/pouf", "tv":"furniture/tv",
 	"painting":"decor/painting", "mirror":"bath/mirror", "counter":"kitchen/counter", "vanity":"bath/vanity",
+	"starLamp":"decor/starLamp", "cabinet":"kitchen/cabinet", "fridge":"kitchen/fridge", "bath":"bath/bath",
 	"catHouse":"furniture/catHouse", "piano":"furniture/piano", "bench":"furniture/bench"
 }
+
+# Kenney geometry keeps its natural proportions inside the catalog placement bounds.
+const KENNEY_PRODUCTS := ["sofa", "chair", "bed", "table", "dining", "shelf", "nightstand", "desk", "plant", "lamp", "tableLamp", "rug", "bench", "pouf", "tv", "counter", "cabinet", "fridge", "vanity", "bath", "mirror"]
 
 func _ready() -> void:
 	Engine.max_fps = 30
@@ -201,8 +205,14 @@ func model(id: String, parent: Node3D, size: Vector3) -> void:
 		aabb = model_cache[id].bounds
 	parent.add_child(node)
 	var factor := Vector3(size.x/maxf(aabb.size.x,0.01),size.y/maxf(aabb.size.y,0.01),size.z/maxf(aabb.size.z,0.01))
+	if id.get_file() in KENNEY_PRODUCTS:
+		var uniform := minf(factor.x,factor.y) if id.get_file() in ["cabinet","mirror"] else minf(factor.x,minf(factor.y,factor.z))
+		factor = Vector3.ONE*uniform
 	node.scale = factor
 	node.position = -Vector3(aabb.get_center().x,aabb.position.y,aabb.get_center().z)*factor
+	if id.get_file() in ["cabinet","mirror"]:
+		node.position.y += (size.y-aabb.size.y*factor.y)/2
+		node.position.z += (aabb.size.z*factor.z-size.z)/2
 
 func tint_model(node: Node, palette: String, color: Color) -> void:
 	if node is MeshInstance3D:
@@ -238,13 +248,19 @@ func make_item(id: String, value: Dictionary) -> void:
 	var size := Vector3(dims.w,dims.h,dims.d)*float(value.scale)*0.5
 	var color := Color(str(value.color))
 	var product := str(value.product)
-	if MODELS.has(product):
-		model(GENERATED_MODELS.get(product,MODELS[product]),root,size)
+	if GENERATED_MODELS.has(product) or MODELS.has(product):
+		model(GENERATED_MODELS.get(product,MODELS.get(product,"")),root,size)
 		var palette := str({"sofa":"navy","chair":"mustard","bed":"blush","table":"oak","shelf":"oak","rug":"terracotta","cushion":"blush","basket":"linen","pouf":"linen","painting":"oak"}.get(product,""))
 		if palette == "":
 			palette = first_palette(root)
-		if palette != "":
+		if palette != "" and product not in KENNEY_PRODUCTS:
 			tint_model(root,palette,color)
+		if product in KENNEY_PRODUCTS:
+			# Preserve the catalog color picker while keeping the adapted default palette.
+			var defaults: Dictionary = {"sofa":["cb7c6e"],"chair":["7d9d92"],"bed":["bd8e89","ed9ba4"],"table":["c69569"],"shelf":["bc9a75","c69569"],"plant":["7d9d92"],"lamp":["dfc28e","edc76c"],"tableLamp":["dfc28e"],"rug":["e3d5b8","b2d970"],"fridge":["bc9a75","f0eadc"],"vanity":["bc9a75","a9c8db"],"bath":["bc9a75","f0eadc"]}
+			if color.to_html(false) not in defaults.get(product,["bc9a75"]):
+				var target := str({"sofa":"carpet","chair":"carpet","bed":"carpet","rug":"carpet","pouf":"carpet","bench":"carpet","plant":"plant","lamp":"metal","tableLamp":"metal","fridge":"metal","bath":"carpetWhite","mirror":"wood"}.get(product,"wood"))
+				tint_model(root,"kenney_"+target,color)
 	else:
 		custom_product(root,product,size,color)
 	if value.wall != "floor":
@@ -276,8 +292,8 @@ func make_item(id: String, value: Dictionary) -> void:
 			picture.material_override = ink
 			root.add_child(picture)
 			picture.position = Vector3(0,0,size.z*.6)
-	if product in ["tv","basket"]:
-		var detail := box(root,Vector3(0,size.y*.82,size.z*.25),Vector3(size.x*.62,size.y*.35,.03),Color("82bdc4")) if product == "tv" else sphere(root,Vector3(0,size.y,0),Vector3.ONE*.15,Color("db9d8b"))
+	if product == "basket":
+		var detail := sphere(root,Vector3(0,size.y,0),Vector3.ONE*.15,Color("db9d8b"))
 		detail.name = "InteractiveDetail"
 
 func custom_product(root: Node3D, product: String, s: Vector3, color: Color) -> void:
@@ -563,6 +579,8 @@ func update_visuals() -> void:
 		var detail := root.get_node_or_null("InteractiveDetail")
 		if detail:
 			detail.visible = active
+		if str(payload.layout.items[id].product) == "tv":
+			tint_model(root,"kenney_metalDark",Color("82bdc4") if active else Color("454b4d"))
 		for curtain_name in ["CurtainLeft","CurtainRight"]:
 			var curtain := root.get_node_or_null(curtain_name)
 			if curtain:

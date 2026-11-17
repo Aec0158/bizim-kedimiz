@@ -78,7 +78,7 @@ test('Godot WebAssembly dört odanın gerçek 3D sahnesini ve katalog ürünleri
   await page.evaluate(data=>window.bizimReceive(JSON.stringify(data)),snapshot(room));await page.waitForTimeout(500)
   await page.screenshot({path:`test-results/godot-${room}.png`})
  }
- for(const product of PRODUCTS){const data=snapshot();const v=item(product.id,0,0);data.layout.items={test:{...v,dimensions:dimensions(v),bounds:bounds(v)}};await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),data);await page.waitForTimeout(70)}
+ for(const product of PRODUCTS){const data=snapshot();const v=item(product.id,product.mount==='wall'?-3.3:0,product.mount==='wall'?-5.72:0);data.layout.items={test:{...v,dimensions:dimensions(v),bounds:bounds(v)}};await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),data);await page.waitForTimeout(120);await page.screenshot({path:`test-results/catalog-${product.id}.png`})}
  for(const wallpaper of ['plain','panels','dots','stars','bricks']){const data=snapshot();data.layout.look.wallpaper=wallpaper;data.layout.look.floor=wallpaper==='bricks'?'stone':'walnut';await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),data);await page.waitForTimeout(200)}
  for(const [width,height] of [[360,800],[390,844],[412,915],[1280,900]]){await page.setViewportSize({width,height});await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),snapshot());await page.waitForTimeout(250);await page.screenshot({path:`test-results/godot-framing-${width}.png`})}
  expect(errors).toEqual([])

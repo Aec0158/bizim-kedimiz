@@ -39,12 +39,24 @@ test('expired request cannot be approved', async () => {
  await assertFails(db(owner).ref(`${path}/members/partnerUid`).set(partner))
 })
 test('new room requires atomic user registry and no assigned partner', async () => {
- const uid = 'new-owner', room = 'NEWROOM001'
+ const uid = 'new-owner', room = 'NEWROOM001', nextRoom = 'NEXTROOM01'
  const value = { members: { ownerUid: uid }, profiles: { [uid]: { name: 'Yeni' } }, pet: pet() }
  await assertFails(db(uid).ref(`rooms/${room}`).set(value))
  await assertFails(db(uid).ref().update({ [`userRooms/${uid}`]: room, [`rooms/${room}`]: { ...value, members: { ownerUid: uid, partnerUid: partner } } }))
  await assertSucceeds(db(uid).ref().update({ [`userRooms/${uid}`]: room, [`rooms/${room}`]: value }))
- await assertFails(db(uid).ref('userRooms/new-owner').remove())
+ await assertSucceeds(db(uid).ref().update({ [`userRooms/${uid}`]: nextRoom, [`rooms/${nextRoom}`]: value }))
+ await assertSucceeds(db(uid).ref('userRooms/new-owner').remove())
+})
+test('owner and partner can repair their room registry but outsiders cannot claim a room', async () => {
+ await assertSucceeds(db(owner).ref(`userRooms/${owner}`).set('TESTROOM01'))
+ await assertSucceeds(db(owner).ref(`userRooms/${owner}`).set('TESTROOM01'))
+ await assertSucceeds(db(partner).ref(`userRooms/${partner}`).set('TESTROOM01'))
+ await assertFails(db('outsider').ref('userRooms/outsider').set('TESTROOM01'))
+ await assertFails(db('outsider').ref(`userRooms/${owner}`).set('TESTROOM01'))
+ await env.withSecurityRulesDisabled(c => c.database().ref('rooms/NEXTROOM01').set({ members: { ownerUid: owner }, pet: pet() }))
+ await assertSucceeds(db(owner).ref(`userRooms/${owner}`).set('NEXTROOM01'))
+ await assertSucceeds(db(owner).ref(`userRooms/${owner}`).remove())
+ await assertSucceeds(db(partner).ref(`userRooms/${partner}`).remove())
 })
 test('raw stats, cooldown reset, fake log and locked cosmetics fail', async () => {
  await assertFails(db(owner).ref(`${path}/pet/hunger`).set(100))

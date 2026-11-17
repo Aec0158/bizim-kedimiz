@@ -23,6 +23,7 @@ import AccountPanel from './AccountPanel.jsx'
 import { enablePush, disablePush } from './notifications.js'
 import {waterNeedsChanging,litterNeedsCleaning} from './houseCare.js'
 import {mergeRoomPatch} from './carePresentation.js'
+import {rememberUserRoom,resolveRoomRestore} from './roomRestore.js'
 import { growthStage } from './petLife.js'
 import Playroom from './Playroom.jsx'
 import LiveGames from './LiveGames.jsx'
@@ -204,8 +205,10 @@ export default function App() {
   const [toast, setToast] = useState('')
   const [busy, setBusy] = useState(false)
   const [authUser, setAuthUser] = useState(null)
+  const [roomRestorePending, setRoomRestorePending] = useState(false)
   const lastAuthUid = useRef(null)
   const authInitialized = useRef(false)
+  const restoreGeneration = useRef(0)
   const [authReady, setAuthReady] = useState(!firebaseReady)
   const [authMode, setAuthMode] = useState('login')
   const [email, setEmail] = useState('')
@@ -233,6 +236,41 @@ export default function App() {
     throw new Error('APPROVAL_PENDING')
   }
 
+  const restoreRoomFromAccount = async (user, forceRegistryFallback = false) => {
+    const generation = ++restoreGeneration.current
+    setRoomRestorePending(true)
+    try {
+      const requestedRoom = normalizeRoomCode(new URLSearchParams(location.search).get('room'))
+      const storedRoom = localStorage.getItem('bizim-room') || ''
+      const allowRegistryFallback = forceRegistryFallback || !requestedRoom || requestedRoom === normalizeRoomCode(storedRoom)
+      const [client, database] = await Promise.all([import('./firebase'), import('firebase/database')])
+      const restored = await resolveRoomRestore(database, client.db, user, requestedRoom || storedRoom, allowRegistryFallback)
+      if (generation !== restoreGeneration.current || client.auth.currentUser?.uid !== user.uid) return false
+      if (restored) {
+        localStorage.setItem('bizim-room', restored.room)
+        localStorage.setItem('bizim-person', restored.person)
+        setPerson(restored.person)
+        setRoom(restored.room)
+        history.replaceState({}, '', `?room=${restored.room}`)
+        rememberUserRoom(database, client.db, restored.room, user.uid).catch(() => {})
+        return true
+      }
+      if (storedRoom && allowRegistryFallback) {
+        localStorage.removeItem('bizim-room')
+        localStorage.removeItem('bizim-person')
+        setRoom('')
+        setPerson('')
+        setData(initial)
+        history.replaceState({}, '', location.pathname)
+      }
+      return false
+    } catch {
+      return false
+    } finally {
+      if (generation === restoreGeneration.current) setRoomRestorePending(false)
+    }
+  }
+
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i) }, [])
   useEffect(() => {
     if (!firebaseReady) return
@@ -252,7 +290,10 @@ export default function App() {
             history.replaceState({}, '', location.pathname)
           }
           setAuthUser(user)
+          if (user) restoreRoomFromAccount(user)
           if (!user) {
+            restoreGeneration.current++
+            setRoomRestorePending(false)
             localStorage.removeItem('bizim-room')
             localStorage.removeItem('bizim-person')
             setRoom(authInitialized.current ? '' : normalizeRoomCode(params.get('room')))
@@ -307,9 +348,11 @@ export default function App() {
       subscriptions.push(database.onValue(database.ref(client.db, `rooms/${room}/presence`), snap => setOnlineCount(Object.values(snap.val() || {}).filter(v=>v.online).length)))
       off = () => subscriptions.forEach(unsubscribe => unsubscribe())
       if (cancelled) off()
-    }).catch(error => {
+    }).catch(async error => {
       setOnlineCount(0)
       if (String(error?.code || '').includes('PERMISSION_DENIED')) {
+        const restored = await restoreRoomFromAccount(authUser, true)
+        if (cancelled || restored) return
         localStorage.removeItem('bizim-room')
         localStorage.removeItem('bizim-person')
         setRoom('')
@@ -585,6 +628,7 @@ export default function App() {
       if (firebaseReady && authUser) {
         const [{ db }, database] = await Promise.all([import('./firebase'), import('firebase/database')])
         await claimRoomMembership(database, db, room, authUser, name.trim())
+        await rememberUserRoom(database, db, room, authUser.uid)
       }
       localStorage.setItem('bizim-person', name.trim()); localStorage.setItem('bizim-theme', theme); localStorage.setItem('bizim-room', room); setPerson(name.trim()); history.replaceState({}, '', `?room=${room}`)
     } catch (error) {
@@ -773,8 +817,9 @@ export default function App() {
   }
 
   const requestCare=async id=>{if(id==='play'){setTab('oyunlar');return false}setHomeSection('room');if(id==='feed'||id==='sleep'){const target=id==='feed'?'feed':'sleep';if(petRoom!==target){setToast(id==='feed'?`${petName} mutfağa, mama kabına gidiyor.`:`${petName} yatak odasına gidiyor.`);setTravelRequest({id:Date.now(),target,action:id});return false}}return id==='pet'?petCharacterTap():act(actions.find(a=>a.id===id))}
-  useStartupData({pending:firebaseReady&&!authReady,onboarding:!room||!person||(firebaseReady&&!authUser),ready:!firebaseReady||startupRoomReady})
+  useStartupData({pending:firebaseReady&&!authReady,onboarding:roomRestorePending||!room||!person||(firebaseReady&&!authUser),ready:!firebaseReady||startupRoomReady})
   if (firebaseReady && !authReady) return <main className="auth-loading">Hesabın yükleniyor…</main>
+  if (firebaseReady && roomRestorePending) return <main className="auth-loading" role="status">Odan aranıyor…</main>
   if (firebaseReady && !authUser) return <AuthGate mode={authMode} setMode={value => { setAuthMode(value); setAuthError(''); setAuthNotice('') }} email={email} setEmail={setEmail} password={password} setPassword={setPassword} busy={busy} error={authError} notice={authNotice} onSubmit={submitAuth} onGoogleSignIn={signInWithGoogle} onForgotPassword={resetPassword}/>
 
   if (!room || !person) return <><main className="welcome-page"><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="welcome-cat">🐈</div><span className="float-heart">♥</span><span className="float-star">✦</span><span className="art-caption">aynı evde değil,<br/>aynı kalpte 🧡</span></div><section className="welcome-card"><div className="brand-mark"><PawPrint size={18}/></div><span className="eyebrow">UZAKLAR YAKIN OLSUN</span><h1>Bizim Kedimiz</h1><p>Birlikte büyüttüğünüz minicik bir dünya.<br/>İsmini seç, odanı kur ve sevginizi paylaş.</p><form onSubmit={room ? joinRoom : createRoom}><label htmlFor="name">Sana nasıl seslenelim?</label><input id="name" value={name} onChange={e => setName(e.target.value)} placeholder="İsmini yaz" required maxLength={24}/><label>Renk teman</label><ThemePicker value={theme} onChange={id=>{applyTheme(id);setTheme(id)}}/>{room ? <button className="primary-button full" disabled={busy}>{busy ? 'Bağlanıyor…' : `Odaya katıl · ${room}`}<Heart size={17}/></button> : <button className="primary-button full" disabled={busy}>{busy ? 'Odan hazırlanıyor…' : 'Ortak oda oluştur'}<Heart size={17}/></button>}</form>{!room && <form onSubmit={e => { e.preventDefault(); const code = normalizeRoomCode(inviteCode.trim()); if (!code) { setToast("Geçerli bir oda kodu yaz."); return }; setRoom(code) }}><label htmlFor="invite-code">Davet kodun var mı?</label><input id="invite-code" value={inviteCode} onChange={e => setInviteCode(e.target.value.toUpperCase())} maxLength={10} placeholder="Oda kodu"/><button className="text-button">Kodla katıl</button></form>}{room && <button className="text-button" onClick={() => { setRoom(''); history.replaceState({}, '', location.pathname) }}>Yeni oda oluştur</button>}{firebaseReady && <div className="account-note">Hesabınla giriş yaptın · {authUser.email}<button type="button" onClick={logout}><LogOut size={14}/> Çıkış yap</button></div>}{!firebaseReady && <div className="account-note">Hesap girişi Firebase ayarlandığında etkinleşir. Şimdilik ücretsiz demo olarak kullanabilirsin.</div>}<div className="welcome-foot"><span className="online-dot"/> Ücretsiz ve sadece size özel <span>·</span> {firebaseReady ? 'Canlı senkronizasyon hazır' : 'Demo modu'}</div></section></main>{toast && <div className="toast" role="status"><span className="toast-heart">♥</span>{toast}</div>}</>

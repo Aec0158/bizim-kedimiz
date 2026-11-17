@@ -566,7 +566,7 @@
     "userRooms": {
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",
-        ".write": "auth != null && auth.uid == $uid && !data.exists() && newData.isString() && newData.parent().parent().child('rooms').child(newData.val()).child('members/ownerUid').val() == auth.uid",
+        ".write": "auth != null && auth.uid == $uid && (!newData.exists() || (newData.isString() && (newData.parent().parent().child('rooms').child(newData.val()).child('members/ownerUid').val() == auth.uid || newData.parent().parent().child('rooms').child(newData.val()).child('members/partnerUid').val() == auth.uid)))",
         ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{10}$/)"
       }
     },

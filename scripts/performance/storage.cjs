@@ -6,5 +6,6 @@ module.exports=async browser=>{
   for(const name of await caches.keys())await caches.delete(name)
   localStorage.clear();localStorage.setItem('bizim-room','PERFTEST01');localStorage.setItem('bizim-person','Ölçüm')
  })
+ const cdp=await page.target().createCDPSession();await cdp.send('Network.clearBrowserCache');await cdp.detach()
  await page.close()
 }

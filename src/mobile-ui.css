@@ -29,3 +29,39 @@
 @keyframes surprise-arrive{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.home-surprise{animation:none}}
 .home-hug{display:block;margin:8px 0 8px auto;padding:10px 16px;min-height:44px;border:1px solid var(--accent);border-radius:18px;background:var(--card);color:var(--text)}
+
+/* Games page: the shared and solo sections use one compact card language. */
+.playroom-games{display:grid;gap:14px;min-width:0}
+.playroom>.screen-heading{margin:0 0 12px}
+.playroom>.screen-heading h1{font-size:24px;letter-spacing:-.8px}
+.playroom>.screen-heading>svg{width:22px;height:22px;flex:none;color:var(--accent-ink)}
+.playroom>.screen-heading .eyebrow{font-size:8px}
+.arcade-section{display:grid;gap:10px;min-width:0}
+.arcade-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:4px 0 0}
+.arcade-heading .eyebrow{display:block;font-size:8px;letter-spacing:1.4px;line-height:1.4}
+.arcade-heading h2{margin:1px 0 0;font-size:17px;line-height:1.2;letter-spacing:-.35px;color:var(--text)}
+.arcade-caption{max-width:46%;font-size:8.5px;line-height:1.35;text-align:right;color:var(--muted)}
+.playroom .difficulty{display:flex;flex-wrap:wrap;gap:3px;margin:0;padding:3px;border:1px solid var(--line);border-radius:13px;background:var(--soft)}
+.playroom .difficulty legend{width:100%;margin:1px 0 2px;padding:0 5px;font-size:9px;font-weight:650;letter-spacing:.2px;color:var(--muted)}
+.playroom .difficulty button{flex:1 1 0;min-width:0;min-height:44px;padding:7px 5px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:11px;font-weight:600}
+.playroom .difficulty button[aria-pressed=true]{background:var(--accent-ink);color:var(--card);box-shadow:var(--shadow);font-weight:750}
+.playroom .game-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.playroom .game-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;margin:0;padding:12px;border:1px solid var(--line);border-radius:var(--radius,16px);background:var(--card);box-shadow:var(--shadow)}
+.playroom .game-tile-icon{display:grid;place-items:center;width:36px;height:36px;margin:0 0 8px;padding:0;border-radius:11px;background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent-ink);flex:none}
+.playroom .game-tile-icon svg{display:block;width:20px;height:20px}
+.playroom .game-tile-stack .game-tile-icon{background:color-mix(in srgb,var(--care-pet) 16%,var(--card));color:var(--care-pet)}
+.playroom .game-tile-catch .game-tile-icon{background:color-mix(in srgb,var(--care-feed) 16%,var(--card));color:var(--care-feed)}
+.playroom .game-tile-memory .game-tile-icon{background:color-mix(in srgb,var(--care-play) 16%,var(--card));color:var(--care-play)}
+.playroom .game-tile-number .game-tile-icon{background:color-mix(in srgb,var(--care-sleep) 16%,var(--card));color:var(--care-sleep)}
+.playroom .game-card h3{margin:0 0 2px;font-family:inherit;font-size:12.5px;font-weight:700;line-height:1.35;letter-spacing:-.2px;color:var(--text)}
+.playroom .game-card .game-duration{display:inline-flex;align-items:center;min-height:18px;margin:0 0 9px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:8.5px;font-weight:600;line-height:1.4}
+.playroom .game-card .primary-button{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:44px;margin:auto 0 0;padding:8px;border-radius:10px;background:var(--strong);color:var(--on-accent);font-size:11px;font-weight:700}
+.playroom .game-card .primary-button svg{width:12px;height:12px;flex:none;color:inherit}
+.playroom .game-personal-best{display:block;width:100%;margin-top:7px;font-size:8.5px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:380px){
+ .playroom>.screen-heading h1{font-size:22px}
+ .playroom .game-catalog{gap:8px}
+ .playroom .game-card{padding:10px}
+ .playroom .game-card h3{font-size:11.5px}
+ .playroom .game-card .primary-button{font-size:10.5px}
+}

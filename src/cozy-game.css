@@ -28,7 +28,7 @@
 .game-live-score .score-digits,.game-live-score .score-unit,.game-live-score .score-gain{font-family:'Rye',Georgia,serif;font-weight:400;font-synthesis:none}.game-live-score .score-digits{letter-spacing:-.035em}
 
 /* One locally licensed woodcut typeface throughout the arcade. */
-.game-fullscreen.arcade-3d,.game-fullscreen.arcade-3d button,.game-fullscreen.arcade-3d select,.game-fullscreen.arcade-3d input,.game-catalog,.game-catalog button,.game-catalog select{font-family:'Rye',Georgia,serif;font-weight:400}
+.game-fullscreen.arcade-3d,.game-fullscreen.arcade-3d button,.game-fullscreen.arcade-3d select,.game-fullscreen.arcade-3d input{font-family:'Rye',Georgia,serif;font-weight:400}
 .game-fullscreen.arcade-3d strong,.game-fullscreen.arcade-3d b{font-weight:400}
 .floor-counter .score-digits{font-size:clamp(56px,19vw,100px)}
 .tower-perfect-stars{position:absolute;left:50%;top:48%;z-index:11;pointer-events:none}
@@ -52,7 +52,7 @@
  .illustrated-drawer .drawer-sections{flex-shrink:0}
 }
 @media(prefers-reduced-motion:reduce){.tower-perfect-stars{display:none}.editing-house .illustrated-drawer{transition:none}}
-.difficulty,.difficulty button,.game-catalog h3,.game-fullscreen.arcade-3d h2{font-family:'Rye',Georgia,serif;font-weight:400}
+.game-fullscreen.arcade-3d h2{font-family:'Rye',Georgia,serif;font-weight:400}
 /* Short, consistent motion for navigation and the adjustable catalog. */
 .section-nav button,.mobile-dock button,.drawer-sections button{transition:background-color .22s ease,color .22s ease,box-shadow .22s ease}
 .mobile-dock button>span{transition:transform .22s cubic-bezier(.2,.75,.25,1),background-color .22s ease}

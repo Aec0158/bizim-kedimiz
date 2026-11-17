@@ -1,6 +1,7 @@
 import {networkProxy} from './network.mjs'
 import {spawn} from 'node:child_process'
-import {mkdir,writeFile,readdir,stat,rm} from 'node:fs/promises'
+import {mkdir,writeFile,readdir,rm,readFile} from 'node:fs/promises'
+import {gzipSync} from 'node:zlib'
 import {resolve} from 'node:path'
 import {chromium} from '@playwright/test'
 const label=process.argv[2]||'current',out=resolve('docs/performance/lhci',label)
@@ -9,7 +10,10 @@ const env={...process.env,VITE_FIREBASE_API_KEY:'',VITE_FIREBASE_DATABASE_URL:''
 function run(cmd,args){return new Promise((ok,fail)=>{const p=spawn(cmd,args,{env,stdio:'inherit'});p.on('exit',code=>code===0?ok():fail(new Error(`${cmd}: ${code}`)))})}
 await run(process.execPath,['scripts/verify-godot.mjs'])
 if(!process.env.PERF_SKIP_BUILD)await run('pnpm',['exec','vite','build','--outDir','.perf-dist'])
-const assets=await readdir('.perf-dist/assets');await writeFile(out+'/bundles.json',JSON.stringify(await Promise.all(assets.filter(n=>n.endsWith('.js')).map(async name=>({name,bytes:(await stat('.perf-dist/assets/'+name)).size}))),null,2))
+const assets=await readdir('.perf-dist/assets')
+const js=await Promise.all(assets.filter(n=>n.endsWith('.js')).map(async name=>{const data=await readFile('.perf-dist/assets/'+name);return {name,bytes:data.length,gzipBytes:gzipSync(data).length}}))
+const html=await readFile('.perf-dist/index.html','utf8'),initialFiles=[...html.matchAll(/(?:src|href)="\/assets\/([^"?]+\.js)"/g)].map(m=>m[1]),initial=js.filter(f=>initialFiles.includes(f.name))
+await writeFile(out+'/bundles.json',JSON.stringify({js,initialJS:{files:initialFiles,bytes:initial.reduce((n,f)=>n+f.bytes,0),gzipBytes:initial.reduce((n,f)=>n+f.gzipBytes,0)}},null,2))
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--outDir','.perf-dist','--host','127.0.0.1','--port','4194','--strictPort'],{env,stdio:'inherit'})
 const proxy=await networkProxy()
 try{
@@ -46,7 +50,7 @@ try{
    if(!error)for(const name of ['Oyunlar','Notlar','Biz','Kedim']){const start=await page.evaluate(()=>performance.now());await page.getByRole('navigation',{name:'Ana menü'}).getByRole('button',{name,exact:true}).click();await page.waitForFunction(()=>!document.querySelector('main [data-perf-pending]'));await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));tabs.push({name,ms:await page.evaluate(start=>performance.now()-start,start)});if(name==='Oyunlar'){const count=await page.evaluate(()=>window.perfData.stateMessages);await page.waitForTimeout(1000);hiddenStateMessages=await page.evaluate(count=>window.perfData.stateMessages-count,count)}}
    await page.waitForTimeout(200)
    const inpCandidateMs=await page.evaluate(()=>Math.max(0,...window.perfData.events.map(e=>e.duration)))
-   const result={inpCandidateMs,hiddenStateMessages,network,mode,bytesAtReady,bytesTotal:proxy.bytes,...home,tabs,error};results.push(result);console.log('PERF',JSON.stringify(result));await writeFile(out+'/runtime.json',JSON.stringify(results,null,2))
+   const result={inpCandidateMs,hiddenStateMessages,network,mode,bytesAtReady,bytesTotal:proxy.bytes,resources:proxy.resources,...home,tabs,error};results.push(result);console.log('PERF',JSON.stringify(result));await writeFile(out+'/runtime.json',JSON.stringify(results,null,2))
   }
   await context.close()
  }

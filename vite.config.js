@@ -25,4 +25,4 @@ function versionWorker() {
    console.log(`Published versioned app: /app-${appRelease}.html`)
  }}
 }
-export default defineConfig({ define:{__APP_RELEASE__:JSON.stringify(appRelease)}, plugins: [react(),versionWorker(),...(process.env.PERF_REPORT?[visualizer({filename:process.env.PERF_REPORT,gzipSize:true,brotliSize:true})]:[])] })
+export default defineConfig({ build:{rollupOptions:{output:{manualChunks(id){if(!id.includes('node_modules'))return;if(id.includes('/three/'))return 'three';if(id.includes('/@firebase/')||id.includes('/firebase/'))return 'firebase';if(id.includes('/@phosphor-icons/'))return 'phosphor';if(/\/(react|react-dom|scheduler)\//.test(id))return 'react'}}}}, define:{__APP_RELEASE__:JSON.stringify(appRelease)}, plugins: [react(),versionWorker(),...(process.env.PERF_REPORT?[visualizer({filename:process.env.PERF_REPORT,gzipSize:true,brotliSize:true})]:[])] })

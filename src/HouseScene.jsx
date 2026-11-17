@@ -8,7 +8,9 @@ import {resolveLayout,defaultRoomLayout,layoutIssue,doorAccessIssue,newPlacement
 import ExperienceSettings from './ExperienceSettings.jsx'
 import {COLLECTIONS,collectionLayout,readDraft,keepDraft} from './homeExperience.js'
 import {readPreferences,playSound} from './experiencePreferences.js'
-import RoomDesigner,{ArtPreview} from './RoomDesigner.jsx'
+import deferredPanel from './deferredPanel.jsx'
+const RoomDesigner=deferredPanel(()=>import('./RoomDesigner.jsx'))
+const ArtPreview=deferredPanel(()=>import('./RoomDesigner.jsx').then(module=>({default:module.ArtPreview})))
 const HouseRenderer=lazy(()=>import('./GodotHouse.jsx'))
 export const rooms={home:'Salon',sleep:'Yatak Odası',feed:'Mutfak',bath:'Banyo'}
 const EMPTY=Object.freeze({})

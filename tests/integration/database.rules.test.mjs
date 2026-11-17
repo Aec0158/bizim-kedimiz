@@ -8,7 +8,7 @@ const path = 'rooms/TESTROOM01'
 const owner = 'owner-user', partner = 'partner-user'
 const pet = () => ({ hunger: 84, joy: 91, energy: 76, updatedAt: Date.now() })
 const db = uid => env.authenticatedContext(uid).database()
-before(async () => { env = await initializeTestEnvironment({ projectId: 'bizim-kedimiz', database: { host: '127.0.0.1', port: 9000, rules: await readFile(new URL('../../database.rules.json', import.meta.url), 'utf8') } }) })
+before(async () => { env = await initializeTestEnvironment({ projectId: 'bizim-kedimiz', database: { host: '127.0.0.1', port: Number(process.env.FIREBASE_DATABASE_EMULATOR_HOST?.split(':').pop()||9000), rules: await readFile(new URL('../../database.rules.json', import.meta.url), 'utf8') } }) })
 beforeEach(async () => { await env.clearDatabase(); await env.withSecurityRulesDisabled(async c => c.database().ref(path).set({ members: { ownerUid: owner, partnerUid: partner }, profiles: { [owner]: { name: 'Ahmet' }, [partner]: { name: 'Eda' } }, pet: pet() })) })
 after(async () => { await env?.cleanup() })
 test('root reads and outsider reads are denied; member pet read works', async () => {
@@ -139,7 +139,7 @@ test('push preferences are private and room-bound',async()=>{
 test('account management callables reject unauthenticated callers', async () => {
  const { default: assert } = await import('node:assert/strict')
  for(const name of ['leaveRoom','deleteMyAccount']){
-  const result=await fetch(`http://127.0.0.1:5001/bizim-kedimiz/europe-west1/${name}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({data:{room:'TESTROOM01',confirm:'DELETE_ACCOUNT'}})})
+  const result=await fetch(`http://${process.env.FUNCTIONS_EMULATOR_HOST||'127.0.0.1:5001'}/bizim-kedimiz/europe-west1/${name}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({data:{room:'TESTROOM01',confirm:'DELETE_ACCOUNT'}})})
   assert.equal(result.status,401)
  }
 })
@@ -235,4 +235,40 @@ test('fourteen-day slot reuse cannot erase an unread surprise',async()=>{
  await assertFails(db(owner).ref(target).set(gift))
  await assertSucceeds(db(partner).ref(`${target}/openedAt`).set({'.sv':'timestamp'}))
  await assertSucceeds(db(owner).ref(target).set(gift))
+})
+
+test('chat presence and reads restrict identity and validate timestamps',async()=>{
+ await assertSucceeds(db(owner).ref(`${path}/presence/${owner}`).set({online:true,lastSeen:{'.sv':'timestamp'}}))
+ await assertSucceeds(db(owner).ref(`${path}/presence/${owner}`).set({online:false,lastSeen:{'.sv':'timestamp'}}))
+ await assertSucceeds(db(partner).ref(`${path}/presence`).once('value'))
+ await assertFails(db(partner).ref(`${path}/presence/${owner}`).set({online:true,lastSeen:{'.sv':'timestamp'}}))
+ await assertFails(db('outsider').ref(`${path}/presence`).once('value'))
+ await assertSucceeds(db(owner).ref(`${path}/reads/${owner}`).set(Date.now()-100))
+ await assertFails(db(partner).ref(`${path}/reads/${owner}`).set(Date.now()))
+ await assertFails(db(owner).ref(`${path}/reads/${owner}`).set(Date.now()+60000))
+})
+const mediaMeta=()=>({sender:owner,recipient:partner,token:'test-media',mime:'image/jpeg',size:4,count:1,once:true,ready:false,at:{'.sv':'timestamp'}})
+test('chat media validates type size slot and chunk limits',async()=>{
+ for(const changes of [{mime:'text/html'},{size:8388609},{count:33}])await assertFails(db(owner).ref(`${path}/mediaIndex/0`).set({...mediaMeta(),...changes}))
+ await assertFails(db(owner).ref(`${path}/mediaIndex/18`).set(mediaMeta()))
+ await assertSucceeds(db(owner).ref(`${path}/mediaIndex/0`).set(mediaMeta()))
+ await assertFails(db(partner).ref(`${path}/media/0/chunks/0`).set('test'))
+ await assertFails(db(owner).ref(`${path}/media/0/chunks/0`).set('a'.repeat(262145)))
+ await assertFails(db(owner).ref(`${path}/media/0/chunks/1`).set('test'))
+ await assertSucceeds(db(owner).ref(`${path}/media/0/chunks/0`).set('test'))
+ await assertFails(db('outsider').ref(`${path}/mediaIndex`).once('value'))
+})
+test('once media recipient claims once, sender cannot read, close deletes permanently',async()=>{
+ await assertSucceeds(db(owner).ref(`${path}/mediaIndex/0`).set(mediaMeta()))
+ await assertSucceeds(db(owner).ref(`${path}/media/0/chunks/0`).set('test'))
+ await assertSucceeds(db(owner).ref(`${path}/mediaIndex/0/ready`).set(true))
+ await assertFails(db(owner).ref(`${path}/media/0/chunks`).once('value'))
+ await assertFails(db(partner).ref(`${path}/media/0/chunks`).once('value'))
+ await assertFails(db(owner).ref(`${path}/mediaIndex/0/openedAt`).set({'.sv':'timestamp'}))
+ await assertSucceeds(db(partner).ref(`${path}/mediaIndex/0/openedAt`).set({'.sv':'timestamp'}))
+ await assertFails(db(partner).ref(`${path}/mediaIndex/0/openedAt`).set({'.sv':'timestamp'}))
+ await assertSucceeds(db(partner).ref(`${path}/media/0/chunks`).once('value'))
+ await assertFails(db(owner).ref(`${path}/media/0`).remove())
+ await assertSucceeds(db(partner).ref(path).update({'media/0':null,'mediaIndex/0':null}))
+ await assertFails(db(partner).ref(`${path}/media/0/chunks`).once('value'))
 })

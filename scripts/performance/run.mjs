@@ -18,6 +18,7 @@ const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','
 const proxy=await networkProxy()
 try{
  for(let n=0;n<100;n++){try{if((await fetch('http://127.0.0.1:4194')).ok)break}catch{}await new Promise(r=>setTimeout(r,200))}
+ if(!process.env.PERF_SKIP_RUNTIME){
  const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
  try{
  const results=[]
@@ -48,13 +49,16 @@ try{
    const home=await page.evaluate(start=>{const p=window.perfData,t=p.longTasks.filter(t=>t.start>=start.at),f=p.frames.filter(f=>f.at>=start.at);return {splash100:p.splash100,splashGone:p.splashGone,longTasks:t.length,longTaskMs:t.reduce((n,t)=>n+t.duration,0),fps:f.length/10,frameP95:f.map(f=>f.ms).sort((a,b)=>a-b)[Math.floor(f.length*.95)],reactCommits:p.commits-start.commits,stateMessages:p.stateMessages-start.stateMessages,renders:Object.fromEntries(Object.entries(p.renders).map(([name,n])=>[name,n-(start.renders[name]||0)]).filter(([,n])=>n>0))}},start)
    const tabs=[];let hiddenStateMessages
    if(!error)for(const name of ['Oyunlar','Notlar','Biz','Kedim']){const start=await page.evaluate(()=>performance.now());await page.getByRole('navigation',{name:'Ana menü'}).getByRole('button',{name,exact:true}).click();await page.waitForFunction(()=>!document.querySelector('main [data-perf-pending]'));await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));tabs.push({name,ms:await page.evaluate(start=>performance.now()-start,start)});if(name==='Oyunlar'){const count=await page.evaluate(()=>window.perfData.stateMessages);await page.waitForTimeout(1000);hiddenStateMessages=await page.evaluate(count=>window.perfData.stateMessages-count,count)}}
-   await page.waitForTimeout(200)
+   const visitedStart=await page.evaluate(()=>({at:performance.now(),renders:window.perfData.renders.ChatPanel||0}))
+   await page.waitForTimeout(10000)
+   const visitedChatRenders=await page.evaluate(start=>(window.perfData.renders.ChatPanel||0)-start.renders,visitedStart)
    const inpCandidateMs=await page.evaluate(()=>Math.max(0,...window.perfData.events.map(e=>e.duration)))
-   const result={inpCandidateMs,hiddenStateMessages,network,mode,bytesAtReady,bytesTotal:proxy.bytes,resources:proxy.resources,...home,tabs,error};results.push(result);console.log('PERF',JSON.stringify(result));await writeFile(out+'/runtime.json',JSON.stringify(results,null,2))
+   const result={visitedChatRenders,inpCandidateMs,hiddenStateMessages,network,mode,bytesAtReady,bytesTotal:proxy.bytes,resources:proxy.resources,...home,tabs,error};results.push(result);console.log('PERF',JSON.stringify(result));await writeFile(out+'/runtime.json',JSON.stringify(results,null,2))
   }
   await context.close()
  }
  }finally{await browser.close()}
+ }
  proxy.set(null)
  await rm('.lighthouseci',{recursive:true,force:true})
  await run('pnpm',['exec','lhci','collect','--url=http://127.0.0.1:4193','--numberOfRuns=3','--puppeteerScript=scripts/performance/storage.cjs','--settings.chromeFlags=--no-sandbox --headless --enable-unsafe-swiftshader','--settings.chromePath=/usr/bin/chromium','--settings.formFactor=mobile','--settings.screenEmulation.width=412','--settings.screenEmulation.height=915','--settings.screenEmulation.deviceScaleFactor=2.6','--settings.throttling.cpuSlowdownMultiplier=4','--settings.throttling.rttMs=150','--settings.throttling.throughputKbps=1600','--settings.maxWaitForLoad=240000'])

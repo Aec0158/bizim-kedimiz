@@ -3,7 +3,7 @@ import {writeFileSync,mkdirSync} from 'node:fs'
 
 test('cold and warm startup prepares all rooms and warm engine never accesses network',async({page,context})=>{
  test.setTimeout(180000)
- const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4})
+ const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:6})
  await page.addInitScript(()=>{
   localStorage.setItem('bizim-room','ABCDEF');localStorage.setItem('bizim-person','Deneme')
   window.scenes=[];window.addEventListener('message',e=>{if(e.data?.type==='bizim-3d')window.scenes.push({...e.data,at:performance.now()})})
@@ -19,16 +19,18 @@ test('cold and warm startup prepares all rooms and warm engine never accesses ne
   await page.goto('/')
   if(mode==='cold'){
    await page.screenshot({path:'test-results/acilis-1-files.png'})
-   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow',/^(6[5-9]|[78]\d)$/,{timeout:60000})
+   await expect(page.getByRole('progressbar',{name:'Açılış ilerlemesi'})).toHaveAttribute('aria-valuenow',/^(6[5-9]|[78]\d)$/,{timeout:60000})
    await page.screenshot({path:'test-results/acilis-2-engine.png'})
   }
   await page.waitForFunction(()=>!!window.pendingWarm)
+  await expect(page.locator('.startup-loader')).toHaveCount(0)
+  await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toBeVisible()
   if(mode==='cold')await page.screenshot({path:'test-results/acilis-3-rooms.png'})
   await page.evaluate(()=>{window.released=true;window.dispatchEvent(new MessageEvent('message',window.pendingWarm))})
   await page.waitForFunction(()=>window.scenes.some(e=>e.action==='prewarmReady'),null,{timeout:90000})
   await expect(page.locator('.startup-loader')).toHaveCount(0)
   const scenes=await page.evaluate(()=>window.scenes),ready=scenes.find(e=>e.action==='prewarmReady')
-  metrics[mode]={firstSceneMs:scenes.find(e=>e.action==='sceneReady').at,interactiveMs:ready.at,memory:ready,network:network.length,transitions:[]}
+  metrics[mode]={firstSceneMs:scenes.find(e=>e.action==='sceneReady').at,interactiveMs:scenes.find(e=>e.action==='sceneReady').at,prewarmMs:ready.at,memory:ready,network:network.length,transitions:[]}
   if(mode==='warm')expect(network).toEqual([])
   const progress=await page.evaluate(()=>window.progress);expect(progress.every((n,i)=>i===0||n>=progress[i-1])).toBe(true)
   for(const [room,label] of [['feed','Mutfak'],['home','Salon'],['sleep','Yatak Odası'],['home','Salon'],['bath','Banyo']]){
@@ -74,4 +76,58 @@ test('engine failure exposes the compatible room instead of trapping the splash'
  await page.goto('/')
  await expect(page.getByText('3D açılamadı; uyumlu görünüm etkin.')).toBeVisible({timeout:60000})
  await expect(page.locator('.startup-loader')).toHaveCount(0)
+})
+
+autoRecoveryTests()
+function autoRecoveryTests(){
+ test.describe('controlled renderer',()=>{
+ test.use({serviceWorkers:'block'})
+ test('slow engine escape keeps measured home progress; remount and resume require another draw',async({page,context})=>{
+  test.setTimeout(120000)
+  const {controlledEngine,frameAction,loadingHome}=await import('./startup-recovery-helper.mjs')
+  const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:6})
+  await controlledEngine(page)
+  await page.addInitScript(()=>{localStorage.setItem('bizim-room','ABCDEF');localStorage.setItem('bizim-person','Deneme');localStorage.setItem('bizim-theme','lavanta')})
+  await page.goto('/')
+  await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toHaveCount(1,{timeout:60000})
+  // Fast 3G on an installed/warm engine; hold engine startup beyond the escape threshold.
+  await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:1.6*1024*1024/8,uploadThroughput:750*1024/8})
+  await page.getByRole('button',{name:'Bağlantı yavaş, yine de devam et'}).click({timeout:40000}).catch(async e=>{console.log(await page.evaluate(()=>({body:document.body.innerText.slice(-2000),logs:localStorage.getItem('bizim-startup-log')})));throw e})
+  await loadingHome(page)
+  await frameAction(page,'start');await expect(page.locator('.home-loading [role=progressbar]')).toHaveAttribute('aria-valuenow','80')
+  await frameAction(page,'draw');await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toBeVisible()
+  await page.locator('.mobile-dock button').filter({hasText:'Notlar'}).click()
+  await expect(page.getByPlaceholder('Ona küçük bir not bırak…')).toBeVisible()
+  await page.locator('.mobile-dock button').filter({hasText:'Kedim'}).click()
+  await loadingHome(page)
+  await frameAction(page,'start');await frameAction(page,'draw')
+  await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toBeVisible()
+  await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))})
+  await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'))})
+  await loadingHome(page)
+  await frameAction(page,'draw');await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toBeVisible()
+  const logs=await page.evaluate(()=>JSON.parse(localStorage.getItem('bizim-startup-log')))
+  expect(logs.at(-1).events.filter(e=>e.event==='mount').length).toBeGreaterThan(1)
+  expect(logs.at(-1).events.some(e=>e.event==='continue')).toBe(true)
+ })
+ })
+}
+
+test('real WASM acknowledges resume and iframe restart before exposing the home',async({page,context})=>{
+ test.setTimeout(120000)
+ const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:6})
+ await page.addInitScript(()=>{localStorage.setItem('bizim-room','ABCDEF');localStorage.setItem('bizim-person','Deneme')})
+ await page.goto('/')
+ await expect(page.locator('.startup-loader')).toHaveCount(0,{timeout:90000})
+ await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))})
+ await expect(page.locator('.home-loading')).toBeVisible()
+ await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'))})
+ await expect(page.locator('.home-loading')).toHaveCount(0,{timeout:15000})
+ await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})))
+ await expect(page.locator('.home-loading')).toHaveCount(0,{timeout:15000})
+ await page.getByTitle('Bizim Kedimiz 3D ev').evaluate(el=>el.contentWindow.location.reload())
+ await expect(page.locator('.home-loading')).toBeVisible()
+ await expect(page.locator('.home-loading')).toHaveCount(0,{timeout:60000})
+ await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toBeVisible()
+ await expect(page.locator('.home-local-preview')).toHaveCount(0)
 })

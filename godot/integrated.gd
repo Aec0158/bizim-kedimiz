@@ -122,7 +122,9 @@ func _ready() -> void:
 		emit_event({"action":"ready"})
 		pause_callback = JavaScriptBridge.create_callback(func(args):
 			get_tree().paused = bool(args[0])
-			RenderingServer.render_loop_enabled = not bool(args[0]))
+			RenderingServer.render_loop_enabled = not bool(args[0])
+			if not bool(args[0]) and not active_room.is_empty():
+				RenderingServer.frame_post_draw.connect(func(): emit_event({"action":"resumed","room":active_room}),CONNECT_ONE_SHOT))
 		JavaScriptBridge.get_interface("window").bizimPause = pause_callback
 
 var pause_callback: JavaScriptObject
@@ -531,8 +533,8 @@ func _process(delta: float) -> void:
 		if key != layout_key:
 			if not patch_scene(key):
 				change_scene(key)
-	# Draw each prepared room once behind the hidden iframe to warm GPU resources.
-	# Only the final restored live room is exposed to React.
+	# Build one cached room per frame, restoring the selected room BEFORE drawing.
+	# The first room stays visible and interactive throughout background preparation.
 	if first_drawn and not prewarm_done and payload.has("prewarm") and not active_room.is_empty():
 		var rooms: Array = payload.prewarm
 		if prewarm_index == 0:
@@ -546,6 +548,7 @@ func _process(delta: float) -> void:
 			payload.layout = rooms[prewarm_index].layout
 			change_scene(JSON.stringify([payload.room,payload.layout,payload.pet,payload.get("care",{})]),false)
 			payload = live
+			change_scene(layout_key_for_payload(),false)
 			prewarm_index += 1
 			var done := prewarm_index
 			RenderingServer.frame_post_draw.connect(func(): emit_event({"action":"prewarmProgress","done":done,"total":rooms.size()}),CONNECT_ONE_SHOT)

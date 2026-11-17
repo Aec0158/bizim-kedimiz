@@ -1,7 +1,8 @@
 {
   "cold": {
-    "firstSceneMs": 10667,
-    "interactiveMs": 12810.39999999851,
+    "firstSceneMs": 16506.39999999851,
+    "interactiveMs": 16506.39999999851,
+    "prewarmMs": 17774.39999999851,
     "memory": {
       "action": "prewarmReady",
       "nodeDelta": 0,
@@ -9,42 +10,43 @@
       "rooms": 3,
       "staticBytes": 0,
       "type": "bizim-3d",
-      "videoBytes": 49142393,
+      "videoBytes": 46809209,
       "videoDeltaBytes": 11914492,
-      "at": 12810.39999999851
+      "at": 17774.39999999851
     },
     "network": 6,
     "transitions": [
       {
         "room": "feed",
-        "ms": 101.70000000298023,
-        "buildMs": 4.3
+        "ms": 1224.3999999985099,
+        "buildMs": 7.8
       },
       {
         "room": "home",
-        "ms": 130.69999999552965,
-        "buildMs": 5.3
+        "ms": 215.10000000149012,
+        "buildMs": 10.8
       },
       {
         "room": "sleep",
-        "ms": 90.19999999552965,
-        "buildMs": 3.6
+        "ms": 950.8000000044703,
+        "buildMs": 6.5
       },
       {
         "room": "home",
-        "ms": 129,
-        "buildMs": 4.8
+        "ms": 168.60000000149012,
+        "buildMs": 6.9
       },
       {
         "room": "bath",
-        "ms": 93.70000000298023,
-        "buildMs": 3.4
+        "ms": 867.8999999985099,
+        "buildMs": 6.2
       }
     ]
   },
   "warm": {
-    "firstSceneMs": 5007.9000000059605,
-    "interactiveMs": 7101.20000000298,
+    "firstSceneMs": 8583.40000000596,
+    "interactiveMs": 8583.40000000596,
+    "prewarmMs": 9414,
     "memory": {
       "action": "prewarmReady",
       "nodeDelta": 0,
@@ -52,36 +54,36 @@
       "rooms": 3,
       "staticBytes": 0,
       "type": "bizim-3d",
-      "videoBytes": 49142393,
+      "videoBytes": 46809209,
       "videoDeltaBytes": 11914492,
-      "at": 7101.20000000298
+      "at": 9414
     },
     "network": 0,
     "transitions": [
       {
         "room": "feed",
-        "ms": 134,
-        "buildMs": 4.1
+        "ms": 869.4000000059605,
+        "buildMs": 5.9
       },
       {
         "room": "home",
-        "ms": 138.39999999850988,
-        "buildMs": 5.3
+        "ms": 166.80000000447035,
+        "buildMs": 7.1
       },
       {
         "room": "sleep",
-        "ms": 132.10000000149012,
-        "buildMs": 4.6
+        "ms": 898.6999999955297,
+        "buildMs": 5.3
       },
       {
         "room": "home",
-        "ms": 124.39999999850988,
-        "buildMs": 4.6
+        "ms": 167.89999999850988,
+        "buildMs": 7.7
       },
       {
         "room": "bath",
-        "ms": 137.79999999701977,
-        "buildMs": 3.3
+        "ms": 881.1000000014901,
+        "buildMs": 6.2
       }
     ]
   }

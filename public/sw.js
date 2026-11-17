@@ -1,4 +1,4 @@
-const RELEASE = 'home-doors-v8'
+const RELEASE = 'startup-rooms-v9'
 const APP_ENTRY = '/index.html'
 const PRELOAD = []
 const CACHE = `bizim-kedimiz-${RELEASE}`
@@ -71,7 +71,7 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(requestUrl, { credentials: 'same-origin', cache: 'no-store' }))
     return
   }
-  if ((requestUrl.search && request.mode !== 'navigate') || !(requestUrl.pathname === '/' || requestUrl.pathname === '/index.html' || requestUrl.pathname === APP_ENTRY || requestUrl.pathname.startsWith('/assets/') || requestUrl.pathname.startsWith('/fonts/') || requestUrl.pathname.startsWith('/catalog/') || requestUrl.pathname.startsWith('/catalog-illustrated/') || requestUrl.pathname.startsWith('/art/') || ['/manifest.webmanifest', '/cat-icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png'].includes(requestUrl.pathname))) return
+  if ((requestUrl.search && request.mode !== 'navigate') || !(requestUrl.pathname === '/' || requestUrl.pathname === '/index.html' || requestUrl.pathname === APP_ENTRY || requestUrl.pathname.startsWith('/assets/') || requestUrl.pathname.startsWith('/fonts/') || requestUrl.pathname.startsWith('/catalog/') || requestUrl.pathname.startsWith('/catalog-illustrated/') || requestUrl.pathname.startsWith('/models/games/') || requestUrl.pathname.startsWith('/art/') || ['/manifest.webmanifest', '/cat-icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png'].includes(requestUrl.pathname))) return
   const helperPath = htmlHelpers.get(requestUrl.pathname)
   if (helperPath) {
     requestUrl.pathname = helperPath
@@ -81,7 +81,7 @@ self.addEventListener('fetch', event => {
   const isPage = request.mode === 'navigate' || requestUrl.pathname === '/' || requestUrl.pathname === '/index.html'
   const freshUrl = new URL(request.url)
   if (isPage) { freshUrl.pathname=APP_ENTRY; freshUrl.searchParams.set('release', RELEASE) }
-  const artwork=requestUrl.pathname.startsWith('/art/')||requestUrl.pathname.startsWith('/catalog/')||requestUrl.pathname.startsWith('/catalog-illustrated/')
+  const artwork=requestUrl.pathname.startsWith('/art/')||requestUrl.pathname.startsWith('/catalog/')||requestUrl.pathname.startsWith('/catalog-illustrated/') || requestUrl.pathname.startsWith('/models/games/')
   if(artwork){event.respondWith((async()=>{const cache=await caches.open(CACHE),cached=await cache.match(request);if(cached)return cached;const response=await fetch(request);if(response.ok){await cache.put(request,response.clone());const keys=(await cache.keys()).filter(r=>new URL(r.url).pathname.startsWith('/art/'));while(keys.length>16)await cache.delete(keys.shift())}return response})().catch(()=>Response.error()));return}
   // Build-hashed application code is immutable. Reopening an installed app
   // must not wait for its JavaScript/CSS to be revalidated over the network.

@@ -1,3 +1,4 @@
+import {useStartupData} from './StartupLoader.jsx'
 import ThemePicker from './ThemePicker.jsx'
 import {themes,readTheme,applyTheme} from './themes.js'
 import {sendSharedGift,acknowledgeSharedGift} from './sharedGiftStore.js'
@@ -173,6 +174,7 @@ const firebaseReady = [
 
 export default function App() {
   const params = new URLSearchParams(location.search)
+  const [startupRoomReady,setStartupRoomReady]=useState(false)
   const [room, setRoom] = useState(() => normalizeRoomCode(params.get('room') || localStorage.getItem('bizim-room')))
   const [person, setPerson] = useState(localStorage.getItem('bizim-person') || '')
   const [name, setName] = useState('')
@@ -282,7 +284,7 @@ export default function App() {
   useEffect(() => {
     if (!room || !person || !firebaseReady || !authUser) return
     const cachedKey=`bizim-home-cache-${room}-${authUser.uid}`
-    try{const cached=JSON.parse(localStorage.getItem(cachedKey));if(cached?.pet&&Object.values(cached.members||{}).includes(authUser.uid))setData({...initial,...Object.fromEntries(Object.entries(cached).filter(([,value])=>value!=null))})}catch{}
+    try{const cached=JSON.parse(localStorage.getItem(cachedKey));if(cached?.pet&&Object.values(cached.members||{}).includes(authUser.uid)){setData({...initial,...Object.fromEntries(Object.entries(cached).filter(([,value])=>value!=null))});setStartupRoomReady(true)}}catch{}
     let off
     let cancelled = false
     Promise.all([import('./firebase'), import('firebase/database')]).then(async ([client, database]) => {
@@ -294,8 +296,10 @@ export default function App() {
       database.onDisconnect(userRef).remove()
       await database.set(userRef, { name: person || authUser.email || 'Bir ziyaretçi', online: true, at: database.serverTimestamp() })
       const fields = ['pet', 'members', 'profiles', 'mood', 'reunion', 'activity', 'careLog', 'bucketList', 'memories', 'gameScores', 'houseCare', 'interior', 'roomLayouts', 'gifts']
+      const startupFields=new Set()
       const subscriptions = fields.map(key => database.onValue(database.ref(client.db, `${roomPath(room)}/${key}`), snap => {
         const value = snap.val()
+        if(['pet','interior','roomLayouts','houseCare'].includes(key)){startupFields.add(key);if(startupFields.size===4)setStartupRoomReady(true)}
         if(['pet','members','profiles','careLog','gameScores','houseCare','interior','roomLayouts'].includes(key)){try{const cached=JSON.parse(localStorage.getItem(cachedKey))||{};if(value===null)delete cached[key];else cached[key]=value;localStorage.setItem(cachedKey,JSON.stringify(cached))}catch{}}
         setData(previous => ({ ...previous, [key]: key === 'pet' ? { ...initial.pet, ...value } : key === 'careLog' ? careLogList(value) : value ?? initial[key] }))
       }, () => { localStorage.removeItem(cachedKey);setData(initial); setPerson(''); setToast('Oda erişimin sona erdi.'); }))
@@ -784,6 +788,7 @@ export default function App() {
   }
 
   const requestCare=async id=>{if(id==='play'){setTab('oyunlar');return false}setHomeSection('room');if(id==='feed'||id==='sleep'){const target=id==='feed'?'feed':'sleep';if(petRoom!==target){setToast(id==='feed'?`${petName} mutfağa, mama kabına gidiyor.`:`${petName} yatak odasına gidiyor.`);setTravelRequest({id:Date.now(),target,action:id});return false}}return id==='pet'?petCharacterTap():act(actions.find(a=>a.id===id))}
+  useStartupData({pending:firebaseReady&&!authReady,onboarding:!room||!person||(firebaseReady&&!authUser),ready:!firebaseReady||startupRoomReady})
   if (firebaseReady && !authReady) return <main className="auth-loading">Hesabın yükleniyor…</main>
   if (firebaseReady && !authUser) return <AuthGate mode={authMode} setMode={value => { setAuthMode(value); setAuthError(''); setAuthNotice('') }} email={email} setEmail={setEmail} password={password} setPassword={setPassword} busy={busy} error={authError} notice={authNotice} onSubmit={submitAuth} onGoogleSignIn={signInWithGoogle} onForgotPassword={resetPassword}/>
 

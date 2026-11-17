@@ -1,5 +1,5 @@
 import {useBackLayer} from './appBack.js'
-import {Layers,MousePointer2,Brain,ArrowDown01,Play} from 'lucide-react'
+import {Stack as Layers, Cursor as MousePointer2, Brain, SortAscending as ArrowDown01, Play} from '@phosphor-icons/react'
 import GameScene from './GameScene.jsx'
 import StackGame from './StackGame.jsx'
 import { useEffect, useRef, useState } from 'react'

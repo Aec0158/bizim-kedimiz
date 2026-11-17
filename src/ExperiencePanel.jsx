@@ -2,7 +2,7 @@ import {useSectionBack} from './appBack.js'
 import {useMemo,useState} from 'react'
 import {COLLECTIONS,rewardsFor} from './homeExperience.js'
 import {Subnav} from './MobileNavigation.jsx'
-import {Star,ArrowUpRight} from 'lucide-react'
+import {Star, ArrowUpRight} from '@phosphor-icons/react'
 export default function ExperiencePanel({data,now,onGames,onHome}){
  const r=useMemo(()=>rewardsFor(data,now),[data.careLog,data.gameScores,data.members,data.houseCare,Math.floor(now/60000)]),[section,setSection]=useState('tasks')
  useSectionBack(section,setSection,'tasks','.experience-panel')

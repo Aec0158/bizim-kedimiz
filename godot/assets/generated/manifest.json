@@ -1,15 +1,15 @@
 {
-  "project": "Bizim Kedimiz — özgün asset seti",
+  "project": "Bizim Kedimiz — pastel furniture round 2",
   "target": "Godot 4.7.2 Compatibility / WebGL2",
   "blender": "5.3.0",
   "units": "metre; room_dimensions: oda birimi",
   "assets": [
     {
-      "vertices": 994,
-      "triangles": 1928,
+      "vertices": 216,
+      "triangles": 128,
       "parts": 1,
-      "materials": 31,
-      "bytes": 82640,
+      "materials": 2,
+      "bytes": 9848,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -22,14 +22,24 @@
         1.6,
         1.4
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Kenney Furniture Kit 2.0 / CC0",
+      "kenney_models": [
+        "loungeSofa"
+      ],
+      "natural_dimensions": [
+        0.98,
+        0.46,
+        0.41
+      ],
+      "catalog_stretch": 1.14
     },
     {
-      "vertices": 696,
-      "triangles": 1356,
+      "vertices": 214,
+      "triangles": 128,
       "parts": 1,
-      "materials": 31,
-      "bytes": 65716,
+      "materials": 2,
+      "bytes": 9784,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -42,14 +52,24 @@
         1.6,
         1.6
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Kenney Furniture Kit 2.0 / CC0",
+      "kenney_models": [
+        "loungeChair"
+      ],
+      "natural_dimensions": [
+        0.49,
+        0.46,
+        0.41
+      ],
+      "catalog_stretch": 1.2
     },
     {
-      "vertices": 1188,
-      "triangles": 2300,
+      "vertices": 465,
+      "triangles": 264,
       "parts": 1,
-      "materials": 31,
-      "bytes": 111160,
+      "materials": 5,
+      "bytes": 21352,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -62,14 +82,24 @@
         1.7,
         4.4
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Kenney Furniture Kit 2.0 / CC0",
+      "kenney_models": [
+        "bedDouble"
+      ],
+      "natural_dimensions": [
+        0.956,
+        0.375,
+        1.125
+      ],
+      "catalog_stretch": 1.35
     },
     {
-      "vertices": 1136,
-      "triangles": 2216,
+      "vertices": 183,
+      "triangles": 124,
       "parts": 1,
-      "materials": 31,
-      "bytes": 83016,
+      "materials": 1,
+      "bytes": 7840,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -82,14 +112,24 @@
         0.8,
         1.2
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Kenney Furniture Kit 2.0 / CC0",
+      "kenney_models": [
+        "tableCoffee"
+      ],
+      "natural_dimensions": [
+        0.661,
+        0.23,
+        0.4
+      ],
+      "catalog_stretch": 1.53
     },
     {
-      "vertices": 1794,
-      "triangles": 3500,
+      "vertices": 222,
+      "triangles": 144,
       "parts": 1,
-      "materials": 31,
-      "bytes": 147960,
+      "materials": 2,
+      "bytes": 10124,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -102,14 +142,20 @@
         1,
         1.8
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Kenney Furniture Kit 2.0 / CC0 / tableCloth.glb",
+      "natural_dimensions": [
+        0.8415,
+        0.3267,
+        0.4474
+      ]
     },
     {
-      "vertices": 2686,
-      "triangles": 5192,
+      "vertices": 3840,
+      "triangles": 1884,
       "parts": 1,
-      "materials": 31,
-      "bytes": 230552,
+      "materials": 7,
+      "bytes": 141056,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -122,14 +168,20 @@
         2.8,
         1.1
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "megakit/pack/LowPoly_Interiors_MegaKit/Models/GLB/Library/Library_Shelf_Tall.glb",
+      "natural_dimensions": [
+        1.0,
+        2.3,
+        0.34
+      ]
     },
     {
-      "vertices": 656,
-      "triangles": 1272,
+      "vertices": 294,
+      "triangles": 182,
       "parts": 1,
-      "materials": 31,
-      "bytes": 67436,
+      "materials": 3,
+      "bytes": 13612,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -142,14 +194,24 @@
         1,
         0.75
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Kenney Furniture Kit 2.0 / CC0",
+      "kenney_models": [
+        "cabinetBedDrawer"
+      ],
+      "natural_dimensions": [
+        0.266,
+        0.2632,
+        0.2173
+      ],
+      "catalog_stretch": 1.26
     },
     {
-      "vertices": 864,
-      "triangles": 1676,
+      "vertices": 314,
+      "triangles": 198,
       "parts": 1,
-      "materials": 31,
-      "bytes": 87672,
+      "materials": 2,
+      "bytes": 13396,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -162,7 +224,17 @@
         1.1,
         1
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Kenney Furniture Kit 2.0 / CC0",
+      "kenney_models": [
+        "desk"
+      ],
+      "natural_dimensions": [
+        0.7345,
+        0.3844,
+        0.3923
+      ],
+      "catalog_stretch": 1.12
     },
     {
       "vertices": 3688,
@@ -185,11 +257,11 @@
       "status": "exported"
     },
     {
-      "vertices": 1389,
-      "triangles": 2620,
+      "vertices": 2838,
+      "triangles": 3108,
       "parts": 1,
-      "materials": 31,
-      "bytes": 120472,
+      "materials": 4,
+      "bytes": 113532,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -202,14 +274,20 @@
         1.5,
         0.7
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "house-plants/pack/Tiny_Treats_House_Plants_1.0_FREE/Assets/gltf/monstera_plant_medium_potted.gltf",
+      "natural_dimensions": [
+        2.0235,
+        2.0384,
+        2.2238
+      ]
     },
     {
-      "vertices": 1470,
-      "triangles": 2284,
+      "vertices": 6038,
+      "triangles": 5328,
       "parts": 1,
-      "materials": 31,
-      "bytes": 76204,
+      "materials": 5,
+      "bytes": 230188,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -222,14 +300,20 @@
         2.7,
         1.1
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "house-plants/pack/Tiny_Treats_House_Plants_1.0_FREE/Assets/gltf/yucca_plant_large_potted.gltf",
+      "natural_dimensions": [
+        2.0304,
+        2.9973,
+        1.71
+      ]
     },
     {
-      "vertices": 1812,
-      "triangles": 3484,
+      "vertices": 983,
+      "triangles": 792,
       "parts": 1,
-      "materials": 31,
-      "bytes": 143712,
+      "materials": 5,
+      "bytes": 41180,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -242,14 +326,20 @@
         1,
         0.5
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "house-plants/pack/Tiny_Treats_House_Plants_1.0_FREE/Assets/gltf/cacti_plant_pot_small.gltf",
+      "natural_dimensions": [
+        0.9904,
+        0.8526,
+        0.9904
+      ]
     },
     {
-      "vertices": 3969,
-      "triangles": 7660,
+      "vertices": 6265,
+      "triangles": 4106,
       "parts": 1,
-      "materials": 31,
-      "bytes": 263332,
+      "materials": 5,
+      "bytes": 230144,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -262,7 +352,13 @@
         0.9,
         0.65
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "house-plants/pack/Tiny_Treats_House_Plants_1.0_FREE/Assets/gltf/succulent_plant_pot_small.gltf",
+      "natural_dimensions": [
+        0.9904,
+        0.5351,
+        0.9904
+      ]
     },
     {
       "vertices": 1816,
@@ -305,11 +401,11 @@
       "status": "exported"
     },
     {
-      "vertices": 854,
-      "triangles": 1632,
+      "vertices": 96,
+      "triangles": 60,
       "parts": 1,
-      "materials": 31,
-      "bytes": 57332,
+      "materials": 2,
+      "bytes": 5596,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -322,14 +418,20 @@
         2.5,
         0.65
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Kenney Furniture Kit 2.0 / CC0 / lampSquareFloor.glb",
+      "natural_dimensions": [
+        0.12,
+        0.86,
+        0.12
+      ]
     },
     {
-      "vertices": 616,
-      "triangles": 1100,
+      "vertices": 96,
+      "triangles": 60,
       "parts": 1,
-      "materials": 31,
-      "bytes": 34684,
+      "materials": 2,
+      "bytes": 5596,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -342,7 +444,13 @@
         0.8,
         0.6
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Kenney Furniture Kit 2.0 / CC0 / lampSquareTable.glb",
+      "natural_dimensions": [
+        0.12,
+        0.29,
+        0.12
+      ]
     },
     {
       "vertices": 2636,
@@ -365,11 +473,11 @@
       "status": "exported"
     },
     {
-      "vertices": 2520,
-      "triangles": 4932,
+      "vertices": 40,
+      "triangles": 28,
       "parts": 1,
-      "materials": 31,
-      "bytes": 270088,
+      "materials": 2,
+      "bytes": 3612,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -382,14 +490,24 @@
         0.05,
         3
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Kenney Furniture Kit 2.0 / CC0",
+      "kenney_models": [
+        "rugRectangle"
+      ],
+      "natural_dimensions": [
+        1.57,
+        0.01,
+        0.92
+      ],
+      "catalog_stretch": 1.96
     },
     {
-      "vertices": 2404,
-      "triangles": 4524,
-      "parts": 1,
-      "materials": 31,
-      "bytes": 121444,
+      "vertices": 663,
+      "triangles": 1068,
+      "parts": 2,
+      "materials": 1,
+      "bytes": 29816,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -402,14 +520,20 @@
         0.25,
         1
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Original project model restored from c4b7d60; original pad adapted with soft raised oval bed rim",
+      "natural_dimensions": [
+        0.43,
+        0.086,
+        0.39
+      ]
     },
     {
-      "vertices": 600,
-      "triangles": 1164,
+      "vertices": 200,
+      "triangles": 138,
       "parts": 1,
-      "materials": 31,
-      "bytes": 55492,
+      "materials": 3,
+      "bytes": 10336,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -422,14 +546,24 @@
         0.8,
         1.1
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Kenney Furniture Kit 2.0 / CC0",
+      "kenney_models": [
+        "benchCushionLow"
+      ],
+      "natural_dimensions": [
+        0.42,
+        0.2,
+        0.22
+      ],
+      "catalog_stretch": 1.31
     },
     {
-      "vertices": 958,
-      "triangles": 1848,
+      "vertices": 640,
+      "triangles": 384,
       "parts": 1,
-      "materials": 31,
-      "bytes": 45828,
+      "materials": 1,
+      "bytes": 18760,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -442,14 +576,20 @@
         0.65,
         0.95
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Original project model restored from c4b7d60",
+      "natural_dimensions": [
+        0.47,
+        0.325,
+        0.47
+      ]
     },
     {
-      "vertices": 1756,
-      "triangles": 3436,
+      "vertices": 669,
+      "triangles": 434,
       "parts": 1,
-      "materials": 31,
-      "bytes": 154704,
+      "materials": 4,
+      "bytes": 28068,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -462,14 +602,25 @@
         1.9,
         0.7
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Kenney Furniture Kit 2.0 / CC0",
+      "kenney_models": [
+        "cabinetTelevision",
+        "televisionVintage"
+      ],
+      "natural_dimensions": [
+        0.8,
+        0.58,
+        0.27
+      ],
+      "catalog_stretch": 1.26
     },
     {
-      "vertices": 2742,
+      "vertices": 3615,
       "triangles": 5408,
-      "parts": 1,
-      "materials": 31,
-      "bytes": 140816,
+      "parts": 16,
+      "materials": 5,
+      "bytes": 136616,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -482,7 +633,13 @@
         0.45,
         0.9
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Original project model restored from c4b7d60 (decor/basket → care/basket)",
+      "natural_dimensions": [
+        0.39,
+        0.25,
+        0.39
+      ]
     },
     {
       "vertices": 4388,
@@ -565,11 +722,11 @@
       "status": "exported"
     },
     {
-      "vertices": 1108,
-      "triangles": 2152,
+      "vertices": 1757,
+      "triangles": 1148,
       "parts": 1,
-      "materials": 31,
-      "bytes": 97524,
+      "materials": 8,
+      "bytes": 70912,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -582,14 +739,25 @@
         1.8,
         1.3
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Kenney Furniture Kit 2.0 / CC0",
+      "kenney_models": [
+        "kitchenSink",
+        "kitchenStove"
+      ],
+      "natural_dimensions": [
+        0.86,
+        0.49,
+        0.45
+      ],
+      "catalog_stretch": 1.27
     },
     {
-      "vertices": 496,
-      "triangles": 960,
+      "vertices": 1224,
+      "triangles": 564,
       "parts": 1,
-      "materials": 31,
-      "bytes": 52068,
+      "materials": 2,
+      "bytes": 44724,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -602,14 +770,20 @@
         1,
         0.55
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "megakit/pack/LowPoly_Interiors_MegaKit/Models/GLB/Kitchen/Cabinet_Base.glb",
+      "natural_dimensions": [
+        1.8,
+        0.9,
+        0.622
+      ]
     },
     {
-      "vertices": 1148,
-      "triangles": 2240,
+      "vertices": 400,
+      "triangles": 250,
       "parts": 1,
-      "materials": 31,
-      "bytes": 124140,
+      "materials": 4,
+      "bytes": 18336,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -622,14 +796,24 @@
         2.8,
         1.3
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Kenney Furniture Kit 2.0 / CC0",
+      "kenney_models": [
+        "kitchenFridge"
+      ],
+      "natural_dimensions": [
+        0.43,
+        0.92,
+        0.2919
+      ],
+      "catalog_stretch": 1.46
     },
     {
-      "vertices": 1402,
-      "triangles": 2700,
+      "vertices": 480,
+      "triangles": 318,
       "parts": 1,
-      "materials": 31,
-      "bytes": 106216,
+      "materials": 6,
+      "bytes": 23168,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -642,14 +826,24 @@
         1.8,
         1
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Kenney Furniture Kit 2.0 / CC0",
+      "kenney_models": [
+        "kitchenSink"
+      ],
+      "natural_dimensions": [
+        0.43,
+        0.49,
+        0.45
+      ],
+      "catalog_stretch": 2.09
     },
     {
-      "vertices": 1486,
-      "triangles": 2912,
+      "vertices": 971,
+      "triangles": 602,
       "parts": 1,
-      "materials": 31,
-      "bytes": 97872,
+      "materials": 3,
+      "bytes": 37812,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -662,14 +856,24 @@
         1.1,
         1.5
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Kenney Furniture Kit 2.0 / CC0",
+      "kenney_models": [
+        "bathtub"
+      ],
+      "natural_dimensions": [
+        1.19,
+        0.42,
+        0.56
+      ],
+      "catalog_stretch": 1.28
     },
     {
-      "vertices": 1010,
+      "vertices": 2163,
       "triangles": 2008,
-      "parts": 1,
-      "materials": 31,
-      "bytes": 84408,
+      "parts": 3,
+      "materials": 3,
+      "bytes": 72624,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -682,7 +886,13 @@
         1.5,
         0.1
       ],
-      "status": "exported"
+      "status": "exported",
+      "source": "Original project model restored from c4b7d60",
+      "natural_dimensions": [
+        0.68,
+        0.7,
+        0.652
+      ]
     },
     {
       "vertices": 2258,
@@ -1047,72 +1257,87 @@
     "total_glb": 54,
     "animations": 9,
     "cat_bones": 23,
-    "static_triangles": 148544,
-    "static_bytes": 5639744,
-    "total_glb_bytes": 6447596,
+    "static_triangles": 104896,
+    "static_bytes": 4065288,
+    "total_glb_bytes": 10121024,
     "external_textures": 0
   },
   "validation": {
-    "static_and_gltf": {
-      "tested": 380,
-      "passed": 380,
-      "failed": 0
+    "furniture_round2": {
+      "updated_ids": [
+        "dining",
+        "pouf",
+        "lamp",
+        "mirror",
+        "cactus",
+        "basket",
+        "cabinet",
+        "tableLamp",
+        "flowers",
+        "cushion",
+        "palm",
+        "plant",
+        "shelf"
+      ],
+      "new_model_textures": 0,
+      "roughness": 0.72,
+      "original_fallback_commit": "c4b7d60"
     }
   },
   "files_sha256": {
-    "models/accessories/bow.glb": "5e3983c21ec31920c37bc8a93042d8804c5912a3445ca8bbca189b7057db7eca",
-    "models/accessories/crown.glb": "9e6d4e36f1ac45662a3b9e1ffcf25056f76fc923ad912e8b4121ccea63434d71",
-    "models/bath/bath.glb": "01a0573756722402ef56263ea07fe73f4d7f3a280ae60875b043e52a2001b11f",
-    "models/bath/mirror.glb": "594ce0644a9845b9f5f842c7eaff8aa9018007e70153c79fa305fe35026358c3",
-    "models/bath/vanity.glb": "7e622422341d2b39ff754c1ec3110b9670744c154a6eedaf5d4a13e9e914cb33",
-    "models/care/basket.glb": "89afe71f6d9d109fabd0f3ce8e1c0cec5dff4b01b7b81abba9d4a8d941e42168",
-    "models/care/cushion.glb": "3b9a36684382e0c0b6813a193514e73f83c77acd86aae33e845e6540db2ad7f5",
+    "models/accessories/bow.glb": "4835b3dbdd03ba236fa1c01ed2cce7392ce53b514221fb1bd8ce88e52027b696",
+    "models/accessories/crown.glb": "7b317f2c42bb23910ca6af2161ff0e25018674b3d6644a36a74a6f1758dfa4c5",
+    "models/bath/bath.glb": "c8d9b6e0e93b79cd8ab054d27b9a6456f32fbb41567ba7a70f903bec8fdc47f0",
+    "models/bath/mirror.glb": "1227b78e83c4cb1b04375f4efe4988b9a29c6bab413679a6301c14bab97c1f16",
+    "models/bath/vanity.glb": "a9c7cbca69b8a4c282e05532cb656da84728994e53fe4ea85da7a0c4ecc8da56",
+    "models/care/basket.glb": "c36cff1f5a590586474e30dcc5ad9cf1ecf5ce1f2ba5ddb2e91670b5df876665",
+    "models/care/cushion.glb": "990b7825d98428260aecdb763480a60e978e8f97a5eb7d1644daf032fda2936f",
     "models/care/food.glb": "e6063f39e10dacbb9ded2ad78530d50dcdfd41470eb4ecddf5e395e415198029",
-    "models/care/food_empty.glb": "3b774bdb26a3da23fd495f493d7225d30f7dec620d700df9bcb9c77f114b2160",
-    "models/care/food_full.glb": "13dca555d2a9ff94c4612bda26f4474a93d6265bc3723de854348c57de2e525e",
+    "models/care/food_empty.glb": "20dd87b8164387e88b35e362d0fb2217ea0ac97cec12fef4560a8415e0717305",
+    "models/care/food_full.glb": "043d51feaec8dbe001762687dd0f22e6f06dd9ef2fa1a7c17fef9d7cdee048c8",
     "models/care/litter.glb": "c1fa326bf62f87af7519f2d4fc3cbf87174c103fc7474627a236e4bfbfe0c22b",
-    "models/care/litter_clean.glb": "1b77179d25577e1e0ac5597e6e3a7978586df63ffc6e1a14f73097492f925c65",
-    "models/care/litter_due.glb": "a7b8420650fae0042ee9a7f4fd43b817252564366df2354113afa80a22bd436d",
-    "models/care/scratchingPost.glb": "282dcbd23aae4b251532222c270620e880d301b3042cb05de5c33ad7d1c7d7eb",
+    "models/care/litter_clean.glb": "a92f1191940ace2ea491826dfe8273b2aff26644af7894a474081a0680b3f6cb",
+    "models/care/litter_due.glb": "a953b8f619fee0f1b70dd9d6a34a642080dc2b96ac0761355581ebbe47cdb9d6",
+    "models/care/scratchingPost.glb": "f4176b182bb774b863d1270423f717315332d37bf8e075e96e9c20c6f7ea10a4",
     "models/care/water.glb": "72bbf87ec055a11c2af61a4d1bff00907a8b87f95e3d7b84f1c46cfbbe9ca99e",
-    "models/care/water_fresh.glb": "f68ea37be731eab0fc5fbc0f6b70530c2db1b833ee5cbd313bcfd19c034bc0c2",
-    "models/care/water_stale.glb": "c11fb587e0c0f1858ef866a2bf8778115b94aa21c042a6057f73f6b020d3524f",
+    "models/care/water_fresh.glb": "f635d2d725087c4c033094ed64c0572ba44b1721b66f68ee2bb820eb97f410bb",
+    "models/care/water_stale.glb": "37e33ae28a056578aabf00dbb593e856de1db0a69813f2060b6bea27751977a2",
     "models/cat/misket.glb": "8a6881ddf57a6762852e26ef8f64453fd4d66837e13fa64aef535f9dc2a51815",
-    "models/decor/clock.glb": "8e41e9523a6db7f005edbb70e47ec06f84baba07863b6a50be5db07b98889ee9",
-    "models/decor/flowers.glb": "dd0345f59e636c47d68267f09a3e85fdbdb592bbf65a1ff67602d684bdab14ce",
-    "models/decor/giftBox.glb": "c52bbd9e2f2a4a529405e65262fbe1478debe07ca061d6944ee78576a6db670c",
-    "models/decor/letter.glb": "b68b8a91550485ddffa3ddcd52fb3350e7527f1a1d7f19d7f0fec8f29ad96fca",
-    "models/decor/painting.glb": "fefaebcc1503254d7480b23d229679227d958150e24bebbc761424321751b827",
-    "models/decor/starLamp.glb": "40957fb514854dcd7d06a9088ef94725a04169baf2f75d6a8a2eba2493f5b9da",
-    "models/decor/stringLights.glb": "ddced1da257589194c6929168665eaaffa46ad0235a0a722e63fa0fe700c55bd",
-    "models/decor/window.glb": "1b53b8ee370e26ea5fc08650f537059da0d530552fad428ff461350995b374f9",
-    "models/furniture/bed.glb": "ff0d6565ab53e0e1f7643b2564a337907422c09399d0a6b42fba80119a6efb96",
-    "models/furniture/bench.glb": "463692c6b08a97e8edb59acc0645fbc8265565cb61cda8125da822e7720cc10c",
-    "models/furniture/catHouse.glb": "58b6ec7cc6fa03b6df44240ef21d569f804d21abd04482978dab65d1fb36ed74",
-    "models/furniture/chair.glb": "93f0b5a70b6f75d1b3af473517a861a55620b4cf7e8e3ffbc345acaf99f33bc4",
-    "models/furniture/desk.glb": "fa9dbcbea95235e561f6f3aa0c61ebabdc6dfdd8cd32a5e9105a1317aaadcdea",
-    "models/furniture/dining.glb": "72d288b493c8179e4a67df64f10eaa0a23a4470129376eb349e6408b9ada52ed",
-    "models/furniture/lamp.glb": "653d2876e7a8866b4f45a0f3bfc5233e2f5bfa057cce0af5214df1a28f7f476f",
-    "models/furniture/nightstand.glb": "d96d7fb0fb422bd61f8851a730d8d78e3983639cd180057763d2f7502e42cb23",
-    "models/furniture/piano.glb": "722242a702259dc6b0f51c948b2367245b3c10a23e74a5c22a1023e0da584b82",
-    "models/furniture/pouf.glb": "081e3d8e2792b04a8a2b21782218215943b4e212abc68365344b9d9ac2509cf5",
-    "models/furniture/rug.glb": "956244c5b40acc0ff7a9997f593ff3901c3c2db6b6502dadd073684e91412708",
-    "models/furniture/shelf.glb": "72b30b60e24141cb0619d619f01e332e410c5ef83c6a6eac36d3bb44d3cc63ce",
-    "models/furniture/sofa.glb": "327a2bfd7e05653070b0e4dca37c2b4563257623f7e592b674975e9372bc13df",
-    "models/furniture/table.glb": "733bb3e510300b594946f6bb20505b4cf8962c1fe71967612abb9ecedb9079c5",
-    "models/furniture/tableLamp.glb": "deac941493ce84359a15b15ceaa9101c0aba6db7f1d3c72e1393f22d7d68b5d3",
-    "models/furniture/tv.glb": "d098be7476f96a67d22a978093a82eb4f830d7b864c83a6cae53aad8c6c0bdbf",
-    "models/kitchen/cabinet.glb": "bfc116f881c84f736973079f039ba8b99c87d08b20eb1c3f20658a4554412bbc",
-    "models/kitchen/counter.glb": "bcb537fd1af2de036bc5e798b3cced1b6a93b7e644a23196ce72f5dcb18a228a",
-    "models/kitchen/fridge.glb": "4abc1a9d12ec560b31668c19505f184736cf8cbf988b8a362d97231c262b7412",
-    "models/plants/cactus.glb": "2d18f3e1826da83a04a09fef51e2770a77265cf4ecae9fe55bee13fb77b8628b",
-    "models/plants/palm.glb": "00061a114e27e87c891c3f7ba8a8d5256bfbe965e0b172479713f57a587a6399",
-    "models/plants/plant.glb": "194587b30c9608cbe8e4254c4e40cc2880cf7f5e17d9a63eb1619aaff42927a1",
-    "models/toys/ball.glb": "efafd5c265ada7e4f0c3a9dde427d0f6e795bf0686cadd9841d3cd9f6d548261",
-    "models/toys/featherWand.glb": "1c61bb86a3f0daa2665590478aa0fca3a1db79dd13f36e13f59dca499423466a",
-    "models/toys/mouse.glb": "bc0710fcf53a6fd64bd4bf381a81ae4486abe4da332b07b1fd964a1a8149667f",
-    "models/toys/pawCard.glb": "3a2241b2a8552eb231ba26d5e49d3c14c5b3c27581a68c7b45526e73dca66b30",
-    "models/toys/towerBlock.glb": "a8af1a3785cfc40d77197beea30221405396c2d506bc9c4c551d6d682a6a01a2",
-    "models/toys/yarn.glb": "de19cefa0fbb69b60715fb6043dabd23271c933e5bad8cc3eedb4decd98180d3"
+    "models/decor/clock.glb": "93477b8faac144d7b709fe401ad77efca91ac99c229ea31d3406dd22a687b49b",
+    "models/decor/flowers.glb": "f423b7c896d75e8e28ab21b6634b9d5c336b5ad56e591a1e80b71116dcdfe39d",
+    "models/decor/giftBox.glb": "18bb120eb258ea2dd25868104793f892b19ebbade49f41febcbb0eccc28e3f9a",
+    "models/decor/letter.glb": "94c1c1bc2d82856cbe733e9f1fe2a43f5e53a39f836974e25b6563458be93d3c",
+    "models/decor/painting.glb": "8fa636a66379a10937f5744b6c2e75df6a86a53d488fb670d8fe45739e809962",
+    "models/decor/starLamp.glb": "a0655668ca3118794fa4b14316c10312af824471599259e29d5124cbcd0b84fd",
+    "models/decor/stringLights.glb": "afb91fa7b9cc099f1ba763b0c71ec733e2c607e66d84ffd2e967a05ede279e88",
+    "models/decor/window.glb": "18fa03a7401441be3bdac1ef77467c8bbbbbd30f63459ba11139bea39f0ad6e7",
+    "models/furniture/bed.glb": "7e2419217013355af14f543842b4b09ab0ca3dca71de17c5b4529d521c6b6131",
+    "models/furniture/bench.glb": "c5725b59db05e9ca1c3ef3e70fe152484fe0a2fe48cd681e8bf172c85086cadc",
+    "models/furniture/catHouse.glb": "5a951c3f23126b0469c537c35083e26c2b31e2dbd710b1201866615519013ee0",
+    "models/furniture/chair.glb": "f059bd12376b73f57b0605314d9dba58f7c37c332f10f7cb21e04cc2a6c008ba",
+    "models/furniture/desk.glb": "06a52d31d5be3a1e6f501e2142bf556ecbdadc40e1c4b2f1905c0508a0bfdce6",
+    "models/furniture/dining.glb": "67324f1b4328f639c351eec2acef27cc8e88e30537757db1596205a622b7b3b2",
+    "models/furniture/lamp.glb": "99a6cbcb4e2630784fb750f8d5c8408c8393185cef7b90b94cddf7b0dae2e332",
+    "models/furniture/nightstand.glb": "a8cfd552996c0bccb0c163a0ea4588d2cd79798c7453a9b399d1cca9388f2f3b",
+    "models/furniture/piano.glb": "b1771f6df58d7b94aaf6019b9e002e7f0e25b0c80a211ec824af2314d9fba1d9",
+    "models/furniture/pouf.glb": "fc58d6f08b0a1fef5477eb754dbbb19492b53725230cf395a72ddcff186fc57f",
+    "models/furniture/rug.glb": "bfda899db5936da01f8bf343ba8cc32d6417f4b120e81f5f2c4b9773b258b17e",
+    "models/furniture/shelf.glb": "a135480e6dfed4e0563e04a03ad777a68fe6c7ea2c8a32a0fc7461034fd88bc6",
+    "models/furniture/sofa.glb": "00054f93714f9ba819a4e58fa34628e31e7abe9b0da6e3de2b673311ae95d7e2",
+    "models/furniture/table.glb": "543a3a537a55fa3bb111704c3f5c6227cd5068421505e56bfee95f0aa2be2ccd",
+    "models/furniture/tableLamp.glb": "f02ffe8dda6b254e2dc79b15d42349b687c04b6960037ae3d0355ca3ee292a27",
+    "models/furniture/tv.glb": "24e8e68c193362bba078ef0235fc1f49bc4700d14da247999591887a6ee02b08",
+    "models/kitchen/cabinet.glb": "f3d24205b1d081f47d2ec68a0da2268de158a18c4f5d5987f13e9408a98560b3",
+    "models/kitchen/counter.glb": "45cc59aca2bb8459b6db4c838934ba32636d1983c5090cc2219aa3ec7793d68b",
+    "models/kitchen/fridge.glb": "52cc904d9a31e936b4ec28e02f3fd357de1ef99ccd2d325d10cf45cdf26a5389",
+    "models/plants/cactus.glb": "51f1069070f8762a131e78ea2e57f291aeb7e6f4a972f1b315f611c3f38f6201",
+    "models/plants/palm.glb": "81be14d7ac9839fc2a47aa67a79fc21fe37e5fdd13a2cfdbd8afa6077dab87d4",
+    "models/plants/plant.glb": "92fc8c796c4256a959d480238bb4a530fabf7cc667bbe6518cf0957165dfe7a7",
+    "models/toys/ball.glb": "7027d58f73ecca1e149c277eeecd5c37b29c0ad97cfd1bff2499455b1c8f5f5a",
+    "models/toys/featherWand.glb": "0b667164c2dfe278cc08aa54f9f06ca9d44343649b49c931c0efa056b12a6634",
+    "models/toys/mouse.glb": "e11973e9d3df353215c62d26ed22438246911c87165b742d51650599372559d9",
+    "models/toys/pawCard.glb": "1bea52f83780cf174388a02be7e2f8c625f8c277b69432e675c94be7050e8122",
+    "models/toys/towerBlock.glb": "b6cec0d4eaeb5272c76e33e75d77762cf764a79ede86378b0fba56d1ec60ca19",
+    "models/toys/yarn.glb": "7dae7da02cc36cdedf0ce2b5588e9b5d0b4f2f2d74b2f1243a7c352c404191d2"
   }
 }

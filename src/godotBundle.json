@@ -1,11 +1,11 @@
 {
-  "entry": "launcher-8363097bd28f4c9a.html",
+  "entry": "launcher-8939a82ecba9dba9.html",
   "files": [
-    "launcher-8363097bd28f4c9a.html",
+    "launcher-8939a82ecba9dba9.html",
     "engine-a08de66e6e0ae454.js",
     "engine-a08de66e6e0ae454.wasm",
     "engine-a08de66e6e0ae454.audio.worklet.js",
     "engine-a08de66e6e0ae454.audio.position.worklet.js",
-    "home-ef8789df67fa552a.pck"
+    "home-0b5d6d4e6fb2f39a.pck"
   ]
 }

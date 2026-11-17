@@ -1015,41 +1015,46 @@
       "status": "exported"
     }
   ],
-  "role": "Özgün 3D asset paketi yerleştirmesi; oyun klasörüne entegre edilmemiştir.",
+  "role": "Oyun varlıkları; kedi CC0 Cute Pets LOD1 ile değiştirilmiştir.",
   "character": {
-    "vertices": 8422,
-    "triangles": 16602,
-    "parts": 48,
-    "materials": 10,
-    "bytes": 807852,
-    "textures": 0,
+    "vertices": 1597,
+    "triangles": 2452,
+    "parts": 1,
+    "materials": 1,
+    "bytes": 339116,
+    "textures": 2,
+    "texture_size": [
+      512,
+      512
+    ],
     "animations": [
-      "Idle",
-      "Walk",
-      "Run",
-      "Idle_Eating",
-      "Sleep",
-      "Stretch",
-      "Groom",
-      "Sit",
-      "Play"
+      "call",
+      "eat",
+      "idle",
+      "idle_alt",
+      "jump",
+      "run",
+      "sit",
+      "sleep",
+      "walk"
     ],
     "skins": 1,
     "id": "misket",
     "group": "cat",
-    "file": "models/cat/misket.glb",
+    "file": "cat/misket.glb",
     "origin": "floor",
-    "bones": 23
+    "bones": 19,
+    "license": "CC0-1.0"
   },
   "totals": {
     "static_glb": 53,
-    "characters": 1,
-    "total_glb": 54,
+    "characters": 5,
+    "total_glb": 58,
     "animations": 9,
-    "cat_bones": 23,
+    "cat_bones": 19,
     "static_triangles": 148544,
     "static_bytes": 5639744,
-    "total_glb_bytes": 6447596,
+    "total_glb_bytes": 7273100,
     "external_textures": 0
   },
   "validation": {
@@ -1077,7 +1082,6 @@
     "models/care/water.glb": "72bbf87ec055a11c2af61a4d1bff00907a8b87f95e3d7b84f1c46cfbbe9ca99e",
     "models/care/water_fresh.glb": "f68ea37be731eab0fc5fbc0f6b70530c2db1b833ee5cbd313bcfd19c034bc0c2",
     "models/care/water_stale.glb": "c11fb587e0c0f1858ef866a2bf8778115b94aa21c042a6057f73f6b020d3524f",
-    "models/cat/misket.glb": "8a6881ddf57a6762852e26ef8f64453fd4d66837e13fa64aef535f9dc2a51815",
     "models/decor/clock.glb": "8e41e9523a6db7f005edbb70e47ec06f84baba07863b6a50be5db07b98889ee9",
     "models/decor/flowers.glb": "dd0345f59e636c47d68267f09a3e85fdbdb592bbf65a1ff67602d684bdab14ce",
     "models/decor/giftBox.glb": "c52bbd9e2f2a4a529405e65262fbe1478debe07ca061d6944ee78576a6db670c",
@@ -1113,6 +1117,163 @@
     "models/toys/mouse.glb": "bc0710fcf53a6fd64bd4bf381a81ae4486abe4da332b07b1fd964a1a8149667f",
     "models/toys/pawCard.glb": "3a2241b2a8552eb231ba26d5e49d3c14c5b3c27581a68c7b45526e73dca66b30",
     "models/toys/towerBlock.glb": "a8af1a3785cfc40d77197beea30221405396c2d506bc9c4c551d6d682a6a01a2",
-    "models/toys/yarn.glb": "de19cefa0fbb69b60715fb6043dabd23271c933e5bad8cc3eedb4decd98180d3"
-  }
+    "models/toys/yarn.glb": "de19cefa0fbb69b60715fb6043dabd23271c933e5bad8cc3eedb4decd98180d3",
+    "cat/misket.glb": "6d829d50378f595d090f47fa4ec0ba5d0512fe8af16ee75fa8544577ae7efd65",
+    "cat/beyaz.glb": "1513a3c153772eb184e0a1fdd2b580281956a9488ca40ae8b52998059a4034ee",
+    "cat/kara.glb": "44bcd75ba988709bbb379e575c93f8d3a0fa408b532db9c44942b0e03cba51f1",
+    "cat/kiremit.glb": "9a82e551212d9f24099f6707fcb824ea63dfc9042893be4b646a5c21c59ea67f",
+    "cat/sari.glb": "e80e36ea601b25e2c2f07383c0549d76311a9f1538ce1bf2d6b6d185aab79206"
+  },
+  "cat_variants": [
+    {
+      "vertices": 1597,
+      "triangles": 2452,
+      "parts": 1,
+      "materials": 1,
+      "bytes": 339116,
+      "textures": 2,
+      "texture_size": [
+        512,
+        512
+      ],
+      "animations": [
+        "call",
+        "eat",
+        "idle",
+        "idle_alt",
+        "jump",
+        "run",
+        "sit",
+        "sleep",
+        "walk"
+      ],
+      "skins": 1,
+      "id": "misket",
+      "group": "cat",
+      "file": "cat/misket.glb",
+      "origin": "floor",
+      "bones": 19,
+      "license": "CC0-1.0"
+    },
+    {
+      "vertices": 1597,
+      "triangles": 2452,
+      "parts": 1,
+      "materials": 1,
+      "bytes": 328068,
+      "textures": 2,
+      "texture_size": [
+        512,
+        512
+      ],
+      "animations": [
+        "call",
+        "eat",
+        "idle",
+        "idle_alt",
+        "jump",
+        "run",
+        "sit",
+        "sleep",
+        "walk"
+      ],
+      "skins": 1,
+      "id": "beyaz",
+      "group": "cat",
+      "file": "cat/beyaz.glb",
+      "origin": "floor",
+      "bones": 19,
+      "license": "CC0-1.0"
+    },
+    {
+      "vertices": 1597,
+      "triangles": 2452,
+      "parts": 1,
+      "materials": 1,
+      "bytes": 315864,
+      "textures": 2,
+      "texture_size": [
+        512,
+        512
+      ],
+      "animations": [
+        "call",
+        "eat",
+        "idle",
+        "idle_alt",
+        "jump",
+        "run",
+        "sit",
+        "sleep",
+        "walk"
+      ],
+      "skins": 1,
+      "id": "kara",
+      "group": "cat",
+      "file": "cat/kara.glb",
+      "origin": "floor",
+      "bones": 19,
+      "license": "CC0-1.0"
+    },
+    {
+      "vertices": 1597,
+      "triangles": 2452,
+      "parts": 1,
+      "materials": 1,
+      "bytes": 323872,
+      "textures": 2,
+      "texture_size": [
+        512,
+        512
+      ],
+      "animations": [
+        "call",
+        "eat",
+        "idle",
+        "idle_alt",
+        "jump",
+        "run",
+        "sit",
+        "sleep",
+        "walk"
+      ],
+      "skins": 1,
+      "id": "kiremit",
+      "group": "cat",
+      "file": "cat/kiremit.glb",
+      "origin": "floor",
+      "bones": 19,
+      "license": "CC0-1.0"
+    },
+    {
+      "vertices": 1597,
+      "triangles": 2452,
+      "parts": 1,
+      "materials": 1,
+      "bytes": 326436,
+      "textures": 2,
+      "texture_size": [
+        512,
+        512
+      ],
+      "animations": [
+        "call",
+        "eat",
+        "idle",
+        "idle_alt",
+        "jump",
+        "run",
+        "sit",
+        "sleep",
+        "walk"
+      ],
+      "skins": 1,
+      "id": "sari",
+      "group": "cat",
+      "file": "cat/sari.glb",
+      "origin": "floor",
+      "bones": 19,
+      "license": "CC0-1.0"
+    }
+  ]
 }

@@ -8,3 +8,6 @@ olarak, oda mobilyaları ise `furniture`, `decor`, `plants`, `bath`, `kitchen` v
 Kaynak klasör değiştirilmez. Mini oyun efektleri, kartlar ve kullanılmayan renk
 varyantları kaynakta korunur ancak ilk açılış paketini küçük tutmak için WebGL PCK
 dosyasına dahil edilmez; gerektiğinde ilgili oyuna lazy-load olarak eklenebilir.
+
+Kedi artık CC0 Cute Pets modelidir; kaynak, LOD, renkler ve klip eşlemesi için
+[cat/README.md](cat/README.md) dosyasına bakın. Beş kedi rengi ve iki kafa aksesuarı WebGL paketine dahildir.

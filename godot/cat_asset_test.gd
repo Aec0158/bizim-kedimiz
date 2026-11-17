@@ -3,22 +3,44 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("run")
 
-func visit(node: Node) -> void:
-	if node is Skeleton3D:
-		print("BONES: ",Array(range(node.get_bone_count())).map(func(i): return node.get_bone_name(i)))
-	if node is AnimationPlayer:
-		print("ANIMATIONS: ",node.get_animation_list())
-		for required in ["Idle","Walk","Run","Idle_Eating"]:
-			assert(Array(node.get_animation_list()).any(func(clip): return str(clip) == required or str(clip).ends_with("|"+required)))
+func check_meshes(node: Node) -> int:
+	var triangles := 0
 	if node is MeshInstance3D:
-		print("MESH: ",node.get_aabb()," transform ",node.global_transform)
+		assert(node.name == "cat_LOD1", "Only the mobile LOD may ship")
+		for surface in range(node.mesh.get_surface_count()):
+			triangles += node.mesh.surface_get_array_index_len(surface)/3
+			var material := node.get_active_material(surface) as StandardMaterial3D
+			for texture in [material.albedo_texture,material.roughness_texture,material.metallic_texture]:
+				if texture:
+					assert(texture.get_width()<=512 and texture.get_height()<=512)
 	for child in node.get_children():
-		visit(child)
+		triangles += check_meshes(child)
+	return triangles
 
 func run() -> void:
-	var cat = load("res://assets/generated/cat/misket.glb").instantiate()
-	root.add_child(cat)
-	await process_frame
-	visit(cat)
-	print("PASS: imported Blender Misket rig and required animation clips")
+	for coat in ["peach","beyaz","kara","kiremit","sari","silver","cocoa"]:
+		var cat = load("res://animated_cat.gd").new()
+		root.add_child(cat)
+		cat.configure({"coat":coat,"accessory":"crown"})
+		await process_frame
+		var triangles := check_meshes(cat.get_child(0))
+		assert(triangles==2452)
+		assert(cat.head_bone>=0)
+		assert(cat.clips.size()==9)
+		assert(cat.player.get_animation_list().size()==9)
+		var box: AABB = cat.bounds_of(cat.get_child(0))
+		assert(absf(box.position.y)<.001)
+		assert(absf(maxf(box.size.x,maxf(box.size.y,box.size.z))-.95)<.001)
+		var head: Vector3 = cat.skeleton.to_global(cat.skeleton.get_bone_global_pose(cat.head_bone).origin)
+		var body: Vector3 = cat.skeleton.to_global(cat.skeleton.get_bone_global_pose(cat.skeleton.find_bone("Spine")).origin)
+		assert(head.z>body.z,"Cat must face movement's +Z axis")
+		for mode in ["idle","eat","sleep","sit","groom","play","stretch"]:
+			cat.animate({"route":[],"mode":mode},false)
+			await process_frame
+			assert(cat.player.current_animation == cat.clips[cat.current_clip])
+			print("POSE ",coat," ",mode," clip=",cat.current_clip)
+		print("PASS ",coat,": ",triangles," triangles; bounds ",box)
+		cat.queue_free()
+		await process_frame
+	print("PASS: mobile CC0 cat variants, clips, floor, forward axis and accessories")
 	quit()

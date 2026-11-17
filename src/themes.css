@@ -88,3 +88,6 @@ button{min-height:44px;min-width:44px}
 .care-dock button:disabled,.care-action:disabled{opacity:1;cursor:default}
 [data-theme=seftali] .pet-home .pet-card,[data-theme=seftali] .more-menu .menu-row{border-radius:var(--radius)}
 [data-theme=seftali] .mobile-dock{transform:none}
+
+/* Selected difficulty must stay legible in every theme. */
+[data-theme] .difficulty button[aria-pressed=true]{background:var(--accent-ink);border-color:var(--accent-ink);color:var(--card)}

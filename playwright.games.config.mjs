@@ -1,0 +1,2 @@
+import base from './playwright.config.mjs'
+export default {...base,use:{...base.use,baseURL:'http://127.0.0.1:4187'},webServer:{...base.webServer,command:base.webServer.command.replaceAll('4173','4187'),url:'http://127.0.0.1:4187',reuseExistingServer:false,env:{VITE_FIREBASE_API_KEY:'',VITE_FIREBASE_DATABASE_URL:'',VITE_FIREBASE_PROJECT_ID:'',VITE_FIREBASE_APP_ID:'',VITE_BACKEND_ENABLED:'false'}}}

@@ -499,7 +499,7 @@ func _process(delta: float) -> void:
 				change_scene(key)
 	var state: Dictionary = payload.cat
 	var visible_size := get_viewport().get_visible_rect().size
-	camera.size = (7.8 if zoomed else 9.6)/minf(visible_size.x/maxf(visible_size.y,1),1)
+	camera.size = (7.0 if zoomed else 8.8)/minf(visible_size.x/maxf(visible_size.y,1),1)
 	for id in door_leaves:
 		var journey = state.get("journey")
 		var angle := -1.3 if journey is Dictionary and journey.get("door") == id else 0.0

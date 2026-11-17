@@ -24,7 +24,7 @@ html=html.replace('src="index.js"',`src="${executable}.js"`).replace(/const GODO
 })
 const bridge=`<script>
 // Bound actual GPU pixels, independently of high-DPI phone screens.
-addEventListener('DOMContentLoaded',()=>{const canvas=document.getElementById('canvas');const resize=()=>{const w=innerWidth,h=innerHeight,scale=Math.min(1,720/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));canvas.style.width='100%';canvas.style.height='100%';};resize();addEventListener('resize',resize);});
+addEventListener('DOMContentLoaded',()=>{const canvas=document.getElementById('canvas');const resize=()=>{const w=innerWidth,h=innerHeight,scale=Math.min(window.devicePixelRatio||1,2,1080/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));canvas.style.width='100%';canvas.style.height='100%';};resize();addEventListener('resize',resize);});
 // The first launch can start before the PWA worker controls this frame. Use the
 // same permanent file store in that case, too, rather than downloading twice.
 const nativeFetch=window.fetch.bind(window),localFiles=new Set(${JSON.stringify(Object.values(aliases))});

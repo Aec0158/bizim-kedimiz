@@ -8,7 +8,7 @@ const path = 'rooms/TESTROOM01'
 const owner = 'owner-user', partner = 'partner-user'
 const pet = () => ({ hunger: 84, joy: 91, energy: 76, updatedAt: Date.now() })
 const db = uid => env.authenticatedContext(uid).database()
-before(async () => { env = await initializeTestEnvironment({ projectId: 'bizim-kedimiz', database: { host: '127.0.0.1', port: 9000, rules: await readFile(new URL('../../database.rules.json', import.meta.url), 'utf8') } }) })
+before(async () => { env = await initializeTestEnvironment({ projectId: 'bizim-kedimiz', database: { host: '127.0.0.1', port: Number(process.env.FIREBASE_DATABASE_EMULATOR_HOST?.split(':').pop()||9000), rules: await readFile(new URL('../../database.rules.json', import.meta.url), 'utf8') } }) })
 beforeEach(async () => { await env.clearDatabase(); await env.withSecurityRulesDisabled(async c => c.database().ref(path).set({ members: { ownerUid: owner, partnerUid: partner }, profiles: { [owner]: { name: 'Ahmet' }, [partner]: { name: 'Eda' } }, pet: pet() })) })
 after(async () => { await env?.cleanup() })
 test('root reads and outsider reads are denied; member pet read works', async () => {
@@ -139,7 +139,7 @@ test('push preferences are private and room-bound',async()=>{
 test('account management callables reject unauthenticated callers', async () => {
  const { default: assert } = await import('node:assert/strict')
  for(const name of ['leaveRoom','deleteMyAccount']){
-  const result=await fetch(`http://127.0.0.1:5001/bizim-kedimiz/europe-west1/${name}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({data:{room:'TESTROOM01',confirm:'DELETE_ACCOUNT'}})})
+  const result=await fetch(`http://${process.env.FUNCTIONS_EMULATOR_HOST||'127.0.0.1:5001'}/bizim-kedimiz/europe-west1/${name}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({data:{room:'TESTROOM01',confirm:'DELETE_ACCOUNT'}})})
   assert.equal(result.status,401)
  }
 })

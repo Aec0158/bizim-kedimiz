@@ -46,3 +46,13 @@ Komutlar PATH'e ~/.local/bin eklenerek Node 24 ile çalıştırıldı. İki froz
 Ekran görüntüleri `test-results/mesaj-{presence,unread,photo,video,once,deleted}.png` altındadır. test-results gitignore kapsamında yerel doğrulama çıktısıdır.
 
 Son uçtan uca koşu: **1/1 başarılı (43,1 saniye)**; çevrimdışı kuyruk ve sekme değiştirdikten sonra otomatik gönderim dahil. Native Android ve tarayıcılar arası yeniden kodlama matrisi bu koşunun kapsamı dışındadır.
+
+## Mesajlaşma cila
+
+Normal fotoğraf/video balonları küçük resim için içeriği indirir; video ilk kare, oynat işareti ve yerel metadata süresini gösterir. İndirme sırasında kartta yüzde bulunur. Normal görüntüleyicide fotoğraf sığdır/yakınlaştır ve video yerel oynatıcı kontrolleri vardır. Tek görüntülük içerik küçük resim için indirilmez; kilitli kart ve gönderici açılma durumu gösterilir. Bu sunum değişikliği normal medya için önceki yalnız dokununca indirme davranışını değiştirir ve kota tüketimini artırabilir.
+
+Presence partnerin profil adını kullanır; partner yoksa üst bar göstergesi yoktur. Sohbet kendi/gelen balon renkleri, gün ayırıcıları ve visualViewport yüksekliğine uyan giriş bölümü kullanır. Gerçek cihaz klavyesi ayrıca kontrol edilmelidir.
+
+Paralel geliştirmede izolasyon: `firebase.chat.json` Auth 9196, RTDB 9197 ve Functions 5196 portlarını; `playwright.chat.config.mjs` 4196 preview portunu kullanır. Çalıştırma: `FUNCTIONS_EMULATOR_HOST=127.0.0.1:5196 pnpm exec firebase emulators:exec --config firebase.chat.json --project bizim-kedimiz --only auth,database,functions "pnpm test:rules && pnpm exec playwright test --config playwright.chat.config.mjs"`. Varsayılan uygulama emülatör portları korunmuştur; sadece test yapılandırması Vite port değişkenlerini verir.
+
+Son cila doğrulaması: 86/86 birim testi, 28/28 kural testi ve Pamuk/Gece iki kullanıcılı Playwright 2/2 geçti (1,7 dk). Üretim derlemesi başarılı; mevcut bundle boyutu ve karışık statik/dinamik import uyarıları sürüyor. 412×915 yedi durum ve 360×915 sohbet/presence için toplam 18 PNG üretildi ve görsel olarak kontrol edildi. Gerçek mobil klavye ve native Android bu çalışmada doğrulanmadı.

@@ -1,0 +1,72 @@
+{
+  "cold": {
+    "firstSceneMs": 10698.80000000447,
+    "transitions": [
+      {
+        "room": "feed",
+        "ms": 825.2999999970198,
+        "buildMs": 140.3,
+        "cacheHit": false
+      },
+      {
+        "room": "home",
+        "ms": 139.5,
+        "buildMs": 6.9,
+        "cacheHit": true
+      },
+      {
+        "room": "sleep",
+        "ms": 806,
+        "buildMs": 104.6,
+        "cacheHit": false
+      },
+      {
+        "room": "home",
+        "ms": 126.70000000298023,
+        "buildMs": 7.1,
+        "cacheHit": true
+      },
+      {
+        "room": "bath",
+        "ms": 778.0999999940395,
+        "buildMs": 123.1,
+        "cacheHit": false
+      }
+    ]
+  },
+  "warm": {
+    "firstSceneMs": 5351,
+    "transitions": [
+      {
+        "room": "feed",
+        "ms": 776.8999999985099,
+        "buildMs": 140.2,
+        "cacheHit": false
+      },
+      {
+        "room": "home",
+        "ms": 120.89999999850988,
+        "buildMs": 4.5,
+        "cacheHit": true
+      },
+      {
+        "room": "sleep",
+        "ms": 696.1999999955297,
+        "buildMs": 90.5,
+        "cacheHit": false
+      },
+      {
+        "room": "home",
+        "ms": 160.5,
+        "buildMs": 4.7,
+        "cacheHit": true
+      },
+      {
+        "room": "bath",
+        "ms": 751.3999999985099,
+        "buildMs": 102.5,
+        "cacheHit": false
+      }
+    ]
+  }
+}

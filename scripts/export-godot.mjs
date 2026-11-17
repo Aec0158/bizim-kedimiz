@@ -53,7 +53,7 @@ for(const [file,target] of Object.entries(aliases)){
 }
 await writeFile('public/godot/'+entry,html.trimEnd()+'\n')
 manifest.files[entry]={bytes:Buffer.byteLength(html.trimEnd()+'\n'),sha256:hash(html.trimEnd()+'\n')}
-const bundle=JSON.stringify({entry,files:[entry,...Object.values(aliases)]},null,2)+'\n'
+const bundle=JSON.stringify({entry,files:[entry,...Object.values(aliases)],sizes:Object.fromEntries(Object.entries(manifest.files).map(([name,value])=>[name,value.bytes]))},null,2)+'\n'
 await writeFile('src/godotBundle.json',bundle)
 manifest.integration={'src/godotBundle.json':hash(bundle)}
 await writeFile('public/godot/manifest.json',JSON.stringify(manifest,null,2)+'\n')

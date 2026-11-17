@@ -10,6 +10,8 @@ export async function prepareHomeFiles(bundle,{storage=globalThis.caches,fetchFi
   let cache
   try{cache=await storage?.open(HOME_FILE_CACHE)}catch{}
   let done=0,persisted=!!cache
+  const loaded=new Map(),totalBytes=Object.values(bundle.sizes||{}).reduce((a,b)=>a+b,0)
+  const report=(path,bytes)=>{loaded.set(path,bytes);onProgress({done,total:bundle.files.length,loadedBytes:[...loaded.values()].reduce((a,b)=>a+b,0),totalBytes})}
   await Promise.all(bundle.files.map(async path=>{
    const url='/godot/'+path
    let existing
@@ -17,9 +19,10 @@ export async function prepareHomeFiles(bundle,{storage=globalThis.caches,fetchFi
    if(!existing){
     const response=await fetchFile(url)
     if(!response.ok)throw Error('Ev dosyası indirilemedi')
+    if(response.body){const reader=response.clone().body.getReader();let bytes=0;while(true){const part=await reader.read();if(part.done)break;bytes+=part.value.byteLength;report(path,bytes)}}
     if(cache){try{if(!await cache.match(url,{ignoreVary:true}))await cache.put(url,response.clone())}catch{persisted=false}}
    }
-   onProgress({done:++done,total:bundle.files.length})
+   done++;report(path,bundle.sizes?.[path]||loaded.get(path)||0)
   }))
   if(cache){try{const current=new Set(bundle.files.map(path=>'/godot/'+path)),keys=await cache.keys();let remaining=keys.length;for(const request of keys){if(remaining<=16)break;if(!current.has(new URL(request.url).pathname)){await cache.delete(request);remaining--}}}catch{}}
   return {persisted}

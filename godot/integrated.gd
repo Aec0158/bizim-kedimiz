@@ -22,6 +22,12 @@ var room_cache: Dictionary = {}
 var active_room := ""
 var last_revision := ""
 var scene_description: Dictionary = {}
+var first_drawn := false
+var prewarm_done := false
+var prewarm_index := 0
+var prewarm_memory := 0.0
+var prewarm_video := 0.0
+var prewarm_nodes := 0.0
 
 func remember_scene() -> void:
 	scene_description = {"look":payload.layout.look,"items":payload.layout.items,"pet":payload.pet,"care":payload.get("care",{})}
@@ -70,7 +76,9 @@ func patch_scene(key: String, notify: bool = true) -> bool:
 	var notification := {"action":"sceneReady","room":active_room,"incremental":true,"changedItems":changed,"rootId":room_root.get_instance_id(),"cacheHit":false,"buildMs":(Time.get_ticks_usec()-started)/1000.0}
 	notification["selectedInstance"] = item_nodes[str(payload.selected)].get_instance_id() if item_nodes.has(str(payload.selected)) else 0
 	if notify:
-		RenderingServer.frame_post_draw.connect(func(): emit_event(notification),CONNECT_ONE_SHOT)
+		RenderingServer.frame_post_draw.connect(func():
+			first_drawn = true
+			emit_event(notification),CONNECT_ONE_SHOT)
 	return true
 
 const MODELS := {
@@ -472,7 +480,7 @@ func make_door(id: String, pos: Vector3, angle: float) -> void:
 	label.pixel_size = .003
 	label.modulate = Color("5b4537")
 
-func change_scene(key: String) -> void:
+func change_scene(key: String, notify: bool = true) -> void:
 	var started := Time.get_ticks_usec()
 	if active_room != "" and is_instance_valid(room_root):
 		room_cache[active_room] = {"key":layout_key,"root":room_root,"lamps":lamps,"items":item_nodes,"doors":door_leaves,"cat":cat,"bubble":bubble,"selection":selection,"description":scene_description}
@@ -503,7 +511,10 @@ func change_scene(key: String) -> void:
 	remember_scene()
 	var notification := {"action":"sceneReady","room":active_room,"incremental":false,"rootId":room_root.get_instance_id(),"cacheHit":hit,"buildMs":(Time.get_ticks_usec()-started)/1000.0}
 	notification["selectedInstance"] = item_nodes[str(payload.selected)].get_instance_id() if item_nodes.has(str(payload.selected)) else 0
-	RenderingServer.frame_post_draw.connect(func(): emit_event(notification),CONNECT_ONE_SHOT)
+	if notify:
+		RenderingServer.frame_post_draw.connect(func():
+			first_drawn = true
+			emit_event(notification),CONNECT_ONE_SHOT)
 
 func _exit_tree() -> void:
 	for saved in room_cache.values():
@@ -520,6 +531,28 @@ func _process(delta: float) -> void:
 		if key != layout_key:
 			if not patch_scene(key):
 				change_scene(key)
+	# Draw each prepared room once behind the hidden iframe to warm GPU resources.
+	# Only the final restored live room is exposed to React.
+	if first_drawn and not prewarm_done and payload.has("prewarm") and not active_room.is_empty():
+		var rooms: Array = payload.prewarm
+		if prewarm_index == 0:
+			prewarm_memory = Performance.get_monitor(Performance.MEMORY_STATIC)
+			prewarm_video = Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)
+			prewarm_nodes = Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
+		if prewarm_index < rooms.size():
+			var live := payload
+			payload = live.duplicate()
+			payload.room = rooms[prewarm_index].room
+			payload.layout = rooms[prewarm_index].layout
+			change_scene(JSON.stringify([payload.room,payload.layout,payload.pet,payload.get("care",{})]),false)
+			payload = live
+			prewarm_index += 1
+			var done := prewarm_index
+			RenderingServer.frame_post_draw.connect(func(): emit_event({"action":"prewarmProgress","done":done,"total":rooms.size()}),CONNECT_ONE_SHOT)
+		else:
+			change_scene(layout_key_for_payload(),false)
+			prewarm_done = true
+			RenderingServer.frame_post_draw.connect(func(): emit_event({"action":"prewarmReady","rooms":room_cache.size(),"staticBytes":Performance.get_monitor(Performance.MEMORY_STATIC)-prewarm_memory,"videoBytes":Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),"videoDeltaBytes":Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)-prewarm_video,"nodeDelta":Performance.get_monitor(Performance.OBJECT_NODE_COUNT)-prewarm_nodes,"nodes":Performance.get_monitor(Performance.OBJECT_NODE_COUNT)}),CONNECT_ONE_SHOT)
 	var state: Dictionary = payload.cat
 	var visible_size := get_viewport().get_visible_rect().size
 	camera.size = (7.0 if zoomed else 8.8)/minf(visible_size.x/maxf(visible_size.y,1),1)
@@ -643,3 +676,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.position.distance_to(press_position)>5:
 			dragging = true
 			place_at(event.position,drag_id)
+
+func layout_key_for_payload() -> String:
+	return JSON.stringify([payload.room,payload.layout,payload.pet,payload.get("care",{})])

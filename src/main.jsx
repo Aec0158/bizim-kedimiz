@@ -4,6 +4,7 @@ import {startAppUpdates} from './appUpdates.js'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
+import StartupLoader from './StartupLoader.jsx'
 import { IconContext } from '@phosphor-icons/react'
 import './styles.css'
 import './mobile-ui.css'
@@ -12,6 +13,6 @@ import './themes.css'
 
 applyTheme(readTheme())
 
-createRoot(document.getElementById('root')).render(<React.StrictMode><IconContext.Provider value={{weight: "fill"}}><ErrorBoundary><App /></ErrorBoundary></IconContext.Provider></React.StrictMode>)
+createRoot(document.getElementById('root')).render(<React.StrictMode><IconContext.Provider value={{weight: "fill"}}><ErrorBoundary><StartupLoader><App /></StartupLoader></ErrorBoundary></IconContext.Provider></React.StrictMode>)
 
 if(import.meta.env.PROD)startAppUpdates()

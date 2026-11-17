@@ -1,0 +1,88 @@
+{
+  "cold": {
+    "firstSceneMs": 10667,
+    "interactiveMs": 12810.39999999851,
+    "memory": {
+      "action": "prewarmReady",
+      "nodeDelta": 0,
+      "nodes": 193,
+      "rooms": 3,
+      "staticBytes": 0,
+      "type": "bizim-3d",
+      "videoBytes": 49142393,
+      "videoDeltaBytes": 11914492,
+      "at": 12810.39999999851
+    },
+    "network": 6,
+    "transitions": [
+      {
+        "room": "feed",
+        "ms": 101.70000000298023,
+        "buildMs": 4.3
+      },
+      {
+        "room": "home",
+        "ms": 130.69999999552965,
+        "buildMs": 5.3
+      },
+      {
+        "room": "sleep",
+        "ms": 90.19999999552965,
+        "buildMs": 3.6
+      },
+      {
+        "room": "home",
+        "ms": 129,
+        "buildMs": 4.8
+      },
+      {
+        "room": "bath",
+        "ms": 93.70000000298023,
+        "buildMs": 3.4
+      }
+    ]
+  },
+  "warm": {
+    "firstSceneMs": 5007.9000000059605,
+    "interactiveMs": 7101.20000000298,
+    "memory": {
+      "action": "prewarmReady",
+      "nodeDelta": 0,
+      "nodes": 193,
+      "rooms": 3,
+      "staticBytes": 0,
+      "type": "bizim-3d",
+      "videoBytes": 49142393,
+      "videoDeltaBytes": 11914492,
+      "at": 7101.20000000298
+    },
+    "network": 0,
+    "transitions": [
+      {
+        "room": "feed",
+        "ms": 134,
+        "buildMs": 4.1
+      },
+      {
+        "room": "home",
+        "ms": 138.39999999850988,
+        "buildMs": 5.3
+      },
+      {
+        "room": "sleep",
+        "ms": 132.10000000149012,
+        "buildMs": 4.6
+      },
+      {
+        "room": "home",
+        "ms": 124.39999999850988,
+        "buildMs": 4.6
+      },
+      {
+        "room": "bath",
+        "ms": 137.79999999701977,
+        "buildMs": 3.3
+      }
+    ]
+  }
+}

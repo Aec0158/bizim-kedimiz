@@ -1,4 +1,6 @@
 import {test,expect} from '@playwright/test'
+import {readFileSync} from 'node:fs'
+const GODOT_ENTRY='/godot/'+JSON.parse(readFileSync('src/godotBundle.json','utf8')).entry
 import {chromium} from '@playwright/test'
 import {mkdtemp,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
@@ -7,7 +9,7 @@ import {existsSync} from 'node:fs'
 
 test('installed game reopens offline with the same cached 3D engine',async({page,context})=>{
  test.setTimeout(90000)
- await page.goto('/godot/index.html')
+ await page.goto(GODOT_ENTRY)
  await page.waitForFunction(()=>typeof window.bizimReceive==='function',null,{timeout:45000})
  await page.evaluate(async()=>{await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready})
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller)

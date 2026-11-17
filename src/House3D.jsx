@@ -13,7 +13,7 @@ export default function House3D(props){
  const host=useRef(null),latest=useRef(props),[error,setError]=useState(false);latest.current=props
  useEffect(()=>{
   const el=host.current;let renderer;try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch{setError(true);return}
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;el.appendChild(renderer.domElement)
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;el.appendChild(renderer.domElement)
   const resources=new Set(),register=r=>{resources.add(r);return r},scene=new T.Scene();scene.background=new T.Color('#df7c83')
   const camera=new T.OrthographicCamera(-9.2,9.2,9.2,-9.2,.1,100);camera.position.set(15,13,15);const viewTarget=new T.Vector3(0,1,0)
   const ambient=new T.HemisphereLight('#fff7e7','#938d91',1.2);scene.add(ambient);const sun=new T.DirectionalLight('#fff1da',1.6);sun.position.set(-3,8,2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.025;scene.add(sun)

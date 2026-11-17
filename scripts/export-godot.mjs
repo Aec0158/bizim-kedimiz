@@ -5,7 +5,6 @@ await mkdir('godot/build',{recursive:true})
 await writeFile('godot/build/.gdignore','')
 execFileSync('godot',['--headless','--path','godot','--export-release','Web'],{stdio:'inherit'})
 await mkdir('public/godot',{recursive:true})
-const files=['index.html','index.js','index.wasm','index.pck','index.audio.worklet.js','index.audio.position.worklet.js','index.png','index.icon.png','index.apple-touch-icon.png']
 // Engine and game content have independent immutable addresses. A room update
 // must not make every installed phone download the unchanged WASM engine again.
 const hash=data=>createHash('sha256').update(data).digest('hex')
@@ -39,15 +38,18 @@ const sources=['godot/room.gd','godot/integrated.gd','godot/animated_cat.gd','go
 const manifest={engine:'Godot 4.7.2',files:{},sources:{}}
 sources.push(...['mona','pearl','wave'].map(name=>`godot/assets/art/classic-${name}.webp.import`))
 for(const path of sources)manifest.sources[path]=createHash('sha256').update(await readFile(path)).digest('hex')
-for(const file of files){
- const source='godot/build/'+file,target='public/godot/'+file
- if(file==='index.html')await writeFile(target,html.trimEnd()+'\n');else await copyFile(source,target)
- const data=await readFile(target);manifest.files[file]={bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')}
- if(aliases[file]){await copyFile(target,'public/godot/'+aliases[file]);manifest.files[aliases[file]]=manifest.files[file]}
-}
+// Publish only content-addressed files. Plain index.* copies and stale hashed
+// builds are never requested by the app; they only bloat the web/APK bundle.
+const {readdir,unlink}=await import('node:fs/promises')
 const entry='launcher-'+hash(html).slice(0,16)+'.html'
+const keep=new Set([entry,...Object.values(aliases),'manifest.json','ENGINE_LICENSE.txt','THIRD_PARTY_NOTICES.txt'])
+for(const file of await readdir('public/godot'))if(!keep.has(file)&&/^(index\.|engine-|home-|launcher-)/.test(file))await unlink('public/godot/'+file)
+for(const [file,target] of Object.entries(aliases)){
+ await copyFile('godot/build/'+file,'public/godot/'+target)
+ const data=await readFile('public/godot/'+target);manifest.files[target]={bytes:data.length,sha256:hash(data)}
+}
 await writeFile('public/godot/'+entry,html.trimEnd()+'\n')
-manifest.files[entry]=manifest.files['index.html']
+manifest.files[entry]={bytes:Buffer.byteLength(html.trimEnd()+'\n'),sha256:hash(html.trimEnd()+'\n')}
 const bundle=JSON.stringify({entry,files:[entry,...Object.values(aliases)]},null,2)+'\n'
 await writeFile('src/godotBundle.json',bundle)
 manifest.integration={'src/godotBundle.json':hash(bundle)}

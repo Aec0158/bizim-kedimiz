@@ -1,4 +1,6 @@
 import {test,expect} from '@playwright/test'
+import {readFileSync} from 'node:fs'
+const GODOT_ENTRY='/godot/'+JSON.parse(readFileSync('src/godotBundle.json','utf8')).entry
 import {defaultRoomLayout,defaultLook,dimensions,bounds,PRODUCTS,item} from '../../src/roomCatalog.js'
 function snapshot(room='home'){
  const items=defaultRoomLayout(room)
@@ -9,7 +11,7 @@ test('high DPI render budget is bounded and outside-floor taps do not request wa
  const page=await context.newPage()
  try{
   await page.addInitScript(()=>{window.walkEvents=[];window.addEventListener('message',e=>{if(e.data?.action==='walk')window.walkEvents.push(e.data)})})
-  await page.goto('/godot/index.html');await page.waitForFunction(()=>typeof window.bizimReceive==='function')
+  await page.goto(GODOT_ENTRY);await page.waitForFunction(()=>typeof window.bizimReceive==='function')
   await page.evaluate(data=>window.bizimReceive(JSON.stringify(data)),snapshot())
   await page.waitForTimeout(500)
   const size=await page.locator('canvas').evaluate(c=>({width:c.width,height:c.height}))
@@ -23,7 +25,7 @@ test('editing updates only affected items and preserves the room root during rep
  test.setTimeout(90000)
  const errors=[];page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  await page.addInitScript(()=>{window.updates=[];window.addEventListener('message',e=>{if(e.data?.action==='sceneReady')window.updates.push(e.data)})})
- await page.goto('/godot/index.html');await page.waitForFunction(()=>typeof window.bizimReceive==='function')
+ await page.goto(GODOT_ENTRY);await page.waitForFunction(()=>typeof window.bizimReceive==='function')
  const data=snapshot();data.editing=true
  async function send(){const count=await page.evaluate(()=>window.updates.length);await page.evaluate(v=>window.bizimReceive(JSON.stringify(v)),data);await page.waitForFunction(n=>window.updates.length>n,count);return page.evaluate(()=>window.updates.at(-1))}
  const id=Object.keys(data.layout.items).find(id=>data.layout.items[id].product==='sofa');data.selected=id
@@ -47,7 +49,7 @@ test('web boot waits for saved data and returning rooms reuse their prepared sce
  test.setTimeout(90000)
  await page.addInitScript(()=>{window.preparedScenes=[];window.addEventListener('message',e=>{if(e.data?.type==='bizim-3d'&&e.data.action==='sceneReady')window.preparedScenes.push(e.data)})})
  const started=Date.now()
- await page.goto('/godot/index.html')
+ await page.goto(GODOT_ENTRY)
  await page.waitForFunction(()=>typeof window.bizimReceive==='function',null,{timeout:60000})
  const engineMs=Date.now()-started
  await page.waitForTimeout(300)
@@ -69,7 +71,7 @@ test('web boot waits for saved data and returning rooms reuse their prepared sce
 test('Godot WebAssembly dört odanın gerçek 3D sahnesini ve katalog ürünlerini çizer',async({page})=>{
  test.setTimeout(120000)
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
- await page.goto('/godot/index.html');await page.waitForFunction(()=>typeof window.bizimReceive==='function',null,{timeout:60000})
+ await page.goto(GODOT_ENTRY);await page.waitForFunction(()=>typeof window.bizimReceive==='function',null,{timeout:60000})
  for(const room of ['home','sleep','feed','bath']){
   await page.evaluate(data=>window.bizimReceive(JSON.stringify(data)),snapshot(room));await page.waitForTimeout(500)
   await page.screenshot({path:`test-results/godot-${room}.png`})

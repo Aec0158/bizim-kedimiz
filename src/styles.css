@@ -1,6 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-@font-face{font-family:'BizimKedimiz';src:url('/fonts/BizimKedimiz-Text.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'BizimKedimiz';src:url('/fonts/BizimKedimiz-Medium.ttf') format('truetype');font-weight:500 700;font-style:normal;font-display:swap}
+@font-face{font-family:'BizimKedimiz';src:url('/fonts/BizimKedimiz.woff2') format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

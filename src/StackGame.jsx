@@ -22,7 +22,7 @@ export default function StackGame({difficulty,onFinish}){
   if(next.perfect)setPerfectEvent(n=>n+1)
   streak.current=next.streak;setStreak(next.streak)
   if(!next.perfect){const cutX=x<previous.x?x:next.width>0?next.x+next.width:x;offcuts.current=[...offcuts.current.slice(-5),{id:'cut-'+height.current,x:(cutX+next.cutWidth/2-50)/unit,y:Math.min(blocks.current.length,10)*.65+.3,z:0,w:next.cutWidth/unit,h:.65,d:3.8,color:'#df9a81',falling:true,direction:x<previous.x?-3:3}]}
-  if(next.width<=0){over.current=true;setEnded(true);setHint('Kule tamamlandı!');onFinish(Math.min(100000,height.current*10));return}
+  if(next.width<=0){over.current=true;setEnded(true);setHint('Kule yıkıldı!');onFinish(Math.min(100000,height.current*10));return}
   blocks.current=[...blocks.current,{x:next.x,width:next.width,grew:next.grew}].slice(-100)
   height.current++;setHeight(height.current)
   const arena=towerArena(next.width);motion.current={x:height.current%2?arena.max:arena.min,direction:height.current%2?-1:1}

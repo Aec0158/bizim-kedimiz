@@ -182,7 +182,16 @@ func model(id: String, parent: Node3D, size: Vector3) -> void:
 	if not model_cache.has(id):
 		var generated_path := "res://assets/generated/" + id + ".glb"
 		var legacy_path := "res://assets/private/" + id + ".glb"
-		var resource := load(generated_path if ResourceLoader.exists(generated_path) else legacy_path) as PackedScene
+		var path := generated_path if ResourceLoader.exists(generated_path) else legacy_path
+		var resource := load(path) as PackedScene if ResourceLoader.exists(path) else null
+		if resource == null:
+			push_warning("Model bulunamadı: " + id)
+			var placeholder := MeshInstance3D.new()
+			placeholder.mesh = BoxMesh.new()
+			placeholder.mesh.size = size
+			placeholder.position.y = size.y / 2.0
+			parent.add_child(placeholder)
+			return
 		node = resource.instantiate() as Node3D
 		aabb = collect_bounds(node)
 		model_cache[id] = {"scene":resource,"bounds":aabb}

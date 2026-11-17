@@ -8,7 +8,7 @@ export default function WebGLScene({ items, onHit, stack=false, paused=false }) 
  useEffect(()=>{
   const container=host.current;let renderer
   try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'})}catch{setError(true);return}
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2
   container.appendChild(renderer.domElement)
   const scene=new THREE.Scene();scene.background=new THREE.Color(stack?'#b5c6df':'#eee7f4');scene.fog=new THREE.Fog(scene.background,28,70)

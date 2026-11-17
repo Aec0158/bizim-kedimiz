@@ -1,83 +1,47 @@
 {
   "engine": "Godot 4.7.2",
   "files": {
-    "index.html": {
-      "bytes": 8018,
-      "sha256": "c177a1e05bc839edf93aa87f31bd7c9fdec84d1a1954f0fc10056476c65c04b4"
-    },
-    "index.js": {
-      "bytes": 279815,
-      "sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba"
-    },
     "engine-a08de66e6e0ae454.js": {
       "bytes": 279815,
       "sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba"
-    },
-    "index.wasm": {
-      "bytes": 39514754,
-      "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
     },
     "engine-a08de66e6e0ae454.wasm": {
       "bytes": 39514754,
       "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
     },
-    "index.pck": {
-      "bytes": 4857400,
-      "sha256": "782f7e95ce732dd7e85966cc776d84941059e92616dd676505e5b28b57bc6a98"
-    },
-    "home-782f7e95ce732dd7.pck": {
-      "bytes": 4857400,
-      "sha256": "782f7e95ce732dd7e85966cc776d84941059e92616dd676505e5b28b57bc6a98"
-    },
-    "index.audio.worklet.js": {
-      "bytes": 7298,
-      "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
-    },
     "engine-a08de66e6e0ae454.audio.worklet.js": {
       "bytes": 7298,
       "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
-    },
-    "index.audio.position.worklet.js": {
-      "bytes": 2973,
-      "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
     },
     "engine-a08de66e6e0ae454.audio.position.worklet.js": {
       "bytes": 2973,
       "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
     },
-    "index.png": {
-      "bytes": 21443,
-      "sha256": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e"
+    "home-5a53490bc8498e44.pck": {
+      "bytes": 5215684,
+      "sha256": "5a53490bc8498e446fa4961982c51265025eed3de994dbcba9991f14e3c2ab44"
     },
-    "index.icon.png": {
-      "bytes": 5700,
-      "sha256": "ad3c35ad0facf487c618204bd98db543034fc95224eadc7f08c7a9ff38d5b3b5"
-    },
-    "index.apple-touch-icon.png": {
-      "bytes": 11944,
-      "sha256": "01d4f63e525941e06ce74f5187dad030d20a8d52a07ce365ae4e94af97a3b1f5"
-    },
-    "launcher-03febe00045346b0.html": {
+    "launcher-223f50f92ce1febe.html": {
       "bytes": 8018,
-      "sha256": "c177a1e05bc839edf93aa87f31bd7c9fdec84d1a1954f0fc10056476c65c04b4"
+      "sha256": "e206f43cac720b8ea513a69baa51718d87cd827fd2e843a15ed696ccbbecaa5d"
     }
   },
   "sources": {
     "godot/room.gd": "a5f3952621e1c77352efc83b368212bed508f3a8b0e8eba23ab33f281f1fbb18",
-    "godot/integrated.gd": "9894c65425c8b3c5d35ecf7d136c3e501b2fb419cf9f857d11c64a5ccc23d517",
+    "godot/integrated.gd": "a8ff5350fc7da621ed5b6f3df5831f8f10946648eb12f393380176aeb3137a42",
     "godot/animated_cat.gd": "c1a35c042e148f83f44e5fdf9da689fd221a522c3ac29b095ac92e9f56db316c",
     "godot/assets/cat/quaternius-cat.glb": "842c5f96c480b9a7800994345ed83be5e9ba5fc8e18be633f2b7cfe09cf8fef7",
     "godot/assets/generated/README.md": "39abd5e999bc2e9a4d80e39e9277c7b077713fe465b64c0929d18861fa822426",
     "godot/assets/generated/manifest.json": "9e9a34d33d6b1eaa40031d496f9d9486a3d1d10132b4f6083ddbc37bb83f9487",
     "godot/main.tscn": "b2bc88c53ef870e019b1a4a15786d6996efe44159ba41623aa02b7a5846d7fb6",
     "godot/project.godot": "ceb0e5b989f5d1675d123845a392f6a5f70b9d27e242b5c282d5c00beb8a0c15",
-    "godot/export_presets.cfg": "5bc7e56117d26aea7b7f677af0191b630f31b9e449440bf4d383c533fe427fc5",
-    "scripts/export-godot.mjs": "ee37a6afe15059fc86cd8359dfbf90459f8e0d02ae65f466ee552e718916c563",
+    "godot/export_presets.cfg": "60a1848774cfe6c58ebc283c0c37cf12284b36893199e6abdd109ab1f766afd4",
+    "scripts/export-godot.mjs": "4cb9f380adaafba1225720f55cec4614e0e81ded701cbc83a0ea634e81203fe0",
     "godot/assets/art/classic-mona.webp.import": "c8f3fb6105fa2af1f9fcc0d17e090678213f3327d9b8e60abf697dac453d7ee5",
     "godot/assets/art/classic-pearl.webp.import": "d56a045c6477dc0f4c74a95435d651a5202cc6c1c30a3840448a368bb6a55435",
     "godot/assets/art/classic-wave.webp.import": "e8cfa0710fe4a1db5b32c54c747993425052ac21e54b2444e816a672f0f4c3c6"
   },
   "integration": {
-    "src/godotBundle.json": "4581105e65ffbfebb2ebb5d19b8a82c0d1d9313536aadf3c525d225b2bd1a26c"
+    "src/godotBundle.json": "c3a0c974c3d3765ef52b95c27d11fd644f7b7100cc1582b9b23f61f2f94a74be"
   }
 }

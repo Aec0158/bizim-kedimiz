@@ -1,0 +1,48 @@
+# Mesajlaşma uygulama raporu
+
+`main` tabanlı `mesajlasma` dalı. Cloud Functions veya Storage gerektiren yeni kod yok; statik Render/PWA istemcisi ve RTDB kullanılır. StartupLoader.jsx, startupProgress.js ve GodotHouse.jsx değiştirilmedi.
+
+## Veri modeli ve erişim
+
+- `rooms/{room}/presence/{uid}`: `{online,lastSeen}`. `.info/connected`, `onDisconnect().set()` ve visibility/pagehide ile güncellenir. Oda üyeleri okur, yalnız kayıt sahibi yazar; `lastSeen` sunucu zamanı olmalıdır. Üst barda partnerin durumu ve son görülme süresi gösterilir. Aynı kullanıcının birden fazla sekmesi için tek presence kaydı kullanılır; sekmeler birbirinin durumunu etkileyebilir.
+- `reads/{uid}`: son görünür gelen mesajın zamanı. Yalnız kendi okuma imleci ileri taşınabilir, gelecek zaman yazılamaz. Görünür sohbet ve görünür mesajlar IntersectionObserver ile izlenir. Tüm 500 mevcut mesajın metaverisi sayacı besler; alt rozet 99+, sayfa başlığı ve desteklenen PWA app badge güncellenir. Karşı okuma imleci kendi balonlarında ✓✓ Görüldü üretir.
+- `messages/{0..499}`: mevcut metin/sender/senderUid/at alanları, isteğe bağlı `clientId`, `mediaId`, `mediaToken`. Yalnız mesajın sahibi düzenler/siler. Mevcut iki saniyelik sunucu hız sınırı korunur. Mesaj kimliği RTDB'nin dizi olarak döndürdüğü sayısal anahtarlarda da korunur.
+- `mediaIndex/{0..17}`: sender, recipient, token, MIME, kodlanmış size, count, once, ready, at; alıcının ilk açışında openedAt. Bu küçük indeks dinlenir, içerik yalnız açarken indirilir. Token, boşaltılıp yeniden kullanılan yuvadaki farklı medyanın eski balondan açılmasını engeller.
+- `media/{slot}/chunks/{0..31}`: en fazla 262144 karakterlik data-URL parçaları. Gönderen yalnız hazırlama aşamasında yazar; ready sonrası içerik değiştirilemez. Yalnız üyeler normal içeriği okuyabilir. İndeks MIME, boyut, parça sayısı ve parça indeks/boyut sınırları kurallarda doğrulanır. Kurallar video süresini veya gerçek codec/ikili MIME içeriğini çözümleyemez; bu kontroller istemcidedir.
+
+## Medya sınırları ve ücretsiz kota
+
+Fotoğraf albümün mevcut preparePhoto fonksiyonuyla JPEG'e çevrilir: en uzun kenar 900 piksel (istenen 1280 üst sınırından küçük), en fazla 180000 data-URL karakteri. EXIF yeniden çizimle kaldırılır.
+
+MP4/WebM video en fazla 30 saniye; küçük dosya olduğu gibi kullanılır. 6 MiB üzerindeki dosya destekleyen tarayıcılarda canvas + MediaRecorder ile en fazla 720 piksel/24 FPS, yaklaşık 900 kbit/s video ve 64 kbit/s sesle yeniden kodlanır. Ses captureStream desteğine bağlıdır. Desteklenmeyen tarayıcıda açık hata verilir; büyük/uzun dosya gönderilmiş sayılmaz. Son dosya en fazla 6 MiB, data-URL en fazla 8 MiB kodlanmış karakter olabilir. Kodlama gerçek zamanlıdır, uzun videoda 30 saniyeye kadar beklenebilir.
+
+Sabit 18 yuva × 32 parça × 256 KiB = **144 MiB** (yaklaşık 151 MB) oda başına sert içerik üst sınırı. Base64 yaklaşık %33 ek alan tükettiğinden dosya sınırı istenen yaklaşık 8 MB'den daha muhafazakârdır. Kota rezervasyonu RTDB transaction ile yapılır. Gönderen kendi açılmamış/eski medyasını tek tek veya topluca temizleyebilir. Yarım kalan yükleme yuvaları da bu temizlemeye dahildir. Metin mesajı silmek medyayı otomatik silmez; medya temizleme ayrıca kullanılabilir.
+
+Verilen Spark bütçesi olan 1 GB depolama / 10 GB aylık indirme **proje genelindedir**. Oda kotası toplam proje kullanımını veya aylık indirmeyi garanti etmez: çok oda, tekrar açılan normal videolar veya kötü niyetli üye bütçeyi tüketebilir. İçerik otomatik indirilmez; tek açılışta indirilir, küçük indeks dinlenir. Altı tam oda yaklaşık 864 MiB içerik kullanır; albüm/diğer veri ve JSON için ayrıca pay gerekir. 144 MiB'lik bir odanın yaklaşık 70 kez tümden indirilmesi tek başına yaklaşık 10 GiB eder. Cloud Functions olmadan RTDB kuralları kümülatif aylık indirme kotasını sayamaz; Firebase konsolundan proje kullanımının izlenmesi gerekir.
+
+## Tek görüntüleme ve ekran güvenliği
+
+Gönderen tek görüntülük içerik için RTDB okuma hakkına sahip değildir; kendi seçtiği dosyanın yerel kopyasına zaten sahiptir. Alıcı transaction ile openedAt'ı yalnız bir kez koyabilir. Alıcıya bu işaretten sonra 60 saniyelik indirme penceresi verilir. Pencere içinde parçalara birden fazla HTTP okumasını RTDB kuralları engelleyemez; bu **tek açma talebi** korumasıdır, kriptografik DRM değildir.
+
+Görüntüleyici kapanınca parçalar ve indeks atomik silinir; iki tarafta da Açıldı / silindi görünür. Çevrimdışı silme IndexedDB kuyruğuna alınır. Uygulama çökerse hemen sunucudan fiziksel silme garantisi yoktur: okuma izni 60 saniyede biter ve alıcı yeniden bağlıyken açık kalmış eski kayıtlar temizlenir. Sunucu zamanlayıcısı yoktur. İndirilmiş baytlar, SDK/tarayıcı belleği veya değiştirilmiş istemcideki kopyalar uzaktan geri alınamaz; JS bellek temizliği GC zamanlamasını garanti etmez.
+
+Tek görüntülük canvas yalnız basılı tutarken görünür, bırakınca gizlenir. Alıcı adı ve zaman filigranı canvas'a çizilir. blur, visibilitychange, pagehide, resize ve beforeprint anında canvas karartılır, video durdurulur, kaynak ve React içerik referansları bırakılır. Bağlam menüsü/sürükleme/uzun basma seçimi kapalıdır; yazdırma CSS'i görüntüleyiciyi gizler. Görsel DOM'da img olarak sunulmaz.
+
+Web/PWA işletim sistemi ekran görüntüsünü, harici kayıt uygulamasını veya başka cihaz kamerasını engelleyemez. getDisplayMedia başka sekme/uygulamanın kaydını keşfetme API'si sağlamaz; kullanıcıdan yanıltıcı ekran paylaşım izni istenmez. İstenen dürüst açıklama görüntüleyicide bulunur.
+
+Android projesine SecureMedia Capacitor plugin'i eklendi ve MainActivity'de kayıt edildi. Tek görüntülük açılırken içerik yüklenmeden FLAG_SECURE istenir; kapanırken kaldırılır. Web'de köprü sessizce yok sayılır. Android SDK bu çalışma ortamında bulunmadığından yerel derleme ve gerçek Android ekran kaydı doğrulaması yapılmadı.
+
+## Kuyruk ve doğrulama
+
+IndexedDB outbox oda ve kullanıcıya göre ayrılır; medya dahil bekleyen gönderiler yeniden yüklemede korunur. Sunucu onayı gelmeden kuyruktan kaldırılmaz. clientId belirsiz onaydan sonra yinelenen mesajı önler. Ağ geri gelince ve 15 saniyelik denemelerde tekrar gönderilir; sekme değişiminde sohbet servisi bağlı kalır. Yükleme/indirme yüzdesi, hata ve kuyruk durumu gösterilir. Silme tekrarları token kontrolüyle yeni yuvadaki başka içeriğe uygulanmaz. IndexedDB erişim hatası kullanıcıya bildirilir.
+
+Komutlar PATH'e ~/.local/bin eklenerek Node 24 ile çalıştırıldı. İki frozen-lockfile kurulumu başarılı. Functions paketi kendi Node 22 engine uyarısını verdi; yeni özellikler functions'a bağımlı değildir.
+
+- `node --test tests/*.test.mjs`: 86/86 başarılı.
+- `pnpm exec firebase emulators:exec --project bizim-kedimiz --only auth,database,functions "pnpm test:rules"`: 28/28 başarılı; presence, reads, MIME/boyut/parça sınırı ve tek görüntüleme/silme dahil.
+- `pnpm build`: başarılı; mevcut büyük bundle ve statik/dinamik import uyarıları var.
+- `playwright.chat.config.mjs`: 4187 portu ve .chat-dist klasörü, diğer worktree'nin 4173 portundan bağımsız. Test ffmpeg ile küçük WebM üretir, 412×915 iki ayrı bağlamda eşleşme/presence, okunmamış rozet/başlık, Görüldü, fotoğraf/video açma ve tek görüntüleme→iki tarafta silinme kontrolü yapar. Sunucudaki parça silinmesi ayrıca REST üzerinden kontrol edilir; çevrimdışı kuyruk sekme değiştirildikten sonra tekrar bağlanarak doğrulanır.
+
+Ekran görüntüleri `test-results/mesaj-{presence,unread,photo,video,once,deleted}.png` altındadır. test-results gitignore kapsamında yerel doğrulama çıktısıdır.
+
+Son uçtan uca koşu: **1/1 başarılı (43,1 saniye)**; çevrimdışı kuyruk ve sekme değiştirdikten sonra otomatik gönderim dahil. Native Android ve tarayıcılar arası yeniden kodlama matrisi bu koşunun kapsamı dışındadır.

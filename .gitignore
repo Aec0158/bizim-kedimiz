@@ -21,3 +21,5 @@ android/build/
 android/app/build/
 android/local.properties
 .startup-dist/
+
+.chat-dist/

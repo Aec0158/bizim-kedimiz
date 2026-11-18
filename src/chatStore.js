@@ -3,11 +3,14 @@ import {db} from './firebase.js'
 import {ref,get,set,update,runTransaction,serverTimestamp} from 'firebase/database'
 import {splitMedia,MEDIA_SLOTS} from './chatModel.js'
 import {preparePhoto} from './Album.jsx'
+const VIDEO_TYPES=['video/mp4','video/webm','video/quicktime','video/3gpp']
+const EXT_TYPES={mov:'video/quicktime',qt:'video/quicktime',mp4:'video/mp4',webm:'video/webm','3gp':'video/3gpp','3gpp':'video/3gpp',heic:'image/heic',heif:'image/heif',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'}
 export async function prepareAttachment(file) {
- if(file.type.startsWith('image/'))return {content:await preparePhoto(file),mime:'image/jpeg'}
- if(!['video/mp4','video/webm'].includes(file.type))throw new Error('JPEG, PNG, WebP, MP4 veya WebM seç.')
- const url=URL.createObjectURL(file),video=document.createElement('video');video.preload='metadata';video.src=url
- try{await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(new Error('Video okunamadı.'))});if(!Number.isFinite(video.duration)||video.duration>30)throw new Error('Video en fazla 30 saniye olabilir.');const prepared=file.size>6*1024*1024?await compactVideo(video):file;if(prepared.size>6*1024*1024)throw new Error('Sıkıştırılmış video da çok büyük; daha kısa video seç.');const content=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(prepared)});splitMedia(content);return {content,mime:prepared.type,duration:video.duration}}finally{video.src='';URL.revokeObjectURL(url)}
+ const ext=(file.name.split('.').pop()||'').toLowerCase(),type=file.type||EXT_TYPES[ext]||''
+ if(type.startsWith('image/'))return {content:await preparePhoto(file,{anyImage:true}),mime:'image/jpeg'}
+ if(!VIDEO_TYPES.includes(type))throw new Error('Fotoğraf veya video seç.')
+ const source=file.type?file:new File([file],file.name,{type}),url=URL.createObjectURL(source),video=document.createElement('video');video.preload='metadata';video.src=url
+ try{await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(new Error('Video okunamadı.'))});if(!Number.isFinite(video.duration)||video.duration>30)throw new Error('Video en fazla 30 saniye olabilir.');const prepared=source.size>6*1024*1024?await compactVideo(video):source;if(prepared.size>6*1024*1024)throw new Error('Sıkıştırılmış video da çok büyük; daha kısa video çek veya seç.');const content=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(prepared)});splitMedia(content);return {content,mime:prepared.type||type,duration:video.duration}}finally{video.src='';URL.revokeObjectURL(url)}
 }
 export async function sendChatItem(room,uid,name,item,progress) {
  const base=`rooms/${room}`,messages=(await get(ref(db,`${base}/messages`))).val()||{}

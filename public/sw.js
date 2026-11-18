@@ -33,9 +33,14 @@ self.addEventListener('message', event => {
 })
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
+    // Only tabs an older worker controlled are upgraded. A tab without a worker (first visit) was just
+    // served this release from the network and must never be force-navigated: that would wipe a
+    // half-filled login form.
+    const previouslyControlled=new Set((await self.clients.matchAll({ type: 'window' })).map(client=>client.id))
     await Promise.all((await caches.keys()).filter(key => key !== CACHE && key !== GODOT_CACHE).map(key => caches.delete(key)))
     await self.clients.claim()
     for (const client of await self.clients.matchAll({ type: 'window' })) {
+      if(client.id!==undefined&&!previouslyControlled.has(client.id))continue
       const url = new URL(client.url)
       if (url.origin === self.location.origin && (/^\/(?:index\.html|app-[a-zA-Z0-9-]+\.html)?$/.test(url.pathname)) && url.pathname !== APP_ENTRY) {
         url.pathname = APP_ENTRY

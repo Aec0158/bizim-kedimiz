@@ -32,3 +32,11 @@ test('local fonts use the installed cache but a new release fetches the updated 
  assert.equal(await updated(),'font-v2');assert.equal(downloads,2)
  assert.equal(await updated(),'font-v2');assert.equal(downloads,2)
 })
+
+test('a first install (no older app cache) never messages or force-navigates the freshly loaded tab',async()=>{
+ const source=(await readFile(new URL('../public/sw.js',import.meta.url),'utf8')).replace("const APP_ENTRY = '/index.html'","const APP_ENTRY = '/app-new.html'"),handlers={},messages=[],navigations=[]
+ const client={id:'login-tab',url:'https://cat.test/',postMessage:message=>messages.push(message),navigate:async url=>navigations.push(url)}
+ const self={location:{origin:'https://cat.test'},addEventListener:(name,fn)=>handlers[name]=fn,clients:{claimed:false,async claim(){this.claimed=true},async matchAll(){return this.claimed?[client]:[]}}}
+ vm.runInNewContext(source,{self,URL,Map,Set,setTimeout:fn=>fn(),caches:{keys:async()=>['bizim-godot-immutable-v1'],delete:async()=>true}});let done;handlers.activate({waitUntil:p=>done=p});await done
+ assert.deepEqual(navigations,[]);assert.deepEqual(messages,[])
+})

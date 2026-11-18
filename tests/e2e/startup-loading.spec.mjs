@@ -82,7 +82,7 @@ autoRecoveryTests()
 function autoRecoveryTests(){
  test.describe('controlled renderer',()=>{
  test.use({serviceWorkers:'block'})
- test('slow engine escape keeps measured home progress; remount and resume require another draw',async({page,context})=>{
+ test('slow engine escape keeps measured home progress; tab return keeps the engine, resume requires another draw',async({page,context})=>{
   test.setTimeout(120000)
   const {controlledEngine,frameAction,loadingHome}=await import('./startup-recovery-helper.mjs')
   const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:6})
@@ -99,15 +99,14 @@ function autoRecoveryTests(){
   await page.locator('.mobile-dock button').filter({hasText:'Notlar'}).click()
   await expect(page.getByPlaceholder('Ona küçük bir not bırak…')).toBeVisible()
   await page.locator('.mobile-dock button').filter({hasText:'Kedim'}).click()
-  await loadingHome(page)
-  await frameAction(page,'start');await frameAction(page,'draw')
+  // Tab switches keep the running engine (no reboot long tasks); the house is shown again without a new draw.
   await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toBeVisible()
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))})
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'))})
   await loadingHome(page)
   await frameAction(page,'draw');await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toBeVisible()
   const logs=await page.evaluate(()=>JSON.parse(localStorage.getItem('bizim-startup-log')))
-  expect(logs.at(-1).events.filter(e=>e.event==='mount').length).toBeGreaterThan(1)
+  expect(logs.at(-1).events.filter(e=>e.event==='mount').length).toBe(1)
   expect(logs.at(-1).events.some(e=>e.event==='continue')).toBe(true)
  })
  })

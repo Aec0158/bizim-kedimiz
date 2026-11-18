@@ -21,6 +21,17 @@ beyaz/kara/kiremit/sarı tonlarına çevrilir; desen gölgeleri, gözler, pembe 
 ve krem bölgeler korunur. Mevcut peach/silver/cocoa ayarları sırasıyla
 misket/beyaz/kiremit olarak eşlenir; beyaz/kara/kiremit/sari adları da desteklenir.
 
+Mağaza tüyleri (lavender, galaxy) ayrı GLB değildir: misket'in mesh/iskeleti
+kullanılır, tek tüy malzemesinin albedo dokusu `lavender_animal_cat_albedo.png`
+veya `galaxy_animal_cat_albedo.png` ile değiştirilir; albedo_color beyaz kalır.
+Dokular `PATH="$HOME/.local/bin:$PATH" blender --background --python "$PWD/scripts/prepare-cat-coats.py"`
+ile misket albedosundan üretilir (aynı turuncu tüy maskesi; çizgiler, gözler,
+pembe kulaklar ve krem bölgeler korunur). lavender açık pastel lila; galaxy
+sıcak oda ışığında siyah değil lacivert okunacak orta lacivert ve sabit tohumlu
+3×3 (her dördüncüsü artı kollu) minik yıldız beneklerdir. Eskiden kullanılan albedo_color
+tonlaması turuncu dokuyla çarpıldığı için kediyi tamamen karartıyordu; bilinmeyen
+yeni tüy değerleri tonlanmadan misket'e döner.
+
 Önceki .95 dünya birimi azami boyut ve taban pivotu korunur; Head–Spine ilişkisi
 modeli oyunun +Z ileri eksenine döndürür. Uyku/oturma artık gerçek animasyonla
 çizilir. bow/crown GLB'leri Head kemiğinin tüm dönüşümünü izler.

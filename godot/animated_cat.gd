@@ -1,6 +1,12 @@
 extends Node3D
 ## Vuena / Popyca Cute Pets CC0 cat; only gentle authored clips are used.
 const CLIP_MAP := {"Idle":"idle", "Walk":"walk", "Run":"run", "Idle_Eating":"eat", "Sleep":"sleep", "Sit":"sit", "Play":"jump", "Stretch":"idle_alt", "Groom":"call"}
+## Coats with their own GLB (recoloured by scripts/prepare-cute-cat.py).
+const COAT_VARIANTS := {"beyaz":"beyaz","silver":"beyaz","kara":"kara","kiremit":"kiremit","cocoa":"kiremit","sari":"sari"}
+## Shop coats reuse misket's mesh/rig and only swap its fur albedo
+## (scripts/prepare-cat-coats.py). Never tint albedo_color over the texture:
+## a dark tint multiplies the orange fur, eyes and ears into black.
+const COAT_TEXTURES := {"lavender":"res://assets/generated/cat/lavender_animal_cat_albedo.png", "galaxy":"res://assets/generated/cat/galaxy_animal_cat_albedo.png"}
 var player: AnimationPlayer
 var skeleton: Skeleton3D
 var head_bone := -1
@@ -23,7 +29,7 @@ func bounds_of(node: Node3D, parent_transform := Transform3D.IDENTITY) -> AABB:
 				first = false
 	return result
 
-func find_rig(node: Node) -> void:
+func find_rig(node: Node, fur: Texture2D = null) -> void:
 	if node is AnimationPlayer:
 		player = node
 	if node is Skeleton3D:
@@ -35,13 +41,17 @@ func find_rig(node: Node) -> void:
 			if source:
 				var paint := source.duplicate() as StandardMaterial3D
 				paint.roughness = .9
+				if fur:
+					paint.albedo_texture = fur
+					paint.albedo_color = Color.WHITE
 				node.set_surface_override_material(surface,paint)
 	for child in node.get_children():
-		find_rig(child)
+		find_rig(child,fur)
 
 func configure(pet: Dictionary) -> void:
 	var coat := str(pet.get("coat","peach"))
-	var variant: String = {"beyaz":"beyaz","silver":"beyaz","kara":"kara","kiremit":"kiremit","cocoa":"kiremit","sari":"sari"}.get(coat,"misket")
+	# Unknown or future coats fall back to the untinted orange misket.
+	var variant: String = COAT_VARIANTS.get(coat,"misket")
 	var cat_path := "res://assets/generated/cat/%s.glb" % variant
 	if not ResourceLoader.exists(cat_path):
 		cat_path = "res://assets/cat/quaternius-cat.glb"
@@ -51,9 +61,10 @@ func configure(pet: Dictionary) -> void:
 	var factor := .95/maxf(box.size.x,maxf(box.size.y,box.size.z))
 	rig.scale *= factor
 	rig.position = -Vector3(box.get_center().x,box.position.y,box.get_center().z)*factor
-	find_rig(rig)
-	if coat in ["lavender","galaxy"]:
-		tint_shop(rig,Color("b9a3d6") if coat == "lavender" else Color("2f3a63"))
+	var fur: Texture2D = null
+	if coat in COAT_TEXTURES and ResourceLoader.exists(COAT_TEXTURES[coat]):
+		fur = load(COAT_TEXTURES[coat]) as Texture2D
+	find_rig(rig,fur)
 	var body_bone := skeleton.find_bone("Spine")
 	if body_bone<0:
 		body_bone = skeleton.find_bone("Body")
@@ -126,17 +137,6 @@ func shop_piece(parent: Node3D, mesh: Mesh, paint: Material, pos: Vector3) -> Me
 	piece.position = pos
 	parent.add_child(piece)
 	return piece
-
-func tint_shop(node: Node, color: Color) -> void:
-	if node is MeshInstance3D:
-		for surface in node.mesh.get_surface_count():
-			var source = node.get_active_material(surface)
-			if source is StandardMaterial3D:
-				var paint = source.duplicate()
-				paint.albedo_color = color
-				node.set_surface_override_material(surface,paint)
-	for child in node.get_children():
-		tint_shop(child,color)
 
 func animate(state: Dictionary, motion: bool) -> void:
 	var walking: bool = not state.route.is_empty()

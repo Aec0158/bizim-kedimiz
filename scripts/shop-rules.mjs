@@ -5,6 +5,7 @@ import {coats} from '../src/petLife.js'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {SHOP_ITEMS,SHOP_LIMITS} from '../src/shopModel.js'
 import {GIFT_KINDS,SHOP_GIFT_KINDS} from '../src/sharedLife.js'
+import {LEDGER_ENTRIES,PASS_ITEMS,PASS_MS,PASSES,BILLING_LIMITS} from '../src/billingCatalog.js'
 const file=new URL('../database.rules.json',import.meta.url),rules=JSON.parse(readFileSync(file))
 const roomRules=rules.rules.rooms.$roomId
 const R="root.child('rooms').child($roomId)"
@@ -59,16 +60,76 @@ roomRules.shop={
  },
  $other:{'.validate':false},
 }
+// Elmas & Pass (rooms/$roomId/elmas). One ordered ledger like shop/purchases; meta holds the
+// diamond balance (never negative) and the Pati Parası credited by exchanges and daily claims.
+// TEST MODE: members may append 'pack' and 'pass' rows themselves. Real payments must move those
+// rows to a trusted server (Cloud Function / RevenueCat webhook) and deny them here (docs/billing.md).
+const E=`${R}.child('elmas/pass')`
+const passOf=uid=>`${E}.child(${uid})`
+const live=p=>`(${p}.child('from').isNumber() && ${p}.child('from').val() + ${PASS_MS} > now)`
+const premiumOf=k=>`(${R}.child('members/${k}').isString() && ${passOf(`${R}.child('members/${k}').val()`)}.child('tier').val() == 'premium' && ${live(passOf(`${R}.child('members/${k}').val()`))})`
+const premiumRoom=`(${premiumOf('ownerUid')} || ${premiumOf('partnerUid')})`
+const passActive=`(${live(passOf('auth.uid'))} || ${premiumRoom})`
+const EL='newData.parent().parent()',OEL='data.parent().parent()'
+const oldLedger=`(${OEL}.child('meta/count').exists() ? ${OEL}.child('meta/count').val() : 0)`
+const entryAt=(base,n)=>`${base}.child('ledger').child('' + ${n})`
+const tiers=any(PASSES,p=>`newData.child('tier').val() == '${p.id}'`)
+roomRules.elmas={
+ '.read':member,
+ meta:{
+  '.write':`${member} && newData.exists() && newData.child('count').val() == (data.child('count').exists() ? data.child('count').val() : 0) + 1 && ${entryAt('newData.parent()',"(newData.child('count').val() - 1)")}.exists() && !${entryAt('data.parent()',"(newData.child('count').val() - 1)")}.exists() && newData.child('diamonds').val() == (data.child('diamonds').exists() ? data.child('diamonds').val() : 0) + ${entryAt('newData.parent()',"(newData.child('count').val() - 1)")}.child('diamonds').val() && newData.child('coins').val() == (data.child('coins').exists() ? data.child('coins').val() : 0) + ${entryAt('newData.parent()',"(newData.child('count').val() - 1)")}.child('coins').val()`,
+  '.validate':"newData.hasChildren(['count','diamonds','coins'])",
+  count:{'.validate':`newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 1 && newData.val() <= ${BILLING_LIMITS.ledger}`},
+  // The balance can never go below zero: an exchange larger than the balance is rejected.
+  diamonds:{'.validate':'newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0'},
+  coins:{'.validate':'newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0'},
+  $other:{'.validate':false},
+ },
+ ledger:{$n:{
+  '.write':`${member} && !data.exists() && newData.exists() && $n == '' + ${oldLedger} && ${EL}.child('meta/count').val() == ${oldLedger} + 1`,
+  '.validate':`newData.hasChildren(['kind','product','diamonds','coins','by','at','source']) && ${any(LEDGER_ENTRIES,([kind,product,diamonds,coins,source])=>`(newData.child('kind').val() == '${kind}' && newData.child('product').val() == '${product}' && newData.child('diamonds').val() == ${diamonds} && newData.child('coins').val() == ${coins} && newData.child('source').val() == '${source}')`)} && (newData.child('kind').val() == 'pack' || newData.child('kind').val() == 'exchange' || (newData.child('kind').val() == 'pass' && '' + ${EL}.child('pass').child(auth.uid).child('n').val() == $n) || (newData.child('kind').val() == 'daily' && '' + ${EL}.child('claims').child('' + ${today}).child(auth.uid).child('n').val() == $n))`,
+  kind:{'.validate':'newData.isString()'},
+  product:{'.validate':'newData.isString()'},
+  diamonds:{'.validate':'newData.isNumber()'},
+  coins:{'.validate':'newData.isNumber()'},
+  by:{'.validate':'newData.val() == auth.uid'},
+  at:{'.validate':'newData.val() == now'},
+  source:{'.validate':'newData.isString()'},
+  $other:{'.validate':false},
+ }},
+ pass:{$uid:{
+  // A new 30-day pass only when none is active, or an active Cat Pass upgrades to Premium.
+  '.write':`${member} && $uid == auth.uid && newData.exists() && (!data.exists() || !${live('data')} || (data.child('tier').val() == 'cat' && newData.child('tier').val() == 'premium')) && ${entryAt(EL,"newData.child('n').val()")}.child('kind').val() == 'pass' && ${entryAt(EL,"newData.child('n').val()")}.child('product').val() == newData.child('tier').val() && !${entryAt(OEL,"newData.child('n').val()")}.exists()`,
+  '.validate':`newData.hasChildren(['tier','by','from','n']) && ${tiers}`,
+  tier:{'.validate':'newData.isString()'},
+  by:{'.validate':'newData.val() == auth.uid'},
+  from:{'.validate':'newData.val() == now'},
+  n:{'.validate':'newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0'},
+  $other:{'.validate':false},
+ }},
+ claims:{$day:{$uid:{
+  // Once per Istanbul day per member, only with an active pass; premium rows need a room Premium Pass.
+  '.write':`${member} && $uid == auth.uid && !data.exists() && newData.exists() && $day == '' + ${today} && ${passActive} && (newData.child('tier').val() == 'cat' || ${premiumRoom}) && ${entryAt('newData.parent().parent().parent()',"newData.child('n').val()")}.child('kind').val() == 'daily' && ${entryAt('newData.parent().parent().parent()',"newData.child('n').val()")}.child('product').val() == newData.child('tier').val() && !${entryAt('data.parent().parent().parent()',"newData.child('n').val()")}.exists()`,
+  '.validate':`newData.hasChildren(['tier','n','at']) && ${tiers}`,
+  tier:{'.validate':'newData.isString()'},
+  n:{'.validate':'newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0'},
+  at:{'.validate':'newData.val() == now'},
+  $other:{'.validate':false},
+ }}},
+ $other:{'.validate':false},
+}
 // Pet cosmetics: owned shop values are accepted next to the existing care-count unlocks.
 const SHOP_MARK=`) || (${R}.child('shop').exists() && `
 const baseWrite=s=>s.startsWith('(')&&s.includes(SHOP_MARK)?s.slice(1,s.indexOf(SHOP_MARK)):s
 for(const slot of ['coat','accessory','toy']){
- const node=roomRules.pet[slot],items=durable.filter(i=>i.slot===slot)
+ const node=roomRules.pet[slot],items=durable.filter(i=>i.slot===slot),pass=PASS_ITEMS.filter(i=>i.slot===slot)
+ const passBranch=pass.map(i=>` || (newData.val() == '${i.value}' && ${i.tier==='premium'?premiumRoom:passActive})`).join('')
  const care=`(${R}.child('pet/careCount').exists() ? ${R}.child('pet/careCount').val() : 0)`
  const base=slot==='coat'?`${member} && ${any(coats,([id,,level])=>`(newData.val() == '${id}' && ${care} >= ${(level-1)*10})`)}`:baseWrite(node['.write'])
- node['.write']=items.length?`(${base}${SHOP_MARK}${member} && ${any(items,i=>`(newData.val() == '${i.value}' && ${R}.child('shop/owned/${i.id}').exists())`)})`:base
- const shopValues=new Set(SHOP_ITEMS.filter(i=>i.slot).map(i=>i.value))
- const values=slot==='coat'?[...coats.map(([id])=>id),...items.map(i=>i.value)]:[...new Set([...node['.validate'].matchAll(/newData\.val\(\) == '([^']+)'/g)].map(m=>m[1]).filter(v=>!shopValues.has(v)).concat(items.map(i=>i.value)))]
+ if(!items.length)throw new Error(`${slot} needs at least one shop item so the generated rule keeps its SHOP_MARK`)
+ node['.write']=`(${base}${SHOP_MARK}${member} && ${any(items,i=>`(newData.val() == '${i.value}' && ${R}.child('shop/owned/${i.id}').exists())`)})${pass.length?` || (${member} && (false${passBranch}))`:''}`
+ const shopValues=new Set([...SHOP_ITEMS.filter(i=>i.slot).map(i=>i.value),...PASS_ITEMS.map(i=>i.value)])
+ const values=slot==='coat'?[...coats.map(([id])=>id),...items.map(i=>i.value),...pass.map(i=>i.value)]:[...new Set([...node['.validate'].matchAll(/newData\.val\(\) == '([^']+)'/g)].map(m=>m[1]).filter(v=>!shopValues.has(v)).concat(items.map(i=>i.value),pass.map(i=>i.value)))]
  node['.validate']=values.map(v=>`newData.val() == '${v}'`).join(' || ')
 }
 // Gifts: shop gift kinds are valid only when the sender's stock drops by one in the same update.
@@ -84,10 +145,13 @@ if(!w.includes(anchor))throw new Error('Gift write rule changed; update scripts/
 slot['.write']=w.replace(anchor,anchor+stockCheck)
 // Rooms cannot be created with a pre-filled shop.
 if(!roomRules['.write'].includes("!newData.child('shop').exists()"))roomRules['.write']+=" && !newData.child('shop').exists()"
+if(!roomRules['.write'].includes("!newData.child('elmas').exists()"))roomRules['.write']+=" && !newData.child('elmas').exists()"
 // Keep free whitelists intact; append ownership-gated shop variants idempotently.
 for(const [node,key] of [[roomRules.roomLayouts.$area.items.$slot.product,'product'],[roomRules.roomLayouts.$area.look.wallpaper,'wallpaper']]){
  const old=node['.validate'],base=old.match(/newData\.isString\(\) && newData\.val\(\)\.matches\(\/\^.*?\$\/\)/)?.[0];if(!base)throw new Error('Room whitelist changed')
- node['.validate']=`(${base}) || ${any(durable.filter(i=>i[key]),i=>`(newData.val() == '${i[key]}' && ${R}.child('shop/owned/${i.id}').exists())`)}`
+ // Premium wallpapers: newly chosen only with a room Premium Pass; an already applied one may stay after expiry.
+ const pass=PASS_ITEMS.filter(i=>i.slot===key).map(i=>` || (newData.val() == '${i.value}' && (data.val() == '${i.value}' || ${i.tier==='premium'?premiumRoom:passActive}))`).join('')
+ node['.validate']=`(${base}) || ${any(durable.filter(i=>i[key]),i=>`(newData.val() == '${i[key]}' && ${R}.child('shop/owned/${i.id}').exists())`)}${pass}`
 }
 writeFileSync(file,JSON.stringify(rules,null,2)+'\n')
-console.log(`shop rules: ${SHOP_ITEMS.length} items (${durable.length} durable, ${consumable.length} consumable)`)
+console.log(`shop rules: ${SHOP_ITEMS.length} items (${durable.length} durable, ${consumable.length} consumable); elmas: ${LEDGER_ENTRIES.length} ledger rows, ${PASS_ITEMS.length} pass items`)

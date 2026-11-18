@@ -452,12 +452,13 @@ void fragment(){
  if(pattern==3){ink=max(1.0-step(.025,fract(p.y*5.0)),1.0-step(.025,fract(p.x*3.0+floor(p.y*5.0)*.5)));}
  if(pattern==4){vec2 h=(cell-.5)*2.0;h.y=-h.y+.25;float a=h.x*h.x+h.y*h.y-.18;ink=1.0-step(0.0,a*a*a-h.x*h.x*h.y*h.y*h.y);}
  if(pattern==5){ink=1.0-step(.035,abs(cell.y-.5-.18*sin(p.x*9.0)));}
+ if(pattern==6){vec2 d=abs(cell-.5);ink=(1.0-step(.3,d.x*1.6+d.y))*.9;}
  ALBEDO=base_color.rgb*(1.0-ink*.14);ROUGHNESS=.9;
 }"""
 		var paint := ShaderMaterial.new()
 		paint.shader = shader
 		paint.set_shader_parameter("base_color",color)
-		paint.set_shader_parameter("pattern",["panels","dots","stars","bricks","hearts","waves"].find(pattern))
+		paint.set_shader_parameter("pattern",["panels","dots","stars","bricks","hearts","waves","diamonds"].find(pattern))
 		wall.material_override = paint
 	box(room_root,Vector3(pos.x,2.32,pos.z),Vector3(size.x+.03,.07,size.z+.03),Color("fff0d9"))
 

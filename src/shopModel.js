@@ -5,6 +5,7 @@
 import {rewardsFor} from './homeExperience.js'
 
 import {SHOP_ITEMS,SHOP_INDEX} from './shopCatalog.js'
+import {elmasCoins} from './elmasModel.js'
 export {SHOP_ITEMS,SHOP_INDEX,SHOP_CATEGORIES} from './shopCatalog.js'
 export const SHOP_LIMITS={purchases:2000,stock:99,boostMs:6*3600000}
 // Kazanç: benzersiz bakım 3, iki kişinin günlük ortak görevi 15, oyun rekorlarından gelen her yıldız 1 Pati Parası.
@@ -25,9 +26,10 @@ export function spentCoins(shop){
  return Math.max(meta,ledger)
 }
 export function shopState(data,shop,now){
- const earned=coinEarnings(data,now),spent=spentCoins(shop),owned=new Set(Object.keys(shop?.owned||{}).filter(id=>SHOP_INDEX[id]?.kind==='durable'))
+ const earned=coinEarnings(data,now),bonus=elmasCoins(data?.elmas),spent=spentCoins(shop),owned=new Set(Object.keys(shop?.owned||{}).filter(id=>SHOP_INDEX[id]?.kind==='durable'))
  const stock=Object.fromEntries(SHOP_ITEMS.filter(i=>i.kind==='consumable').map(i=>[i.id,nat(shop?.stock?.[i.id])]))
- return {earned:earned.total,earnings:earned,stars:earned.stars,spent,balance:Math.max(0,earned.total-spent),owned,stock,count:nat(shop?.meta?.count),history:purchaseList(shop)}
+ // bonus: Elmas takası ve Pass günlük ödüllerinden gelen Pati Parası (rooms/{room}/elmas/meta/coins).
+ return {earned:earned.total+bonus,earnings:{...earned,bonus},bonus,stars:earned.stars,spent,balance:Math.max(0,earned.total+bonus-spent),owned,stock,count:nat(shop?.meta?.count),history:purchaseList(shop)}
 }
 export function itemStatus(item,state){
  if(!item)return {can:false,reason:'Bu ürün artık satılmıyor.'}

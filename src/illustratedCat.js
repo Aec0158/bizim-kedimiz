@@ -7,7 +7,7 @@ function drawThought(ctx,point,unit,state,time,motion){
 // One original, round storybook character, drawn in poses rather than swapping sprites.
 export function drawIllustratedCat(ctx,point,unit,pet,state,time,motion=true){
  const moving=state.route.length>0,mode=moving?'walk':state.mode,t=motion?time:0,s=unit*1.48
- const fur=({lavender:'#b9a3d6',galaxy:'#2f3a63',silver:'#ece9df',beyaz:'#ece9df',cocoa:'#a84529',kiremit:'#a84529',kara:'#23252b',sari:'#ffc14d'}[pet.coat]||'#efa04b'),cream='#fff0d5',stripe=shade(fur,-38)
+ const fur=({lavender:'#b9a3d6',galaxy:'#2f3a63',golden:'#e0a93a',silver:'#ece9df',beyaz:'#ece9df',cocoa:'#a84529',kiremit:'#a84529',kara:'#23252b',sari:'#ffc14d'}[pet.coat]||'#efa04b'),cream='#fff0d5',stripe=shade(fur,-38)
  ctx.save();ctx.translate(point.x,point.y);ctx.fillStyle='#63473122';ctx.beginPath();ctx.ellipse(0,1,s*.91,s*.24,0,0,Math.PI*2);ctx.fill();ctx.scale((state.facing||1)*s,s);ctx.translate(0,moving?Math.sin(t*10)*.025:Math.sin(t*2)*.008);ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=INK;ctx.lineWidth=1.9/s
  const shape=(draw,color,stroke=true)=>{ctx.beginPath();draw();ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=INK;ctx.stroke()}}
  const oval=(x,y,rx,ry,color,stroke=true)=>shape(()=>ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2),color,stroke)
@@ -39,7 +39,7 @@ export function drawIllustratedCat(ctx,point,unit,pet,state,time,motion=true){
  if(mode==='sleepy'){oval(.015,.2,.075,.055,'#7f5d50',false)}else line(()=>{ctx.moveTo(.015,.13);ctx.lineTo(.015,.19);ctx.quadraticCurveTo(-.065,.26,-.13,.19);ctx.moveTo(.015,.19);ctx.quadraticCurveTo(.09,.26,.15,.19)},INK,1.2/s)
  if(mode==='angry'){line(()=>{ctx.moveTo(-.32,-.14);ctx.lineTo(-.14,-.08);ctx.moveTo(.13,-.08);ctx.lineTo(.32,-.14)},INK,2/s)}
  for(const side of [-1,1])for(let i=0;i<2;i++)line(()=>{ctx.moveTo(side*.31,.11+i*.08);ctx.lineTo(side*.61,.07+i*.13)},'#6d5a44',1/s)
- if(['scarf','glasses','flowerCrown'].includes(pet.accessory)){ctx.font='.4px sans-serif';ctx.fillText({scarf:'🧣',glasses:'👓',flowerCrown:'🌸'}[pet.accessory],-.23,pet.accessory==='flowerCrown'?-.5:.18)}
+ if(['scarf','glasses','flowerCrown','goldBell'].includes(pet.accessory)){ctx.font='.4px sans-serif';ctx.fillText({scarf:'🧣',glasses:'👓',flowerCrown:'🌸',goldBell:'🔔'}[pet.accessory],-.23,pet.accessory==='flowerCrown'?-.5:.18)}
  if(pet.accessory==='bow'){ctx.save();ctx.translate(-.4,-.4);shape(()=>{ctx.moveTo(0,0);ctx.bezierCurveTo(-.3,-.25,-.33,.16,0,.04);ctx.bezierCurveTo(.25,-.19,.26,.19,0,.04)},'#c4777b');oval(0,.02,.045,.05,'#e9b3a8');ctx.restore()}
  if(pet.accessory==='crown')shape(()=>{ctx.moveTo(-.23,-.45);ctx.lineTo(-.3,-.73);ctx.lineTo(-.1,-.61);ctx.lineTo(.03,-.83);ctx.lineTo(.14,-.61);ctx.lineTo(.3,-.73);ctx.lineTo(.23,-.45)},'#e1bd6e')
  ctx.restore()

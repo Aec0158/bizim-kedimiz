@@ -29,6 +29,9 @@ COATS = {
     'lavender': {'colour': (.76, .69, .96), 'curve': 1.6},
     # Mid navy, brighter than the shop swatch so warm room light keeps it blue.
     'galaxy': {'colour': (.20, .27, .58), 'curve': 1.3, 'stars': True},
+    # Pass-exclusive 'Altın Tekir': warm honey gold, deeper stripes than misket's orange.
+    # Amber gold with pale glints so it reads differently from the plain yellow 'sari'.
+    'golden': {'colour': (.93, .72, .22), 'curve': 2.3, 'stars': True, 'glints': True},
 }
 
 for name, coat in COATS.items():
@@ -42,7 +45,7 @@ for name, coat in COATS.items():
         # Only placed fully inside fur, so the face and ears stay clean.
         count = 0
         for _ in range(5000):
-            if count >= 170:
+            if count >= (110 if coat.get('glints') else 170):
                 break
             y, x = int(rng.integers(3, h - 3)), int(rng.integers(3, w - 3))
             cells = [(y + dy, x + dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
@@ -50,7 +53,7 @@ for name, coat in COATS.items():
                 cells += [(y - 2, x), (y + 2, x), (y, x - 2), (y, x + 2)]
             if not all(fur[cy, cx] for cy, cx in cells):
                 continue
-            star = (1.0, .96, .78) if count % 3 else (.86, .92, 1.0)
+            star = (1.0, .93, .62) if coat.get('glints') else (1.0, .96, .78) if count % 3 else (.86, .92, 1.0)
             for cy, cx in cells:
                 pixels[cy, cx, :3] = star
             count += 1

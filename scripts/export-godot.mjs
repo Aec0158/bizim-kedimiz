@@ -42,7 +42,7 @@ sources.push('godot/slim.gdbuild','scripts/build-godot-template.sh',template)
 const manifest={engine:'Godot 4.7.2 custom slim (Emscripten 4.0.11, size, full LTO, single-threaded)',files:{},sources:{}}
 sources.push(...['misket','beyaz','kara','kiremit','sari'].map(name=>`godot/assets/generated/cat/${name}.glb`),
  ...['bow','crown'].map(name=>`godot/assets/generated/accessories/${name}.glb`),
- ...['lavender','galaxy'].map(name=>`godot/assets/generated/cat/${name}_animal_cat_albedo.png`),
+ ...['lavender','galaxy','golden'].map(name=>`godot/assets/generated/cat/${name}_animal_cat_albedo.png`),
  'godot/assets/generated/cat/LICENSE.txt','godot/assets/generated/cat/README.md','scripts/prepare-cute-cat.py','scripts/prepare-cat-coats.py')
 sources.push(...['mona','pearl','wave'].map(name=>`godot/assets/art/classic-${name}.webp.import`))
 for(const path of sources)manifest.sources[path]=createHash('sha256').update(await readFile(path)).digest('hex')

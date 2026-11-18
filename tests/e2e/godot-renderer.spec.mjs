@@ -117,13 +117,13 @@ test('CC0 cat authored postures, coats and head accessories render in the furnis
   await page.screenshot({path:`${output}/${mode}.png`})
   await page.screenshot({path:`test-results/cat-${mode}.png`})
  }
- for(const coat of ['peach','beyaz','kara','kiremit','sari','lavender','galaxy']){
+ for(const coat of ['peach','beyaz','kara','kiremit','sari','lavender','galaxy','golden']){
   const data=snapshot();data.pet.coat=coat
   await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),data)
   await page.waitForTimeout(350)
   await page.screenshot({path:`${output}/coat-${coat}.png`})
  }
- for(const accessory of ['bow','crown','scarf','glasses','flowerCrown']){
+ for(const accessory of ['bow','crown','scarf','glasses','flowerCrown','goldBell']){
   const data=snapshot();data.pet.accessory=accessory;data.cat.mode='sit'
   await page.evaluate(value=>window.bizimReceive(JSON.stringify(value)),data)
   await page.waitForTimeout(350)

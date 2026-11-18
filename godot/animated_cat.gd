@@ -6,7 +6,7 @@ const COAT_VARIANTS := {"beyaz":"beyaz","silver":"beyaz","kara":"kara","kiremit"
 ## Shop coats reuse misket's mesh/rig and only swap its fur albedo
 ## (scripts/prepare-cat-coats.py). Never tint albedo_color over the texture:
 ## a dark tint multiplies the orange fur, eyes and ears into black.
-const COAT_TEXTURES := {"lavender":"res://assets/generated/cat/lavender_animal_cat_albedo.png", "galaxy":"res://assets/generated/cat/galaxy_animal_cat_albedo.png"}
+const COAT_TEXTURES := {"lavender":"res://assets/generated/cat/lavender_animal_cat_albedo.png", "galaxy":"res://assets/generated/cat/galaxy_animal_cat_albedo.png", "golden":"res://assets/generated/cat/golden_animal_cat_albedo.png"}
 var player: AnimationPlayer
 var skeleton: Skeleton3D
 var head_bone := -1
@@ -91,6 +91,25 @@ func configure(pet: Dictionary) -> void:
 		var offset := Vector3(.20,.29,.02) if accessory == "bow" else Vector3(0,.38,0)
 		var mount := Transform3D(Basis.IDENTITY.scaled(rest_head.basis.get_scale()),rest_head.origin+offset)
 		piece.transform = rest_head.affine_inverse() * mount
+
+	if accessory == "goldBell":
+		# Pass-exclusive collar: a thin gold ring with a small bell under the chin.
+		var piece := Node3D.new()
+		accessory_root.add_child(piece)
+		var gold := StandardMaterial3D.new()
+		gold.albedo_color = Color("e7b940")
+		gold.metallic = .7
+		gold.roughness = .3
+		var ring := TorusMesh.new()
+		ring.inner_radius = .135
+		ring.outer_radius = .17
+		shop_piece(piece,ring,gold,Vector3.ZERO)
+		var bell := SphereMesh.new()
+		bell.radius = .06
+		bell.height = .12
+		shop_piece(piece,bell,gold,Vector3(0,-.05,.19))
+		var rest_head := global_transform.affine_inverse() * skeleton.global_transform * skeleton.get_bone_global_pose(head_bone)
+		piece.transform = rest_head.affine_inverse() * Transform3D(Basis.IDENTITY,rest_head.origin+Vector3(0,-.09,0))
 
 	if accessory in ["scarf","glasses","flowerCrown"]:
 		var piece := Node3D.new()

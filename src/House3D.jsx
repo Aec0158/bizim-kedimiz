@@ -39,6 +39,7 @@ export default function House3D(props){
    if(pattern==='dots')for(let y=16;y<256;y+=48)for(let x=16;x<256;x+=48){c.beginPath();c.arc(x+(y%96?12:0),y,4,0,Math.PI*2);c.fill()}
    if(pattern==='bricks')for(let y=0;y<256;y+=32){c.beginPath();c.moveTo(0,y);c.lineTo(256,y);c.stroke();for(let x=(y%64?32:0);x<256;x+=64){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+32);c.stroke()}}
    if(pattern==='hearts'||pattern==='waves'){c.font='20px sans-serif';for(let y=32;y<256;y+=64)for(let x=32;x<256;x+=64)c.fillText(pattern==='hearts'?'♥':'∿',x,y)}
+   if(pattern==='diamonds')for(let y=0;y<256;y+=64)for(let x=(y%128?32:0);x<256+32;x+=64){c.beginPath();c.moveTo(x,y+8);c.lineTo(x+14,y+32);c.lineTo(x,y+56);c.lineTo(x-14,y+32);c.closePath();c.fill()}
    if(pattern==='stars')for(let y=32;y<256;y+=64)for(let x=32;x<256;x+=64){c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?3:8;c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}c.closePath();c.fill()}
    const texture=register(new T.CanvasTexture(canvas));texture.colorSpace=T.SRGBColorSpace;texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.repeat.set(2,1);const material=register(new T.MeshToonMaterial({map:texture}));wallpapers.set(key,material);return material}
   function build(p){scene.remove(world);world=new T.Group();scene.add(world);doors=[];const look=p.layout.look,wall=wallMaterial(look),floorStyle=look.floor,wood=look.floorColor,palette='linen',floorKey=wood+floorStyle

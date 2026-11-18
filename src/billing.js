@@ -23,7 +23,7 @@ export function getBillingMode(env=import.meta.env||{}){
 export const testProvider={
  id:'test',
  async purchase(product,ctx){
-  if(!await ctx.confirm(product,{label:product.type==='collection'?TEST_PURCHASE_LABEL:TEST_MODE_LABEL}))return {status:'cancelled',provider:'test',productId:product.id}
+  if(!await ctx.confirm(product,{label:product.type==='collection'||product.type==='cat'?TEST_PURCHASE_LABEL:TEST_MODE_LABEL}))return {status:'cancelled',provider:'test',productId:product.id}
   const transactionId=`test-${Date.now().toString(36)}`
   await ctx.grant(product,{source:'test',transactionId})
   return {status:'granted',provider:'test',productId:product.id,transactionId}
@@ -34,10 +34,12 @@ export function createBilling({mode=getBillingMode(),confirm,grant}={}){
  const provider=mode==='off'?offProvider:testProvider
  return {
   mode,provider:provider.id,
-  async purchase(productId){
+  // quote.price: arayüzde gösterilen güncel fiyat (ör. tek alınmış kediler düşülmüş paket fiyatı).
+  // Yalnızca onayda gösterilir; yazılan fiyatı model hesaplar, kurallar birebir denetler.
+  async purchase(productId,quote={}){
    const product=BILLING_PRODUCTS[productId]
    if(!product)throw new Error('Ürün bulunamadı.')
-   return provider.purchase(product,{confirm,grant})
+   return provider.purchase(Number.isInteger(quote?.price)?{...product,price:quote.price}:product,{confirm,grant})
   },
  }
 }

@@ -13,6 +13,13 @@
 .cat-buy{border:0;cursor:pointer}
 .cat-buy:disabled{opacity:.55;cursor:default}
 .cat-owned-chip{display:inline-flex;align-items:center}
+.cat-buy{max-width:100%;overflow-wrap:anywhere;text-align:left}
+/* Paket fiyatı, tek tek toplamı, tasarruf ve tek alınmış kedilerden sonra kalan fiyat. */
+.cat-collection-head .cat-pack-price{display:flex;flex-wrap:wrap;gap:2px 10px;margin:8px 0 0;font-size:12px;line-height:1.45}
+.cat-pack-price s{opacity:.7}
+.cat-pack-left{flex-basis:100%;font-weight:700}
+.cat-use.cat-buy-one{overflow-wrap:anywhere}
+.cat-collection .cat-use.cat-buy-one:disabled{opacity:.55;cursor:default}
 .cat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:700px){.cat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cat-card{position:relative;display:flex;flex-direction:column;gap:5px;min-width:0;padding:10px;border-radius:16px;border:1px solid}
@@ -41,6 +48,8 @@
 .cat-collection-special .cat-actions button{border:1px solid var(--special-line);background:transparent;color:var(--special-ink)}
 .cat-collection-special .cat-use{background:var(--special-accent);color:#fff}
 :root[data-theme=gece] .cat-collection-special .cat-use{color:#231a40}
+.cat-collection-special .cat-use.cat-buy-one{background:linear-gradient(135deg,var(--special-accent),#d47fb0);color:#fff}
+:root[data-theme=gece] .cat-collection-special .cat-use.cat-buy-one{color:#231a40}
 .cat-collection-special .cat-use:disabled{background:color-mix(in srgb,var(--special-line) 70%,transparent);color:var(--special-ink);opacity:.8}
 
 /* Osmanlı Koleksiyonu: bordo zemin, krem kartlar, altın çerçeve; çini ve kemer motiflerinden esinli CSS deseni. */
@@ -51,6 +60,8 @@
 .cat-collection-ottoman .cat-collection-ornament{position:absolute;right:2px;top:4px;width:56px;height:56px;background:conic-gradient(from 0deg,var(--otto-gold) 0 12.5%,transparent 0 25%,var(--otto-gold) 0 37.5%,transparent 0 50%,var(--otto-gold) 0 62.5%,transparent 0 75%,var(--otto-gold) 0 87.5%,transparent 0);-webkit-mask:radial-gradient(circle,#000 0 52%,transparent 53%);mask:radial-gradient(circle,#000 0 52%,transparent 53%);opacity:.75;pointer-events:none}
 .cat-collection-ottoman .cat-collection-ornament::after{content:"";position:absolute;inset:16px;border-radius:50%;background:var(--otto-bordo);box-shadow:0 0 0 2px var(--otto-gold)}
 .cat-collection-ottoman .cat-collection-head>div{padding-right:58px}
+.cat-collection-ottoman .cat-collection-head p,.cat-collection-ottoman .cat-collection-head small{color:var(--otto-cream)}
+.cat-collection-special .cat-collection-head p,.cat-collection-special .cat-collection-head small{color:var(--special-ink)}
 .cat-collection-ottoman .cat-collection-head h2{color:var(--otto-gold-soft);letter-spacing:.2px}
 .cat-collection-ottoman .cat-buy{background:linear-gradient(180deg,var(--otto-gold-soft),var(--otto-gold));color:#3b1d06;border:1px solid #f3dfa6;box-shadow:0 6px 16px #0004}
 .cat-collection-ottoman .cat-owned-chip{background:var(--otto-cream);color:var(--otto-bordo);border:1px solid var(--otto-gold)}
@@ -59,6 +70,8 @@
 .cat-collection-ottoman .cat-actions button{border:1px solid #c9a14a99;background:transparent;color:var(--otto-bordo)}
 .cat-collection-ottoman .cat-use{background:var(--otto-bordo);color:var(--otto-cream)}
 .cat-collection-ottoman .cat-use:disabled{background:#e6d6b8;color:#6e4a3d}
+.cat-collection-ottoman .cat-use.cat-buy-one{background:linear-gradient(180deg,var(--otto-gold-soft),var(--otto-gold));color:#3b1d06;border:1px solid #b88c34}
+.cat-collection-ottoman .cat-pack-price b,.cat-collection-ottoman .cat-pack-left{color:var(--otto-gold-soft)}
 
 /* Portre: /cats/<id>.webp; yoksa kedinin paletinde CSS kedi. */
 .cat-portrait{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--fur-accent) 70%,#fff),color-mix(in srgb,var(--fur) 45%,#fff) 70%)}

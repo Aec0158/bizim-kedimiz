@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {CatPortrait} from './PremiumCats.jsx'
-import {ownedCatIds,catById,catDisplayName,selectedCat,CAT_NAME_MAX,MISKET_NAME_MAX,FREE_CAT,COLLECTION_INDEX,PREMIUM_CATS} from './catModel.js'
+import {ownedCatIds,catSource,catById,catDisplayName,selectedCat,CAT_NAME_MAX,MISKET_NAME_MAX,FREE_CAT,COLLECTION_INDEX,PREMIUM_CATS} from './catModel.js'
 import './cats.css'
 
 // "Kedilerim": Misket and the cats the room owns. Selecting or renaming is shared with the partner;
@@ -17,7 +17,7 @@ export default function MyCats({pet,elmas,catNames,online,onSelect,onRename,onTr
     <div className="my-cat-body">
      {editing===id?<form className="my-cat-rename" onSubmit={e=>save(e,id)}><input autoFocus aria-label={`${cat.name} için yeni ad`} maxLength={max} value={draft} onChange={e=>setDraft(e.target.value)}/><button disabled={saving||!online||(id===FREE_CAT&&!draft.trim())}>Kaydet</button><button type="button" onClick={()=>setEditing(null)}>Vazgeç</button></form>
       :<h2>{name}{selected&&<span className="my-cat-badge">Evde</span>}</h2>}
-     <small>{cat.collection?COLLECTION_INDEX[cat.collection].short:'Ücretsiz'}{name!==cat.name?` · ${cat.name}`:''}</small>
+     <small>{cat.collection?COLLECTION_INDEX[cat.collection].short:'Ücretsiz'}{catSource(id,elmas)==='single'?' · tek alındı':''}{name!==cat.name?` · ${cat.name}`:''}</small>
      <p className="cat-signature"><span aria-hidden="true">✦</span> {cat.signature.label}</p>
      <div className="my-cat-actions">
       <button type="button" className="cat-use" disabled={selected||!online} onClick={()=>onSelect(id)} aria-label={selected?`${name} seçili`:`${name} kedisini seç`}>{selected?'Seçili':'Seç'}</button>

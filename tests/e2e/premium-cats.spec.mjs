@@ -22,7 +22,8 @@ test('premium cats: buy in test mode, partner sees Sakura live, locked Ottoman c
 
   await premiumCats(a)
   const special=a.getByRole('region',{name:'Özel Kedi Koleksiyonu'}),ottoman=a.getByRole('region',{name:'Osmanlı Tarihi Koleksiyonu'})
-  await expect(special.getByRole('button',{name:'Sakura kedisini seç'})).toBeDisabled()
+  await expect(special.getByRole('button',{name:'Sakura · Satın al · ₺19,99'})).toBeEnabled()
+  await expect(special).toContainText('Tek tek: ₺119,94 · Paketle tasarruf ₺39,95')
   await special.getByRole('button',{name:'Satın al · ₺79,99'}).click()
   const dialog=a.getByRole('dialog',{name:'Test satın alma onayı'});await expect(dialog).toContainText('Test satın alma — gerçek para çekilmez');await expect(dialog).toContainText('Özel Kedi Koleksiyonu')
   await dialog.getByRole('button',{name:'Test satın almasını onayla'}).click();await expect(dialog).toBeHidden()
@@ -47,7 +48,8 @@ test('premium cats: buy in test mode, partner sees Sakura live, locked Ottoman c
 
   // Ottoman cats stay visible but locked for the partner too.
   await premiumCats(b);const lockedCard=b.getByRole('region',{name:'Osmanlı Tarihi Koleksiyonu'}).getByRole('article',{name:'Padişah Kedisi',exact:true})
-  await expect(lockedCard.getByRole('button',{name:'Padişah Kedisi kedisini seç'})).toBeDisabled();await expect(lockedCard).toContainText('Kilitli')
+  await expect(lockedCard.getByRole('button',{name:'Padişah Kedisi · Satın al · ₺14,99'})).toBeEnabled();await expect(lockedCard).toContainText('Kilitli')
+  await expect(b.getByRole('region',{name:'Özel Kedi Koleksiyonu'}).getByRole('button',{name:/Satın al/})).toHaveCount(0)
 
   // Rename (partner), visible on the other phone wherever the pet name is shown.
   await myCats(b);await b.getByRole('button',{name:'Sakura adını değiştir'}).click();await b.getByLabel('Sakura için yeni ad').fill('  Pembiş <3 ');await b.getByRole('button',{name:'Kaydet',exact:true}).click()

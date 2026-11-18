@@ -1,10 +1,13 @@
 // App.jsx ile Elmas modeli arasındaki ince yapıştırıcı: Firebase varsa elmasStore, yoksa (demo)
 // yerel oda verisine aynı yamayı uygular.
-import {packPatch,exchangePatch,passPatch,claimPatch} from './elmasModel.js'
+import {packPatch,exchangePatch,passPatch,claimPatch,collectionPatch,claimDayCandidates} from './elmasModel.js'
 import {applyShopPatch} from './shopModel.js'
 import {writeElmas} from './elmasStore.js'
+// Günlük ödülün yeniden denemesi (attempt 1) İstanbul gece yarısına yakınsa komşu gün anahtarını kullanır:
+// sunucu saati farkı tahmini birkaç saniye yanılırsa kurallar ilk denemeyi reddedebilir.
+const claimDay=(now,attempt)=>{const days=claimDayCandidates(now);return days[Math.min(attempt||0,days.length-1)]}
 function builder(kind,arg,uid,members){
- return (elmas,{now,at})=>kind==='pack'?packPatch(elmas,{packId:arg,uid,at}):kind==='exchange'?exchangePatch(elmas,{exchangeId:arg,uid,at}):kind==='pass'?passPatch(elmas,{tier:arg,members,uid,now,at}):kind==='claim'?claimPatch(elmas,{members,uid,now,at}):(()=>{throw new Error('Bilinmeyen işlem.')})()
+ return (elmas,{now,at,attempt})=>kind==='pack'?packPatch(elmas,{packId:arg,uid,at}):kind==='exchange'?exchangePatch(elmas,{exchangeId:arg,uid,at}):kind==='pass'?passPatch(elmas,{tier:arg,members,uid,now,at}):kind==='claim'?claimPatch(elmas,{members,uid,now,at,day:claimDay(now,attempt)}):kind==='collection'?collectionPatch(elmas,{collectionId:arg,uid,at}):(()=>{throw new Error('Bilinmeyen işlem.')})()
 }
 export async function runElmasAction(kind,arg,{firebaseReady,room,uid,data,commit}){
  if(firebaseReady)return writeElmas(room,builder(kind,arg,uid,data.members))

@@ -1,6 +1,8 @@
 // Gerçek parayla satılan ürünlerin tek kataloğu. Fiyatlar, elmas miktarları, takas oranları ve
 // Pass ayrıcalıkları yalnızca burada tanımlanır; scripts/shop-rules.mjs kuralları buradan üretir.
 // Fiyatları değiştirirsen `node scripts/shop-rules.mjs` çalıştır ve kural testlerini güncelle.
+// Premium kedi koleksiyonları (fiyat dahil) src/catCollections.js'te tanımlıdır; burada ürün olarak eklenir.
+import {CAT_COLLECTIONS} from './catCollections.js'
 
 // Elmas paketleri (tek seferlik). price: kuruş cinsinden TL fiyatı (₺29,99 = 2999).
 export const DIAMOND_PACKS=[
@@ -36,12 +38,15 @@ export const DIAMOND_INDEX=Object.fromEntries(DIAMOND_PACKS.map(p=>[p.id,p]))
 export const EXCHANGE_INDEX=Object.fromEntries(EXCHANGE_PACKS.map(p=>[p.id,p]))
 export const PASS_INDEX=Object.fromEntries(PASSES.map(p=>[p.id,p]))
 // Satın alınabilir gerçek para ürünleri (billing.js bu kimliklerle çalışır).
-export const BILLING_PRODUCTS=Object.fromEntries([...DIAMOND_PACKS.map(p=>[p.id,{...p,type:'diamonds'}]),...PASSES.map(p=>[`pass_${p.id}`,{...p,id:`pass_${p.id}`,tier:p.id,type:'pass'}])])
+// Koleksiyonlar odaya bir kez satılır (iki partner paylaşır); ürün kimliği koleksiyon kimliğinin kendisidir.
+export const BILLING_PRODUCTS=Object.fromEntries([...DIAMOND_PACKS.map(p=>[p.id,{...p,type:'diamonds'}]),...PASSES.map(p=>[`pass_${p.id}`,{...p,id:`pass_${p.id}`,tier:p.id,type:'pass'}]),...CAT_COLLECTIONS.map(c=>[c.id,{...c,type:'collection'}])])
 export const formatTry=kurus=>`₺${Math.floor(kurus/100)},${String(kurus%100).padStart(2,'0')}`
-// Defterde geçerli satırlar: [kind, product, elmas değişimi, Pati Parası değişimi, kaynak]. Kurallar bunu birebir kullanır.
+// Defterde geçerli satırlar: [kind, product, elmas değişimi, Pati Parası değişimi, kaynak, fiyat?]. Kurallar bunu birebir kullanır.
+// Fiyat yalnızca koleksiyon satırlarında bulunur ve katalog fiyatına birebir eşit olmalıdır.
 export const LEDGER_ENTRIES=[
  ...DIAMOND_PACKS.map(p=>['pack',p.id,p.diamonds,0,'test']),
  ...EXCHANGE_PACKS.map(p=>['exchange',p.id,-p.diamonds,p.coins,'app']),
  ...PASSES.map(p=>['pass',p.id,0,0,'test']),
  ...Object.entries(DAILY_REWARDS).map(([tier,r])=>['daily',tier,r.diamonds,r.coins,'app']),
+ ...CAT_COLLECTIONS.map(c=>['collection',c.id,0,0,'test',c.price]),
 ]

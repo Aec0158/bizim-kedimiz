@@ -1,4 +1,5 @@
 import {INK,shade} from './illustratedAssets.js'
+import {CAT_INDEX} from './catCollections.js'
 function drawThought(ctx,point,unit,state,time,motion){
  if(!state.thought||time>state.thoughtUntil)return
  const fade=Math.min(1,Math.max(0,(state.thoughtUntil-time)/.35)),x=point.x+unit*.82,y=point.y-unit*(2.28+(motion?Math.sin(time*3)*.04:0)),w=Math.max(29,unit*1.1),h=Math.max(25,unit*.82),r=9
@@ -7,7 +8,9 @@ function drawThought(ctx,point,unit,state,time,motion){
 // One original, round storybook character, drawn in poses rather than swapping sprites.
 export function drawIllustratedCat(ctx,point,unit,pet,state,time,motion=true){
  const moving=state.route.length>0,mode=moving?'walk':state.mode,t=motion?time:0,s=unit*1.48
- const fur=({lavender:'#b9a3d6',galaxy:'#2f3a63',golden:'#e0a93a',silver:'#ece9df',beyaz:'#ece9df',cocoa:'#a84529',kiremit:'#a84529',kara:'#23252b',sari:'#ffc14d'}[pet.coat]||'#efa04b'),cream='#fff0d5',stripe=shade(fur,-38)
+ // A selected premium cat brings its own palette so the 2D fallback never shows the wrong cat.
+ const premium=CAT_INDEX[pet.character]?.palette
+ const fur=premium?.fur||({lavender:'#b9a3d6',galaxy:'#2f3a63',golden:'#e0a93a',silver:'#ece9df',beyaz:'#ece9df',cocoa:'#a84529',kiremit:'#a84529',kara:'#23252b',sari:'#ffc14d'}[pet.coat]||'#efa04b'),cream=premium?.accent||'#fff0d5',stripe=shade(fur,-38)
  ctx.save();ctx.translate(point.x,point.y);ctx.fillStyle='#63473122';ctx.beginPath();ctx.ellipse(0,1,s*.91,s*.24,0,0,Math.PI*2);ctx.fill();ctx.scale((state.facing||1)*s,s);ctx.translate(0,moving?Math.sin(t*10)*.025:Math.sin(t*2)*.008);ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=INK;ctx.lineWidth=1.9/s
  const shape=(draw,color,stroke=true)=>{ctx.beginPath();draw();ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=INK;ctx.stroke()}}
  const oval=(x,y,rx,ry,color,stroke=true)=>shape(()=>ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2),color,stroke)

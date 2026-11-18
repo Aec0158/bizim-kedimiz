@@ -11,6 +11,8 @@
 // değil güvenilir sunucu (Blaze Cloud Function veya RevenueCat webhook) yazar.
 import {BILLING_PRODUCTS} from './billingCatalog.js'
 export const TEST_MODE_LABEL='Test modu — gerçek ödeme alınmaz'
+// Premium kedi koleksiyonu gibi tek seferlik test alımlarında onay penceresinde gösterilir.
+export const TEST_PURCHASE_LABEL='Test satın alma — gerçek para çekilmez'
 export function getBillingMode(env=import.meta.env||{}){
  const mode=String(env?.VITE_BILLING_MODE||'test').trim().toLowerCase()
  return mode==='off'?'off':'test'
@@ -21,7 +23,7 @@ export function getBillingMode(env=import.meta.env||{}){
 export const testProvider={
  id:'test',
  async purchase(product,ctx){
-  if(!await ctx.confirm(product,{label:TEST_MODE_LABEL}))return {status:'cancelled',provider:'test',productId:product.id}
+  if(!await ctx.confirm(product,{label:product.type==='collection'?TEST_PURCHASE_LABEL:TEST_MODE_LABEL}))return {status:'cancelled',provider:'test',productId:product.id}
   const transactionId=`test-${Date.now().toString(36)}`
   await ctx.grant(product,{source:'test',transactionId})
   return {status:'granted',provider:'test',productId:product.id,transactionId}

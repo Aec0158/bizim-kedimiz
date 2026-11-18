@@ -1,5 +1,9 @@
-export const DEFAULT_PREFERENCES={sound:false,volume:.35,lighting:'auto',lamps:'auto',quality:'balanced',motion:true}
-export function readPreferences(){try{return {...DEFAULT_PREFERENCES,motion:!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,...JSON.parse(localStorage.getItem('bizim-experience'))}}catch{return {...DEFAULT_PREFERENCES}}}
+// effects: premium kedilerin küçük efektleri (yaprak, yıldız, parıltı). Azaltılmış hareket tercihinde kapalı başlar.
+export const DEFAULT_PREFERENCES={sound:false,volume:.35,lighting:'auto',lamps:'auto',quality:'balanced',motion:true,effects:true}
+const reducedMotion=()=>{try{return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}catch{return false}}
+export function readPreferences(){try{const reduce=reducedMotion();return {...DEFAULT_PREFERENCES,motion:!reduce,effects:!reduce,...JSON.parse(localStorage.getItem('bizim-experience'))}}catch{return {...DEFAULT_PREFERENCES}}}
+// Godot'ya giden `effects`: ayar açık ve sistem azaltılmış hareket istemiyorsa.
+export const catEffectsEnabled=preferences=>preferences?.effects!==false&&!reducedMotion()
 let context
 export function playSound(kind,preferences=readPreferences()){
  if(!preferences.sound||document.hidden)return

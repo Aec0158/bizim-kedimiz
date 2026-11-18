@@ -26,7 +26,9 @@ self.addEventListener('install', event => {
 })
 const updateAcknowledgements = new Set()
 self.addEventListener('message', event => {
- if(event.data?.type==='APP_UPDATE_ACK'&&event.source?.id)updateAcknowledgements.add(event.source.id)
+ // A tab that asks for the release (on load / controllerchange) already speaks the update protocol,
+ // so it counts as acknowledged too: it must never be force-navigated while someone is typing.
+ if((event.data?.type==='APP_UPDATE_ACK'||event.data?.type==='GET_APP_RELEASE')&&event.source?.id)updateAcknowledgements.add(event.source.id)
  if(event.data?.type==='GET_APP_RELEASE')event.source?.postMessage({type:'APP_UPDATE_READY',entry:APP_ENTRY,release:RELEASE})
 })
 self.addEventListener('activate', event => {
@@ -41,7 +43,9 @@ self.addEventListener('activate', event => {
         client.postMessage?.({type:'APP_UPDATE_READY',entry:APP_ENTRY,release:RELEASE})
         // Modern clients acknowledge and apply when their game/editor is safe.
         // Upgrade older installations that do not yet implement the protocol.
-        if(client.postMessage)await new Promise(resolve=>setTimeout(resolve,1000))
+        // Under load the acknowledgement can take longer than a second; wait up to 5 s before treating
+        // the tab as an old installation (a forced navigation would wipe a half-filled login form).
+        if(client.postMessage)for(let i=0;i<25&&!updateAcknowledgements.has(client.id);i++)await new Promise(resolve=>setTimeout(resolve,200))
         if(!updateAcknowledgements.has(client.id))client.navigate(url.href).catch(() => {})
       }
     }

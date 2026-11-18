@@ -3,7 +3,7 @@ test.use({viewport:{width:390,height:844}})
 async function createAccount(page,name,url='/'){
  await page.addInitScript(()=>{localStorage.setItem('bizim-experience',JSON.stringify({lighting:'day',lamps:'off',motion:false,quality:'economy'}))})
  await page.goto(url);await page.waitForURL(/app-/)
- await page.getByRole('tab',{name:'Hesap oluştur',exact:true}).click();await page.getByLabel('E-posta adresin').fill(`cozy-${name}-${Date.now()}@example.com`);await page.getByLabel('Şifren').fill('Test12345!');await page.getByRole('button',{name:'Ücretsiz hesap oluştur',exact:true}).click();await page.getByLabel('Sana nasıl seslenelim?').fill(name)
+ await page.getByRole('tab',{name:'Hesap oluştur',exact:true}).click();await page.getByLabel('E-posta adresin').fill(`cozy-${name}-${Date.now()}@example.com`);await page.getByLabel('Şifren').fill('Test12345!');await expect(page.getByLabel('E-posta adresin')).not.toHaveValue('');await expect(page.getByLabel('Şifren')).toHaveValue('Test12345!');await page.getByRole('button',{name:'Ücretsiz hesap oluştur',exact:true}).click();await page.getByLabel('Sana nasıl seslenelim?').fill(name)
 }
 async function addCactus(page){await page.getByRole('button',{name:'Evi düzenle',exact:true}).click();await page.getByLabel('Eşya kategorisi').selectOption('plants');await page.getByRole('button',{name:'Kaktüs ekle',exact:true}).click()}
 async function cachedLayout(page){return page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('bizim-home-cache-'));return key?JSON.parse(localStorage.getItem(key)).roomLayouts?.home:null})}

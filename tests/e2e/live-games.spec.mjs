@@ -10,7 +10,7 @@ test('two authenticated phones: invite, three games, reconnect, decline and rema
  const errors=[];a.on('pageerror',e=>errors.push(e.message));b.on('pageerror',e=>errors.push(e.message))
  try{
  await account(a,'Ahmet');await a.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();await a.getByRole('button',{name:'Evi düzenle',exact:true}).waitFor();const url=a.url(),room=new URL(url).searchParams.get('room')
- await account(b,'Eda',url);await b.getByRole('button',{name:`Odaya katıl · ${room}`,exact:true}).click();await a.getByRole('button',{name:'Onayla',exact:true}).click();await b.getByRole('button',{name:`Odaya katıl · ${room}`,exact:true}).click();await b.getByRole('button',{name:'Evi düzenle',exact:true}).waitFor()
+ await account(b,'Eda',url);await b.getByRole('button',{name:`Odaya katıl · ${room}`,exact:true}).click();await a.getByRole('button',{name:'Onayla',exact:true}).click();await b.getByRole('button',{name:'Evi düzenle',exact:true}).waitFor()
  await games(a);await expect(b.getByRole('button',{name:'Evi düzenle',exact:true})).toBeVisible();await invite(a,b,'Pati XOX');await shot(a,b,'xox-oyun')
  await a.getByRole('button',{name:'Kare 1',exact:true}).click();await b.getByRole('button',{name:'Kare 4',exact:true}).click()
  await cb.setOffline(true);await expect(b.getByRole('dialog')).toContainText('Bağlantın kesildi',{timeout:20000});await cb.setOffline(false);await expect(b.getByRole('dialog')).not.toContainText('Bağlantın kesildi',{timeout:20000})

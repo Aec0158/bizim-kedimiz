@@ -10,7 +10,7 @@ test('authenticated Firebase startup and cached reload keep home progress until 
  await page.goto('/')
  await page.getByRole('tab',{name:'Hesap oluştur'}).click()
  await page.getByLabel('E-posta adresin').fill(`startup-${Date.now()}@example.com`)
- await page.getByLabel('Şifren').fill('Test12345!')
+ await page.getByLabel('Şifren').fill('Test12345!');await expect(page.getByLabel('E-posta adresin')).not.toHaveValue('');await expect(page.getByLabel('Şifren')).toHaveValue('Test12345!')
  await page.getByRole('button',{name:'Ücretsiz hesap oluştur'}).click()
  await page.getByLabel('Sana nasıl seslenelim?').fill('Test')
  await page.getByRole('button',{name:'Ortak oda oluştur'}).click()

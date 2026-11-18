@@ -59,3 +59,9 @@ button.gem-pill{min-height:36px;cursor:pointer;background:linear-gradient(135deg
 @keyframes gem-shine{0%,70%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 @media(min-width:700px){.pass-cards{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.gem-vault::after{animation:none;display:none}.shop-burst span{animation:none}}
+/* "Evde dene" notice (local-only premium cat try-on). */
+.cat-try-on{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px;padding:9px 12px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--accent) 60%,var(--line));background:var(--card);color:var(--text);font-size:13px}
+.cat-try-on>span{flex:1 1 160px;min-width:0}.cat-try-on small{flex-basis:100%;order:3;color:var(--muted);font-size:11.5px}
+.cat-try-on button{min-height:34px;padding:5px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--accent-ink);font-weight:600}
+.member-summary .pass-badge,.profile-popover .pass-badge{align-self:flex-start;width:max-content;max-width:100%}
+.member-summary .member-cats{margin-left:auto;display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--accent-ink);font-weight:700;font-size:12.5px;flex:0 0 auto}.member-summary>div{min-width:0}

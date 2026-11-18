@@ -6,7 +6,7 @@ test('çevrimdışı oyun rekoru doğru hesaba eşitlenir ve oda taslağı kurta
  await page.goto('/');await page.waitForURL(/app-/)
  await page.getByRole('tab',{name:'Hesap oluştur',exact:true}).click()
  await page.getByLabel('E-posta adresin').fill(`experience-${Date.now()}@example.com`)
- await page.getByLabel('Şifren').fill('Test12345!')
+ await page.getByLabel('Şifren').fill('Test12345!');await expect(page.getByLabel('E-posta adresin')).not.toHaveValue('');await expect(page.getByLabel('Şifren')).toHaveValue('Test12345!')
  await page.getByRole('button',{name:'Ücretsiz hesap oluştur',exact:true}).click()
  await page.getByLabel('Sana nasıl seslenelim?').fill('Deneme')
  await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click()

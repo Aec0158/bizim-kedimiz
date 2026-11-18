@@ -10,6 +10,9 @@ import {bowlHasFood,waterNeedsChanging,litterNeedsCleaning} from './houseCare.js
 import IllustratedHouse from './IllustratedHouse.jsx'
 import bundle from './godotBundle.json'
 import {prepareHomeFiles,requestHomePersistence,previewSignature,readHomePreview,saveHomePreview} from './homeFiles.js'
+import {subscribeCatPreview,catPreviewSnapshot,presentedCharacter} from './catPreview.js'
+import {selectedCat} from './catModel.js'
+import {catEffectsEnabled} from './experiencePreferences.js'
 
 // Firebase and domain rules stay in the authenticated parent. The iframe receives
 // only render data, never credentials, tokens, messages or write capabilities.
@@ -17,7 +20,9 @@ export default function GodotHouse(props){
  const startup=useSyncExternalStore(subscribeStartup,startupSnapshot)
  const host=useRef(null),frame=useRef(null),latest=useRef(props),[failed,setFailed]=useState(false),[paintedRoom,setPaintedRoom]=useState(null)
  const exterior=themedExterior(props.layout?.look?.background,readTheme())
- props={...props,layout:{...props.layout,look:{...props.layout?.look,background:exterior}}}
+ // "Evde dene" is local-only: the tried cat replaces the room's selected cat on this device until it expires.
+ const catPreview=useSyncExternalStore(subscribeCatPreview,catPreviewSnapshot)
+ props={...props,pet:{...props.pet,character:presentedCharacter(selectedCat(props.pet),catPreview)},layout:{...props.layout,look:{...props.layout?.look,background:exterior}}}
  latest.current=props
  const [installation,setInstallation]=useState({ready:false,done:0,total:bundle.files.length,error:''}),[retry,setRetry]=useState(0),[captureVersion,setCaptureVersion]=useState(0)
  const signature=previewSignature(props),scope=props.storageScope||'demo'
@@ -96,12 +101,13 @@ export default function GodotHouse(props){
    let layoutChanged=false
    if(layoutSource!==p.layout){layoutSource=p.layout;const signature=JSON.stringify([p.room,p.layout]);if(signature!==layoutSignature){layoutSignature=signature;layoutChanged=true;layout={...p.layout,items:Object.fromEntries(Object.entries(p.layout.items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))}}}
    const lighting=lightingFor(p.preferences,p.now)
-   const pet={name:p.pet.name,coat:p.pet.coat,accessory:p.pet.accessory,toy:p.pet.toy,character:p.pet.character},care={food:bowlHasFood(p.pet,p.now),waterDue:waterNeedsChanging(p.houseCare?.water,p.now),litterDue:litterNeedsCleaning(p.houseCare?.litter,p.now)},key=JSON.stringify([p.room,pet,care])
+   // character: selected (or locally tried) cat id; effects: graphics setting; signatureAt: local one-shot signature animation.
+   const pet={name:p.pet.name,coat:p.pet.coat,accessory:p.pet.accessory,toy:p.pet.toy,character:p.pet.character,effects:catEffectsEnabled(p.preferences),signatureAt:catPreviewSnapshot().signatureAt},care={food:bowlHasFood(p.pet,p.now),waterDue:waterNeedsChanging(p.houseCare?.water,p.now),litterDue:litterNeedsCleaning(p.houseCare?.litter,p.now)},key=JSON.stringify([p.room,{...pet,signatureAt:0},care])
    if(layoutChanged||sceneKey!==key){sceneKey=key;sceneRevision++}
    const prewarm=!warmComplete&&p.preparedLayouts?Object.entries(p.preparedLayouts).filter(([id])=>id!==p.room).map(([room,value])=>({room,layout:{...value,look:{...value.look,background:themedExterior(value.look?.background,readTheme())},items:Object.fromEntries(Object.entries(value.items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))}})):[]
-   const data={room:p.room,sceneRevision,prewarm,...(layoutChanged?{layout}:{}),editing:p.editing,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet:{...pet,effects:p.pet.effects!==false,signatureAt:p.pet.signatureAt||0},care,furniture:p.furniture,motion:p.preferences?.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches,quality:p.preferences?.quality||'balanced',command:p.command}
+   const data={room:p.room,sceneRevision,prewarm,...(layoutChanged?{layout}:{}),editing:p.editing,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet,care,furniture:p.furniture,motion:p.preferences?.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches,quality:p.preferences?.quality||'balanced',command:p.command}
    frame.current?.contentWindow?.postMessage({type:'bizim-state',payload:data},origin)
-   const diagnostics={renderer:'godot-3d',room:p.room,catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,catId:state.id,emotion:state.emotion,behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length),light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:String(lighting.lampsOn?Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product)).length):0)}
+   const diagnostics={renderer:'godot-3d',room:p.room,character:p.pet.character||'misket',catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,catId:state.id,emotion:state.emotion,behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length),light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:String(lighting.lampsOn?Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product)).length):0)}
    if(!scenePainted)diagnostics.renderer='godot-loading'
    for(const [key,value] of Object.entries(diagnostics))if(host.current.dataset[key]!==value)host.current.dataset[key]=value
   }

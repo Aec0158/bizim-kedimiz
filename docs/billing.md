@@ -55,3 +55,49 @@ ekonomisi zaten istemciye güvenir. Elmas da test modunda aynı düzeydedir.
 4. `scripts/shop-rules.mjs` içinde `LEDGER_ENTRIES`'teki `pack` ve `pass` satırları istemciye kapatılır (ör. kaynak `test` kaldırılır); istemci yalnızca `exchange` ve `daily` yazabilir.
 5. `src/billing.js` içinde mod `play`/`web` için ilgili sağlayıcı seçilir; `purchase()` `pending` döner ve arayüz veritabanındaki değişikliği bekler.
 6. Kural testlerine "istemci `pack` yazamaz" testi eklenir.
+
+## Premium kedi koleksiyonları (tek kaynak: `src/catCollections.js`)
+
+| Ürün | Fiyat | İçerik |
+|---|---|---|
+| Özel Kedi Koleksiyonu (`premium_special_collection`) | ₺79,99 | 6 kedi (Van ve Ankara yalnızca burada) |
+| Osmanlı Tarihi Koleksiyonu (`premium_ottoman_collection`) | ₺149,99 | 13 stilize kedi |
+
+Fiyatlar `CAT_COLLECTIONS[].price` (kuruş) ile yapılandırılır; değiştirince `node scripts/shop-rules.mjs` çalıştır.
+Ürün türü `collection`; Elmas paketleriyle aynı `createBilling` sağlayıcısından ve aynı test modundan geçer.
+Onay penceresi "Test satın alma — gerçek para çekilmez" der. Sağlayıcı `granted` dönmeden (yani hak yazılıp
+kurallar kabul etmeden) arayüz başarı göstermez; sahiplik her zaman veritabanından okunur.
+
+Kediler yalnızca kozmetiktir: açlık, Pati Parası ve oyunları etkilemez.
+
+### Veri modeli
+
+```
+rooms/{room}/elmas/ledger/{n}:      {kind:'collection', product:<koleksiyon>, diamonds:0, coins:0, price:<kuruş>, by, at, source:'test'}
+rooms/{room}/elmas/collections/{id}: {by, at, n}     // oda düzeyi: iki partner paylaşır; her koleksiyon bir kez
+rooms/{room}/pet/character:          'misket' | kedi kimliği   (+ characterBy = uid, characterAt = sunucu zamanı)
+rooms/{room}/catNames/{kediId}:      özel görünen ad (1–24 karakter, < > yok); kimlik değişmez. Misket'in adı pet/name'de kalır (18).
+```
+
+### Kurallar (üretilir)
+
+- Defter satırı katalogdaki koleksiyon fiyatına birebir eşit `price` taşımalı; diğer satırlarda `price` olamaz.
+- `collections/{id}` yalnızca yoksa yazılır (ikinci alım reddedilir), aynı güncellemedeki `collection` satırıyla eşleşmeli, silinemez/değiştirilemez; defter yalnızca eklenir.
+- `pet/character`: `misket` ya da koleksiyonu odada alınmış bir kedi. Denetim `.validate`'te olduğundan bakım yazımı (tüm pet düğümü) kilitli kediyi sokamaz; bakım yazımı seçili kediyi değiştiremez. Değişiklik `characterBy == auth.uid` ve `characterAt == now` ile damgalanır.
+- `catNames/{id}`: yalnızca üyeler, yalnızca odanın sahip olduğu premium kedi; oda bu düğümlerle önceden doldurulamaz.
+
+### Kedi değiştirme kararı
+
+İki partner de kediyi değiştirebilir (tüy/aksesuar değişikliği gibi). Değişiklik canlı eşitlenir; partner
+"Eda kediyi Sakura yaptı" bildirimini görür (son 2 dakikadaki, partnerden gelen değişiklik; yeniden yüklemede tekrarlanmaz).
+Bakım değerleri, dekor ve ilerleme pet düğümünde kalır; eski kedi silinmez, Kedilerim'de bekler. "Evde dene" yalnızca
+bu cihazda ~20 sn gösterir, hiçbir şey yazmaz.
+
+### Gerçek ödeme için eksikler
+
+Test modunda `collection` defter satırını ve `collections/{id}` hakkını **istemci** yazar; yani konsoldan kendine
+koleksiyon verebilir. Gerçek satıştan önce: makbuz/ödeme sunucuda (Blaze Cloud Function veya RevenueCat webhook)
+doğrulanmalı, sunucu Admin SDK ile `ledger/{n}` (`source:'play'|'web'`) ve `collections/{id}` yazmalı; ardından
+`scripts/shop-rules.mjs` içinde `collection` satırlarının ve `collections` düğümünün istemci yazımı kapatılmalı
+(`'.write': false`) ve "istemci koleksiyon yazamaz" kural testi eklenmeli. Play Console'da iki koleksiyon
+non-consumable ürün olarak açılmalı.

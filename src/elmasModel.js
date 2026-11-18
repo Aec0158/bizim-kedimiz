@@ -1,14 +1,25 @@
 // Elmas ve Pass: saf mantık. Veritabanı erişimi elmasStore.js içinde.
 // rooms/{room}/elmas = {meta:{count,diamonds,coins}, ledger:{n:{kind,product,diamonds,coins,by,at,source}},
-//  pass:{uid:{tier,by,from,n}}, claims:{gün:{uid:{tier,n,at}}}}
+//  pass:{uid:{tier,by,from,n}}, claims:{gün:{uid:{tier,n,at}}}, collections:{koleksiyon:{by,at,n}}}
 // Her işlem defterin sıradaki satırını (ledger/{count}) ve sayaçları tek atomik güncellemede yazar.
 // meta.diamonds elmas bakiyesidir (kurallar sıfırın altına inmesine izin vermez), meta.coins takas ve
 // günlük ödüllerden gelen toplam Pati Parasıdır (shopModel bakiyeye ekler).
 import {DIAMOND_INDEX,EXCHANGE_INDEX,PASS_INDEX,PASS_ITEMS,PASS_MS,DAILY_REWARDS,BILLING_LIMITS} from './billingCatalog.js'
+import {COLLECTION_INDEX} from './catCollections.js'
 const nat=v=>Number.isInteger(v)&&v>=0?v:0
 const DAY=86400000,TZ=10800000
 // İstanbul (UTC+3) gün numarası; kurallardaki `today` ifadesiyle aynıdır.
 export const istanbulDay=now=>Math.floor((now+TZ)/DAY)
+// İstemci saati sunucuyla birkaç saniye farklı olabilir; İstanbul gece yarısına bu kadar yakınsa
+// kuralların `today` değeri komşu gün olabilir. Günlük ödül önce tahmini günle, reddedilirse bir kez
+// komşu günle denenir.
+export const MIDNIGHT_SLACK=10*60000
+export function claimDayCandidates(now){
+ const day=istanbulDay(now),into=(now+TZ)%DAY
+ if(into<MIDNIGHT_SLACK)return [day,day-1]
+ if(DAY-into<MIDNIGHT_SLACK)return [day,day+1]
+ return [day]
+}
 export function passInfo(record,now){
  if(!record||!PASS_INDEX[record.tier]||!Number.isFinite(record.from))return null
  const until=record.from+PASS_MS,left=until-now
@@ -31,13 +42,13 @@ export const elmasCoins=elmas=>nat(elmas?.meta?.coins)
 // Pass'e özel görünüm bu kullanıcı için açık mı?
 export function passItemOpen(item,elmas,members,uid,now){const b=benefitFor(elmas,members,uid,now);return !!b&&(item.tier==='cat'||b.tier==='premium')}
 export const passItemsFor=slot=>PASS_ITEMS.filter(i=>i.slot===slot)
-function entryPatch(elmas,{kind,product,diamonds,coins,source,uid,at}){
+function entryPatch(elmas,{kind,product,diamonds,coins,source,uid,at,price}){
  if(typeof uid!=='string'||!uid||uid.length>128)throw new Error('Oturum bilgisi eksik. Yeniden giriş yap.')
  const meta=elmas?.meta||{},n=nat(meta.count)
  if(n>=BILLING_LIMITS.ledger)throw new Error('İşlem sınırına ulaşıldı.')
  const next=nat(meta.diamonds)+diamonds
  if(next<0)throw new Error(`${-next} Elmas eksik.`)
- return {n,patch:{meta:{count:n+1,diamonds:next,coins:nat(meta.coins)+coins},[`ledger/${n}`]:{kind,product,diamonds,coins,by:uid,at,source}}}
+ return {n,patch:{meta:{count:n+1,diamonds:next,coins:nat(meta.coins)+coins},[`ledger/${n}`]:{kind,product,diamonds,coins,by:uid,at,source,...(price===undefined?{}:{price})}}}
 }
 // Satın alınan elmas paketini deftere işler (test modu: istemci yazar; gerçek modda sunucu yazacak).
 export function packPatch(elmas,{packId,uid,at,source='test'}){
@@ -62,8 +73,10 @@ export function passPatch(elmas,{tier,members,uid,now,at=now}){
  patch[`pass/${uid}`]={tier,by:uid,from:at,n}
  return patch
 }
-export function claimPatch(elmas,{members,uid,now,at=now}){
+// day: kuralların göreceği İstanbul günü (bkz. claimDayCandidates); verilmezse saatten hesaplanır.
+export function claimPatch(elmas,{members,uid,now,at=now,day}){
  const s=elmasState(elmas,{members,uid,now})
+ if(Number.isInteger(day)&&day!==s.day){s.day=day;s.claimed=!!elmas?.claims?.[day]?.[uid]}
  if(!s.benefit)throw new Error('Günlük ödül için etkin bir Pass gerekiyor.')
  if(s.claimed)throw new Error('Bugünün ödülünü aldın. Yarın yine gel!')
  const r=DAILY_REWARDS[s.tier],{n,patch}=entryPatch(elmas,{kind:'daily',product:s.tier,diamonds:r.diamonds,coins:r.coins,source:'app',uid,at})
@@ -71,3 +84,17 @@ export function claimPatch(elmas,{members,uid,now,at=now}){
  return patch
 }
 export function ledgerList(elmas){return Object.entries(elmas?.ledger||{}).map(([n,e])=>({...e,n:Number(n)})).filter(e=>Number.isInteger(e.n)&&e&&typeof e.kind==='string').sort((a,b)=>b.n-a.n)}
+// Premium kedi koleksiyonları: oda düzeyinde sahiplik (iki partner paylaşır), her koleksiyon bir kez alınır.
+export const collectionOwned=(elmas,collectionId)=>!!elmas?.collections?.[collectionId]&&Number.isInteger(elmas.collections[collectionId].n)
+export const ownedCollections=elmas=>Object.keys(COLLECTION_INDEX).filter(id=>collectionOwned(elmas,id))
+export function collectionStatus(elmas,collectionId){
+ if(!COLLECTION_INDEX[collectionId])return {can:false,reason:'Bu koleksiyon satılmıyor.'}
+ if(collectionOwned(elmas,collectionId))return {can:false,owned:true,reason:'Sahip Olundu'}
+ return {can:true}
+}
+export function collectionPatch(elmas,{collectionId,uid,at,source='test'}){
+ const s=collectionStatus(elmas,collectionId);if(!s.can)throw new Error(s.owned?'Bu koleksiyon zaten sizin.':s.reason)
+ const c=COLLECTION_INDEX[collectionId],{n,patch}=entryPatch(elmas,{kind:'collection',product:c.id,diamonds:0,coins:0,source,uid,at,price:c.price})
+ patch[`collections/${c.id}`]={by:uid,at,n}
+ return patch
+}

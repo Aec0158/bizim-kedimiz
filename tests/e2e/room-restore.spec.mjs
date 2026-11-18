@@ -11,7 +11,7 @@ async function register(page, { email, name, url = '/' }) {
   await page.waitForURL(/app-/)
   await page.getByRole('tab', { name: 'Hesap oluştur' }).click()
   await page.getByLabel('E-posta adresin').fill(email)
-  await page.getByLabel('Şifren').fill(password)
+  await page.getByLabel('Şifren').fill(password);await expect(page.getByLabel('E-posta adresin')).not.toHaveValue('');await expect(page.getByLabel('Şifren')).toHaveValue(password)
   await page.getByRole('button', { name: 'Ücretsiz hesap oluştur' }).click()
   await expect(page.getByText(`Hesabınla giriş yaptın · ${email}`)).toBeVisible()
   await page.getByLabel('Sana nasıl seslenelim?').fill(name)

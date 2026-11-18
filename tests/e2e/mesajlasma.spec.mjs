@@ -4,7 +4,7 @@ import {mkdir} from 'node:fs/promises'
 const dock=(p,label)=>p.locator('.mobile-dock button').filter({hasText:label}).click()
 async function register(p,name,url='/'){
  await p.addInitScript(()=>localStorage.setItem('bizim-experience',JSON.stringify({motion:false,quality:'economy'})))
- await p.goto(url);await p.waitForURL(/app-/);await p.getByRole('tab',{name:'Hesap oluştur'}).click();await p.getByLabel('E-posta adresin').fill(`${name}-${Date.now()}@example.com`);await p.getByLabel('Şifren').fill('Test12345!');await p.getByRole('button',{name:'Ücretsiz hesap oluştur'}).click();await p.getByLabel('Sana nasıl seslenelim?').fill(name)
+ await p.goto(url);await p.waitForURL(/app-/);await p.getByRole('tab',{name:'Hesap oluştur'}).click();await p.getByLabel('E-posta adresin').fill(`${name}-${Date.now()}@example.com`);await p.getByLabel('Şifren').fill('Test12345!');await expect(p.getByLabel('E-posta adresin')).not.toHaveValue('');await expect(p.getByLabel('Şifren')).toHaveValue('Test12345!');await p.getByRole('button',{name:'Ücretsiz hesap oluştur'}).click();await p.getByLabel('Sana nasıl seslenelim?').fill(name)
 }
 for(const theme of ['pamuk','gece'])test(` ${theme} mesaj presence unread photo video and single view deletion`,async({browser})=>{
  test.setTimeout(180000);await mkdir('test-results',{recursive:true});execFileSync('ffmpeg',['-y','-f','lavfi','-i','color=c=orange:s=160x120:d=1','-c:v','libvpx','-b:v','100k','test-results/mesaj-video.webm'],{stdio:'ignore'})

@@ -1,6 +1,8 @@
 import {execFileSync} from 'node:child_process'
-import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises'
+import {mkdir,readFile,writeFile,copyFile,access} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
+const template='godot/templates/web_release_slim.zip'
+try{await access(template)}catch{throw Error('Custom Godot template missing: '+template+'; run scripts/build-godot-template.sh first.')}
 await mkdir('godot/build',{recursive:true})
 await writeFile('godot/build/.gdignore','')
 execFileSync('godot',['--headless','--path','godot','--export-release','Web'],{stdio:'inherit'})
@@ -36,7 +38,8 @@ addEventListener('error',()=>parent.postMessage({type:'bizim-3d',action:'error'}
 </script>`
 html=html.replace('</head>',bridge+`<style>body,#canvas{background:#e8cbb0!important}#status-splash{visibility:hidden}#status-progress{accent-color:#9d7954}#status::after{content:'Evimiz hazırlanıyor…';position:absolute;top:57%;width:100%;text-align:center;color:#5b4537;font:16px sans-serif}</style>\n</head>`).replace('function displayFailureNotice(err) {',"function displayFailureNotice(err) { parent.postMessage({type:'bizim-3d',action:'error'},location.origin);")
 const sources=['godot/room.gd','godot/integrated.gd','godot/animated_cat.gd','godot/assets/cat/quaternius-cat.glb','godot/assets/generated/README.md','godot/assets/generated/manifest.json','godot/assets/generated/KENNEY_MAPPING.md','godot/assets/generated/KENNEY_LICENSE.txt','godot/assets/generated/THIRD_PARTY.md','godot/main.tscn','godot/project.godot','godot/export_presets.cfg','scripts/export-godot.mjs']
-const manifest={engine:'Godot 4.7.2',files:{},sources:{}}
+sources.push('godot/slim.gdbuild','scripts/build-godot-template.sh',template)
+const manifest={engine:'Godot 4.7.2 custom slim (Emscripten 4.0.11, size, full LTO, single-threaded)',files:{},sources:{}}
 sources.push(...['misket','beyaz','kara','kiremit','sari'].map(name=>`godot/assets/generated/cat/${name}.glb`),
  ...['bow','crown'].map(name=>`godot/assets/generated/accessories/${name}.glb`),
  'godot/assets/generated/cat/LICENSE.txt','godot/assets/generated/cat/README.md','scripts/prepare-cute-cat.py')

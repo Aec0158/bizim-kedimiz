@@ -236,12 +236,20 @@ export default function App() {
   const palette = themes.find(t => t.id === theme)?.accent || themes[0].accent
   const petName = data.pet?.name?.trim() || 'Misket'
 
+  const isRoomMember = async (database, db, roomId, uid) => {
+    // Only called after a profile write succeeded, so a real member can read members; anything else counts as not a member.
+    try { const members = (await Promise.race([database.get(database.ref(db, `${roomPath(roomId)}/members`)), new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 8000))])).val(); return members?.ownerUid === uid || members?.partnerUid === uid }
+    catch { return false }
+  }
   const claimRoomMembership = async (database, db, roomId, user, displayName) => {
     const ownerRef = database.ref(db, `${roomPath(roomId)}/members/ownerUid`)
     const partnerRef = database.ref(db, `${roomPath(roomId)}/members/partnerUid`)
     const profileRef = database.ref(db, `${roomPath(roomId)}/profiles/${user.uid}`)
     const profile = { name: (displayName || user.displayName || user.email || 'Bir ziyaretçi').trim().slice(0, 24) }
-    try { await database.set(profileRef, profile); return } catch {}
+    // Membership is decided by members/{ownerUid,partnerUid}; a successful profile write alone (e.g. rules not loaded) is not enough.
+    let wrote = false
+    try { await database.set(profileRef, profile); wrote = true } catch {}
+    if (wrote && await isRoomMember(database, db, roomId, user.uid)) return
     await database.set(database.ref(db, `${roomPath(roomId)}/joinRequests/pending`), { uid: user.uid, name: profile.name, at: database.serverTimestamp() })
     throw new Error('APPROVAL_PENDING')
   }
@@ -360,7 +368,11 @@ export default function App() {
       if (cancelled) off()
     }).catch(async error => {
       setOnlineCount(0)
-      if (String(error?.code || '').includes('PERMISSION_DENIED')) {
+      if (error?.message === 'APPROVAL_PENDING') {
+        if (cancelled) return
+        localStorage.removeItem('bizim-person'); setName(person); setPerson(''); setJoinWaiting(true)
+        setToast('Bu eve girmek için partnerinin onayı gerekiyor. İsteğin gönderildi.')
+      } else if (String(error?.code || '').includes('PERMISSION_DENIED')) {
         const restored = await restoreRoomFromAccount(authUser, true)
         if (cancelled || restored) return
         localStorage.removeItem('bizim-room')
@@ -655,7 +667,7 @@ export default function App() {
       try {
         const [{ db }, database] = await Promise.all([Promise.resolve(firebaseClient), import('firebase/database')])
         await database.set(database.ref(db, `${roomPath(room)}/profiles/${authUser.uid}`), { name: name.trim().slice(0, 24) })
-        if (stopped) return
+        if (stopped || !await isRoomMember(database, db, room, authUser.uid) || stopped) return
         await rememberUserRoom(database, db, room, authUser.uid)
         if (stopped) return
         finishJoin(name.trim()); setToast('Partnerin onayladı. Hoş geldin! 💛')

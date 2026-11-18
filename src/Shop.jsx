@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {Subnav} from './MobileNavigation.jsx'
 import {useBackLayer,useSectionBack} from './appBack.js'
-import {SHOP_CATEGORIES,SHOP_ITEMS,SHOP_INDEX,shopState,itemStatus} from './shopModel.js'
+import {SHOP_CATEGORIES,SHOP_ITEMS,shopState,itemStatus,purchaseTitle} from './shopModel.js'
 import {DIAMOND_PACKS,EXCHANGE_PACKS,PASSES,PASS_DAYS,DAILY_REWARDS,formatTry} from './billingCatalog.js'
 import {elmasState,passStatus,ledgerList} from './elmasModel.js'
 import {createBilling,getBillingMode,TEST_MODE_LABEL} from './billing.js'
@@ -9,9 +9,11 @@ import deferredPanel from './deferredPanel.jsx'
 import './shop.css'
 // Portraits and their styles load only when the section is opened, so startup cost does not grow.
 const PremiumCats=deferredPanel(()=>import('./PremiumCats.jsx'))
-const CATEGORIES=[['elmas','💎 Elmas'],['pass','✨ Pass'],['kediler','🐱 Premium Kediler'],...SHOP_CATEGORIES]
+const PantryPanel=deferredPanel(()=>import('./PantryPanel.jsx'))
+// 'food' holds only the retired treats; it is listed while a room still has some of them.
+const categoriesFor=stock=>[['elmas','💎 Elmas'],['pass','✨ Pass'],['kediler','🐱 Premium Kediler'],['kiler','🥫 Kiler'],...SHOP_CATEGORIES.filter(([id])=>id!=='food'||SHOP_ITEMS.some(i=>i.category==='food'&&stock[i.id]>0))]
 const LEDGER_TEXT={pack:'Elmas paketi',exchange:'Pati Parası takası',pass:'Pass',daily:'Günlük Pass ödülü',collection:'Premium kedi koleksiyonu',cat:'Premium kedi'}
-export default function Shop({data,now,online,uid,onBuy,onTreat,onGift,onElmas,cats}){
+export default function Shop({data,now,online,uid,onBuy,onTreat,onGift,onElmas,cats,pantry}){
  const [category,setCategory]=useState('decor'),[confirm,setConfirm]=useState(null),[busy,setBusy]=useState(false),[burst,setBurst]=useState(null),pending=useRef(false),state=shopState(data,data.shop,now)
  const gem=elmasState(data.elmas,{members:data.members,uid,now}),mode=getBillingMode(),elmasReady=!!onElmas&&mode!=='off'
  useSectionBack(category,setCategory,'decor');useBackLayer(!!confirm,()=>{if(confirm?.billing&&!confirm.granting){confirm.resolve(false);setConfirm(null)}else if(!pending.current)setConfirm(null)},60)
@@ -28,7 +30,7 @@ export default function Shop({data,now,online,uid,onBuy,onTreat,onGift,onElmas,c
   <header className="screen-heading shop-heading"><h1>Mağaza</h1><div className="shop-pills"><span className="shop-pill"><span aria-hidden="true">🐾</span><output aria-label="Pati Parası">{state.balance}</output></span><button type="button" className="shop-pill gem-pill" onClick={()=>setCategory('elmas')} aria-label="Elmas bölümünü aç"><span aria-hidden="true">💎</span><output aria-label="Elmas bakiyesi">{gem.diamonds}</output></button></div></header>
   <div className="shop-wallet"><b><output aria-label="Pati Parası bakiyesi">{state.balance}</output> Pati Parası</b>{pass&&<span className={`pass-badge pass-badge-${pass.tier}`}>{passMeta.icon} {passMeta.badge}</span>}<p>⭐ {state.stars} yıldız · Görünüm ve dekor kilitlerini açar, harcanmaz.</p><progress aria-label="Yıldız kilidi ilerlemesi" max={Math.max(250,...SHOP_ITEMS.map(i=>i.stars))} value={Math.min(250,state.stars)}/><details><summary>Nasıl kazanırım?</summary><p>Her bakım 3, ortak günlük görev 15, oyun rekorundan gelen her yıldız 1 Pati Parası kazandırır. Elmas takası ve Pass günlük ödülü de bakiyene eklenir.</p></details></div>
   {!online&&<p role="status">Çevrimdışısın. Satın almak, ikram kullanmak ve hediye göndermek için bağlantı gerekiyor.</p>}
-  <Subnav label="Mağaza kategorileri" items={CATEGORIES} value={category} onChange={setCategory}/>
+  <Subnav label="Mağaza kategorileri" items={categoriesFor(state.stock)} value={category} onChange={setCategory}/>
   {category==='elmas'?<div className="gem-section">
    <div className="gem-vault"><div className="gem-facet" aria-hidden="true"/><div><span className="gem-count">{gem.diamonds}</span><span className="gem-unit">Elmas</span></div><p>Elmas'ı Pati Parası'na çevirip mağazada harcayabilirsin. Odadaki ikiniz aynı elmas kesesini paylaşırsınız.</p></div>
    {mode==='test'&&<p className="test-mode-note" role="note">🧪 {TEST_MODE_LABEL}. Satın almalar yalnızca deneme içindir.</p>}
@@ -51,11 +53,12 @@ export default function Shop({data,now,online,uid,onBuy,onTreat,onGift,onElmas,c
    </article>})}</div>
    <p className="pass-fineprint">Pass süresi bitince özel tüy ve aksesuar takılı kalır ama yeniden seçilemez. Günlük ödül her gün İstanbul saatiyle gece yarısı yenilenir.</p>
   </div>:category==='kediler'?<PremiumCats elmas={data.elmas} pet={data.pet} catNames={data.catNames} online={online} busy={busy} billingReady={elmasReady} testMode={mode==='test'} onBuy={(id,{price,reward}={})=>buyReal(id,reward||'🐱 Kedi açıldı',{price})} onSelect={id=>cats?.select(id).catch(()=>{})} onTry={id=>cats?.show(id)} onSignature={id=>cats?.show(id,true)} onOpenCats={cats?.open}/>
-  :<div className="shop-grid">{SHOP_ITEMS.filter(i=>i.category===category).map(i=>{const status=itemStatus(i,state),stock=state.stock[i.id]||0;return <article className="shop-product" key={i.id} aria-label={i.title}><span className="shop-icon" style={{background:i.color||'var(--soft)'}}>{i.icon}</span><h2>{i.title}</h2><p>{i.detail}</p><b>{i.price} Pati Parası</b>{i.stars>0&&<small>⭐ {i.stars} yıldızla açılır</small>}<button disabled={!online||busy||!status.can} onClick={()=>setConfirm(i)}>{status.owned?'Sahipsin':'Satın al'}</button>{status.reason&&<small>{status.reason}</small>}{i.kind==='consumable'&&<><span>Stok: {stock}</span><button disabled={!online||busy||!stock} onClick={()=>run(()=>i.gift?onGift(i.id):onTreat(i.id))}>{i.gift?'Gönder':'Kullan'}</button></>}</article>})}</div>}
+  :category==='kiler'?<PantryPanel data={data} now={now} online={online} busy={busy||!!pantry?.busy} onBuy={id=>pantry?.buy(id)} onTreat={id=>pantry?.treat(id)} onSelect={(slot,id)=>pantry?.select(slot,id)}/>
+  :<div className="shop-grid">{SHOP_ITEMS.filter(i=>i.category===category&&(!i.retired||(state.stock[i.id]||0)>0)).map(i=>{const status=itemStatus(i,state),stock=state.stock[i.id]||0;return <article className="shop-product" key={i.id} aria-label={i.title}><span className="shop-icon" style={{background:i.color||'var(--soft)'}}>{i.icon}</span><h2>{i.title}</h2><p>{i.detail}</p><b>{i.price} Pati Parası</b>{i.stars>0&&<small>⭐ {i.stars} yıldızla açılır</small>}<button disabled={!online||busy||!status.can} onClick={()=>setConfirm(i)}>{status.owned?'Sahipsin':'Satın al'}</button>{status.reason&&<small>{status.reason}</small>}{i.kind==='consumable'&&<><span>Stok: {stock}</span><button disabled={!online||busy||!stock} onClick={()=>run(()=>i.gift?onGift(i.id):onTreat(i.id))}>{i.gift?'Gönder':'Kullan'}</button></>}</article>})}</div>}
   {confirm?.billing?<div className="shop-confirm billing-confirm" role="dialog" aria-modal="true" aria-label="Test satın alma onayı"><p className="test-mode-banner">🧪 {confirm.label||TEST_MODE_LABEL}</p><h2>{confirm.billing.type==='pass'||confirm.billing.type==='collection'||confirm.billing.type==='cat'?confirm.billing.title:`${confirm.billing.diamonds} Elmas`}</h2>{confirm.billing.subtitle&&<small>{confirm.billing.subtitle}</small>}<p>{formatTry(confirm.billing.price)} · Kartından para çekilmez; ürün deneme amacıyla hesabına eklenir.</p><button autoFocus disabled={confirm.granting||!online} onClick={()=>answer(true)}>{confirm.granting?'Ekleniyor…':'Test satın almasını onayla'}</button><button disabled={confirm.granting} onClick={()=>answer(false)}>Vazgeç</button></div>
   :confirm?.exchange?<div className="shop-confirm" role="dialog" aria-modal="true" aria-label="Takas onayı"><h2>{confirm.exchange.diamonds} Elmas → {confirm.exchange.coins} Pati Parası</h2><p>Takas geri alınamaz. Pati Parası hemen bakiyene eklenir.</p><button autoFocus disabled={busy||!online} onClick={()=>exchange(confirm.exchange)}>Takası onayla</button><button disabled={busy} onClick={()=>setConfirm(null)}>Vazgeç</button></div>
   :confirm&&<div className="shop-confirm" role="dialog" aria-modal="true" aria-label="Satın alma onayı"><h2>{confirm.title}</h2><p>{confirm.price} Pati Parası karşılığında satın alınsın mı?</p><button autoFocus disabled={busy||!online} onClick={()=>run(()=>onBuy(confirm.id))}>Satın almayı onayla</button><button disabled={busy} onClick={()=>setConfirm(null)}>Vazgeç</button></div>}
   {burst&&<div className="shop-burst" key={burst.key} role="status" aria-live="polite"><span>{burst.text}</span></div>}
-  {category!=='elmas'&&category!=='pass'&&category!=='kediler'&&<details className="shop-history"><summary>Son satın almalar</summary><ul>{state.history.slice(0,8).map(p=><li key={p.n}>{data.profiles?.[p.by]?.name||p.by}: {SHOP_INDEX[p.item].title} · {p.price} Pati Parası</li>)}</ul>{!state.history.length&&<p>Henüz alışveriş yapmadınız.</p>}</details>}
+  {category!=='elmas'&&category!=='pass'&&category!=='kediler'&&category!=='kiler'&&<details className="shop-history"><summary>Son satın almalar</summary><ul>{state.history.slice(0,8).map(p=><li key={p.n}>{data.profiles?.[p.by]?.name||p.by}: {purchaseTitle(p.item)} · {p.price} Pati Parası</li>)}</ul>{!state.history.length&&<p>Henüz alışveriş yapmadınız.</p>}</details>}
  </section>
 }

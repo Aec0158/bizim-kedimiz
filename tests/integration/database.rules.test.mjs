@@ -8,8 +8,13 @@ const path = 'rooms/TESTROOM01'
 const owner = 'owner-user', partner = 'partner-user'
 const pet = () => ({ hunger: 84, joy: 91, energy: 76, updatedAt: Date.now() })
 const db = uid => env.authenticatedContext(uid).database()
+// Every room starts with a granted starter kit here; the pantry tests below reset it when needed.
+const seedPantry = () => ({ starterGranted: { by: owner, at: 1 }, stock: { dryTavuk: 1500, wetTavukPate: 510, waterKaynak: 10000, litterBentonit: 10000, snackCubuk: 5 } })
+// One food / water / litter portion out of the Kiler, written with the matching care action.
+const feedUse = (left = 1440, variety = 'dryTavuk') => ({ [`pantry/stock/${variety}`]: left, 'pantry/use/food': { variety, at: { '.sv': 'timestamp' } } })
+const houseUse = (kind, left) => ({ [`pantry/stock/${kind === 'water' ? 'waterKaynak' : 'litterBentonit'}`]: left, [`pantry/use/${kind}`]: { variety: kind === 'water' ? 'waterKaynak' : 'litterBentonit', at: { '.sv': 'timestamp' } } })
 before(async () => { env = await initializeTestEnvironment({ projectId: 'bizim-kedimiz', database: { host: '127.0.0.1', port: Number(process.env.FIREBASE_DATABASE_EMULATOR_HOST?.split(':').pop()||9000), rules: await readFile(new URL('../../database.rules.json', import.meta.url), 'utf8') } }) })
-beforeEach(async () => { await env.clearDatabase(); await env.withSecurityRulesDisabled(async c => c.database().ref(path).set({ members: { ownerUid: owner, partnerUid: partner }, profiles: { [owner]: { name: 'Ahmet' }, [partner]: { name: 'Eda' } }, pet: pet() })) })
+beforeEach(async () => { await env.clearDatabase(); await env.withSecurityRulesDisabled(async c => c.database().ref(path).set({ members: { ownerUid: owner, partnerUid: partner }, profiles: { [owner]: { name: 'Ahmet' }, [partner]: { name: 'Eda' } }, pet: pet(), pantry: seedPantry() })) })
 after(async () => { await env?.cleanup() })
 test('root reads and outsider reads are denied; member pet read works', async () => {
  await assertFails(db(owner).ref(path).once('value'))
@@ -71,8 +76,9 @@ test('legitimate care accepted but replay rejected', async () => {
  const id = String(next.careCount)
  const event = { id, actor: 'Ahmet', actorUid: owner, action: 'feed', at: next.updatedAt }
  await assertFails(db(owner).ref(`${path}/pet`).set(next))
- await assertSucceeds(db(owner).ref(path).update({ pet: next, [`careLog/${id}`]: event }))
- await assertFails(db(owner).ref(path).update({ pet: next, [`careLog/${id}`]: event }))
+ await assertFails(db(owner).ref(path).update({ pet: next, [`careLog/${id}`]: event }), 'a feed needs one food portion')
+ await assertSucceeds(db(owner).ref(path).update({ pet: next, [`careLog/${id}`]: event, ...feedUse() }))
+ await assertFails(db(owner).ref(path).update({ pet: next, [`careLog/${id}`]: event, ...feedUse(1380) }))
  await assertFails(db(owner).ref(`${path}/careLog/${id}`).set(event))
  await assertFails(db(partner).ref(`${path}/careLog/${id}x`).set({ ...event, actorUid: partner, actor: 'Eda' }))
 })
@@ -118,7 +124,7 @@ test('two concurrent care updates cannot double spend the same version', async (
  const current = (await db(owner).ref(`${path}/pet`).once('value')).val()
  const make = (uid, name) => {
   const next = { ...careForPet(current, 'feed', Date.now()), lastActor: uid }
-  return db(uid).ref(path).update({ pet: next, [`careLog/${next.careCount}`]: { id: String(next.careCount), actor: name, actorUid: uid, action: 'feed', at: next.updatedAt } })
+  return db(uid).ref(path).update({ pet: next, [`careLog/${next.careCount}`]: { id: String(next.careCount), actor: name, actorUid: uid, action: 'feed', at: next.updatedAt }, ...feedUse() })
  }
  const results = await Promise.allSettled([make(owner, 'Ahmet'), make(partner, 'Eda')])
  const { default: assert } = await import('node:assert/strict')
@@ -157,17 +163,18 @@ test('account management callables reject unauthenticated callers', async () => 
 })
 
 test('house care is shared, timestamped and restricted to members',async()=>{
- const water=`${path}/houseCare/water`,litter=`${path}/houseCare/litter`
- await assertFails(db('outsider').ref(water).set({at:{'.sv':'timestamp'},uid:'outsider'}))
- await assertFails(db(owner).ref(water).set({at:{'.sv':'timestamp'},uid:partner}))
- await assertFails(db(owner).ref(water).set({at:1,uid:owner}))
- await assertFails(db(owner).ref(water).set({at:{'.sv':'timestamp'},uid:owner,extra:true}))
- await assertSucceeds(db(owner).ref(water).set({at:{'.sv':'timestamp'},uid:owner}))
+ const water=`${path}/houseCare/water`,litter=`${path}/houseCare/litter`,care=(uid,kind,value,left)=>db(uid).ref(path).update({[`houseCare/${kind}`]:value,...houseUse(kind,left)})
+ await assertFails(db('outsider').ref(path).update({'houseCare/water':{at:{'.sv':'timestamp'},uid:'outsider'},...houseUse('water',9500)}))
+ await assertFails(care(owner,'water',{at:{'.sv':'timestamp'},uid:partner},9500))
+ await assertFails(care(owner,'water',{at:1,uid:owner},9500))
+ await assertFails(care(owner,'water',{at:{'.sv':'timestamp'},uid:owner,extra:true},9500))
+ await assertFails(db(owner).ref(water).set({at:{'.sv':'timestamp'},uid:owner}),'water needs one portion from the Kiler')
+ await assertSucceeds(care(owner,'water',{at:{'.sv':'timestamp'},uid:owner},9500))
  await assertSucceeds(db(partner).ref(water).once('value'))
- await assertFails(db(partner).ref(water).set({at:{'.sv':'timestamp'},uid:partner}))
+ await assertFails(care(partner,'water',{at:{'.sv':'timestamp'},uid:partner},9000))
  await assertFails(db(owner).ref(water).remove())
  await assertFails(db('outsider').ref(water).once('value'))
- await assertSucceeds(db(partner).ref(litter).set({at:{'.sv':'timestamp'},uid:partner}))
+ await assertSucceeds(care(partner,'litter',{at:{'.sv':'timestamp'},uid:partner},7500))
  await assertFails(db(owner).ref(`${path}/houseCare/food`).set({at:{'.sv':'timestamp'},uid:owner}))
 })
 
@@ -308,7 +315,9 @@ test('shop: members buy in order with catalogue prices; ledger is append-only', 
 test('shop: consumables enter stock on purchase, leave only via treat or gift', async () => {
  const shop = `${path}/shop`
  await assertFails(db(owner).ref(`${shop}/stock/treatTuna`).set(5))
- await assertSucceeds(db(owner).ref(shop).update(buy(owner, 0, 'treatTuna', 25, { paths: { 'stock/treatTuna': 1 } })))
+ await assertFails(db(owner).ref(shop).update(buy(owner, 0, 'treatTuna', 25, { paths: { 'stock/treatTuna': 1 } })), 'retired treats are no longer sold')
+ // Rooms that bought them before keep and use them.
+ await env.withSecurityRulesDisabled(c => c.database().ref(shop).set({ meta: { count: 1, spent: 25 }, purchases: { 0: { item: 'treatTuna', price: 25, by: owner, at: 1, source: 'coins' } }, stock: { treatTuna: 1 } }))
  await assertSucceeds(db(owner).ref(shop).update({ meta: { count: 2, spent: 55 }, 'purchases/1': { item: 'giftRose', price: 30, by: owner, at: sv, source: 'coins' }, 'stock/giftRose': 1 }))
  await assertFails(db(owner).ref(`${shop}/stock/treatTuna`).set(0), 'no treat record')
  await assertFails(db(owner).ref(shop).update({ 'stock/treatTuna': 0, treat: { item: 'treatTuna', by: partner, at: sv } }))
@@ -507,7 +516,7 @@ test('cats: care keeps the selected cat; a care write cannot smuggle in an unown
  const event = { id: String(next.careCount), actor: 'Eda', actorUid: partner, action: 'feed', at: next.updatedAt }
  await assertFails(db(partner).ref(path).update({ pet: { ...next, character: 'cat_ottoman_sultan' }, [`careLog/${event.id}`]: event }), 'unowned via care')
  await assertFails(db(partner).ref(path).update({ pet: { ...next, character: 'cat_van' }, [`careLog/${event.id}`]: event }), 'switch via care')
- await assertSucceeds(db(partner).ref(path).update({ pet: next, [`careLog/${event.id}`]: event }))
+ await assertSucceeds(db(partner).ref(path).update({ pet: next, [`careLog/${event.id}`]: event, ...feedUse() }))
  await assertSucceeds(select(partner, 'misket'))
  const saved = (await db(owner).ref(`${path}/pet`).once('value')).val()
  expect([saved.character, saved.careCount, saved.hunger], ['misket', next.careCount, next.hunger])
@@ -614,4 +623,95 @@ test('cats: rooms cannot be created with a pre-selected cat or names', async () 
  await assertFails(db(uid).ref().update({ [`userRooms/${uid}`]: 'NEWROOM003', 'rooms/NEWROOM003': { members: { ownerUid: uid }, profiles: { [uid]: { name: 'Yeni' } }, pet: { ...pet(), character: 'misket' } } }))
  await assertFails(db(uid).ref().update({ [`userRooms/${uid}`]: 'NEWROOM004', 'rooms/NEWROOM004': { members: { ownerUid: uid }, profiles: { [uid]: { name: 'Yeni' } }, pet: pet(), catNames: { cat_sakura: 'x' } } }))
  await assertSucceeds(db(uid).ref().update({ [`userRooms/${uid}`]: 'NEWROOM005', 'rooms/NEWROOM005': { members: { ownerUid: uid }, profiles: { [uid]: { name: 'Yeni' } }, pet: pet() } }))
+})
+// Kiler (pantry)
+const kiler = `${path}/pantry`
+const readAs = async ref => { let value; await env.withSecurityRulesDisabled(async c => { value = (await c.database().ref(ref).once('value')).val() }); return value }
+const kilerNow = () => readAs(kiler)
+const richLog = async () => env.withSecurityRulesDisabled(c => c.database().ref(`${path}/careLog`).set(Object.fromEntries(Array.from({ length: 200 }, (_, i) => [String(i + 1), { id: String(i + 1), actor: 'Ahmet', actorUid: owner, action: 'pet', at: Date.now() - 1000 - i }]))))
+const feedPatch = async (uid, name, extra) => {
+ const current = (await db(uid).ref(`${path}/pet`).once('value')).val()
+ const next = { ...careForPet(current, 'feed', Date.now()), lastActor: uid }
+ return { pet: next, [`careLog/${next.careCount}`]: { id: String(next.careCount), actor: name, actorUid: uid, action: 'feed', at: next.updatedAt }, ...extra }
+}
+test('pantry: a purchase adds exactly the catalogue amount at exactly the catalogue price', async () => {
+ const { pantryPurchasePatch, PANTRY_SKU_INDEX } = await import('../../src/pantryModel.js')
+ await richLog()
+ const sku = PANTRY_SKU_INDEX.drySomon_3000
+ const row = (price = sku.price, amount = sku.amount, item = sku.id) => ({ 'shop/meta': { count: 1, spent: price }, 'shop/purchases/0': { item, price, amount, by: partner, at: sv, source: 'coins' } })
+ await assertFails(db(partner).ref(path).update({ ...row(1), 'pantry/stock/drySomon': 3000 }), 'wrong price')
+ await assertFails(db(partner).ref(path).update({ ...row(sku.price, 7000), 'pantry/stock/drySomon': 7000 }), 'wrong amount for the pack')
+ await assertFails(db(partner).ref(path).update({ ...row(), 'pantry/stock/drySomon': 7000 }), 'more stock than bought')
+ await assertFails(db(partner).ref(path).update({ ...row(), 'pantry/stock/dryOrdek': 3000 }), 'another variety')
+ await assertFails(db(partner).ref(path).update({ ...row(sku.price, sku.amount, 'drySomon_2999'), 'pantry/stock/drySomon': 3000 }), 'unknown pack')
+ await assertFails(db('outsider').ref(path).update({ ...row(), 'pantry/stock/drySomon': 3000 }), 'third account')
+ const data = { careLog: await readAs(`${path}/careLog`), members: { ownerUid: owner, partnerUid: partner } }
+ await assertSucceeds(db(partner).ref(path).update(pantryPurchasePatch(data, {}, await kilerNow(), { skuId: sku.id, uid: partner, now: Date.now(), at: sv })))
+ expect((await kilerNow()).stock.drySomon, 3000)
+ // A second pack of an owned variety adds on top; the ledger keeps the order.
+ const shop = await readAs(`${path}/shop`)
+ await assertSucceeds(db(owner).ref(path).update(pantryPurchasePatch(data, shop, await kilerNow(), { skuId: 'dryTavuk_400', uid: owner, now: Date.now(), at: sv })))
+ expect((await kilerNow()).stock.dryTavuk, 1900)
+})
+test('pantry: stock never rises without a purchase; never below zero; only exact portions leave', async () => {
+ await assertFails(db(owner).ref(`${kiler}/stock/dryTavuk`).set(9999))
+ await assertFails(db(owner).ref(`${kiler}/stock/drySomon`).set(3000))
+ await assertFails(db(owner).ref(`${kiler}/stock/dryTavuk`).set(1440), 'no care action')
+ await assertFails(db(owner).ref(`${kiler}/stock/dryTavuk`).remove())
+ await assertFails(db(owner).ref(path).update({ 'pantry/stock/snackCubuk': -1, 'pantry/treat': { variety: 'snackCubuk', by: owner, at: sv, chain: 1, joy: 6 } }))
+ await assertFails(db(owner).ref(path).update(await feedPatch(owner, 'Ahmet', feedUse(1400))), 'more than one portion')
+ await assertFails(db(owner).ref(path).update(await feedPatch(owner, 'Ahmet', feedUse(1500))), 'no portion')
+ await assertFails(db(owner).ref(path).update(await feedPatch(owner, 'Ahmet', { 'pantry/use/food': { variety: 'dryTavuk', at: sv } })), 'marker without stock change')
+ await assertFails(db(owner).ref(path).update(await feedPatch(owner, 'Ahmet', { 'pantry/stock/waterKaynak': 9500, 'pantry/use/food': { variety: 'waterKaynak', at: sv } })), 'water is not food')
+ await assertFails(db(owner).ref(`${kiler}/inUse/food`).set('waterKaynak'))
+ await assertSucceeds(db(partner).ref(`${kiler}/inUse/food`).set('wetTavukPate'))
+ await assertFails(db(owner).ref(`${kiler}/anything`).set(1))
+})
+test('pantry: a feed consumes exactly one portion; with no food stock feeding is blocked', async () => {
+ await assertSucceeds(db(owner).ref(path).update(await feedPatch(owner, 'Ahmet', feedUse(425, 'wetTavukPate'))))
+ const after = await kilerNow()
+ expect([after.stock.wetTavukPate, after.stock.dryTavuk, after.use.food.variety], [425, 1500, 'wetTavukPate'])
+ await env.withSecurityRulesDisabled(c => c.database().ref(path).update({ 'pet/actions/feed': 0, 'pantry/stock': { dryTavuk: 0, waterKaynak: 500 } }))
+ await assertFails(db(owner).ref(path).update(await feedPatch(owner, 'Ahmet', feedUse(-60))), 'cannot feed from an empty bag')
+ await assertFails(db(owner).ref(path).update(await feedPatch(owner, 'Ahmet', feedUse(0, 'wetTavukPate'))), 'missing variety')
+ await assertFails(db(owner).ref(path).update(await feedPatch(owner, 'Ahmet', {})), 'feeding without stock')
+})
+test('pantry: treats any time, even during the feeding cooldown, one piece each; chain counts within the window', async () => {
+ await assertSucceeds(db(owner).ref(path).update(await feedPatch(owner, 'Ahmet', feedUse())))
+ expect(((await db(owner).ref(`${path}/pet/actions/feed`).once('value')).val() > Date.now()), true)
+ const treat = (uid, left, chain, joy = 6, variety = 'snackCubuk') => db(uid).ref(kiler).update({ [`stock/${variety}`]: left, treat: { variety, by: uid, at: sv, chain, joy } })
+ await assertFails(treat(owner, 4, 2), 'first treat starts the chain at 1')
+ await assertSucceeds(treat(owner, 4, 1))
+ await assertFails(treat(partner, 3, 1), 'a treat inside the window continues the chain')
+ await assertFails(treat(partner, 2, 2), 'only one piece')
+ await assertFails(treat(partner, 3, 2, 30), 'joy is capped')
+ await assertFails(treat(partner, 3, 2, 6, 'dryTavuk'), 'food is not a treat')
+ await assertFails(db(partner).ref(kiler).update({ 'stock/snackCubuk': 3, treat: { variety: 'snackCubuk', by: owner, at: sv, chain: 2, joy: 6 } }), 'forged giver')
+ await assertSucceeds(treat(partner, 3, 2, 9))
+ await assertFails(treat('outsider', 2, 3))
+ await env.withSecurityRulesDisabled(c => c.database().ref(`${kiler}/treat/at`).set(Date.now() - 4 * 3600000))
+ await assertSucceeds(treat(owner, 2, 1), 'after the window the chain restarts')
+ await env.withSecurityRulesDisabled(c => c.database().ref(`${kiler}/stock/snackCubuk`).set(0))
+ await assertFails(treat(owner, -1, 2), 'no treats left')
+})
+test('pantry: the starter kit is granted once, exactly, to an existing room', async () => {
+ const { starterPatch } = await import('../../src/pantryModel.js')
+ await env.withSecurityRulesDisabled(c => c.database().ref(kiler).set({ stock: { drySomon: 120 } }))
+ await assertFails(db('outsider').ref(path).update(starterPatch(await kilerNow(), { uid: 'outsider', at: sv })))
+ await assertFails(db(owner).ref(path).update({ ...starterPatch(await kilerNow(), { uid: owner, at: sv }), 'pantry/stock/dryTavuk': 7000 }), 'more than the kit')
+ await assertFails(db(owner).ref(path).update({ ...starterPatch(await kilerNow(), { uid: owner, at: sv }), 'pantry/stock/drySomon': 1620 }), 'not in the kit')
+ await assertSucceeds(db(partner).ref(path).update(starterPatch(await kilerNow(), { uid: partner, at: sv })))
+ const kit = await kilerNow()
+ expect([kit.stock.dryTavuk, kit.stock.wetTavukPate, kit.stock.waterKaynak, kit.stock.litterBentonit, kit.stock.snackCubuk, kit.stock.drySomon, kit.starterGranted.by], [1500, 510, 10000, 10000, 5, 120, partner])
+ await assertFails(db(owner).ref(path).update({ 'pantry/starterGranted': { by: owner, at: sv }, 'pantry/stock/dryTavuk': 3000 }), 'only once')
+ await assertFails(db(owner).ref(`${kiler}/starterGranted`).remove())
+})
+test('pantry: members only; rooms cannot be created with a pantry', async () => {
+ await assertSucceeds(db(owner).ref(kiler).once('value'))
+ await assertFails(db('outsider').ref(kiler).once('value'))
+ await assertFails(db('outsider').ref(`${kiler}/inUse/food`).set('dryTavuk'))
+ const uid = 'new-owner', room = 'NEWROOM002', value = { members: { ownerUid: uid }, profiles: { [uid]: { name: 'Yeni' } }, pet: pet() }
+ await assertFails(db(uid).ref().update({ [`userRooms/${uid}`]: room, [`rooms/${room}`]: { ...value, pantry: { stock: { dryTavuk: 7000 } } } }))
+ await assertSucceeds(db(uid).ref().update({ [`userRooms/${uid}`]: room, [`rooms/${room}`]: value }))
+ await assertSucceeds(db(uid).ref(`rooms/${room}`).update({ 'pantry/starterGranted': { by: uid, at: sv }, 'pantry/stock/dryTavuk': 1500 }))
 })

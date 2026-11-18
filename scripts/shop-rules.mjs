@@ -8,6 +8,8 @@ import {GIFT_KINDS,SHOP_GIFT_KINDS} from '../src/sharedLife.js'
 import {LEDGER_ENTRIES,PASS_ITEMS,PASS_MS,PASSES,BILLING_LIMITS} from '../src/billingCatalog.js'
 import {CAT_COLLECTIONS,PREMIUM_CATS,FREE_CAT,catsIn} from '../src/catCollections.js'
 import {CAT_NAME_MAX} from '../src/catModel.js'
+import {PANTRY_SKUS} from '../src/pantryCatalog.js'
+import {applyPantryRules} from './pantry-rules.mjs'
 const file=new URL('../database.rules.json',import.meta.url),rules=JSON.parse(readFileSync(file))
 const roomRules=rules.rules.rooms.$roomId
 const R="root.child('rooms').child($roomId)"
@@ -34,9 +36,11 @@ roomRules.shop={
  purchases:{$n:{
   // Append-only ledger, one slot per purchase in order; edits and deletes are denied.
   '.write':`${member} && !data.exists() && newData.exists() && $n == '' + ${oldCount} && ${newCount} == ${oldCount} + 1`,
-  '.validate':`newData.hasChildren(['item','price','by','at','source']) && ${any(SHOP_ITEMS,i=>`(newData.child('item').val() == '${i.id}' && newData.child('price').val() == ${i.price})`)}`,
+  // Shop items (retired ones are no longer sold) carry no amount; pantry packs pin price and amount.
+  '.validate':`newData.hasChildren(['item','price','by','at','source']) && (${any(SHOP_ITEMS.filter(i=>!i.retired),i=>`(newData.child('item').val() == '${i.id}' && newData.child('price').val() == ${i.price})`)} && !newData.child('amount').exists() || ${any(PANTRY_SKUS,s=>`(newData.child('item').val() == '${s.id}' && newData.child('price').val() == ${s.price} && newData.child('amount').val() == ${s.amount})`)})`,
   item:{'.validate':'newData.isString()'},
   price:{'.validate':'newData.isNumber()'},
+  amount:{'.validate':'newData.isNumber()'},
   by:{'.validate':'newData.val() == auth.uid'},
   at:{'.validate':'newData.val() == now'},
   source:{'.validate':"newData.val() == 'coins'"},
@@ -211,5 +215,7 @@ for(const [node,key] of [[roomRules.roomLayouts.$area.items.$slot.product,'produ
  const pass=PASS_ITEMS.filter(i=>i.slot===key).map(i=>` || (newData.val() == '${i.value}' && (data.val() == '${i.value}' || ${i.tier==='premium'?premiumRoom:passActive}))`).join('')
  node['.validate']=`(${base}) || ${any(durable.filter(i=>i[key]),i=>`(newData.val() == '${i[key]}' && ${R}.child('shop/owned/${i.id}').exists())`)}${pass}`
 }
+// Kiler (pantry) subtree and its care / house-care / room-creation patches.
+applyPantryRules(roomRules,{R,member})
 writeFileSync(file,JSON.stringify(rules,null,2)+'\n')
-console.log(`shop rules: ${SHOP_ITEMS.length} items (${durable.length} durable, ${consumable.length} consumable); elmas: ${LEDGER_ENTRIES.length} ledger rows, ${PASS_ITEMS.length} pass items; cats: ${CAT_COLLECTIONS.length} collections, ${PREMIUM_CATS.length} single cats`)
+console.log(`shop rules: ${SHOP_ITEMS.length} items (${durable.length} durable, ${consumable.length} consumable); elmas: ${LEDGER_ENTRIES.length} ledger rows, ${PASS_ITEMS.length} pass items; cats: ${CAT_COLLECTIONS.length} collections, ${PREMIUM_CATS.length} single cats; pantry: ${PANTRY_SKUS.length} packs`)

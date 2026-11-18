@@ -1,4 +1,5 @@
-export const SHOP_CATEGORIES=[['decor','Mobilya ve dekor'],['look','Kedi görünümü'],['food','Mama ve ödül'],['gift','Partnere hediye']]
+export const SHOP_CATEGORIES=[['decor','Mobilya ve dekor'],['look','Kedi görünümü'],['food','Eski ödüller'],['gift','Partnere hediye']]
+// retired: no longer sold (replaced by the Kiler treats); rooms that still have stock can use it.
 // kind: durable = bir kez alınır ve sahip olunur; consumable = stoka eklenir, kullanınca biter.
 // slot: görünüm ürünlerinin yazıldığı pet alanı; product/wallpaper: oda düzenleyicisindeki karşılığı.
 export const SHOP_ITEMS=[
@@ -15,9 +16,9 @@ export const SHOP_ITEMS=[
  {id:'accFlowerCrown',category:'look',kind:'durable',title:'Çiçek Tacı',icon:'🌸',price:140,stars:100,slot:'accessory',value:'flowerCrown',detail:'Bahar gelince takılır.'},
  {id:'toyFeather',category:'look',kind:'durable',title:'Tüy Oltası',icon:'🪶',price:60,stars:0,slot:'toy',value:'feather',detail:'Zıplatan oyuncak.'},
  {id:'toyLaser',category:'look',kind:'durable',title:'Lazer Işığı',icon:'🔴',price:100,stars:50,slot:'toy',value:'laser',detail:'Asla yakalanamayan kırmızı nokta.'},
- {id:'treatTuna',category:'food',kind:'consumable',title:'Ton Balıklı Ödül',icon:'🐟',price:25,stars:0,boost:10,detail:'Mutluluğa +10, altı saatte yavaşça azalır.'},
- {id:'treatCream',category:'food',kind:'consumable',title:'Kedi Kreması',icon:'🥛',price:30,stars:0,boost:12,detail:'Mutluluğa +12, altı saatte yavaşça azalır.'},
- {id:'treatCatnip',category:'food',kind:'consumable',title:'Taze Kedi Otu',icon:'🌿',price:40,stars:60,boost:18,detail:'Mutluluğa +18, altı saatte yavaşça azalır.'},
+ {id:'treatTuna',category:'food',kind:'consumable',retired:true,title:'Ton Balıklı Ödül',icon:'🐟',price:25,stars:0,boost:10,detail:'Mutluluğa +10, altı saatte yavaşça azalır.'},
+ {id:'treatCream',category:'food',kind:'consumable',retired:true,title:'Kedi Kreması',icon:'🥛',price:30,stars:0,boost:12,detail:'Mutluluğa +12, altı saatte yavaşça azalır.'},
+ {id:'treatCatnip',category:'food',kind:'consumable',retired:true,title:'Taze Kedi Otu',icon:'🌿',price:40,stars:60,boost:18,detail:'Mutluluğa +18, altı saatte yavaşça azalır.'},
  {id:'giftLetter',category:'gift',kind:'consumable',title:'Mühürlü Mektup',icon:'💌',price:20,stars:0,gift:true,detail:'Partnerine notunla birlikte gider.'},
  {id:'giftRose',category:'gift',kind:'consumable',title:'Kırmızı Gül',icon:'🌹',price:30,stars:0,gift:true,detail:'Tek ama özenle seçilmiş.'},
  {id:'giftBalloon',category:'gift',kind:'consumable',title:'Kalp Balon',icon:'🎈',price:35,stars:0,gift:true,detail:'Evde partnerinin ekranında süzülür.'},

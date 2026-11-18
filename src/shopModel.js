@@ -6,8 +6,9 @@ import {rewardsFor} from './homeExperience.js'
 
 import {SHOP_ITEMS,SHOP_INDEX} from './shopCatalog.js'
 import {elmasCoins} from './elmasModel.js'
+import {PANTRY_SKU_INDEX} from './pantryCatalog.js'
 export {SHOP_ITEMS,SHOP_INDEX,SHOP_CATEGORIES} from './shopCatalog.js'
-export const SHOP_LIMITS={purchases:2000,stock:99,boostMs:6*3600000}
+export const SHOP_LIMITS={purchases:5000,stock:99,boostMs:6*3600000}
 // Kazanç: benzersiz bakım 3, iki kişinin günlük ortak görevi 15, oyun rekorlarından gelen her yıldız 1 Pati Parası.
 export const COIN_RATES={care:3,team:15,game:1}
 const values=v=>Array.isArray(v)?v:Object.values(v||{})
@@ -19,7 +20,7 @@ export function coinEarnings(data,now){
 }
 // shop: rooms/{room}/shop düğümü ({meta,purchases,owned,stock,treat}).
 export function purchaseList(shop){
- return Object.entries(shop?.purchases||{}).map(([n,p])=>({...p,n:Number(n)})).filter(p=>Number.isInteger(p.n)&&SHOP_INDEX[p?.item]&&Number.isFinite(p.price)&&typeof p.by==='string').sort((a,b)=>b.n-a.n)
+ return Object.entries(shop?.purchases||{}).map(([n,p])=>({...p,n:Number(n)})).filter(p=>Number.isInteger(p.n)&&(SHOP_INDEX[p?.item]||PANTRY_SKU_INDEX[p?.item])&&Number.isFinite(p.price)&&typeof p.by==='string').sort((a,b)=>b.n-a.n)
 }
 export function spentCoins(shop){
  const meta=nat(shop?.meta?.spent),ledger=purchaseList(shop).reduce((s,p)=>s+p.price,0)
@@ -32,7 +33,7 @@ export function shopState(data,shop,now){
  return {earned:earned.total+bonus,earnings:{...earned,bonus},bonus,stars:earned.stars,spent,balance:Math.max(0,earned.total+bonus-spent),owned,stock,count:nat(shop?.meta?.count),history:purchaseList(shop)}
 }
 export function itemStatus(item,state){
- if(!item)return {can:false,reason:'Bu ürün artık satılmıyor.'}
+ if(!item||item.retired)return {can:false,retired:true,reason:'Bu ürün artık satılmıyor. Kilerdeki yeni ödüllere göz at.'}
  if(item.kind==='durable'&&state.owned.has(item.id))return {can:false,owned:true,reason:'Bu ürüne zaten sahipsiniz.'}
  if(state.stars<item.stars)return {can:false,locked:true,reason:`${item.stars} yıldızda açılır. ${item.stars-state.stars} yıldız kaldı.`}
  if(item.kind==='consumable'&&(state.stock[item.id]||0)>=SHOP_LIMITS.stock)return {can:false,reason:'Stok dolu. Önce birkaçını kullanın.'}
@@ -73,6 +74,8 @@ export function treatJoyBonus(shop,now){
  const left=1-(now-t.at)/SHOP_LIMITS.boostMs
  return left>0?Math.round(item.boost*left):0
 }
+// Title of a ledger row: a shop item or a pantry pack.
+export const purchaseTitle=item=>SHOP_INDEX[item]?.title||PANTRY_SKU_INDEX[item]?.title||item
 export const ownsItem=(shop,id)=>SHOP_INDEX[id]?.kind==='durable'&&Object.hasOwn(shop?.owned||{},id)
 // Görünüm alanı için satın alınmış seçenekler: [[value,title,itemId]]
 export function ownedLook(shop,slot){return SHOP_ITEMS.filter(i=>i.slot===slot&&ownsItem(shop,i.id)).map(i=>[i.value,`${i.icon} ${i.title}`,i.id])}

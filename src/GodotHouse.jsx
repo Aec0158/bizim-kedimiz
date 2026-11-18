@@ -13,6 +13,7 @@ import {prepareHomeFiles,requestHomePersistence,previewSignature,readHomePreview
 import {subscribeCatPreview,catPreviewSnapshot,presentedCharacter} from './catPreview.js'
 import {selectedCat} from './catModel.js'
 import {catEffectsEnabled} from './experiencePreferences.js'
+import {godotPantrySummary} from './pantryModel.js'
 
 // Firebase and domain rules stay in the authenticated parent. The iframe receives
 // only render data, never credentials, tokens, messages or write capabilities.
@@ -45,7 +46,7 @@ export default function GodotHouse(props){
  useEffect(()=>{
   if(failed||!installation.ready||!startup.dataReady)return
   startupEngineStart();setPaintedRoom(null)
-  const cat=createCatBehavior(props.room);let ready=false,alive=true,last=performance.now(),elapsed=0,layoutSource=null,layout=null,layoutSignature='',raf=0,nextSend=0,sceneKey='',sceneRevision=0
+  const cat=createCatBehavior(props.room);let ready=false,alive=true,last=performance.now(),elapsed=0,layoutSource=null,layout=null,layoutSignature='',raf=0,nextSend=0,sceneKey='',sceneRevision=0,pantrySource=null,pantry
   const origin=location.origin;let scenePainted=false,warmComplete=false
   function receive(e){
    if(!alive||!host.current||e.origin!==origin||e.source!==frame.current?.contentWindow||e.data?.type!=='bizim-3d')return
@@ -104,8 +105,10 @@ export default function GodotHouse(props){
    // character: selected (or locally tried) cat id; effects: graphics setting; signatureAt: local one-shot signature animation.
    const pet={name:p.pet.name,coat:p.pet.coat,accessory:p.pet.accessory,toy:p.pet.toy,character:p.pet.character,effects:catEffectsEnabled(p.preferences),signatureAt:catPreviewSnapshot().signatureAt},care={food:bowlHasFood(p.pet,p.now),waterDue:waterNeedsChanging(p.houseCare?.water,p.now),litterDue:litterNeedsCleaning(p.houseCare?.litter,p.now)},key=JSON.stringify([p.room,{...pet,signatureAt:0},care])
    if(layoutChanged||sceneKey!==key){sceneKey=key;sceneRevision++}
+   // Kiler summary rides next to pet/care but stays out of the scene key: stock changes never rebuild the room.
+   if(pantrySource!==p.pantry||pantry===undefined){pantrySource=p.pantry;pantry=p.pantryReady?godotPantrySummary(p.pantry):undefined}
    const prewarm=!warmComplete&&p.preparedLayouts?Object.entries(p.preparedLayouts).filter(([id])=>id!==p.room).map(([room,value])=>({room,layout:{...value,look:{...value.look,background:themedExterior(value.look?.background,readTheme())},items:Object.fromEntries(Object.entries(value.items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))}})):[]
-   const data={room:p.room,sceneRevision,prewarm,...(layoutChanged?{layout}:{}),editing:p.editing,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet,care,furniture:p.furniture,motion:p.preferences?.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches,quality:p.preferences?.quality||'balanced',command:p.command}
+   const data={room:p.room,sceneRevision,prewarm,...(layoutChanged?{layout}:{}),editing:p.editing,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet,care,...(pantry?{pantry}:{}),furniture:p.furniture,motion:p.preferences?.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches,quality:p.preferences?.quality||'balanced',command:p.command}
    frame.current?.contentWindow?.postMessage({type:'bizim-state',payload:data},origin)
    const diagnostics={renderer:'godot-3d',room:p.room,character:p.pet.character||'misket',catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,catId:state.id,emotion:state.emotion,behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length),light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:String(lighting.lampsOn?Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product)).length):0)}
    if(!scenePainted)diagnostics.renderer='godot-loading'

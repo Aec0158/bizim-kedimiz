@@ -40,8 +40,9 @@ test('spent never trusts a lowered meta counter below the ledger',()=>{
  const shop={meta:{count:1,spent:0},purchases:{0:{item:'velvetSofa',price:160,by:'a',at:now}}}
  assert.equal(spentCoins(shop),160)
 })
-test('consumables stack in stock, treats decrement and boost joy for six hours',()=>{
- let shop={};for(let i=0;i<2;i++)shop=applyShopPatch(shop,purchasePatch(rich,shop,{itemId:'treatTuna',uid:'a',now}))
+test('retired treats are no longer sold but rooms that still have some can use them for six hours of joy',()=>{
+ assert.throws(()=>purchasePatch(rich,{},{itemId:'treatTuna',uid:'a',now}),/artık satılmıyor/)
+ let shop={stock:{treatTuna:2}}
  assert.equal(shopState(rich,shop,now).stock.treatTuna,2)
  shop=applyShopPatch(shop,treatPatch(shop,{itemId:'treatTuna',uid:'b',at:now}))
  assert.equal(shop.stock.treatTuna,1)

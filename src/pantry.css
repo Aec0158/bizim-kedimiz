@@ -1,0 +1,61 @@
+/* Kiler (pantry). Surfaces follow the theme tokens so pamuk, gece and the others all work. */
+.pantry-panel{min-width:0;color:var(--text)}
+.pantry-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pantry-head h2{margin:2px 0 0;font-size:22px}
+.pantry-summary{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.pantry-summary span{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.pantry-summary .low{border-color:#d99a22;color:var(--strong)}.pantry-summary .empty{border-color:#c0505f;color:#c0505f}
+.pantry-title{font-size:15px;margin:16px 0 8px}
+.pantry-empty,.pantry-note{font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 10px}
+.pantry-stock{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pantry-stock li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px}
+.pantry-stock li.low{border-color:#d99a22}
+.pantry-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font-size:21px;background:color-mix(in srgb,var(--chip,#ddd) 38%,var(--card))}
+.pantry-info{min-width:0;display:grid;gap:4px}
+.pantry-info b{font-size:14px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.pantry-info b small{font-weight:400;font-size:11px;color:var(--muted)}
+.pantry-bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden}.pantry-bar i{display:block;height:100%;border-radius:999px;transition:width .4s}
+.pantry-left{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pantry-low{font-style:normal;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#f7d99a;color:#5a3d00}
+.pantry-actions{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.pantry-actions button,.pantry-buy,.pantry-sizes button,.pantry-tabs button,.pantry-strip button,.pantry-prompt button{border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--accent-ink);padding:7px 10px;font:inherit;font-size:12px;min-height:36px;cursor:pointer}
+.pantry-actions .pantry-primary,.pantry-buy,.pantry-prompt .pantry-go{background:var(--accent);color:var(--on-accent);border-color:transparent;font-weight:700}
+button:disabled.pantry-buy,.pantry-panel button:disabled,.pantry-strip button:disabled{opacity:.55;cursor:default}
+.pantry-using{font-size:11px;font-weight:700;color:var(--strong);text-align:center;padding:6px 4px}
+.pantry-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.pantry-tabs button{flex:1 1 30%;min-width:0}
+.pantry-tabs button[aria-current=page]{background:var(--accent);color:var(--on-accent);border-color:transparent;font-weight:700}
+.pantry-catalog{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.pantry-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:grid;gap:8px;min-width:0}
+.pantry-card header{display:flex;gap:10px;align-items:flex-start}.pantry-card h4{margin:0;font-size:15px}.pantry-card p{margin:2px 0 0;font-size:12px;line-height:1.45;color:var(--muted)}
+.pantry-have{font-size:11px;color:var(--strong)}
+.pantry-sizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}
+.pantry-sizes button{display:grid;gap:1px;text-align:center;padding:6px 4px;color:var(--text)}
+.pantry-sizes button b{font-size:12px}.pantry-sizes button span{font-size:12px;color:var(--accent-ink);font-weight:700}.pantry-sizes button small{font-size:10px;color:var(--muted)}
+.pantry-sizes button[aria-checked=true]{border:2px solid var(--accent);background:var(--card)}
+@media(min-width:700px){.pantry-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Care area: one food row (count, next meal, Kiler) and water / litter / treat side by side. */
+.pantry-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 4px}
+.care-card:has(.pantry-strip) .care-house-status{display:none}
+.pantry-chip{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);min-width:0}
+.pantry-chip>span{display:none}
+.pantry-chip.pantry-food{grid-column:1/-1;flex-direction:row;align-items:center;gap:6px}
+.pantry-chip.pantry-food>span{display:block;font-size:18px}
+.pantry-chip.pantry-food .pantry-count{flex:none}
+.pantry-chip select{flex:1;min-width:0;font:inherit;font-size:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--text);padding:4px;min-height:34px}
+.pantry-chip button{min-height:34px;padding:4px 6px}
+.pantry-chip.low{border-color:#d99a22}
+.pantry-open{flex:none;background:var(--accent)!important;color:var(--on-accent)!important;border-color:transparent!important;font-weight:700}
+.pantry-count{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pantry-count.low{color:var(--strong)}
+.pantry-badge{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#e0a21c;color:#fff;font-size:10px;font-style:normal;font-weight:800}
+.care-dock .pantry-count{font-size:9px;font-weight:600;max-width:100%}
+.care-dock .pantry-count .pantry-badge{width:12px;height:12px;font-size:9px}
+.house-maintenance .pantry-count{display:block;font-size:11px;margin-top:2px}
+/* Empty-stock prompt and Kiler sheet */
+.pantry-prompt{position:fixed;z-index:170;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100vw - 32px),420px);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 12px 36px #0004}
+.pantry-prompt p{margin:0 0 10px;font-size:14px;line-height:1.45}.pantry-prompt div{display:flex;gap:8px}.pantry-prompt .pantry-go{flex:1}
+.pantry-sheet{position:fixed;inset:0;z-index:160;background:#0007;display:flex;align-items:flex-end;justify-content:center}
+.pantry-sheet-body{position:relative;width:min(100%,720px);max-height:88vh;overflow-y:auto;overflow-x:hidden;background:var(--page,var(--card));border-radius:22px 22px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box}
+.pantry-sheet-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;cursor:pointer}
+.pantry-sheet .pantry-head{padding-right:44px}
+.pantry-confirm{z-index:180}

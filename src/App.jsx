@@ -44,6 +44,7 @@ import confetti from 'canvas-confetti'
 import {Storefront, Pulse as Activity, CalendarDots as CalendarDays, Cat, GameController as Gamepad2, Yarn, DotsThreeCircle as Menu, House as Home, ListChecks, MoonStars as Moon, Check, CheckCircle as CheckCircle2, ChartBar as ChartNoAxesColumnIncreasing, CaretDown as ChevronDown, Copy, Heart, LockKey as LockKeyhole, SignIn as LogIn, SignOut as LogOut, ChatCircleDots as MessageCircle, PawPrint, PencilSimple as Pencil, Plus, PaperPlaneTilt as Send, Sparkle as Sparkles, BowlFood as Utensils, Sun, SlidersHorizontal as Settings2} from '@phosphor-icons/react'
 import { calculateNeed, careActions, careForPet, careTransactionUpdate, generateRoomCode, normalizeRoomCode } from './domain.js'
 import { summarizeCare } from './analytics.js'
+import { useBackgroundMusic } from './useBackgroundMusic.js'
 import { dailyQuestionFor, formatQuestionDate, sharedDayKey } from './relationship.js'
 
 const initial = { pet: { hunger: 84, joy: 91, energy: 76, actions: {}, updatedAt: Date.now() }, messages: [], mood: {}, reunion: '', activity: null, careLog: [], dailyAnswers: {}, bucketList: [] }
@@ -240,6 +241,7 @@ export default function App() {
   const personality=useMemo(()=>personalityFor(data.careLog,now),[data.careLog,Math.floor(now/1000)])
   const earnedRewards=useMemo(()=>rewardsFor(data,now),[data.careLog,data.gameScores,data.members,data.houseCare,Math.floor(now/60000)])
   useEffect(()=>{applyTheme(theme)},[theme])
+  useBackgroundMusic({active:!!room&&!!person,tab,gameActive:liveActive,theme,now})
   const palette = themes.find(t => t.id === theme)?.accent || themes[0].accent
   const petName = petDisplayName(data.pet, data.catNames)
 

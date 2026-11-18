@@ -1,7 +1,20 @@
 // effects: premium kedilerin küçük efektleri (yaprak, yıldız, parıltı). Azaltılmış hareket tercihinde kapalı başlar.
-export const DEFAULT_PREFERENCES={sound:false,volume:.35,lighting:'auto',lamps:'auto',quality:'balanced',motion:true,effects:true}
+// music/musicVolume: arka plan müziği; etkileşim seslerinden (sound/volume) bağımsızdır ve ilk dokunuştan sonra yumuşakça başlar.
+export const DEFAULT_PREFERENCES={sound:false,volume:.35,music:true,musicVolume:.3,lighting:'auto',lamps:'auto',quality:'balanced',motion:true,effects:true}
 const reducedMotion=()=>{try{return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}catch{return false}}
 export function readPreferences(){try{const reduce=reducedMotion();return {...DEFAULT_PREFERENCES,motion:!reduce,effects:!reduce,...JSON.parse(localStorage.getItem('bizim-experience'))}}catch{return {...DEFAULT_PREFERENCES}}}
+export const PREFERENCES_EVENT='bizim-experience-change'
+// Tek yazma noktası: ev ayarları ve müzik düğmesi aynı tercihleri paylaşır.
+export function savePreferences(next){
+ try{localStorage.setItem('bizim-experience',JSON.stringify(next))}catch{}
+ try{window.dispatchEvent(new CustomEvent(PREFERENCES_EVENT,{detail:next}))}catch{}
+ return next
+}
+export function subscribePreferences(listener){
+ const changed=event=>listener(event.detail||readPreferences())
+ window.addEventListener(PREFERENCES_EVENT,changed)
+ return()=>window.removeEventListener(PREFERENCES_EVENT,changed)
+}
 // Godot'ya giden `effects`: ayar açık ve sistem azaltılmış hareket istemiyorsa.
 export const catEffectsEnabled=preferences=>preferences?.effects!==false&&!reducedMotion()
 let context

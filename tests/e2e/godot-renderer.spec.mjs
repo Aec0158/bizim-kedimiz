@@ -189,3 +189,37 @@ test('switching tabs keeps the running Godot house instead of rebooting the engi
  expect(await page.evaluate(()=>window.godotBoots)).toBe(boots)
  expect(await frame.evaluate(el=>el.isConnected)).toBe(true)
 })
+
+// Supply corner: `pantry` is a live field. Stock changes update the props in
+// place and never re-announce/rebuild the room; a payload without it is unchanged.
+test('pantry supplies render beside the bowls and update without rebuilding the room',async({page})=>{
+ test.setTimeout(90000)
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ await page.addInitScript(()=>{window.updates=[];window.addEventListener('message',e=>{if(e.data?.action==='sceneReady')window.updates.push(e.data)})})
+ await page.setViewportSize({width:390,height:844})
+ await page.goto(GODOT_ENTRY);await page.waitForFunction(()=>typeof window.bizimReceive==='function',null,{timeout:60000})
+ const send=value=>page.evaluate(v=>window.bizimReceive(JSON.stringify(v)),value)
+ const base={...snapshot('feed'),sceneRevision:1}
+ await send(base);await page.waitForFunction(()=>window.updates.length===1)
+ const first=await page.evaluate(()=>window.updates[0])
+ await page.waitForTimeout(300)
+ const bare=await page.screenshot()
+ const full={food:{fill:1,color:'#e07b5a',kind:'dry',variety:'somon'},water:{fill:1,variety:'kaynak'},litter:{fill:1,color:'#8fb3c9',variety:'bentonit'},treats:3}
+ const samples={full,low:{...full,food:{...full.food,fill:.08},water:{fill:.1,variety:'kaynak'}},empty:{food:null,water:null,litter:null,treats:0},wet:{...full,food:{fill:.6,color:'#7c9fd6',kind:'wet',variety:'ton'}},nullPantry:null}
+ const shots={}
+ for(const [name,pantry] of Object.entries(samples)){
+  // Bought/used bounces run with motion on; screenshots use reduced motion for stable frames.
+  await send({...base,pantry,motion:true});await page.waitForTimeout(150)
+  await send({...base,pantry});await page.waitForTimeout(600)
+  shots[name]=await page.screenshot({path:`test-results/pantry-${name}.png`})
+ }
+ // Dropping the field again (old web build) must not rebuild either.
+ await send(base);await page.waitForTimeout(300)
+ // No pantry update produced a new scene build.
+ expect(await page.evaluate(()=>window.updates.length)).toBe(1)
+ expect(first.rootId).toBeGreaterThan(0)
+ expect(shots.full.equals(bare)).toBe(false)
+ expect(shots.wet.equals(shots.full)).toBe(false)
+ expect(shots.low.equals(shots.full)).toBe(false)
+ expect(errors).toEqual([])
+})

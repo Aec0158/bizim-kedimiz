@@ -595,6 +595,7 @@ func _process(delta: float) -> void:
 	cat.animate(state,payload.motion)
 	bubble.text = "Zzz" if sleeping else str(state.thought)
 	update_visuals()
+	update_pantry(delta)
 	selected_id = str(payload.selected) if payload.selected != null else ""
 	selection.visible = payload.editing and item_nodes.has(selected_id)
 	(selection.material_override as StandardMaterial3D).albedo_color = Color("c45e54") if payload.get("issue","") != "" else Color("5ea7a3")
@@ -613,6 +614,22 @@ func _process(delta: float) -> void:
 			zoomed = false
 
 var visual_state: Array = []
+const Pantry := preload("res://pantry.gd")
+
+## Supply corner. `pantry` is a live field like the cat state: it is not part of
+## the scene key, so stock changes only update these props in place. An old web
+## build that sends no `pantry` keeps the room exactly as before.
+func update_pantry(delta: float) -> void:
+	var node := room_root.get_node_or_null("Pantry")
+	if not payload.has("pantry"):
+		if node:
+			node.visible = false
+		return
+	if node == null:
+		node = Pantry.new()
+		room_root.add_child(node)
+	var data = payload.pantry
+	node.refresh(data if data is Dictionary else {},payload.layout.items,str(payload.room),layout_key,bool(payload.get("motion",false)),delta)
 
 func update_visuals() -> void:
 	var next := [payload.lighting,payload.get("furniture",{}),payload.get("quality","balanced"),last_revision,room_root.get_instance_id()]

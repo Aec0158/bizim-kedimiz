@@ -68,3 +68,75 @@
  .live-choices button{font-size:9.5px;padding:5px 3px}
 }
 @media(prefers-reduced-motion:reduce){.live-dialog *{animation:none!important;transition:none!important}}
+
+/* ── Live play area: same sticker-cat art direction as the solo arcade. ── */
+.live-dialog{--seat-0:#e5869a;--seat-1:#b59ae0;--toy-ink:#4a3646;background-color:var(--page,#faf6f1);background-image:radial-gradient(120% 50% at 50% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),var(--pattern);background-size:100% 100%,76px 76px;gap:12px}
+.live-dialog h2{font-family:'Rye',Georgia,serif;font-weight:400;font-size:21px;margin:0}
+.live-dialog>header button{border-radius:999px;box-shadow:0 3px 0 var(--line);background:var(--card)}
+.live-dialog button{transition:transform .12s ease,box-shadow .12s ease}
+.live-dialog button:active:not(:disabled){transform:translateY(2px) scale(.97)}
+.live-players{gap:10px;justify-content:center}
+.live-player{flex:1;max-width:190px;padding:10px 8px 9px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 3px 0 var(--line);transition:transform .3s cubic-bezier(.2,1.4,.4,1),box-shadow .3s ease,border-color .3s ease}
+.live-player b{font-size:12.5px;text-align:center}
+.live-player small{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted)}
+.live-player small i{width:7px;height:7px;border-radius:50%;flex:none}
+.live-player .online-dot{background:var(--care-play)}.live-player .offline-dot{background:var(--muted)}
+.live-avatar{position:relative;width:50px;height:50px;font-family:'Rye',Georgia,serif;font-size:21px;color:#fff;background:var(--seat-0);border:3px solid var(--card);box-shadow:0 0 0 2px var(--toy-ink);text-shadow:0 1px 0 #0003}
+.live-seat-1 .live-avatar{background:var(--seat-1)}
+.live-player.is-turn{border-color:var(--accent-ink);transform:translateY(-3px);box-shadow:0 6px 0 color-mix(in srgb,var(--accent-ink) 45%,transparent)}
+.live-player.is-turn .live-avatar{animation:turn-ring 1.3s ease-out infinite}
+@keyframes turn-ring{0%{box-shadow:0 0 0 2px var(--toy-ink),0 0 0 2px color-mix(in srgb,var(--accent) 70%,transparent)}100%{box-shadow:0 0 0 2px var(--toy-ink),0 0 0 14px transparent}}
+.live-player.is-winner{border-color:#e4b04a;box-shadow:0 4px 0 #e4b04a}
+.live-player.is-winner .live-avatar::after{content:'';position:absolute;left:50%;top:-15px;width:26px;height:16px;transform:translateX(-50%);background:#f4c46a;clip-path:polygon(0 100%,0 20%,25% 60%,50% 0,75% 60%,100% 20%,100% 100%);filter:drop-shadow(0 1px 0 #4a3646)}
+.live-piece-badge,.live-score-badge{position:absolute;right:-9px;bottom:-6px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--card);box-shadow:0 0 0 2px var(--toy-ink);font-style:normal}
+.live-piece-badge svg{width:19px;height:19px}
+.live-score-badge{min-width:26px;width:auto;padding:0 5px;border-radius:999px;font-family:'Rye',Georgia,serif;font-size:13px;color:var(--toy-ink);background:#f4c46a;animation:badge-pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes badge-pop{from{transform:scale(.4)}}
+.live-reaction-bubble{position:absolute;left:50%;top:-6px;font-size:24px;font-style:normal;pointer-events:none;animation:reaction-float 2.2s ease-out both}
+@keyframes reaction-float{0%{opacity:0;transform:translate(-50%,8px) scale(.4)}15%{opacity:1;transform:translate(-50%,-14px) scale(1.2)}70%{opacity:1;transform:translate(-50%,-34px) scale(1)}100%{opacity:0;transform:translate(-50%,-52px) scale(.9)}}
+.live-status{margin:0;padding:7px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--text);text-align:center}
+.live-result{position:relative;display:grid;place-items:center;height:78px;margin:-4px 0 -6px}
+.live-result .cat-mood{width:84px;height:auto;overflow:visible;animation:result-hop .6s cubic-bezier(.3,1.6,.5,1) both}
+.live-result .confetti{inset:-10px 0 auto}
+@keyframes result-hop{from{opacity:0;transform:translateY(16px) scale(.6)}}
+/* Pati XOX: a quilted cushion with sticker pieces. */
+.live-xox{gap:9px;padding:12px;border-radius:26px;background:color-mix(in srgb,var(--accent) 22%,var(--card));box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 5px color-mix(in srgb,var(--accent) 40%,transparent),0 6px 0 color-mix(in srgb,var(--accent) 35%,var(--line)),0 14px 30px color-mix(in srgb,var(--text) 14%,transparent)}
+.live-dialog .live-xox button{position:relative;display:grid;place-items:center;padding:0;border:0;border-radius:18px;background:var(--card);box-shadow:inset 0 -5px 0 color-mix(in srgb,var(--accent) 16%,var(--card)),0 2px 0 color-mix(in srgb,var(--text) 12%,transparent);font-size:0}
+.live-dialog .live-xox button:disabled{opacity:1}
+.live-dialog .live-xox button:not(:disabled):not(.is-filled)::after{content:'';width:38%;height:38%;border-radius:50%;border:3px dashed color-mix(in srgb,var(--accent) 45%,transparent);transition:transform .2s ease}
+.live-dialog .live-xox button:not(:disabled):hover::after,.live-dialog .live-xox button:not(:disabled):focus-visible::after{transform:scale(1.2) rotate(30deg)}
+.xox-piece{width:68%;height:68%;filter:drop-shadow(0 4px 0 color-mix(in srgb,var(--toy-ink) 22%,transparent));animation:piece-drop .45s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes piece-drop{0%{opacity:0;transform:translateY(-22px) scale(.4) rotate(-20deg)}60%{opacity:1;transform:translateY(2px) scale(1.12,.9)}100%{transform:none}}
+.live-dialog .live-xox button.is-win{background:color-mix(in srgb,#f4c46a 45%,var(--card));box-shadow:inset 0 -5px 0 #e4b04a,0 0 0 3px #f4c46a}
+.live-xox .is-win .xox-piece{animation:piece-drop .45s both,win-bounce .9s var(--win-delay) ease-in-out 3}
+@keyframes win-bounce{0%,100%{transform:none}40%{transform:translateY(-8px) scale(1.1) rotate(-6deg)}}
+/* Yumak Yarışı: a rug with depth and a ball of yarn that pops up and spins. */
+.live-dialog .live-yarn{height:min(360px,46dvh);overflow:hidden;border:0;border-radius:28px;background:radial-gradient(70% 55% at 50% 45%,color-mix(in srgb,var(--card) 70%,transparent),transparent 75%),linear-gradient(170deg,color-mix(in srgb,var(--care-play) 22%,var(--card)),color-mix(in srgb,var(--accent) 22%,var(--card)));box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 5px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 -18px 30px color-mix(in srgb,var(--text) 10%,transparent),0 14px 30px color-mix(in srgb,var(--text) 14%,transparent)}
+.live-yarn::before,.live-yarn::after{content:'';position:absolute;pointer-events:none;border-radius:50%}
+.live-yarn::before{inset:8% 10%;border:3px dashed color-mix(in srgb,var(--accent) 30%,transparent)}
+.live-yarn::after{left:-20%;right:-20%;bottom:-40%;height:60%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 18%,transparent),transparent)}
+.live-yarn-timer{position:absolute;z-index:1;left:16px;right:16px;top:12px;height:6px;border-radius:999px;background:color-mix(in srgb,var(--card) 70%,transparent);overflow:hidden}
+.live-yarn-timer::after{content:'';position:absolute;inset:0;background:var(--accent-ink);transform-origin:left;transform:scaleX(var(--race,1));transition:transform .1s linear}
+.live-dialog .live-yarn button{z-index:2;width:72px;height:72px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;transform:translate(-50%,-50%)}
+.live-dialog .live-yarn button:active:not(:disabled){transform:translate(-50%,-50%) scale(.92)}
+.live-yarn button svg{width:100%;height:100%;filter:drop-shadow(0 7px 4px color-mix(in srgb,var(--toy-ink) 25%,transparent));animation:yarn-pop .32s cubic-bezier(.2,1.6,.4,1) both,yarn-spin 1.6s linear infinite}
+@keyframes yarn-pop{from{scale:.2}}
+@keyframes yarn-spin{to{rotate:360deg}}
+.yarn-caught{position:absolute;z-index:2;padding:4px 10px;border-radius:999px;color:#fff;font-family:'Rye',Georgia,serif;font-size:15px;background:var(--seat-0);box-shadow:0 3px 0 #0002;pointer-events:none;animation:caught-puff .8s ease-out both}
+.yarn-caught.by-guest{background:var(--seat-1)}
+@keyframes caught-puff{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}25%{opacity:1;transform:translate(-50%,-70%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-140%) scale(1)}}
+/* Ortak Kule: the 3D tower plus a shelf track that shows where the next block lands. */
+.live-board .game-scene-stage{height:280px}
+.live-board .game-scene-stage>.webgl-game{max-height:280px}
+.live-dialog .live-tower-track{height:44px;margin:12px 0;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,var(--card));box-shadow:inset 0 3px 6px color-mix(in srgb,var(--text) 12%,transparent)}
+.live-tower-track i,.live-tower-track b{height:18px;border-radius:7px}
+.live-tower-track i{bottom:5px;background:color-mix(in srgb,var(--seat-0) 70%,var(--card));box-shadow:0 2px 0 color-mix(in srgb,var(--toy-ink) 30%,transparent)}
+.live-tower-track b{top:5px;background:#f4c46a;box-shadow:0 2px 0 #c9953a;transition:left .1s linear}
+.live-tower-track b::before,.live-tower-track b::after{content:'';position:absolute;top:-6px;width:9px;height:8px;background:#f4c46a;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.live-tower-track b::before{left:18%}.live-tower-track b::after{right:18%}
+.live-dialog .live-drop,.live-dialog .live-rematch{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:180px;border:0;border-radius:16px;background:var(--strong);color:var(--on-accent);font-size:14px;font-weight:750;box-shadow:0 4px 0 color-mix(in srgb,#000 25%,var(--strong))}
+.live-dialog .live-drop{display:flex;margin:0 auto}
+.live-reactions button{width:52px;border-radius:50%;font-size:22px;padding:0;box-shadow:0 3px 0 var(--line)}
+.live-reactions button:active:not(:disabled){transform:translateY(2px) scale(.9) rotate(-8deg)}
+@media(prefers-reduced-motion:reduce){.live-yarn button svg{animation:none!important}.live-dialog .confetti{display:none}.yarn-caught,.live-reaction-bubble{animation:caught-fade .8s both!important}.live-tower-track b{transition:none}}
+@keyframes caught-fade{0%,100%{opacity:0;transform:translate(-50%,-50%)}25%,70%{opacity:1;transform:translate(-50%,-50%)}}

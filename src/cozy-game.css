@@ -81,3 +81,93 @@
 .care-dock button:active:not(:disabled),.care-action:active:not(:disabled),.primary-button:active:not(:disabled),.message-form button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35)!important}
 .care-dock .care-pet,.care-action.care-pet{background:var(--care-pet)!important}.care-dock .care-feed,.care-action.care-feed{background:var(--care-feed)!important}.care-dock .care-play,.care-action.care-play{background:var(--care-play)!important}.care-dock .care-sleep,.care-action.care-sleep{background:var(--care-sleep)!important}.care-dock button:disabled,.care-action:disabled{opacity:.7}
 .mobile-dock button{color:var(--muted)!important}.mobile-dock button[aria-current=page]{color:var(--accent-ink)!important;background:var(--soft)!important}
+
+/* ── Arcade art direction: every piece is a little cat-toy sticker on a quilted rug. ── */
+.game-fullscreen.arcade-3d{--toy-honey:#f4c46a;--toy-rose:#e5869a;--toy-sage:#8ec3a2;--toy-ink:#4a3646;background-color:var(--page);background-image:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),var(--pattern);background-size:100% 100%,76px 76px}
+.game-fullscreen.arcade-3d>.score-board{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);align-items:center}
+.game-fullscreen.arcade-3d>.score-board>b{display:inline-flex;align-items:center;gap:5px}
+.game-fullscreen.arcade-3d>.score-board>b svg{color:var(--toy-honey);filter:drop-shadow(0 1px 0 color-mix(in srgb,var(--toy-ink) 45%,transparent))}
+.game-fullscreen.arcade-3d>header{border:0}
+.game-fullscreen.arcade-3d>header button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:999px;box-shadow:0 3px 0 var(--line);transition:transform .12s ease,box-shadow .12s ease}
+.game-fullscreen.arcade-3d button:active:not(:disabled){transform:translateY(2px) scale(.97)}
+.game-fullscreen.arcade-3d>header button:active{box-shadow:0 1px 0 var(--line)}
+.arcade-stage{position:relative}
+.arcade-hud{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.hud-chip{position:relative;display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:4px 11px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font-size:12px;line-height:1;overflow:hidden;font-variant-numeric:tabular-nums}
+.hud-chip svg{color:var(--accent-ink);flex:none}
+.hud-time i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(var(--share,1));transition:transform .1s linear}
+.hud-hurry{border-color:var(--care-pet);color:var(--care-pet);animation:hud-hurry .5s ease-in-out infinite alternate}
+.hud-hurry i{background:var(--care-pet)}
+@keyframes hud-hurry{to{transform:scale(1.06)}}
+/* The scene's backdrop: soft room light, the theme motif drifting behind the table. */
+.game-scene-stage .webgl-game{background:radial-gradient(90% 55% at 50% 18%,color-mix(in srgb,var(--card) 92%,transparent),transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--accent) 14%,var(--soft)),var(--soft) 55%,color-mix(in srgb,var(--accent) 10%,var(--soft)));border:1px solid var(--line);box-shadow:0 10px 26px color-mix(in srgb,var(--text) 14%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 50%,transparent)}
+.game-scene-stage .webgl-game::before,.game-scene-stage .webgl-game::after{content:'';position:absolute;left:0;right:0;pointer-events:none}
+.game-scene-stage .webgl-game::before{top:-124px;height:calc(100% + 248px);background-image:var(--pattern);background-size:62px 62px;opacity:.9;animation:backdrop-drift 30s linear infinite}
+.game-scene-stage .webgl-game::after{inset:auto 0 0;height:40%;background:radial-gradient(60% 70% at 18% 100%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),radial-gradient(55% 60% at 85% 100%,color-mix(in srgb,var(--care-play) 14%,transparent),transparent 70%)}
+.game-scene-stage .webgl-game canvas{position:relative;z-index:1}
+@keyframes backdrop-drift{to{transform:translateY(124px)}}
+/* Tower: a tall sky; clouds and motif move at two speeds as the tower climbs (parallax). */
+.game-scene-stage .webgl-stack{background:linear-gradient(180deg,color-mix(in srgb,var(--care-sleep) 30%,var(--soft)),color-mix(in srgb,var(--accent) 12%,var(--soft)) 62%,var(--soft))}
+.game-scene-stage .webgl-stack::before{top:-300%;height:400%;animation:none;transform:translateY(calc(var(--climb,0) * .45%));transition:transform .7s cubic-bezier(.2,.8,.3,1)}
+.game-scene-stage .webgl-stack::after{inset:-300% 0 auto;height:400%;background:radial-gradient(18% 2.2% at 22% 80%,color-mix(in srgb,var(--card) 60%,transparent) 60%,transparent 62%),radial-gradient(12% 1.6% at 30% 79.4%,color-mix(in srgb,var(--card) 60%,transparent) 60%,transparent 62%),radial-gradient(20% 2% at 78% 88%,color-mix(in srgb,var(--card) 75%,transparent) 60%,transparent 62%),radial-gradient(16% 1.8% at 70% 60%,color-mix(in srgb,var(--card) 70%,transparent) 60%,transparent 62%),radial-gradient(14% 1.6% at 26% 42%,color-mix(in srgb,var(--card) 70%,transparent) 60%,transparent 62%),radial-gradient(18% 2% at 74% 22%,color-mix(in srgb,var(--card) 60%,transparent) 60%,transparent 62%);transform:translateY(calc(var(--climb,0) * 1.15%));transition:transform .7s cubic-bezier(.2,.8,.3,1)}
+:root[data-theme=gece] .game-scene-stage .webgl-game{box-shadow:0 10px 26px #0005,inset 0 1px 0 #ffffff14}
+.game-live-score{text-shadow:0 3px 0 color-mix(in srgb,var(--card) 85%,transparent),0 0 18px color-mix(in srgb,var(--card) 70%,transparent)}
+.game-live-score .score-gain{color:var(--accent-ink);font-size:24px}
+.game-live-score .score-unit{color:var(--muted)}
+.combo-pop{position:absolute;z-index:12;left:50%;top:23%;padding:6px 14px;border-radius:999px;background:var(--strong);color:var(--on-accent);font-family:'Rye',Georgia,serif;font-size:19px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 0 color-mix(in srgb,#000 22%,var(--strong));animation:combo-pop .95s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes combo-pop{0%{opacity:0;transform:translate(-50%,10px) scale(.4) rotate(-8deg)}25%{opacity:1;transform:translate(-50%,0) scale(1.12) rotate(-4deg)}45%{transform:translate(-50%,0) scale(1) rotate(-3deg)}100%{opacity:0;transform:translate(-50%,-34px) scale(.96) rotate(-3deg)}}
+.tap-stamp{position:absolute;z-index:9;width:38px;height:38px;margin:-19px 0 0 -19px;pointer-events:none;opacity:0;animation:tap-stamp .55s ease-out both}
+.tap-stamp svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 2px #0003)}
+@keyframes tap-stamp{0%{opacity:0;transform:scale(.4) rotate(var(--turn))}25%{opacity:.9;transform:scale(1.1) rotate(var(--turn))}100%{opacity:0;transform:scale(1) rotate(var(--turn)) translateY(-6px)}}
+.tower-perfect-stars i{color:var(--toy-honey,#f4c46a);font-size:22px;text-shadow:0 1px 0 #4a3646,0 0 8px #fff8}
+.tower-growth-effect{left:50%;right:auto;transform:translateX(-50%);padding:5px 12px;border-radius:999px;background:var(--toy-sage,#8ec3a2);color:#24392d;box-shadow:0 3px 0 #5d8f72;white-space:nowrap}
+.perfect-streak{display:inline-block;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--toy-honey,#f4c46a) 35%,var(--card));animation:streak-pop .4s cubic-bezier(.2,1.4,.4,1)}
+.perfect-streak.growth-active{background:color-mix(in srgb,var(--toy-sage,#8ec3a2) 45%,var(--card))}
+@keyframes streak-pop{from{transform:scale(.6)}}
+.tower-controls .primary-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .1s ease,box-shadow .1s ease}
+.tower-controls .tower-drop{min-width:170px;min-height:52px!important;font-size:15px}
+.tower-controls .tower-pause{background:var(--card)!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:0 3px 0 var(--line)!important}
+/* End-of-round card with a happy or sad cat. */
+.arcade-result{position:absolute;z-index:20;left:50%;top:clamp(54px,12dvh,120px);width:min(92%,340px);display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 18px 18px;border:2px solid var(--line);border-radius:28px;background:color-mix(in srgb,var(--card) 95%,transparent);box-shadow:0 18px 40px color-mix(in srgb,var(--text) 22%,transparent),0 5px 0 var(--line);transform:translateX(-50%);animation:result-in .5s cubic-bezier(.2,1.35,.4,1) both}
+@keyframes result-in{from{opacity:0;transform:translateX(-50%) translateY(18px) scale(.86)}}
+.arcade-result .cat-mood{width:118px;height:auto;margin-top:-58px;overflow:visible}
+.arcade-result h3{margin:2px 0 0;font-family:'Rye',Georgia,serif;font-weight:400;font-size:21px;line-height:1.2;color:var(--text);text-align:center}
+.arcade-result .result-score{font-family:'Rye',Georgia,serif;font-weight:400;font-size:54px;line-height:1;color:var(--accent-ink);font-variant-numeric:tabular-nums;text-shadow:0 3px 0 color-mix(in srgb,var(--accent) 25%,transparent)}
+.arcade-result .round-result{margin:2px 0 4px;padding:0!important;background:none!important;font-size:11.5px!important;line-height:1.45;color:var(--muted);text-align:center;animation:none!important}
+.arcade-result .primary-button{display:inline-flex;align-items:center;gap:7px;min-width:170px;justify-content:center}
+.best-ribbon{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;background:var(--toy-honey,#f4c46a);color:#4a3646;font-size:12px;box-shadow:0 3px 0 #c9953a;animation:ribbon-wiggle 1.4s .5s ease-in-out both}
+@keyframes ribbon-wiggle{0%{transform:scale(0)}15%{transform:scale(1.15) rotate(-4deg)}30%{transform:scale(1) rotate(3deg)}45%,100%{transform:rotate(0)}}
+.cat-mood .cm-shadow{fill:color-mix(in srgb,var(--text) 16%,transparent)}
+.cat-happy .cm-head{transform-origin:80px 80px;animation:cat-nod 1.6s ease-in-out infinite}
+.cat-happy .cm-tail{transform-origin:114px 128px;animation:cat-wag .5s ease-in-out infinite alternate}
+.cat-sad .cm-head{transform-origin:80px 90px;animation:cat-droop 2.6s ease-in-out infinite}
+.cat-sad .cm-tear{animation:cat-tear 1.8s ease-in infinite}
+.result-won .cat-mood{animation:cat-hop .7s .15s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes cat-nod{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-2px)}}
+@keyframes cat-wag{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
+@keyframes cat-droop{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg) translateY(3px)}}
+@keyframes cat-tear{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(16px);opacity:0}}
+@keyframes cat-hop{0%{transform:translateY(20px) scale(.6)}60%{transform:translateY(-10px) scale(1.05)}100%{transform:none}}
+.confetti{position:absolute;inset:-30px 0 auto;height:0;pointer-events:none;overflow:visible}
+.confetti i{position:absolute;top:0;width:8px;height:12px;border-radius:2px;background:var(--c);opacity:0;animation:confetti-fall 1.9s var(--d) cubic-bezier(.25,.6,.45,1) both}
+.confetti i:nth-child(3n){width:10px;height:10px;border-radius:50%}
+@keyframes confetti-fall{0%{opacity:1;transform:translate(0,-10px) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x) * .25),330px) rotate(calc(var(--r) + 620deg))}}
+/* Catalog tiles get the same sticker art. */
+.playroom .game-card .game-tile-icon{width:44px;height:44px;border-radius:14px;transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+.playroom .game-card .game-tile-icon svg{width:34px;height:34px;overflow:visible}
+.playroom .game-card:hover .game-tile-icon,.playroom .game-card:focus-within .game-tile-icon{transform:rotate(-6deg) scale(1.06)}
+@media(prefers-reduced-motion:reduce){
+ .game-scene-stage .webgl-game::before{animation:none}
+ .game-scene-stage .webgl-stack::before,.game-scene-stage .webgl-stack::after{transition:none}
+ .hud-hurry,.perfect-streak,.best-ribbon,.cat-mood,.cat-mood *,.result-won .cat-mood{animation:none!important}
+ .arcade-result{animation:result-fade .2s both}
+ .confetti{display:none}
+ .combo-pop{animation:pop-fade .9s both;transform:translateX(-50%)}
+ .tap-stamp{animation:stamp-fade .4s both}
+ .playroom .game-card .game-tile-icon{transition:none}
+}
+@keyframes result-fade{from{opacity:0}}
+@keyframes pop-fade{0%,100%{opacity:0}20%,70%{opacity:1}}
+@keyframes stamp-fade{0%{opacity:.8}100%{opacity:0}}
+
+.round-finished .game-live-score{opacity:0!important;transition:opacity .25s ease}

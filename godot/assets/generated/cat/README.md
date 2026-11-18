@@ -12,9 +12,8 @@ LOD0 (7.188 üçgen) ile attack/hit/death klipleri çıkarılmıştır.
 
 animated_cat.gd anlamsal klipleri kaynak adlarına eşler:
 Idle→idle, Walk→walk, Run→run, Idle_Eating→eat, Sleep→sleep,
-Sit→sit, Play→jump, Stretch→idle_alt, Groom→call.
-Groom için call, hareketsiz idle_alt yerine kısa kafa/ağız hareketi sağlar;
-kaynakta gerçek yalanma klibi bulunmaz. Play tek seferliktir; diğer klipler döngülüdür.
+Sit→sit, Play→jump, Stretch→idle_alt, Call→call (miyavlama).
+Play tek seferliktir; diğer klipler döngülüdür.
 
 misket varsayılan turuncu tekirdir. Diğer GLB'lerin yalnız turuncu tüy pikselleri
 beyaz/kara/kiremit/sarı tonlarına çevrilir; desen gölgeleri, gözler, pembe kulaklar
@@ -40,3 +39,49 @@ Doğrulama: `godot --headless --path godot --script cat_asset_test.gd` ve
 `pnpm exec playwright test tests/e2e/godot-renderer.spec.mjs --reporter=line`.
 Poz görüntüleri varsayılan olarak ~/Masaüstü/assets/itch/cute-pets/oyunda/ altına yazılır;
 CAT_POSE_OUTPUT ile başka dizin seçilebilir.
+
+## Premium kediler (19 karakter)
+
+Kimlikler, palet, aksesuarlar, imza ve efekt `src/catCollections.js` ile aynıdır;
+Godot kopyası `godot/cat_characters.gd`. `cat_asset_test.gd` JS dosyasını okur ve
+alanlar kayarsa başarısız olur. Hepsi misket'in mesh'ini, iskeletini ve albedosunu paylaşır.
+
+- Görünüm: `godot/cat_coat.gdshader` misket albedosunu çalışma anında boyar. İki küçük
+  kayıpsız maske `scripts/prepare-cat-characters.py` ile üretilir:
+  `character_regions.png` (turuncu tüy, krem, iris, Van başlık/kuyruk) ve
+  `character_patterns.png` (göğüs yıldızı, sırt çiçekleri, galaksi benekleri, renk akışı).
+  Desenler dinlenme pozundaki 3B konumdan hesaplanıp UV'ye basıldığı için dikişlerde kopmaz.
+  Göz renkleri sol/sağ ayrıdır (Van heterokromi). Gece Yıldızı göz kırpması shader'dadır.
+- Aksesuarlar: `godot/cat_accessories.gd`, Godot primitiflerinden kod ile üretilen özgün
+  düşük poligonlu parçalar (üçüncü taraf model yok); BoneAttachment3D ile Head/Spine/Hips/Tail_1'e bağlanır.
+  Kostümler (kaftan, elbise, yelek, zırh, pelerin, önlük, tennure, kemer) gövdenin kendi
+  üçgenlerinden ofsetlenmiş kabuklardır ve gövdenin kemik ağırlıklarını kopyalar: gövdeyle
+  birlikte bükülür, bacak ve kuyruğu kapsamaz. Mini taht yalnız imza sırasında görünür.
+- Davranışlar: `cat_pose_modifier.gd` (SkeletonModifier3D) klibin üstüne kemik dönüşleri ekler.
+  | Davranış | Taban klip | Ek | Web modu/duygu |
+  |---|---|---|---|
+  | Idle | idle | – | idle (relaxed) |
+  | Walk / Run | walk / run | – | rota / yolculuk |
+  | Sit | sit | – | sit |
+  | Sleep | sleep | – | sleep |
+  | Eat | eat | – | eat |
+  | Drink | eat | yavaş, baş aşağı | drink |
+  | Play | jump | kuyruk sallama | play, scratch |
+  | Happy | idle | kuyruk dik+sallanır, baş salınır | excited, duygu happy |
+  | Sad | idle (yavaş) | baş/kulak/kuyruk aşağı, yarı kapalı göz | sleepy, duygu hungry/bored/sleepy |
+  | Angry | idle | kulak yatık, kuyruk kabarık, kısa tıslama (çene) | angry, duygu irritated |
+  | Attention | call | baş yukarı ve eğik | attention, curious |
+  | Pet | sit | gözler kısık, baş sürtme | pet |
+  | Groom | sit | ön pati yüze, yalanma salınımı | groom |
+  | Signature | imzaya göre | `cat_signatures.gd` | pet.signatureAt |
+  | (Stretch) | idle_alt | – | stretch |
+- İmzalar: `cat_signatures.gd`, her imza kimliği için ayrı zaman fonksiyonu (kemik + gövde
+  dönüşü/yüksekliği + geçici prop). Mevlevi: walk klibiyle dört ayak üzerinde 6 sn yavaş tam dönüş, gözler kapalı.
+- Efektler: `cat_effects.gd`, CPUParticles3D (≤24 parçacık), ekran dışında VisibleOnScreenEnabler3D ile durur;
+  `effects:false` iken hiç oluşturulmaz, parıltı kapanır.
+- Web sözleşmesi: pet sözlüğünde `character` (yok/misket/bilinmeyen → misket, coat/accessory çalışır),
+  `effects` (varsayılan true) ve `signatureAt` (ms; daha yeni değer imzayı bir kez oynatır; yükleme anındaki
+  değer taban kabul edilir, 4 sn'den yeni ise oynatılır). `effects` ve `signatureAt` canlı alanlardır,
+  odayı yeniden kurmaz; `character` değişince yalnız kedi yerinde yeniden kurulur.
+- Mağaza portreleri: `godot --path godot --script cat_portraits.gd -- --out=$PWD/public/cats --effects=0 --quality=.9`
+  (gerçek GPU gerekir, `--headless` olmaz) → `public/cats/<id>.webp`, 256 px, şeffaf, aynı kamera.

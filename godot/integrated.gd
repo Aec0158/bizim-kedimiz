@@ -29,8 +29,17 @@ var prewarm_memory := 0.0
 var prewarm_video := 0.0
 var prewarm_nodes := 0.0
 
+## The pet fields that shape the built cat. `effects` and `signatureAt` are
+## live fields applied every frame (animated_cat.update_live) and must never
+## rebuild or invalidate a prepared room.
+func pet_look(pet) -> Dictionary:
+	var look: Dictionary = pet.duplicate() if pet is Dictionary else {}
+	look.erase("effects")
+	look.erase("signatureAt")
+	return look
+
 func remember_scene() -> void:
-	scene_description = {"look":payload.layout.look,"items":payload.layout.items,"pet":payload.pet,"care":payload.get("care",{})}
+	scene_description = {"look":payload.layout.look,"items":payload.layout.items,"pet":pet_look(payload.pet),"care":payload.get("care",{})}
 
 func item_shape(value: Dictionary) -> Dictionary:
 	var shape := value.duplicate()
@@ -41,9 +50,13 @@ func item_shape(value: Dictionary) -> Dictionary:
 func patch_scene(key: String, notify: bool = true) -> bool:
 	if active_room != str(payload.room) or scene_description.is_empty():
 		return false
-	if scene_description.look != payload.layout.look or scene_description.pet != payload.pet:
+	if scene_description.look != payload.layout.look:
 		return false
 	var started := Time.get_ticks_usec()
+	if scene_description.pet != pet_look(payload.pet) and is_instance_valid(cat):
+		# Character/coat/accessory change: rebuild only the cat in place. The
+		# old rig, mounts and effects are freed; collider and bubble stay.
+		cat.configure(payload.get("pet",{}))
 	var previous: Dictionary = scene_description.items
 	var next: Dictionary = payload.layout.items
 	var changed := 0
@@ -495,7 +508,7 @@ func change_scene(key: String, notify: bool = true) -> void:
 	var cached: Dictionary = room_cache.get(active_room,{})
 	var description: Dictionary = cached.get("description",{})
 	# Care changes affect bowl/litter contents, not the prepared room geometry.
-	var hit: bool = not description.is_empty() and description.look == payload.layout.look and description.items == payload.layout.items and description.pet == payload.pet
+	var hit: bool = not description.is_empty() and description.look == payload.layout.look and description.items == payload.layout.items and description.pet == pet_look(payload.pet)
 	room_cache.erase(active_room)
 	if hit:
 		room_root = cached.root
@@ -529,10 +542,10 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	if payload.is_empty():
 		return
-	var revision := str(payload.sceneRevision) if payload.has("sceneRevision") else JSON.stringify([payload.room,payload.layout,payload.pet,payload.get("care",{})])
+	var revision := str(payload.sceneRevision) if payload.has("sceneRevision") else JSON.stringify([payload.room,payload.layout,pet_look(payload.pet),payload.get("care",{})])
 	if revision != last_revision:
 		last_revision = revision
-		var key := JSON.stringify([payload.room,payload.layout,payload.pet,payload.get("care",{})])
+		var key := JSON.stringify([payload.room,payload.layout,pet_look(payload.pet),payload.get("care",{})])
 		if key != layout_key:
 			if not patch_scene(key):
 				change_scene(key)
@@ -549,7 +562,7 @@ func _process(delta: float) -> void:
 			payload = live.duplicate()
 			payload.room = rooms[prewarm_index].room
 			payload.layout = rooms[prewarm_index].layout
-			change_scene(JSON.stringify([payload.room,payload.layout,payload.pet,payload.get("care",{})]),false)
+			change_scene(JSON.stringify([payload.room,payload.layout,pet_look(payload.pet),payload.get("care",{})]),false)
 			payload = live
 			change_scene(layout_key_for_payload(),false)
 			prewarm_index += 1
@@ -578,6 +591,7 @@ func _process(delta: float) -> void:
 	# Authored clips include their own posture and vertical motion.
 	cat.rotation.z = 0.0
 	cat.scale = Vector3.ONE
+	cat.update_live(payload.get("pet",{}))
 	cat.animate(state,payload.motion)
 	bubble.text = "Zzz" if sleeping else str(state.thought)
 	update_visuals()
@@ -684,4 +698,4 @@ func _unhandled_input(event: InputEvent) -> void:
 			place_at(event.position,drag_id)
 
 func layout_key_for_payload() -> String:
-	return JSON.stringify([payload.room,payload.layout,payload.pet,payload.get("care",{})])
+	return JSON.stringify([payload.room,payload.layout,pet_look(payload.pet),payload.get("care",{})])

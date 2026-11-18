@@ -138,6 +138,40 @@ test('CC0 cat authored postures, coats and head accessories render in the furnis
  expect(errors).toEqual([])
 })
 
+test('premium characters rebuild only the cat; effects and signatureAt are live fields',async({page})=>{
+ test.setTimeout(120000)
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ await page.addInitScript(()=>{window.updates=[];window.addEventListener('message',e=>{if(e.data?.action==='sceneReady')window.updates.push(e.data)})})
+ await page.setViewportSize({width:1280,height:900})
+ await page.goto(GODOT_ENTRY)
+ await page.waitForFunction(()=>typeof window.bizimReceive==='function',null,{timeout:60000})
+ const data=snapshot();data.motion=true
+ const send=value=>page.evaluate(v=>window.bizimReceive(JSON.stringify(v)),value)
+ await send(data);await page.waitForFunction(()=>window.updates.length===1)
+ const first=await page.evaluate(()=>window.updates[0])
+ for(const [index,character] of ['cat_ottoman_mevlevi','cat_ottoman_sultan','cat_galaxy','unknown_future_cat'].entries()){
+  data.pet={...data.pet,character,effects:true,signatureAt:0}
+  await send(data);await page.waitForFunction(n=>window.updates.length===n,index+2)
+  const update=await page.evaluate(()=>window.updates.at(-1))
+  // A character switch keeps the prepared room and swaps the cat in place.
+  expect(update.rootId).toBe(first.rootId);expect(update.incremental).toBe(true)
+  await page.waitForTimeout(400)
+  await page.screenshot({path:`test-results/premium-${character}.png`})
+ }
+ data.pet={...data.pet,character:'cat_ottoman_mevlevi'}
+ await send(data);await page.waitForFunction(()=>window.updates.length===6)
+ const count=await page.evaluate(()=>window.updates.length)
+ data.pet={...data.pet,signatureAt:Date.now(),effects:false}
+ await send(data)
+ await page.waitForTimeout(2500)
+ await page.screenshot({path:'test-results/premium-signature.png'})
+ // Live fields never rebuild or re-announce the scene.
+ expect(await page.evaluate(()=>window.updates.length)).toBe(count)
+ expect(errors).toEqual([])
+})
+
 // Regression: a keyed ErrorBoundary remounted the home on every tab change, rebooting
 // the engine on the shared main thread (multi-second long tasks -> 3.3 s input delay).
 test('switching tabs keeps the running Godot house instead of rebooting the engine',async({page})=>{

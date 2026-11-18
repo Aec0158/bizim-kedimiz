@@ -6,7 +6,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {SHOP_ITEMS,SHOP_LIMITS} from '../src/shopModel.js'
 import {GIFT_KINDS,SHOP_GIFT_KINDS} from '../src/sharedLife.js'
 import {LEDGER_ENTRIES,PASS_ITEMS,PASS_MS,PASSES,BILLING_LIMITS} from '../src/billingCatalog.js'
-import {CAT_COLLECTIONS,FREE_CAT,catsIn} from '../src/catCollections.js'
+import {CAT_COLLECTIONS,PREMIUM_CATS,FREE_CAT,catsIn} from '../src/catCollections.js'
 import {CAT_NAME_MAX} from '../src/catModel.js'
 const file=new URL('../database.rules.json',import.meta.url),rules=JSON.parse(readFileSync(file))
 const roomRules=rules.rules.rooms.$roomId
@@ -76,6 +76,12 @@ const EL='newData.parent().parent()',OEL='data.parent().parent()'
 const oldLedger=`(${OEL}.child('meta/count').exists() ? ${OEL}.child('meta/count').val() : 0)`
 const entryAt=(base,n)=>`${base}.child('ledger').child('' + ${n})`
 const tiers=any(PASSES,p=>`newData.child('tier').val() == '${p.id}'`)
+// Individually bought cats, read from the state BEFORE this write (root), so a write cannot discount itself.
+const ownsSingle=id=>`${R}.child('elmas/cats/${id}').exists()`
+// Collection rows: price == max(0, pack - sum of single prices of its cats the room already owns singly).
+// Exact, because every purchase takes the next ledger slot: two concurrent purchases cannot both commit.
+const discounted=({pack,cats})=>{const left=`(${pack}${cats.map(([id,p])=>` - (${ownsSingle(id)} ? ${p} : 0)`).join('')})`;return `(${left} > 0 ? ${left} : 0)`}
+const priceRule=price=>price===undefined?"!newData.child('price').exists()":typeof price==='number'?`newData.child('price').val() == ${price}`:`newData.child('price').val() == ${discounted(price)}`
 roomRules.elmas={
  '.read':member,
  meta:{
@@ -89,7 +95,7 @@ roomRules.elmas={
  },
  ledger:{$n:{
   '.write':`${member} && !data.exists() && newData.exists() && $n == '' + ${oldLedger} && ${EL}.child('meta/count').val() == ${oldLedger} + 1`,
-  '.validate':`newData.hasChildren(['kind','product','diamonds','coins','by','at','source']) && ${any(LEDGER_ENTRIES,([kind,product,diamonds,coins,source,price])=>`(newData.child('kind').val() == '${kind}' && newData.child('product').val() == '${product}' && newData.child('diamonds').val() == ${diamonds} && newData.child('coins').val() == ${coins} && newData.child('source').val() == '${source}' && ${price===undefined?"!newData.child('price').exists()":`newData.child('price').val() == ${price}`})`)} && (newData.child('kind').val() == 'pack' || newData.child('kind').val() == 'exchange' || (newData.child('kind').val() == 'pass' && '' + ${EL}.child('pass').child(auth.uid).child('n').val() == $n) || (newData.child('kind').val() == 'daily' && '' + ${EL}.child('claims').child('' + ${today}).child(auth.uid).child('n').val() == $n) || (newData.child('kind').val() == 'collection' && '' + ${EL}.child('collections').child(newData.child('product').val()).child('n').val() == $n))`,
+  '.validate':`newData.hasChildren(['kind','product','diamonds','coins','by','at','source']) && ${any(LEDGER_ENTRIES,([kind,product,diamonds,coins,source,price])=>`(newData.child('kind').val() == '${kind}' && newData.child('product').val() == '${product}' && newData.child('diamonds').val() == ${diamonds} && newData.child('coins').val() == ${coins} && newData.child('source').val() == '${source}' && ${priceRule(price)})`)} && (newData.child('kind').val() == 'pack' || newData.child('kind').val() == 'exchange' || (newData.child('kind').val() == 'pass' && '' + ${EL}.child('pass').child(auth.uid).child('n').val() == $n) || (newData.child('kind').val() == 'daily' && '' + ${EL}.child('claims').child('' + ${today}).child(auth.uid).child('n').val() == $n) || (newData.child('kind').val() == 'collection' && '' + ${EL}.child('collections').child(newData.child('product').val()).child('n').val() == $n) || (newData.child('kind').val() == 'cat' && '' + ${EL}.child('cats').child(newData.child('product').val()).child('n').val() == $n))`,
   kind:{'.validate':'newData.isString()'},
   product:{'.validate':'newData.isString()'},
   diamonds:{'.validate':'newData.isNumber()'},
@@ -97,7 +103,7 @@ roomRules.elmas={
   by:{'.validate':'newData.val() == auth.uid'},
   at:{'.validate':'newData.val() == now'},
   source:{'.validate':'newData.isString()'},
-  // Only collection rows carry a price (kuruş); the entry whitelist pins it to the catalogue price.
+  // Only collection and cat rows carry a price (kuruş); the entry whitelist pins it exactly (see LEDGER_ENTRIES).
   price:{'.validate':'newData.isNumber()'},
   $other:{'.validate':false},
  }},
@@ -105,8 +111,19 @@ roomRules.elmas={
  // update as the matching 'collection' ledger row. TEST MODE: members write it; real payments move
  // this to a trusted server and deny client writes (docs/billing.md).
  collections:{$collection:{
+  // A collection whose cats were all bought one by one is complete and cannot be bought.
   '.write':`${member} && !data.exists() && newData.exists() && ${entryAt(EL,"newData.child('n').val()")}.child('kind').val() == 'collection' && ${entryAt(EL,"newData.child('n').val()")}.child('product').val() == $collection && !${entryAt(OEL,"newData.child('n').val()")}.exists()`,
-  '.validate':`newData.hasChildren(['by','at','n']) && ${any(CAT_COLLECTIONS,c=>`$collection == '${c.id}'`)}`,
+  '.validate':`newData.hasChildren(['by','at','n']) && ${any(CAT_COLLECTIONS,c=>`($collection == '${c.id}' && !(${catsIn(c.id).map(cat=>ownsSingle(cat.id)).join(' && ')}))`)}`,
+  by:{'.validate':'newData.val() == auth.uid'},
+  at:{'.validate':'newData.val() == now'},
+  n:{'.validate':'newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0'},
+  $other:{'.validate':false},
+ }},
+ // Single premium cats: room-level, bought once, never when its collection is already owned; written
+ // in the same update as the matching 'cat' ledger row (whose price the whitelist pins). TEST MODE as above.
+ cats:{$cat:{
+  '.write':`${member} && !data.exists() && newData.exists() && ${entryAt(EL,"newData.child('n').val()")}.child('kind').val() == 'cat' && ${entryAt(EL,"newData.child('n').val()")}.child('product').val() == $cat && !${entryAt(OEL,"newData.child('n').val()")}.exists()`,
+  '.validate':`newData.hasChildren(['by','at','n']) && ${any(PREMIUM_CATS,cat=>`($cat == '${cat.id}' && !${R}.child('elmas/collections/${cat.collection}').exists())`)}`,
   by:{'.validate':'newData.val() == auth.uid'},
   at:{'.validate':'newData.val() == now'},
   n:{'.validate':'newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0'},
@@ -158,10 +175,11 @@ if(w.includes(STOCK_MARK))w=w.slice(0,w.indexOf(STOCK_MARK))+w.slice(w.indexOf("
 const anchor="newData.child('at').val() == now"
 if(!w.includes(anchor))throw new Error('Gift write rule changed; update scripts/shop-rules.mjs')
 slot['.write']=w.replace(anchor,anchor+stockCheck)
-// Premium cats (cosmetic only). pet/character may be misket or a cat whose collection the room owns.
+// Premium cats (cosmetic only). pet/character may be misket or a cat the room owns: its collection
+// was bought, or the cat itself was bought singly (elmas/cats/{id}).
 // The ownership check lives in .validate so it also holds when the whole pet node is rewritten.
 const owns=c=>`${R}.child('elmas/collections/${c.id}').exists()`
-const catAllowed=v=>`(${v} == '${FREE_CAT}' || ${any(CAT_COLLECTIONS,c=>`(${any(catsIn(c.id),cat=>`${v} == '${cat.id}'`)} && ${owns(c)})`)})`
+const catAllowed=v=>`(${v} == '${FREE_CAT}' || ${any(CAT_COLLECTIONS,c=>`(${any(catsIn(c.id),cat=>`${v} == '${cat.id}'`)} && ${owns(c)})`)} || ${any(PREMIUM_CATS,cat=>`(${v} == '${cat.id}' && ${ownsSingle(cat.id)})`)})`
 // A switch must be stamped with the switcher and server time in the same update (partner notice).
 roomRules.pet.character={'.write':`${member} && newData.exists()`,'.validate':`newData.isString() && ${catAllowed('newData.val()')} && (newData.val() == data.val() || (newData.parent().child('characterBy').val() == auth.uid && newData.parent().child('characterAt').val() == now))`}
 roomRules.pet.characterBy={'.write':`${member} && newData.exists()`,'.validate':"newData.isString() && (newData.val() == auth.uid || newData.val() == data.val())"}
@@ -192,4 +210,4 @@ for(const [node,key] of [[roomRules.roomLayouts.$area.items.$slot.product,'produ
  node['.validate']=`(${base}) || ${any(durable.filter(i=>i[key]),i=>`(newData.val() == '${i[key]}' && ${R}.child('shop/owned/${i.id}').exists())`)}${pass}`
 }
 writeFileSync(file,JSON.stringify(rules,null,2)+'\n')
-console.log(`shop rules: ${SHOP_ITEMS.length} items (${durable.length} durable, ${consumable.length} consumable); elmas: ${LEDGER_ENTRIES.length} ledger rows, ${PASS_ITEMS.length} pass items; cats: ${CAT_COLLECTIONS.length} collections`)
+console.log(`shop rules: ${SHOP_ITEMS.length} items (${durable.length} durable, ${consumable.length} consumable); elmas: ${LEDGER_ENTRIES.length} ledger rows, ${PASS_ITEMS.length} pass items; cats: ${CAT_COLLECTIONS.length} collections, ${PREMIUM_CATS.length} single cats`)

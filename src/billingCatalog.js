@@ -2,7 +2,7 @@
 // Pass ayrıcalıkları yalnızca burada tanımlanır; scripts/shop-rules.mjs kuralları buradan üretir.
 // Fiyatları değiştirirsen `node scripts/shop-rules.mjs` çalıştır ve kural testlerini güncelle.
 // Premium kedi koleksiyonları (fiyat dahil) src/catCollections.js'te tanımlıdır; burada ürün olarak eklenir.
-import {CAT_COLLECTIONS} from './catCollections.js'
+import {CAT_COLLECTIONS,PREMIUM_CATS,COLLECTION_INDEX,catPrice,catsIn} from './catCollections.js'
 
 // Elmas paketleri (tek seferlik). price: kuruş cinsinden TL fiyatı (₺29,99 = 2999).
 export const DIAMOND_PACKS=[
@@ -39,14 +39,19 @@ export const EXCHANGE_INDEX=Object.fromEntries(EXCHANGE_PACKS.map(p=>[p.id,p]))
 export const PASS_INDEX=Object.fromEntries(PASSES.map(p=>[p.id,p]))
 // Satın alınabilir gerçek para ürünleri (billing.js bu kimliklerle çalışır).
 // Koleksiyonlar odaya bir kez satılır (iki partner paylaşır); ürün kimliği koleksiyon kimliğinin kendisidir.
-export const BILLING_PRODUCTS=Object.fromEntries([...DIAMOND_PACKS.map(p=>[p.id,{...p,type:'diamonds'}]),...PASSES.map(p=>[`pass_${p.id}`,{...p,id:`pass_${p.id}`,tier:p.id,type:'pass'}]),...CAT_COLLECTIONS.map(c=>[c.id,{...c,type:'collection'}])])
+// Premium kediler tek tek de satılır (tür 'cat'); ürün kimliği kedi kimliğinin kendisidir. Koleksiyonun
+// buradaki `price` değeri liste fiyatıdır; tek alınmış kediler varsa gerçek fiyat collectionPrice() ile düşer.
+export const BILLING_PRODUCTS=Object.fromEntries([...DIAMOND_PACKS.map(p=>[p.id,{...p,type:'diamonds'}]),...PASSES.map(p=>[`pass_${p.id}`,{...p,id:`pass_${p.id}`,tier:p.id,type:'pass'}]),...CAT_COLLECTIONS.map(c=>[c.id,{...c,type:'collection'}]),...PREMIUM_CATS.map(c=>[c.id,{id:c.id,type:'cat',title:c.name,subtitle:`${COLLECTION_INDEX[c.collection].short} · tek kedi`,collection:c.collection,price:catPrice(c.id)}])])
 export const formatTry=kurus=>`₺${Math.floor(kurus/100)},${String(kurus%100).padStart(2,'0')}`
 // Defterde geçerli satırlar: [kind, product, elmas değişimi, Pati Parası değişimi, kaynak, fiyat?]. Kurallar bunu birebir kullanır.
-// Fiyat yalnızca koleksiyon satırlarında bulunur ve katalog fiyatına birebir eşit olmalıdır.
+// Fiyat yalnızca koleksiyon ve tek kedi satırlarında bulunur. Tek kedi: katalog fiyatına birebir eşit.
+// Koleksiyon: fiyat {pack, cats:[[kediId, tekFiyat]...]} biçimindedir; kurallar satırın fiyatının
+// max(0, pack − odada tek alınmış kedilerin fiyat toplamı) olduğunu birebir denetler (collectionPrice ile aynı).
 export const LEDGER_ENTRIES=[
  ...DIAMOND_PACKS.map(p=>['pack',p.id,p.diamonds,0,'test']),
  ...EXCHANGE_PACKS.map(p=>['exchange',p.id,-p.diamonds,p.coins,'app']),
  ...PASSES.map(p=>['pass',p.id,0,0,'test']),
  ...Object.entries(DAILY_REWARDS).map(([tier,r])=>['daily',tier,r.diamonds,r.coins,'app']),
- ...CAT_COLLECTIONS.map(c=>['collection',c.id,0,0,'test',c.price]),
+ ...CAT_COLLECTIONS.map(c=>['collection',c.id,0,0,'test',{pack:c.price,cats:catsIn(c.id).map(cat=>[cat.id,catPrice(cat.id)])}]),
+ ...PREMIUM_CATS.map(c=>['cat',c.id,0,0,'test',catPrice(c.id)]),
 ]

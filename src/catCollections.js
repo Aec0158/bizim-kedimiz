@@ -11,10 +11,12 @@
 export const FREE_CAT='misket'
 
 // Fiyatlar kuruş cinsindendir ve gerçek ödeme bağlanana kadar yalnızca yapılandırma değeridir.
+// price: paket fiyatı. catPrice: koleksiyondaki her kedinin tek başına fiyatı; bir kedide `price`
+// alanı verilirse o kedi için bunu ezer (bkz. catPrice). Tek alınan kediler paket fiyatından düşülür.
 export const CAT_COLLECTIONS=[
- {id:'premium_special_collection',title:'Özel Kedi Koleksiyonu',short:'Özel Koleksiyon',price:7999,theme:'special',
+ {id:'premium_special_collection',title:'Özel Kedi Koleksiyonu',short:'Özel Koleksiyon',price:7999,catPrice:1999,theme:'special',
   description:'Gerçek kedi türleri, doğa, gece ve kozmik temalı 6 sevimli kedi.'},
- {id:'premium_ottoman_collection',title:'Osmanlı Tarihi Koleksiyonu',short:'Osmanlı Koleksiyonu',price:14999,theme:'ottoman',
+ {id:'premium_ottoman_collection',title:'Osmanlı Tarihi Koleksiyonu',short:'Osmanlı Koleksiyonu',price:14999,catPrice:1499,theme:'ottoman',
   description:'Saray yaşamı, sanat, zanaat ve denizcilikten esinlenen 13 stilize kedi. Tarihî kişilerin birebir temsili değildir.'},
 ]
 
@@ -67,3 +69,7 @@ export const CAT_INDEX=Object.fromEntries(PREMIUM_CATS.map(c=>[c.id,c]))
 export const COLLECTION_INDEX=Object.fromEntries(CAT_COLLECTIONS.map(c=>[c.id,c]))
 export const catsIn=collectionId=>PREMIUM_CATS.filter(c=>c.collection===collectionId)
 export const isKnownCat=id=>id===FREE_CAT||!!CAT_INDEX[id]
+// Bir premium kedinin tek başına fiyatı (kuruş): kedinin kendi `price` alanı, yoksa koleksiyonun catPrice'ı.
+export const catPrice=id=>{const cat=CAT_INDEX[id];if(!cat)return null;return Number.isInteger(cat.price)?cat.price:COLLECTION_INDEX[cat.collection].catPrice}
+// Koleksiyondaki kedilerin tek tek toplam fiyatı (paket tasarrufunu göstermek için).
+export const collectionSinglesTotal=collectionId=>catsIn(collectionId).reduce((sum,c)=>sum+catPrice(c.id),0)

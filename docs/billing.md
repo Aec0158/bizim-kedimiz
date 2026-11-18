@@ -64,6 +64,34 @@ ekonomisi zaten istemciye güvenir. Elmas da test modunda aynı düzeydedir.
 | Osmanlı Tarihi Koleksiyonu (`premium_ottoman_collection`) | ₺149,99 | 13 stilize kedi |
 
 Fiyatlar `CAT_COLLECTIONS[].price` (kuruş) ile yapılandırılır; değiştirince `node scripts/shop-rules.mjs` çalıştır.
+
+### Tek kedi satışı
+
+Her premium kedi tek başına da satılır (ürün türü `cat`, ürün kimliği = kedi kimliği, ör. `cat_ottoman_captain`).
+
+| Koleksiyon | Tek kedi fiyatı | Tek tek toplam | Paket | Paketle tasarruf |
+|---|---|---|---|---|
+| Özel (6 kedi) | ₺19,99 | ₺119,94 | ₺79,99 | ₺39,95 |
+| Osmanlı (13 kedi) | ₺14,99 | ₺194,87 | ₺149,99 | ₺44,88 |
+
+Tek fiyat koleksiyon düzeyinde `CAT_COLLECTIONS[].catPrice` ile verilir; bir kedi kendi `price` alanıyla bunu ezebilir
+(`catPrice(id)`). Sahiplik odadadır ve iki partnere de geçer: bir kedi, koleksiyonu alınmışsa **ya da** tek başına
+alınmışsa (`elmas/cats/{kediId}`) sahiplidir. Arayüz her iki durumda da "Sahip Olundu" der; Kedilerim tek alınmış
+kedileri de listeler ("tek alındı").
+
+**Çift ücret yok (seçilen yaklaşım: kurallarda birebir indirimli paket fiyatı).**
+- Koleksiyonu alınmış ya da zaten tek alınmış kedi yeniden alınamaz (kural: `cats/{id}` yalnızca yoksa ve koleksiyonu odada yoksa yazılır).
+- Paket fiyatı = `max(0, paket − o koleksiyonda tek alınmış kedilerin tek fiyat toplamı)`. Kural, `collection` defter
+  satırının `price` alanının tam bu değere eşit olduğunu denetler. Hesap, yazımdan **önceki** durumdan (`root`) yapılır;
+  her alım defterin sıradaki satırını (`ledger/{count}`) aldığından aynı anda iki alım işlenemez, yani fiyat bayat olamaz.
+  RTDB kuralları `?:` destekler; ifade koleksiyon başına sabit sayıda terimdir (en çok 13), bu yüzden bu yol
+  "sabit fiyat + tek alım varsa paketi yasakla" alternatifinden daha basit ve tamamen kesindir.
+- Bir koleksiyonun bütün kedileri tek tek alınmışsa paket tamamlanmış sayılır: "Sahip Olundu" gösterilir, kural da paketi reddeder.
+- Taban 0'dır: ör. 5 Özel kedi tek alınmışsa kalan paket ücretsiz alınabilir (₺0,00 satır). 4 Özel kedi alınmışsa paket ₺0,03 kalır.
+
+Arayüz: kilitli her kedi kartında "Satın al · ₺19,99" (onayda test etiketi), koleksiyon kartında paket fiyatı,
+"Tek tek: ₺119,94 · Paketle tasarruf ₺39,95" ve tek alım sonrası "Kalan N kediyi al · ₺…" (düşülen tutarla).
+
 Ürün türü `collection`; Elmas paketleriyle aynı `createBilling` sağlayıcısından ve aynı test modundan geçer.
 Onay penceresi "Test satın alma — gerçek para çekilmez" der. Sağlayıcı `granted` dönmeden (yani hak yazılıp
 kurallar kabul etmeden) arayüz başarı göstermez; sahiplik her zaman veritabanından okunur.
@@ -75,16 +103,19 @@ Kediler yalnızca kozmetiktir: açlık, Pati Parası ve oyunları etkilemez.
 ```
 rooms/{room}/elmas/ledger/{n}:      {kind:'collection', product:<koleksiyon>, diamonds:0, coins:0, price:<kuruş>, by, at, source:'test'}
 rooms/{room}/elmas/collections/{id}: {by, at, n}     // oda düzeyi: iki partner paylaşır; her koleksiyon bir kez
+rooms/{room}/elmas/ledger/{n}:      {kind:'cat', product:<kediId>, diamonds:0, coins:0, price:<tek fiyat>, by, at, source:'test'}
+rooms/{room}/elmas/cats/{kediId}:    {by, at, n}     // tek kedi alımı; oda düzeyi, bir kez
 rooms/{room}/pet/character:          'misket' | kedi kimliği   (+ characterBy = uid, characterAt = sunucu zamanı)
 rooms/{room}/catNames/{kediId}:      özel görünen ad (1–24 karakter, < > yok); kimlik değişmez. Misket'in adı pet/name'de kalır (18).
 ```
 
 ### Kurallar (üretilir)
 
-- Defter satırı katalogdaki koleksiyon fiyatına birebir eşit `price` taşımalı; diğer satırlarda `price` olamaz.
+- `cat` satırı kedinin katalog tek fiyatına, `collection` satırı indirimli paket fiyatına birebir eşit `price` taşımalı; diğer satırlarda `price` olamaz.
+- `cats/{id}`: yalnızca bilinen premium kedi, yalnızca yoksa ve koleksiyonu odada yoksa, aynı güncellemedeki `cat` satırıyla eşleşmeli; silinemez.
 - `collections/{id}` yalnızca yoksa yazılır (ikinci alım reddedilir), aynı güncellemedeki `collection` satırıyla eşleşmeli, silinemez/değiştirilemez; defter yalnızca eklenir.
-- `pet/character`: `misket` ya da koleksiyonu odada alınmış bir kedi. Denetim `.validate`'te olduğundan bakım yazımı (tüm pet düğümü) kilitli kediyi sokamaz; bakım yazımı seçili kediyi değiştiremez. Değişiklik `characterBy == auth.uid` ve `characterAt == now` ile damgalanır.
-- `catNames/{id}`: yalnızca üyeler, yalnızca odanın sahip olduğu premium kedi; oda bu düğümlerle önceden doldurulamaz.
+- `pet/character`: `misket`, koleksiyonu odada alınmış bir kedi ya da tek alınmış bir kedi. Denetim `.validate`'te olduğundan bakım yazımı (tüm pet düğümü) kilitli kediyi sokamaz; bakım yazımı seçili kediyi değiştiremez. Değişiklik `characterBy == auth.uid` ve `characterAt == now` ile damgalanır.
+- `catNames/{id}`: yalnızca üyeler, yalnızca odanın sahip olduğu (paketle ya da tek) premium kedi; oda bu düğümlerle önceden doldurulamaz.
 
 ### Kedi değiştirme kararı
 
@@ -101,3 +132,21 @@ doğrulanmalı, sunucu Admin SDK ile `ledger/{n}` (`source:'play'|'web'`) ve `co
 `scripts/shop-rules.mjs` içinde `collection` satırlarının ve `collections` düğümünün istemci yazımı kapatılmalı
 (`'.write': false`) ve "istemci koleksiyon yazamaz" kural testi eklenmeli. Play Console'da iki koleksiyon
 non-consumable ürün olarak açılmalı.
+
+### Tek kediler için gerçek ödeme notları
+
+- Play Console'da her premium kedi **ayrı bir non-consumable ürün** olarak açılır (ürün kimliği = kedi kimliği,
+  ör. `cat_ottoman_captain`), iki koleksiyon da ayrı non-consumable ürün olarak kalır. Toplam 21 ürün.
+- Play'de bir ürünün fiyatı sabittir; tek alımdan sonraki indirimli paket fiyatı tek bir SKU ile verilemez. Seçenekler:
+  (a) her olası "kalan" fiyat için ayrı paket SKU'su (Özel: 0–4 tek alım = 5 fiyat; Osmanlı: 0–10 = 11 fiyat;
+  sunucu doğru SKU'yu seçer), (b) paketi yalnızca sunucu doğrulamalı web ödemesiyle (iyzico/PayTR) indirimli satmak,
+  (c) gerçek modda tek alım yapılmış koleksiyonun paketini kapatıp yalnızca tek kedi satmak. Taban fiyatların
+  (₺0,03 gibi) mağaza alt sınırının altında kaldığına dikkat: gerçek modda bu durumda kalan kediler ücretsiz verilmeli
+  ya da alt sınıra yuvarlanmalı; kural ifadesi `scripts/shop-rules.mjs` içindeki `discounted` ile birlikte güncellenir.
+- Sunucu doğrulaması: makbuz (Play `purchaseToken`) sunucuda Google Play Developer API ile doğrulanır, ürün kimliği
+  ve odanın o anki sahipliği (paket/tek) sunucuda katalogdan kontrol edilir, ardından Admin SDK ile `ledger/{n}`
+  (`kind:'cat'`, `source:'play'`, katalog fiyatı) ve `elmas/cats/{kediId}` tek bir çok yollu güncellemede yazılır.
+  Zaten sahip olunan kedi için gelen makbuz hak yazmaz, iade/destek kaydı oluşturur. Satın alma onaylanır (acknowledge)
+  ancak hak yazıldıktan sonra.
+- Gerçek moda geçerken `cat` satırlarının ve `cats` düğümünün istemci yazımı kapatılır (`'.write': false` / `source:'test'`
+  kaldırılır) ve "istemci tek kedi yazamaz" kural testi eklenir. Seçim ve ad kuralları değişmez (sahipliği okurlar).

@@ -12,8 +12,9 @@ function applyPaths(saved,update){
 export async function runCatAction(kind,{id,name},{firebaseReady,room,uid,data,commit}){
  if(firebaseReady){
   const [{db},database]=await Promise.all([import('./firebase.js'),import('firebase/database')])
-  const elmas=(await database.get(database.ref(db,`rooms/${room}/elmas/collections`)).catch(()=>null))?.val()
-  const own={collections:elmas||data.elmas?.collections||{}}
+  const read=key=>database.get(database.ref(db,`rooms/${room}/elmas/${key}`)).then(s=>s.val()).catch(()=>null)
+  const [collections,cats]=await Promise.all([read('collections'),read('cats')])
+  const own={collections:collections||data.elmas?.collections||{},cats:cats||data.elmas?.cats||{}}
   const update=kind==='select'?selectionUpdate(id,{elmas:own,uid,at:database.serverTimestamp()}):renameUpdate(id,name,{elmas:own})
   await database.update(database.ref(db,`rooms/${room}`),update)
   return

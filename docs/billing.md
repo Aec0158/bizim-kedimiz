@@ -79,18 +79,38 @@ Tek fiyat koleksiyon düzeyinde `CAT_COLLECTIONS[].catPrice` ile verilir; bir ke
 alınmışsa (`elmas/cats/{kediId}`) sahiplidir. Arayüz her iki durumda da "Sahip Olundu" der; Kedilerim tek alınmış
 kedileri de listeler ("tek alındı").
 
-**Çift ücret yok (seçilen yaklaşım: kurallarda birebir indirimli paket fiyatı).**
+**Çift ücret yok (seçilen yaklaşım: kurallarda birebir tablo fiyatı).**
 - Koleksiyonu alınmış ya da zaten tek alınmış kedi yeniden alınamaz (kural: `cats/{id}` yalnızca yoksa ve koleksiyonu odada yoksa yazılır).
-- Paket fiyatı = `max(0, paket − o koleksiyonda tek alınmış kedilerin tek fiyat toplamı)`. Kural, `collection` defter
-  satırının `price` alanının tam bu değere eşit olduğunu denetler. Hesap, yazımdan **önceki** durumdan (`root`) yapılır;
-  her alım defterin sıradaki satırını (`ledger/{count}`) aldığından aynı anda iki alım işlenemez, yani fiyat bayat olamaz.
-  RTDB kuralları `?:` destekler; ifade koleksiyon başına sabit sayıda terimdir (en çok 13), bu yüzden bu yol
-  "sabit fiyat + tek alım varsa paketi yasakla" alternatifinden daha basit ve tamamen kesindir.
+- Kalan paketin fiyatı `PACK_PRICES[koleksiyon][kalan]` tablosundan gelir (`src/catCollections.js`, `remainingPackPrice`):
+  `ceil(paket × kalan / toplam)` kuruş, "…99" ile biten en yakın üst fiyata yuvarlanır; kalan kedileri tek tek
+  almaktan pahalıysa onların toplamı kullanılır (tek fiyatlar kediye göre farklıysa tavan en ucuz `kalan` kedinin
+  toplamıdır, böylece hiçbir kombinasyonda tek tek toplamı aşmaz). Kalan 0 = tamamlandı, satılmaz. Paket asla ücretsiz olmaz.
+
+| Kalan kedi | Özel (6, tek ₺19,99) | Osmanlı (13, tek ₺14,99) |
+|---|---|---|
+| 13 | — | ₺149,99 |
+| 12 | — | ₺138,99 |
+| 11 | — | ₺126,99 |
+| 10 | — | ₺115,99 |
+| 9 | — | ₺103,99 |
+| 8 | — | ₺92,99 |
+| 7 | — | ₺80,99 |
+| 6 | ₺79,99 | ₺69,99 |
+| 5 | ₺66,99 | ₺57,99 |
+| 4 | ₺53,99 | ₺46,99 |
+| 3 | ₺40,99 | ₺34,99 |
+| 2 | ₺26,99 | ₺23,99 |
+| 1 | ₺13,99 | ₺11,99 |
+| 0 | tamamlandı | tamamlandı |
+
+- Kural, odada o koleksiyondan tek alınmış kedileri sayar (`(cats/x var ? 1 : 0) + …`) ve sayıyı iç içe koşullarla
+  tablodaki değere eşler; `collection` satırının `price` alanı tam bu değer olmalıdır. Hesap yazımdan **önceki**
+  durumdan (`root`) yapılır; her alım defterin sıradaki satırını (`ledger/{count}`) aldığından aynı anda iki alım
+  işlenemez, yani fiyat bayat olamaz. Tablo değişirse `node scripts/shop-rules.mjs` çalıştırılır.
 - Bir koleksiyonun bütün kedileri tek tek alınmışsa paket tamamlanmış sayılır: "Sahip Olundu" gösterilir, kural da paketi reddeder.
-- Taban 0'dır: ör. 5 Özel kedi tek alınmışsa kalan paket ücretsiz alınabilir (₺0,00 satır). 4 Özel kedi alınmışsa paket ₺0,03 kalır.
 
 Arayüz: kilitli her kedi kartında "Satın al · ₺19,99" (onayda test etiketi), koleksiyon kartında paket fiyatı,
-"Tek tek: ₺119,94 · Paketle tasarruf ₺39,95" ve tek alım sonrası "Kalan N kediyi al · ₺…" (düşülen tutarla).
+"Tek tek: ₺119,94 · Paketle tasarruf ₺39,95" ve tek alım sonrası "Kalan N kedi · ₺… (tek tek ₺…)" ile "Kalan N kediyi al · ₺…".
 
 Ürün türü `collection`; Elmas paketleriyle aynı `createBilling` sağlayıcısından ve aynı test modundan geçer.
 Onay penceresi "Test satın alma — gerçek para çekilmez" der. Sağlayıcı `granted` dönmeden (yani hak yazılıp
@@ -111,7 +131,7 @@ rooms/{room}/catNames/{kediId}:      özel görünen ad (1–24 karakter, < > yo
 
 ### Kurallar (üretilir)
 
-- `cat` satırı kedinin katalog tek fiyatına, `collection` satırı indirimli paket fiyatına birebir eşit `price` taşımalı; diğer satırlarda `price` olamaz.
+- `cat` satırı kedinin katalog tek fiyatına, `collection` satırı `PACK_PRICES` tablosundaki kalan-paket fiyatına birebir eşit `price` taşımalı; diğer satırlarda `price` olamaz.
 - `cats/{id}`: yalnızca bilinen premium kedi, yalnızca yoksa ve koleksiyonu odada yoksa, aynı güncellemedeki `cat` satırıyla eşleşmeli; silinemez.
 - `collections/{id}` yalnızca yoksa yazılır (ikinci alım reddedilir), aynı güncellemedeki `collection` satırıyla eşleşmeli, silinemez/değiştirilemez; defter yalnızca eklenir.
 - `pet/character`: `misket`, koleksiyonu odada alınmış bir kedi ya da tek alınmış bir kedi. Denetim `.validate`'te olduğundan bakım yazımı (tüm pet düğümü) kilitli kediyi sokamaz; bakım yazımı seçili kediyi değiştiremez. Değişiklik `characterBy == auth.uid` ve `characterAt == now` ile damgalanır.
@@ -137,12 +157,10 @@ non-consumable ürün olarak açılmalı.
 
 - Play Console'da her premium kedi **ayrı bir non-consumable ürün** olarak açılır (ürün kimliği = kedi kimliği,
   ör. `cat_ottoman_captain`), iki koleksiyon da ayrı non-consumable ürün olarak kalır. Toplam 21 ürün.
-- Play'de bir ürünün fiyatı sabittir; tek alımdan sonraki indirimli paket fiyatı tek bir SKU ile verilemez. Seçenekler:
-  (a) her olası "kalan" fiyat için ayrı paket SKU'su (Özel: 0–4 tek alım = 5 fiyat; Osmanlı: 0–10 = 11 fiyat;
-  sunucu doğru SKU'yu seçer), (b) paketi yalnızca sunucu doğrulamalı web ödemesiyle (iyzico/PayTR) indirimli satmak,
-  (c) gerçek modda tek alım yapılmış koleksiyonun paketini kapatıp yalnızca tek kedi satmak. Taban fiyatların
-  (₺0,03 gibi) mağaza alt sınırının altında kaldığına dikkat: gerçek modda bu durumda kalan kediler ücretsiz verilmeli
-  ya da alt sınıra yuvarlanmalı; kural ifadesi `scripts/shop-rules.mjs` içindeki `discounted` ile birlikte güncellenir.
+- Play'de bir ürünün fiyatı sabittir; kalan paketler bu yüzden tablodaki her satır için ayrı bir non-consumable
+  SKU olarak açılır (ör. `premium_ottoman_collection_r12`; Özel için 5, Osmanlı için 12 ek SKU). Fiyatlar zaten
+  "…99" ile bittiği ve hiçbiri ücretsiz olmadığı için mağaza fiyat basamaklarına uyar. Sunucu, odadaki tek alım
+  sayısına göre doğru SKU'yu seçer ve makbuzdaki ürünün bu sayıyla eşleştiğini doğrular (eşleşmezse hak yazmaz).
 - Sunucu doğrulaması: makbuz (Play `purchaseToken`) sunucuda Google Play Developer API ile doğrulanır, ürün kimliği
   ve odanın o anki sahipliği (paket/tek) sunucuda katalogdan kontrol edilir, ardından Admin SDK ile `ledger/{n}`
   (`kind:'cat'`, `source:'play'`, katalog fiyatı) ve `elmas/cats/{kediId}` tek bir çok yollu güncellemede yazılır.

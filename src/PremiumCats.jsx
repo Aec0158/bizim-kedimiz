@@ -17,7 +17,7 @@ export function CatPortrait({cat,size='card'}){
 }
 
 // Shop "Premium Kediler" section: one card per collection, every cat visible; only owned ones selectable.
-// Each cat can also be bought on its own; the pack then costs less (pack − singles already owned, floored at 0).
+// Each cat can also be bought on its own; the rest of the pack then costs PACK_PRICES[collection][remaining].
 // onBuy(productId, {price, reward}): price is the quote shown in the confirm step (the rules check the real one).
 export default function PremiumCats({elmas,pet,catNames,online,busy,billingReady,testMode,onBuy,onSelect,onTry,onSignature,onOpenCats}){
  return <div className="premium-cats">
@@ -28,9 +28,9 @@ export default function PremiumCats({elmas,pet,catNames,online,busy,billingReady
     <header className="cat-collection-head">
      <span className="cat-collection-ornament" aria-hidden="true"/>
      <div><h2>{c.title}</h2><p>{c.description}</p><small>{cats.length} kedi · tek seferlik · ikinize birden</small>
-      {!status.owned&&<p className="cat-pack-price"><span>Paket: {partial?<s>{formatTry(c.price)}</s>:<b>{formatTry(c.price)}</b>}</span> <span>Tek tek: {formatTry(singles)}{singles>c.price&&` · Paketle tasarruf ${formatTry(singles-c.price)}`}</span>{partial&&<span className="cat-pack-left">Kalan {status.remaining} kedi · {status.price?formatTry(status.price):'ücretsiz'} ({formatTry(status.discount)} düşüldü)</span>}</p>}
+      {!status.owned&&<p className="cat-pack-price"><span>Paket: {partial?<s>{formatTry(c.price)}</s>:<b>{formatTry(c.price)}</b>}</span> <span>Tek tek: {formatTry(singles)}{singles>c.price&&` · Paketle tasarruf ${formatTry(singles-c.price)}`}</span>{partial&&<span className="cat-pack-left">Kalan {status.remaining} kedi · {formatTry(status.price)}{status.remainingSaving>0&&` (tek tek ${formatTry(status.remainingSingles)})`}</span>}</p>}
       {status.complete&&<p className="cat-pack-price">Bütün kedileri tek tek aldınız; koleksiyon tamam.</p>}</div>
-     {status.owned?<b className="cat-owned-chip">✓ Sahip Olundu</b>:<button className="cat-buy" disabled={!online||busy||!billingReady||!status.can} onClick={()=>onBuy(c.id,{price:status.price,reward:'🐱 Koleksiyon açıldı'})}>{partial?`Kalan ${status.remaining} kediyi al · ${status.price?formatTry(status.price):"ücretsiz"}`:`Satın al · ${formatTry(status.price)}`}</button>}
+     {status.owned?<b className="cat-owned-chip">✓ Sahip Olundu</b>:<button className="cat-buy" disabled={!online||busy||!billingReady||!status.can} onClick={()=>onBuy(c.id,{price:status.price,reward:'🐱 Koleksiyon açıldı'})}>{partial?`Kalan ${status.remaining} kediyi al · ${formatTry(status.price)}`:`Satın al · ${formatTry(status.price)}`}</button>}
     </header>
     <div className="cat-grid">{cats.map(cat=>{const s=catStatus(cat.id,{elmas,pet}),name=catDisplayName(cat.id,{pet,catNames}),buy=catPurchaseStatus(elmas,cat.id),price=formatTry(catPrice(cat.id))
      return <article key={cat.id} className={`cat-card ${s.unlocked?'is-owned':'is-locked'} ${s.selected?'is-selected':''}`} aria-label={cat.name}>

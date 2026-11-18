@@ -78,9 +78,11 @@ const entryAt=(base,n)=>`${base}.child('ledger').child('' + ${n})`
 const tiers=any(PASSES,p=>`newData.child('tier').val() == '${p.id}'`)
 // Individually bought cats, read from the state BEFORE this write (root), so a write cannot discount itself.
 const ownsSingle=id=>`${R}.child('elmas/cats/${id}').exists()`
-// Collection rows: price == max(0, pack - sum of single prices of its cats the room already owns singly).
-// Exact, because every purchase takes the next ledger slot: two concurrent purchases cannot both commit.
-const discounted=({pack,cats})=>{const left=`(${pack}${cats.map(([id,p])=>` - (${ownsSingle(id)} ? ${p} : 0)`).join('')})`;return `(${left} > 0 ? ${left} : 0)`}
+// Collection rows: count the collection's cats the room already owns singly (sum of ternaries) and map that
+// count to the exact PACK_PRICES value with nested ternaries. count == total maps to -1 (never matches; the
+// collections rule also refuses a complete pack). Exact, because every purchase takes the next ledger slot:
+// two concurrent purchases cannot both commit.
+const discounted=({cats,table})=>{const count=`(${cats.map(id=>`(${ownsSingle(id)} ? 1 : 0)`).join(' + ')})`;let expr='-1';for(let k=cats.length-1;k>=0;k--)expr=`(${count} == ${k} ? ${table[cats.length-k]} : ${expr})`;return expr}
 const priceRule=price=>price===undefined?"!newData.child('price').exists()":typeof price==='number'?`newData.child('price').val() == ${price}`:`newData.child('price').val() == ${discounted(price)}`
 roomRules.elmas={
  '.read':member,

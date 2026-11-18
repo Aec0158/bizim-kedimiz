@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {CAT_COLLECTIONS,PREMIUM_CATS,FREE_CAT,catsIn,catPrice,collectionSinglesTotal} from '../src/catCollections.js'
+import {CAT_COLLECTIONS,PREMIUM_CATS,FREE_CAT,catsIn,catPrice,collectionSinglesTotal,PACK_PRICES,remainingPackPrice,roundUp99} from '../src/catCollections.js'
 import {BILLING_PRODUCTS,LEDGER_ENTRIES} from '../src/billingCatalog.js'
 import {collectionPatch,collectionStatus,collectionOwned,ownedCollections,collectionPrice,collectionComplete,catOwned,catOwnedSingly,catPurchaseStatus,catPurchasePatch,claimDayCandidates,istanbulDay,claimPatch,passPatch} from '../src/elmasModel.js'
 import {catUnlocked,ownedCatIds,catStatus,catSource,selectionUpdate,renameUpdate,sanitizeCatName,catDisplayName,petDisplayName,selectedCat,partnerSwitchNotice,CAT_NAME_MAX} from '../src/catModel.js'
@@ -19,7 +19,7 @@ test('catalogue: two collections (6 + 13 cats), unique ids, products and priced 
  assert.ok(!catsIn(OTTOMAN).some(c=>['cat_van','cat_ankara'].includes(c.id)),'Van and Ankara only in the special collection')
  for(const c of CAT_COLLECTIONS){
   assert.deepEqual({type:BILLING_PRODUCTS[c.id].type,price:BILLING_PRODUCTS[c.id].price},{type:'collection',price:c.price})
-  assert.deepEqual(LEDGER_ENTRIES.find(([k,p])=>k==='collection'&&p===c.id),['collection',c.id,0,0,'test',{pack:c.price,cats:catsIn(c.id).map(cat=>[cat.id,catPrice(cat.id)])}])
+  assert.deepEqual(LEDGER_ENTRIES.find(([k,p])=>k==='collection'&&p===c.id),['collection',c.id,0,0,'test',{cats:catsIn(c.id).map(cat=>cat.id),table:PACK_PRICES[c.id]}])
  }
 })
 test('ownership: buying a collection writes a priced ledger row and unlocks exactly its own cats',()=>{
@@ -77,27 +77,37 @@ test('single cats: buying one unlocks exactly that cat, once, for both partners'
  assert.throws(()=>catPurchasePatch(elmas,{catId:'cat_van',uid:'a',at}),/zaten/)
  assert.equal(catSource('cat_van',elmas),'collection')
 })
-test('pricing: pack price minus singles already owned, floored at zero; complete when all owned singly',()=>{
+test('pricing: remaining-pack table is proportional, rounded up to …99, never above the remaining singles',()=>{
+ assert.deepEqual(PACK_PRICES[SPECIAL],[null,1399,2699,4099,5399,6699,7999])
+ assert.deepEqual(PACK_PRICES[OTTOMAN],[null,1199,2399,3499,4699,5799,6999,8099,9299,10399,11599,12699,13899,14999])
+ assert.deepEqual([roundUp99(6666),roundUp99(7999),roundUp99(8000),roundUp99(1)],[6699,7999,8099,99])
+ for(const c of CAT_COLLECTIONS){
+  const n=catsIn(c.id).length;assert.equal(PACK_PRICES[c.id][n],c.price,'the full pack is the list price')
+  for(let r=1;r<=n;r++){const p=PACK_PRICES[c.id][r];assert.ok(p>=Math.ceil(c.price*r/n)&&p<=r*c.catPrice&&p%100===99,`${c.id} r=${r}`)}
+ }
+ // Cap: a cheap per-cat override pulls the cap down to the sum of the cheapest remaining singles.
+ const sakura=PREMIUM_CATS.find(c=>c.id==='cat_sakura');sakura.price=500
+ try{assert.equal(remainingPackPrice(SPECIAL,1),500)}finally{delete sakura.price}
+ assert.equal(remainingPackPrice(SPECIAL,0),null);assert.equal(remainingPackPrice(SPECIAL,7),null)
+})
+test('pricing: after singles the pack costs the table price for the cats left; all singles = complete',()=>{
  assert.equal(collectionPrice({},SPECIAL),7999);assert.equal(collectionPrice({},OTTOMAN),14999)
- assert.deepEqual(collectionStatus({},SPECIAL),{can:true,price:7999,listPrice:7999,discount:0,remaining:6,total:6,singlesTotal:11994,saving:3995})
- assert.equal(collectionStatus({},OTTOMAN).saving,19487-14999)
+ assert.deepEqual(collectionStatus({},SPECIAL),{can:true,price:7999,listPrice:7999,remaining:6,total:6,singlesTotal:11994,saving:3995,remainingSingles:11994,remainingSaving:3995})
  let elmas=buyCat({},'cat_ottoman_captain')
- assert.equal(collectionPrice(elmas,OTTOMAN),14999-1499);assert.equal(collectionPrice(elmas,SPECIAL),7999,'other collection untouched')
- const s=collectionStatus(elmas,OTTOMAN);assert.deepEqual([s.can,s.price,s.discount,s.remaining],[true,13500,1499,12])
+ assert.equal(collectionPrice(elmas,OTTOMAN),13899);assert.equal(collectionPrice(elmas,SPECIAL),7999,'other collection untouched')
+ const s=collectionStatus(elmas,OTTOMAN);assert.deepEqual([s.can,s.price,s.remaining,s.remainingSingles],[true,13899,12,12*1499])
  elmas=buy(elmas,OTTOMAN,'b')
- assert.deepEqual(elmas.ledger[1],{kind:'collection',product:OTTOMAN,diamonds:0,coins:0,by:'b',at,source:'test',price:13500},'pack row carries the discounted price')
+ assert.deepEqual(elmas.ledger[1],{kind:'collection',product:OTTOMAN,diamonds:0,coins:0,by:'b',at,source:'test',price:13899},'pack row carries the table price')
  assert.ok(catOwned(elmas,'cat_ottoman_sultan')&&catOwned(elmas,'cat_ottoman_captain'))
  assert.equal(ownedCatIds(elmas).length,14,'captain is not listed twice')
  assert.equal(catSource('cat_ottoman_captain',elmas),'single');assert.equal(catSource('cat_ottoman_sultan',elmas),'collection')
- // Floor: 5 special cats singly (5 × 19,99 > 79,99) → the last one comes with a free pack.
- let sp={};for(const c of catsIn(SPECIAL).slice(0,4))sp=buyCat(sp,c.id)
- assert.equal(collectionPrice(sp,SPECIAL),7999-4*1999)
- sp=buyCat(sp,catsIn(SPECIAL)[4].id)
- assert.equal(collectionPrice(sp,SPECIAL),0);assert.equal(collectionStatus(sp,SPECIAL).remaining,1)
- assert.equal(applyShopPatch(sp,collectionPatch(sp,{collectionId:SPECIAL,uid:'a',at})).ledger[5].price,0)
+ // One special cat left: ₺13,99 (less than its ₺19,99 single price, never free).
+ let sp={};for(const c of catsIn(SPECIAL).slice(0,5))sp=buyCat(sp,c.id)
+ assert.equal(collectionPrice(sp,SPECIAL),1399);assert.equal(collectionStatus(sp,SPECIAL).remaining,1)
+ assert.equal(applyShopPatch(sp,collectionPatch(sp,{collectionId:SPECIAL,uid:'a',at})).ledger[5].price,1399)
  // All six singly → complete: shown as owned, cannot be bought.
  sp=buyCat(sp,catsIn(SPECIAL)[5].id)
- assert.ok(collectionComplete(sp,SPECIAL)&&!collectionOwned(sp,SPECIAL))
+ assert.ok(collectionComplete(sp,SPECIAL)&&!collectionOwned(sp,SPECIAL));assert.equal(collectionPrice(sp,SPECIAL),null)
  assert.deepEqual(collectionStatus(sp,SPECIAL),{can:false,owned:true,complete:true,reason:'Bütün kediler sizde'})
  assert.throws(()=>collectionPatch(sp,{collectionId:SPECIAL,uid:'a',at}),/bütün kedileri/)
 })
@@ -106,8 +116,8 @@ test('billing: a single cat is its own test product, labelled like collections',
  const billing=createBilling({mode:'test',confirm:async(product,{label})=>{seen.push([product.type,product.price,label]);return true},grant:async p=>granted.push([p.type,p.id])})
  assert.equal((await billing.purchase('cat_van')).status,'granted')
  assert.deepEqual(seen,[['cat',1999,TEST_PURCHASE_LABEL]]);assert.deepEqual(granted,[['cat','cat_van']])
- await billing.purchase(OTTOMAN,{price:13500})
- assert.deepEqual(seen[1],['collection',13500,TEST_PURCHASE_LABEL],'the confirm shows the quoted (discounted) price')
+ await billing.purchase(OTTOMAN,{price:13899})
+ assert.deepEqual(seen[1],['collection',13899,TEST_PURCHASE_LABEL],'the confirm shows the quoted (discounted) price')
 })
 test('ownership ledger keeps working alongside passes',()=>{
  let elmas=buy({},SPECIAL)

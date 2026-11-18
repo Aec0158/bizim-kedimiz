@@ -12,7 +12,8 @@ export const FREE_CAT='misket'
 
 // Fiyatlar kuruş cinsindendir ve gerçek ödeme bağlanana kadar yalnızca yapılandırma değeridir.
 // price: paket fiyatı. catPrice: koleksiyondaki her kedinin tek başına fiyatı; bir kedide `price`
-// alanı verilirse o kedi için bunu ezer (bkz. catPrice). Tek alınan kediler paket fiyatından düşülür.
+// alanı verilirse o kedi için bunu ezer (bkz. catPrice). Bazı kediler tek alınmışsa kalan paketin fiyatı
+// PACK_PRICES tablosundan gelir (bkz. remainingPackPrice).
 export const CAT_COLLECTIONS=[
  {id:'premium_special_collection',title:'Özel Kedi Koleksiyonu',short:'Özel Koleksiyon',price:7999,catPrice:1999,theme:'special',
   description:'Gerçek kedi türleri, doğa, gece ve kozmik temalı 6 sevimli kedi.'},
@@ -73,3 +74,16 @@ export const isKnownCat=id=>id===FREE_CAT||!!CAT_INDEX[id]
 export const catPrice=id=>{const cat=CAT_INDEX[id];if(!cat)return null;return Number.isInteger(cat.price)?cat.price:COLLECTION_INDEX[cat.collection].catPrice}
 // Koleksiyondaki kedilerin tek tek toplam fiyatı (paket tasarrufunu göstermek için).
 export const collectionSinglesTotal=collectionId=>catsIn(collectionId).reduce((sum,c)=>sum+catPrice(c.id),0)
+// "…99" ile biten en yakın üst fiyat (kuruş): 6666 → 6699, 7999 → 7999.
+export const roundUp99=kurus=>Math.max(99,Math.ceil((kurus-99)/100)*100+99)
+// Kalan paketin fiyatı: ceil(paket × kalan / toplam), …99'a yukarı yuvarlanır; ama kalan kedileri tek tek
+// almaktan asla pahalı olamaz. Tek fiyatlar kediye göre değişebildiği için tavan, en ucuz `remaining`
+// kedinin toplamıdır (hiçbir kombinasyonda tek tek toplamı aşmaz; tek fiyatlar eşitse birebir aynıdır).
+export function remainingPackPrice(collectionId,remaining){
+ const c=COLLECTION_INDEX[collectionId],cats=catsIn(collectionId);if(!c||!Number.isInteger(remaining)||remaining<1||remaining>cats.length)return null
+ const cap=cats.map(cat=>catPrice(cat.id)).sort((a,b)=>a-b).slice(0,remaining).reduce((sum,p)=>sum+p,0)
+ return Math.min(roundUp99(Math.ceil(c.price*remaining/cats.length)),cap)
+}
+// Önceden hesaplanmış tablo: PACK_PRICES[koleksiyon][kalanKediSayısı] = kuruş. [0] = null (tamamlandı, satılmaz).
+// Kurallar (scripts/shop-rules.mjs) aynı tabloyu iç içe koşullarla birebir uygular.
+export const PACK_PRICES=Object.fromEntries(CAT_COLLECTIONS.map(c=>[c.id,catsIn(c.id).map((_,i)=>remainingPackPrice(c.id,i)).concat(remainingPackPrice(c.id,catsIn(c.id).length))]))

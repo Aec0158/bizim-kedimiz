@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test'
 import {mkdirSync} from 'node:fs'
 // Two phones on the emulator: one Ottoman cat bought on its own (test mode), selected, seen by the partner;
-// its siblings stay locked and the Ottoman pack then costs pack − single (₺149,99 − ₺14,99 = ₺135,00).
+// its siblings stay locked and the rest of the Ottoman pack then costs the table price for 12 cats (₺138,99).
 async function account(page,name,url='/'){await page.goto(url);await page.waitForURL(/app-/);await page.getByRole('tab',{name:'Hesap oluştur',exact:true}).click();await page.getByLabel('E-posta adresin').fill(`single-${name}-${Date.now()}@example.com`);await page.getByLabel('Şifren').fill('Test12345!');await expect(page.getByLabel('E-posta adresin')).not.toHaveValue('');await expect(page.getByLabel('Şifren')).toHaveValue('Test12345!');await page.getByRole('button',{name:'Ücretsiz hesap oluştur',exact:true}).click();await page.getByLabel('Sana nasıl seslenelim?').fill(name)}
 const dbHost=()=>process.env.FIREBASE_DATABASE_EMULATOR_HOST||'127.0.0.1:9000'
 async function readDb(path){const r=await fetch(`http://${dbHost()}/${path}.json?ns=bizim-kedimiz-default-rtdb`,{headers:{Authorization:'Bearer owner'}});return r.json()}
@@ -42,9 +42,9 @@ test('single cat: buy one Ottoman cat, select it, partner sees it, siblings lock
   expect(saved.ledger[0]).toMatchObject({kind:'cat',product:'cat_ottoman_captain',price:1499,source:'test',diamonds:0,coins:0})
   expect(saved.cats.cat_ottoman_captain.n).toBe(0);expect(saved.collections).toBeUndefined()
 
-  // The pack now costs ₺149,99 − ₺14,99 for the 12 cats left.
-  const packButton=ottoman.getByRole('button',{name:'Kalan 12 kediyi al · ₺135,00',exact:true})
-  await expect(packButton).toBeEnabled();await expect(ottoman).toContainText('₺14,99 düşüldü')
+  // The pack now costs the table price for the 12 cats left.
+  const packButton=ottoman.getByRole('button',{name:'Kalan 12 kediyi al · ₺138,99',exact:true})
+  await expect(packButton).toBeEnabled();await expect(ottoman).toContainText('Kalan 12 kedi · ₺138,99 (tek tek ₺179,88)')
   await captain.getByRole('button',{name:'Kaptan Kedisi kedisini seç'}).click()
   await expect(captain.getByRole('button',{name:'Kaptan Kedisi seçili'})).toBeDisabled()
   await showHead(ottoman);await shot(a,'03-pamuk-after-single');expect(await noSideScroll(a)).toBe(true)
@@ -56,20 +56,20 @@ test('single cat: buy one Ottoman cat, select it, partner sees it, siblings lock
   const bOttoman=b.getByRole('region',{name:'Osmanlı Tarihi Koleksiyonu'})
   await expect(bOttoman.getByRole('article',{name:'Kaptan Kedisi',exact:true})).toContainText('Evde')
   for(const name of ['Padişah Kedisi','Mimar Kedisi','Lonca Ustası']){const card=bOttoman.getByRole('article',{name,exact:true});await expect(card).toContainText('Kilitli');await expect(card.getByRole('button',{name:`${name} · Satın al · ₺14,99`})).toBeEnabled()}
-  await expect(bOttoman.getByRole('button',{name:'Kalan 12 kediyi al · ₺135,00',exact:true})).toBeEnabled()
+  await expect(bOttoman.getByRole('button',{name:'Kalan 12 kediyi al · ₺138,99',exact:true})).toBeEnabled()
   await myCats(b);await expect(b.getByRole('article',{name:'Kaptan Kedisi'})).toBeVisible();await expect(b.getByRole('article',{name:'Kaptan Kedisi'})).toContainText('tek alındı')
   await expect(b.getByRole('article',{name:'Padişah Kedisi'})).toHaveCount(0)
   await theme(b,'gece');await myCats(b);await shot(b,'04-gece-kedilerim');expect(await noSideScroll(b)).toBe(true)
 
   // Partner buys the rest at the discounted price; every Ottoman cat opens, nothing is charged twice.
   await premiumCats(b);await showHead(b.getByRole('region',{name:'Özel Kedi Koleksiyonu'}));await shot(b,'05a-gece-special-header');await showHead(bOttoman);await shot(b,'05-gece-pack-discounted');expect(await noSideScroll(b)).toBe(true)
-  await bOttoman.getByRole('button',{name:'Kalan 12 kediyi al · ₺135,00',exact:true}).click()
-  const bDialog=b.getByRole('dialog',{name:'Test satın alma onayı'});await expect(bDialog).toContainText('₺135,00');await expect(bDialog).toContainText('Osmanlı Tarihi Koleksiyonu')
+  await bOttoman.getByRole('button',{name:'Kalan 12 kediyi al · ₺138,99',exact:true}).click()
+  const bDialog=b.getByRole('dialog',{name:'Test satın alma onayı'});await expect(bDialog).toContainText('₺138,99');await expect(bDialog).toContainText('Osmanlı Tarihi Koleksiyonu')
   await shot(b,'06-gece-pack-confirm')
   await bDialog.getByRole('button',{name:'Test satın almasını onayla'}).click();await expect(bDialog).toBeHidden()
   await expect(bOttoman.getByText('✓ Sahip Olundu')).toBeVisible();await expect(bOttoman.getByRole('button',{name:/Satın al|kediyi al/})).toHaveCount(0)
   const after=await readDb(`rooms/${room}/elmas`)
-  expect(after.ledger[1]).toMatchObject({kind:'collection',product:'premium_ottoman_collection',price:13500,source:'test'})
+  expect(after.ledger[1]).toMatchObject({kind:'collection',product:'premium_ottoman_collection',price:13899,source:'test'})
   await expect(bOttoman.getByRole('article',{name:'Padişah Kedisi',exact:true})).toContainText('Sahip Olundu')
   await expect(bOttoman.getByRole('article',{name:'Kaptan Kedisi',exact:true})).toContainText('tek alındı')
   await shot(b,'07-gece-pack-owned');expect(await noSideScroll(b)).toBe(true)

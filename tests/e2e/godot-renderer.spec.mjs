@@ -137,3 +137,21 @@ test('CC0 cat authored postures, coats and head accessories render in the furnis
  }
  expect(errors).toEqual([])
 })
+
+// Regression: a keyed ErrorBoundary remounted the home on every tab change, rebooting
+// the engine on the shared main thread (multi-second long tasks -> 3.3 s input delay).
+test('switching tabs keeps the running Godot house instead of rebooting the engine',async({page})=>{
+ test.setTimeout(150000)
+ await page.addInitScript(()=>{if(window!==parent)return;localStorage.setItem('bizim-person','Ölçüm');localStorage.setItem('bizim-room','PERFTEST01');window.godotBoots=0;window.addEventListener('message',e=>{if(e.data?.type==='bizim-3d'&&e.data.action==='boot')window.godotBoots++})})
+ await page.goto('/')
+ const scene=page.locator('.godot-scene')
+ await expect(scene).toHaveAttribute('data-rendered-room','home',{timeout:120000})
+ const boots=await page.evaluate(()=>window.godotBoots)
+ const frame=await page.locator('.godot-scene iframe').elementHandle()
+ const nav=page.getByRole('navigation',{name:'Ana menü'})
+ for(const name of ['Oyunlar','Notlar','Biz','Kedim'])await nav.getByRole('button',{name,exact:true}).click()
+ await expect(scene).toHaveAttribute('data-rendered-room','home')
+ await page.waitForTimeout(500)
+ expect(await page.evaluate(()=>window.godotBoots)).toBe(boots)
+ expect(await frame.evaluate(el=>el.isConnected)).toBe(true)
+})

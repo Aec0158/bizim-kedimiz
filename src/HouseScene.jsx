@@ -14,7 +14,7 @@ const ArtPreview=deferredPanel(()=>import('./RoomDesigner.jsx').then(module=>({d
 const HouseRenderer=lazy(()=>import('./GodotHouse.jsx'))
 export const rooms={home:'Salon',sleep:'Yatak Odası',feed:'Mutfak',bath:'Banyo'}
 const EMPTY=Object.freeze({})
-export default function HouseScene({room,onRoomChange,shop,onShop,pet,onGames,now=Date.now(),houseCare=EMPTY,onMaintain,onFeed,onPet,onSleep,interior=EMPTY,roomLayouts=EMPTY,onSaveLayout,storageScope='demo',personality,stars=0,travelRequest,onTravelComplete}){
+export default function HouseScene({active=true,room,onRoomChange,shop,onShop,pet,onGames,now=Date.now(),houseCare=EMPTY,onMaintain,onFeed,onPet,onSleep,interior=EMPTY,roomLayouts=EMPTY,onSaveLayout,storageScope='demo',personality,stars=0,travelRequest,onTravelComplete}){
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[reaction,setReaction]=useState(''),[editing,setEditing]=useState(false),[saving,setSaving]=useState(false),[command,setCommand]=useState(null),[draft,setDraft]=useState(null),[selected,setSelected]=useState(null),[dirty,setDirty]=useState(false),[preview,setPreview]=useState(null),sequence=useRef(0),baseRevision=useRef(0),sceneHost=useRef(null),frozenCat=useRef(null),history=useRef({undo:[],redo:[]}),draftRef=useRef(null),gesture=useRef(false),[preferences,setPreferences]=useState(readPreferences),[draftWarning,setDraftWarning]=useState(''),[petMenu,setPetMenu]=useState(false),[acting,setActing]=useState(false),[drawerExpanded,setDrawerExpanded]=useState(false),[furniture,setFurniture]=useState({})
  useBackLayer(editing,()=>{if(!saving)cancel()},80)
  useBackLayer(petMenu&&!editing,()=>setPetMenu(false),50)
@@ -32,6 +32,9 @@ export default function HouseScene({room,onRoomChange,shop,onShop,pet,onGames,no
  const draftKey=`bizim-layout-draft-${storageScope}-${room}`
  draftState.current={key:draftKey,dirty,editing}
  useEffect(()=>()=>{const state=draftState.current;if(state?.editing&&state.dirty&&draftRef.current)keepDraft(state.key,{layout:draftRef.current,baseRevision:baseRevision.current})},[])
+ // The house stays mounted while another tab is shown so the Godot iframe keeps running.
+ // Leaving the tab closes transient UI the way the former remount did; a dirty draft is kept.
+ useEffect(()=>{if(active)return;const state=draftState.current;if(state?.editing&&state.dirty&&draftRef.current)keepDraft(state.key,{layout:draftRef.current,baseRevision:baseRevision.current});setEditing(false);setCurrent(null);setSelected(null);setDirty(false);setPreview(null);setPetMenu(false);setNotice('')},[active])
  useEffect(()=>{if(editing&&dirty&&draft){const timer=setTimeout(()=>{if(!keepDraft(draftKey,{layout:draft,baseRevision:baseRevision.current}))setDraftWarning('Cihazda taslak saklanamadı. Kaydetmeden sayfayı kapatma.')},350);return()=>clearTimeout(timer)}},[draft,dirty,editing,draftKey])
  useEffect(()=>{if(!dirty)return;const warn=e=>{keepDraft(draftKey,{layout:draftRef.current,baseRevision:baseRevision.current});e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn)},[dirty,draftKey])
  function changePreferences(patch){const next={...preferences,...patch};setPreferences(next);try{localStorage.setItem('bizim-experience',JSON.stringify(next))}catch{}if(patch.sound)playSound('pet',next)}

@@ -2,9 +2,9 @@
 import {lightingFor} from './houseLighting.js'
 
 export const MUSIC_TRACKS=Object.freeze({
- 'home-day':{title:'Cozy Puzzle In-Game 2',file:'home-day'},
- 'home-night':{title:'Forget Me Not',file:'home-night'},
- games:{title:'Cozy Puzzle Title',file:'games'},
+ 'home-day':{title:'Afternoon Purr',file:'home-day'},
+ 'home-night':{title:'Paper Lanterns at Midnight',file:'home-night'},
+ games:{title:'Sunlight on the Rug',file:'games'},
 })
 export const MUSIC_FADE_MS=1500
 export const MUSIC_DUCK=.2

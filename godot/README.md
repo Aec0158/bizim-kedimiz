@@ -52,7 +52,7 @@ Tablolar özgün `src/princeArt.js` çizimleri ve `public/art/SOURCES.md` içind
 
 Kedi: Quaternius'un CC0 lisanslı Cat modeli, https://poly.pizza/m/qKICY6xla2 . Kaynak ve izin kaydı `assets/cat/LICENSE.md` içindedir. 238672 baytlık GLB, iskelet ve kendi Idle/Walk/Run/Idle_Eating animasyonlarıyla kullanılır. `animated_cat.gd` mevcut bakım durumlarını bu kliplere bağlar; ölüm/dövüş klipleri oynatılmaz. Kürk seçenekleri atlas dokusunu koruyan malzemeye uygulanır, aksesuar baş kemiğini izler.
 
-Godot Engine MIT lisanslıdır. Motor lisansı ve üçüncü taraf bildirimleri: https://godotengine.org/license/ ve https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt . Web motoru resmi 4.7.2 dağıtımıdır.
+Godot Engine MIT lisanslıdır. Motor lisansı ve üçüncü taraf bildirimleri: https://godotengine.org/license/ ve https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt . Web motoru, 4.7.2 kaynaklarından boyut için derlenen özel şablondur; yeniden üretim ve özellik denetimi: [templates-notes.md](templates-notes.md).
 
 ## Sınırlar
 

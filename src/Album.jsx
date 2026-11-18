@@ -2,10 +2,11 @@ import {useSectionBack,useBackLayer} from './appBack.js'
 import {Subnav} from './MobileNavigation.jsx'
 import {Camera, ImageSquare as ImagePlus, CaretLeft as ChevronLeft, CaretRight as ChevronRight} from '@phosphor-icons/react'
 import { useState } from 'react'
-export async function preparePhoto(file) {
- if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 10*1024*1024) throw new Error('En fazla 10 MB JPEG, PNG veya WebP seç.')
+export async function preparePhoto(file, {anyImage=false}={}) {
+ if (file.size > 10*1024*1024) throw new Error('Fotoğraf en fazla 10 MB olabilir.')
+ if (!anyImage && !['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('En fazla 10 MB JPEG, PNG veya WebP seç.')
  let bitmap
- try { bitmap = await createImageBitmap(file) } catch { throw new Error('Fotoğraf okunamadı. Başka bir JPEG, PNG veya WebP dosyası seç.') }
+ try { bitmap = await createImageBitmap(file) } catch { throw new Error(anyImage ? 'Fotoğraf okunamadı. Başka bir fotoğraf çek veya seç.' : 'Fotoğraf okunamadı. Başka bir JPEG, PNG veya WebP dosyası seç.') }
  try {
   const canvas = document.createElement('canvas'), ratio = Math.min(1, 900/Math.max(bitmap.width,bitmap.height))
   canvas.width = Math.max(1,Math.round(bitmap.width*ratio)); canvas.height = Math.max(1,Math.round(bitmap.height*ratio))

@@ -27,7 +27,7 @@ test('care summary distinguishes missing, fresh and expired bowl maintenance',()
 test('care game card labels its shared happiness value and tower miss reports collapse',()=>{
  const app=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8')
  assert.ok(app.includes("a.id === 'play' ? 'Oyun'"))
- assert.ok(app.includes("a.id === 'play' ? 'Mutluluk: '"))
+ assert.ok(app.includes("a.id === 'play' ? 'Mutluluk '"))
  const stack=readFileSync(new URL('../src/StackGame.jsx',import.meta.url),'utf8')
  assert.ok(stack.includes("setHint('Kule yıkıldı!')"))
  assert.ok(!stack.includes('Kule tamamlandı!'))

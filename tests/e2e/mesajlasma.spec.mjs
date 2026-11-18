@@ -14,7 +14,7 @@ for(const theme of ['pamuk','gece'])test(` ${theme} mesaj presence unread photo 
  try{
  owner.setDefaultTimeout(20000);partner.setDefaultTimeout(20000);
  await register(owner,'Ahmet');await owner.getByRole('button',{name:'Ortak oda oluştur'}).click();await expect(owner).toHaveURL(/\?room=/);const url=owner.url(),room=new URL(url).searchParams.get('room')
- await register(partner,'Eda',url);await partner.getByRole('button',{name:`Odaya katıl · ${room}`}).click();await owner.getByRole('button',{name:'Onayla',exact:true}).click();await partner.getByRole('button',{name:`Odaya katıl · ${room}`}).click()
+ await register(partner,'Eda',url);await partner.getByRole('button',{name:`Odaya katıl · ${room}`}).click();await owner.getByRole('button',{name:'Onayla',exact:true}).click()
  await expect(owner.locator('.partner-presence')).toContainText('Çevrimiçi');await snap('presence');await owner.setViewportSize({width:360,height:915});await snap('presence-360');await owner.setViewportSize({width:412,height:915})
  await dock(partner,'Notlar');await partner.getByPlaceholder('Ona küçük bir not bırak…').fill('Merhaba 💛');await partner.getByRole('button',{name:'Gönder',exact:true}).click();await expect(owner.locator('.chat-unread')).toHaveText('1');await expect(owner).toHaveTitle('(1) Bizim Kedimiz');await snap('rozet')
  await dock(owner,'Notlar');await expect(owner.getByText('Merhaba 💛',{exact:true})).toBeVisible();await expect(partner.getByText('Görüldü ✓✓',{exact:false})).toBeVisible();await expect(owner.locator('.chat-unread')).toHaveCount(0)

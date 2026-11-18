@@ -52,7 +52,6 @@ test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedili
     await register(partner, { email: uniqueEmail('partner'), name: 'Eda', url: inviteUrl })
     await partner.getByRole('button', { name: `Odaya katıl · ${roomCode}` }).click()
     await owner.getByRole('button', { name: 'Onayla', exact: true }).click()
-    await partner.getByRole('button', { name: `Odaya katıl · ${roomCode}` }).click()
     await expect(partner.getByRole('button',{name:'Evi düzenle',exact:true})).toBeVisible()
     await expect(owner.getByText('İkiniz de buradasınız')).toHaveCount(1)
 
@@ -70,7 +69,7 @@ test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedili
     await expect(owner.locator('.house-webgl')).toHaveAttribute('data-room','feed',{timeout:20000})
     await expect(owner.locator('.house-webgl')).toHaveAttribute('data-journey','idle',{timeout:15000})
     await owner.getByRole('button',{name:'Besle',exact:true}).click()
-    await expect(partner.locator('.need-row').filter({hasText:'Yemek'}).locator('.need-title span')).toHaveText('100%')
+    await expect(partner.locator('.need-row').filter({hasText:'Yemek'}).locator('.need-title span')).toHaveText('%100')
 
     await dock(owner,'Oyunlar')
     await owner.getByRole('button',{name:'Zor',exact:true}).click()

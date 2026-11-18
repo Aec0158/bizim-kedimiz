@@ -46,7 +46,6 @@ test('owner and partner rooms return automatically after local storage is cleare
     await register(partner, { email: uniqueEmail('partner'), name: 'Eda', url: owner.url() })
     await partner.getByRole('button', { name: `Odaya katıl · ${roomCode}` }).click()
     await owner.getByRole('button', { name: 'Onayla', exact: true }).click()
-    await partner.getByRole('button', { name: `Odaya katıl · ${roomCode}` }).click()
     await expect(partner.locator('.room-code')).toHaveText(roomCode)
     await expect.poll(() => partner.evaluate(() => localStorage.getItem('bizim-room'))).toBe(roomCode)
 

@@ -18,12 +18,18 @@ func check_meshes(node: Node) -> int:
 	return triangles
 
 func run() -> void:
-	for coat in ["peach","beyaz","kara","kiremit","sari","silver","cocoa"]:
+	for coat in ["peach","beyaz","kara","kiremit","sari","silver","cocoa","lavender","galaxy","futureCoat"]:
 		var cat = load("res://animated_cat.gd").new()
 		root.add_child(cat)
 		cat.configure({"coat":coat,"accessory":"crown"})
 		await process_frame
 		var triangles := check_meshes(cat.get_child(0))
+		# Shop coats swap the fur texture; a tint over the orange albedo turns the cat black.
+		var fur := (cat.get_child(0).find_child("cat_LOD1",true,false) as MeshInstance3D).get_active_material(0) as StandardMaterial3D
+		assert(fur.albedo_color == Color.WHITE,"Coat %s must not tint the fur texture" % coat)
+		var skin: String = {"silver":"beyaz","cocoa":"kiremit","peach":"misket","futureCoat":"misket"}.get(coat,coat)
+		var expected := "res://assets/generated/cat/%s_animal_cat_albedo.png" % skin
+		assert(fur.albedo_texture.resource_path == expected,"Coat %s uses %s" % [coat,fur.albedo_texture.resource_path])
 		assert(triangles==2452)
 		assert(cat.head_bone>=0)
 		assert(cat.clips.size()==9)

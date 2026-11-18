@@ -7,7 +7,7 @@ import {watchLive,invite,closeLive,sendMove,liveConnection,watchOffset,reactLive
 import GameScene from './GameScene.jsx'
 import {useBackLayer} from './appBack.js'
 import './live-games.css'
-export default function LiveGames({room,uid,profiles={},members={},visible,liveRequest,onActive}){
+export default function LiveGames({room,uid,profiles={},members={},visible,liveRequest,onActive,onConsumed}){
  const [sessions,setSessions]=useState({}),[active,setActive]=useState(null),[offset,setOffset]=useState(0),[clock,setClock]=useState(Date.now()),[connected,setConnected]=useState(false),[presence,setPresence]=useState({}),[records,setRecords]=useState({}),[error,setError]=useState(''),[busy,setBusy]=useState(false)
  const now=serverNow(offset,clock),s=sessions[active],r=s?replay(s,now):null
  const partner=uid===members.ownerUid?members.partnerUid:members.ownerUid
@@ -21,7 +21,7 @@ export default function LiveGames({room,uid,profiles={},members={},visible,liveR
  useEffect(()=>{if(!active)return;const before=document.activeElement,old=document.body.style.overflow;document.body.style.overflow='hidden';const dialog=document.querySelector('.live-dialog');dialog?.querySelector('button')?.focus({preventScroll:true});if(dialog)dialog.scrollTop=0;const key=e=>{if(e.key==='Escape')setActive(null);if(e.key==='Tab'){const all=[...document.querySelectorAll('.live-dialog button:not(:disabled)')];if(!all.length)return;const first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.addEventListener('keydown',key);return()=>{document.body.style.overflow=old;document.removeEventListener('keydown',key);before?.focus({preventScroll:true})}},[active,!!s])
  useEffect(()=>{onActive?.(!!active);return()=>onActive?.(false)},[active,onActive])
  useBackLayer(!!active,()=>setActive(null),90)
- useEffect(()=>{if(liveRequest)setActive(liveRequest.id)},[liveRequest])
+ useEffect(()=>{if(!liveRequest)return;setActive(liveRequest.id);onConsumed?.(liveRequest.id)},[liveRequest])
  const start=kind=>perform(async()=>{setActive(await invite(room,kind,uid,partner))})
  const move=input=>perform(()=>sendMove(room,active,s,uid,input,now))
  const slot=s?.startedAt?Math.floor((now-s.startedAt)/500):-1,pos=yarnPosition(s?.seed||0,slot)

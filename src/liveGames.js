@@ -3,6 +3,7 @@ export const LIVE_GAMES = {xox:'Pati XOX',tower:'Ortak Kule',yarn:'Yumak Yarış
 export const INVITE_MS=120000, RACE_MS=20000
 export const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
 export const serverNow=(offset=0,local=Date.now())=>local+offset
+export function pendingInvite(sessions,uid,handled,now){return Object.entries(sessions||{}).find(([id,v])=>v.guest===uid&&!v.startedAt&&!v.closed&&!(handled?.has?.(id))&&now<v.createdAt+INVITE_MS)}
 export function yarnPosition(seed,slot){let n=((seed+slot*2654435761)>>>0);n=Math.imul(n^(n>>>16),2246822507)>>>0;return {x:15+n%70,y:15+(n>>>8)%65}}
 export function replay(s,now=Date.now()){
  const moves=Object.entries(s.moves||{}).sort((a,b)=>+a[0]-+b[0]).map(([,v])=>v)

@@ -664,6 +664,64 @@ func tint_model(node: Node, palette: String, color: Color) -> void:
 	for child in node.get_children():
 		tint_model(child,palette,color)
 
+## The colour picker's colour, softened so a saturated pick (e.g. #edc76c on a
+## sofa) reads as a cosy fabric or paint instead of a glowing flat block.
+static func soft_color(color: Color) -> Color:
+	if color.s < .25:
+		return color
+	return Color.from_hsv(color.h,minf(color.s,.42),minf(color.v,.82))
+
+static var paint_shader: Shader
+
+## Recolours the surfaces whose material name ends with `palette` with a shaded
+## material: kind 0 fabric (fine weave, soft sheen, darker seams near the
+## floor), 1 painted wood (soft grain), 2 plain (softened flat colour).
+func paint_model(node: Node, palette: String, color: Color, kind: int) -> void:
+	if kind == 2:
+		tint_model(node,palette,soft_color(color))
+		return
+	apply_paint(node,palette,shaded_paint(color,kind))
+
+func shaded_paint(color: Color, kind: int) -> ShaderMaterial:
+	if paint_shader == null:
+		paint_shader = Shader.new()
+		paint_shader.code = """shader_type spatial;
+uniform vec4 base_color:source_color;
+uniform int kind = 0;
+varying vec3 local_pos;
+void vertex(){local_pos = VERTEX;}
+void fragment(){
+ vec3 c = base_color.rgb;
+ if(kind == 0){
+  vec3 p = local_pos*170.0;
+  float weave = sin(p.x+p.y)*sin(p.z-p.y)*.5+.5;
+  c *= .92+.08*weave;
+  float rim = 1.0-clamp(dot(NORMAL,VIEW),0.0,1.0);
+  c = mix(c,min(c*1.2+.05,vec3(1.0)),rim*rim*.55);
+  c *= mix(.8,1.0,smoothstep(.0,.06,local_pos.y));
+  ROUGHNESS = .95;
+ } else {
+  float grain = sin(local_pos.x*70.0+sin(local_pos.z*11.0+local_pos.y*7.0)*2.4)*.5+.5;
+  c *= .9+.1*grain;
+  ROUGHNESS = .62;
+ }
+ ALBEDO = c;
+}"""
+	var shaded := ShaderMaterial.new()
+	shaded.shader = paint_shader
+	shaded.set_shader_parameter("base_color",soft_color(color))
+	shaded.set_shader_parameter("kind",kind)
+	return shaded
+
+func apply_paint(node: Node, palette: String, shaded: Material) -> void:
+	if node is MeshInstance3D:
+		for surface in range(node.mesh.get_surface_count()):
+			var source: Material = node.get_active_material(surface)
+			if source and source.resource_name.ends_with(palette):
+				node.set_surface_override_material(surface,shaded)
+	for child in node.get_children():
+		apply_paint(child,palette,shaded)
+
 func first_palette(node: Node) -> String:
 	if node is MeshInstance3D and node.mesh.get_surface_count()>0:
 		var source: Material = node.get_active_material(0)
@@ -690,19 +748,23 @@ func make_item(id: String, value: Dictionary) -> void:
 	if product == "fridge":
 		# Kiler: the kitchen fridge opens and holds the cold products (pantry.gd).
 		Pantry.attach_fridge(root,size,color)
+	elif product == "cushion":
+		cat_bed(root,size,color)
+	elif product == "scratchingPost":
+		cat_tree(root,size,color,str(value.product) == "catCastle")
 	elif GENERATED_MODELS.has(product) or MODELS.has(product):
 		model(GENERATED_MODELS.get(product,MODELS.get(product,"")),root,size)
 		var palette := str({"sofa":"navy","chair":"mustard","bed":"blush","table":"oak","shelf":"oak","rug":"terracotta","cushion":"blush","basket":"linen","pouf":"linen","painting":"oak"}.get(product,""))
 		if palette == "":
 			palette = first_palette(root)
 		if palette != "" and product not in KENNEY_PRODUCTS:
-			tint_model(root,palette,color)
+			paint_model(root,palette,color,0 if product in ["cushion","basket","pouf"] else 2)
 		if product in KENNEY_PRODUCTS:
 			# Preserve the catalog color picker while keeping the adapted default palette.
 			var defaults: Dictionary = {"sofa":["cb7c6e"],"chair":["7d9d92"],"bed":["bd8e89","ed9ba4"],"table":["c69569"],"shelf":["bc9a75","c69569"],"plant":["7d9d92"],"lamp":["dfc28e","edc76c"],"tableLamp":["dfc28e"],"rug":["e3d5b8","b2d970"],"fridge":["bc9a75","f0eadc"],"vanity":["bc9a75","a9c8db"],"bath":["bc9a75","f0eadc"]}
 			if color.to_html(false) not in defaults.get(product,["bc9a75"]):
 				var target := str({"sofa":"carpet","chair":"carpet","bed":"carpet","rug":"carpet","pouf":"carpet","bench":"carpet","plant":"plant","lamp":"metal","tableLamp":"metal","fridge":"metal","bath":"carpetWhite","mirror":"wood"}.get(product,"wood"))
-				tint_model(root,"kenney_"+target,color)
+				paint_model(root,"kenney_"+target,color,{"carpet":0,"wood":1}.get(target,2))
 	else:
 		custom_product(root,product,size,color)
 	if value.wall != "floor":
@@ -737,6 +799,77 @@ func make_item(id: String, value: Dictionary) -> void:
 	if product == "basket":
 		var detail := sphere(root,Vector3(0,size.y,0),Vector3.ONE*.15,Color("db9d8b"))
 		detail.name = "InteractiveDetail"
+
+func cylinder(parent: Node3D, pos: Vector3, radius: float, height: float, paint: Material, top := -1.0, sides := 20) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius if top < 0 else top
+	mesh.bottom_radius = radius
+	mesh.height = height
+	mesh.radial_segments = sides
+	mesh.rings = 1
+	node.mesh = mesh
+	node.material_override = paint
+	parent.add_child(node)
+	node.position = pos
+	return node
+
+## Round cat bed: a plump fabric rim around a soft inner cushion.
+func cat_bed(root: Node3D, s: Vector3, color: Color) -> void:
+	var rim := MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = .58
+	ring.outer_radius = 1.0
+	ring.rings = 24
+	ring.ring_segments = 10
+	rim.mesh = ring
+	rim.material_override = shaded_paint(color,0)
+	root.add_child(rim)
+	rim.scale = Vector3(s.x*.5,s.y/.42,s.z*.5)
+	rim.position.y = s.y*.5
+	var pad := cylinder(root,Vector3(0,s.y*.2,0),1.0,1.0,shaded_paint(soft_color(color).lightened(.35),0),-1.0,24)
+	pad.scale = Vector3(s.x*.34,s.y*.36,s.z*.34)
+
+## Cat tree (and the shop's Kedi Şatosu): a base, a sisal-wrapped post, a
+## platform with a dangling pompom and a cushioned lookout on top; the castle
+## adds a cubby with a round door and a turret roof with a flag.
+func cat_tree(root: Node3D, s: Vector3, color: Color, castle: bool) -> void:
+	var wood := shaded_paint(color,1)
+	var cloth := shaded_paint(soft_color(color).lightened(.3),0)
+	var sisal := material(Color("d9c4a0"))
+	var cord := material(Color("b49a70"))
+	var top := s.y*(.7 if castle else .84)
+	box(root,Vector3(0,.03,0),Vector3(s.x,.06,s.z),soft_color(color).darkened(.1)).material_override = wood
+	var r := s.x*.12
+	cylinder(root,Vector3(-s.x*.12,top*.5+.03,-s.z*.12),r,top-.03,sisal)
+	for i in 5:
+		cylinder(root,Vector3(-s.x*.12,.12+i*(top-.2)/4.0,-s.z*.12),r*1.06,.014,cord)
+	# Middle platform with a pompom toy.
+	var mid := top*.48
+	cylinder(root,Vector3(s.x*.08,mid,s.z*.08),s.x*.36,.04,wood)
+	cylinder(root,Vector3(s.x*.38,mid-.11,s.z*.2),.004,.2,cord,-1.0,4)
+	sphere(root,Vector3(s.x*.38,mid-.22,s.z*.2),Vector3.ONE*.07,Color("e48d8a"))
+	# Cushioned lookout.
+	cylinder(root,Vector3(0,top,0),s.x*.47,.05,wood)
+	var lip := MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = .78
+	ring.outer_radius = 1.0
+	ring.ring_segments = 8
+	lip.mesh = ring
+	lip.material_override = cloth
+	root.add_child(lip)
+	lip.scale = Vector3(s.x*.44,.35,s.z*.44)
+	lip.position.y = top+.05
+	cylinder(root,Vector3(0,top+.04,0),s.x*.36,.035,cloth)
+	if castle:
+		# Cubby on the base with a dark round doorway, turret roof and flag.
+		box(root,Vector3(s.x*.18,s.y*.17+.06,s.z*.18),Vector3(s.x*.58,s.y*.34,s.z*.58),Color.WHITE).material_override = wood
+		var door := cylinder(root,Vector3(s.x*.18,s.y*.14+.06,s.z*.475),s.x*.14,.02,material(Color("4a3428")))
+		door.rotation.x = PI/2
+		cylinder(root,Vector3(0,top+.06+(s.y-top-.12)*.5,0),s.x*.5,s.y-top-.12,material(soft_color(color).darkened(.25)),0.0,10)
+		cylinder(root,Vector3(0,s.y-.02,0),.006,.12,cord,-1.0,4)
+		box(root,Vector3(.04,s.y+.02,0),Vector3(.08,.05,.01),Color("d9695f"))
 
 func custom_product(root: Node3D, product: String, s: Vector3, color: Color) -> void:
 	if product in ["food","water","litter","bath"]:

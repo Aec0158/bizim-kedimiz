@@ -17,18 +17,18 @@
       "bytes": 2973,
       "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
     },
-    "home-7bfdedd45b7af8d9.pck": {
-      "bytes": 3771264,
-      "sha256": "7bfdedd45b7af8d9561dd89879f8bf870c64355408793a4c38d1a238b575d2b2"
+    "home-582778e147947a04.pck": {
+      "bytes": 3775936,
+      "sha256": "582778e147947a04fa783a6dd7a136b8eeff2d76fa6cd085b131ba6f40634c99"
     },
-    "launcher-9f4e26ec30146c88.html": {
+    "launcher-d1f1f029a1745675.html": {
       "bytes": 8420,
-      "sha256": "1d6d4ade9be98918ed8f991c6054efd4643759dd4fc76ca9e0d8e05aacabbe6d"
+      "sha256": "80c5cd97128d5e1c857d9e90ab9c8e475e6aadb0d86beee9f64530f777a8ea19"
     }
   },
   "sources": {
     "godot/room.gd": "a5f3952621e1c77352efc83b368212bed508f3a8b0e8eba23ab33f281f1fbb18",
-    "godot/integrated.gd": "2fea13a59f3bc654c6c75bd71fc80432811f3167cf247279f0d32d04d1f4c997",
+    "godot/integrated.gd": "aaf78ae5f9c3844a30661ae01dd1cb22cfa2d282bef200d7a5110c147e750be6",
     "godot/pantry.gd": "c7f8d4843c9be5a4af69a56ce81a4bddae2825ef5dd616810fb22df92981ee68",
     "godot/animated_cat.gd": "dceae74e788e8ddcc67e32fe61c4f6c67cd2a4aee690806331b1fa3086de2a59",
     "godot/assets/cat/quaternius-cat.glb": "842c5f96c480b9a7800994345ed83be5e9ba5fc8e18be633f2b7cfe09cf8fef7",
@@ -73,6 +73,6 @@
     "godot/assets/art/classic-wave.webp.import": "e8cfa0710fe4a1db5b32c54c747993425052ac21e54b2444e816a672f0f4c3c6"
   },
   "integration": {
-    "src/godotBundle.json": "662a61747f54e3d62a95a72962b9488a2c4ffcbb944a3f055cb83df834b95c98"
+    "src/godotBundle.json": "365b18c6da3ec9f27b5e0c3cd06c2bdc30e98f02e5dc53f1e476d19e7a558786"
   }
 }

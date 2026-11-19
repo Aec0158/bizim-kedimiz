@@ -60,6 +60,8 @@ Oda geometrisi yalnız içerik değiştiğinde gönderilir. Dinamik kareler `sce
 
 `assets.zip` içindeki Little Cozy Room GLB modelleri kullanılır. Kaynaklar `assets/private` altında Git dışında tutulur. Lisans ham kaynak paylaşımını yasaklar, paketlenmiş oyun dağıtımına izin verir. Arşiv değiştirilmez. Godot'u başka makinede yeniden derlemek için izinli kaynak modeller gerekir; React build için web çıktısı yeterlidir.
 
+Renk seçicideki renk Kenney modellerinin kumaş/ahşap yüzeylerine düz bir renk olarak basılmaz: renk yumuşatılır (doygunluk ≤0,42, parlaklık ≤0,82) ve kumaşta ince dokuma + yumuşak parlaklık, ahşapta hafif damar veren tek bir gölgelendirici kullanılır (`paint_model`). Böylece canlı bir seçim (ör. B-612 koleksiyonunun #edc76c'si) parlayan sarı bloklara dönüşmez. Kedi yatağı (yuvarlak minderli simit) ve tırmalama ağacı / Kedi Şatosu (sisal direk, raf, ponpon, minderli seyir yeri; şatoda kapılı kovuk ve kule çatısı) prosedüreldir; katalog ölçüleri ve çarpışma hacimleri değişmedi.
+
 Tablolar özgün `src/princeArt.js` çizimleri ve `public/art/SOURCES.md` içinde açıklanan kamu malı eserlerden üretilir. Tam çözünürlüklü önizleme DOM görüntüleyicide açılır. Tamamlayıcı tesisat geometrileri özgündür.
 
 Kedi: Quaternius'un CC0 lisanslı Cat modeli, https://poly.pizza/m/qKICY6xla2 . Kaynak ve izin kaydı `assets/cat/LICENSE.md` içindedir. 238672 baytlık GLB, iskelet ve kendi Idle/Walk/Run/Idle_Eating animasyonlarıyla kullanılır. `animated_cat.gd` mevcut bakım durumlarını bu kliplere bağlar; ölüm/dövüş klipleri oynatılmaz. Kürk seçenekleri atlas dokusunu koruyan malzemeye uygulanır, aksesuar baş kemiğini izler.

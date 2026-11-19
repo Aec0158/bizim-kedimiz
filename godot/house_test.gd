@@ -144,6 +144,29 @@ func run() -> void:
 	check(house.view.min_zoom == 1.0 and house.view.zoom >= 1.0,"Editing keeps the camera on the room")
 	await send(payload("bath",10,false),2)
 
+	# Furniture: a coloured sofa keeps its shape (shaded fabric, softened colour), the cat
+	# bed and cat tree are real shapes, not boxes.
+	var furnished := payload("home",30)
+	var sofa := plant(0,0)
+	sofa.merge({"product":"sofa","color":"#edc76c","dimensions":{"w":3,"h":1.6,"d":1.4},"bounds":{"w":3,"h":1.6,"d":1.4}},true)
+	var bed := plant(3,3)
+	bed.merge({"product":"cushion","color":"#cb7c6e","dimensions":{"w":1.2,"h":.25,"d":1},"bounds":{"w":1.2,"h":.25,"d":1}},true)
+	var tree := plant(-3,3)
+	tree.merge({"product":"catCastle","color":"#c89b6d","dimensions":{"w":.9,"h":1.8,"d":.9},"bounds":{"w":.9,"h":1.8,"d":.9}},true)
+	furnished.layout.items = {"s":sofa,"b":bed,"t":tree}
+	await send(furnished,3)
+	var shaded := 0
+	for mesh in house.rooms.home.items.s.find_children("*","MeshInstance3D",true,false):
+		for i in mesh.mesh.get_surface_count():
+			var m = mesh.get_surface_override_material(i)
+			if m is ShaderMaterial:
+				shaded += 1
+				var c: Color = m.get_shader_parameter("base_color")
+				check(c.s <= .43 and c.v <= .83,"Picked fabric colour is softened (%s)" % c.to_html())
+	check(shaded > 0,"Coloured sofa uses the shaded fabric material")
+	check(house.rooms.home.items.b.find_children("*","MeshInstance3D",true,false).any(func(m): return m.mesh is TorusMesh),"Cat bed has a round rim")
+	check(house.rooms.home.items.t.find_children("*","MeshInstance3D",true,false).size() >= 12,"Cat tree is built from posts, platforms and a lookout")
+
 	house.queue_free()
 	await process_frame
 	if failures:

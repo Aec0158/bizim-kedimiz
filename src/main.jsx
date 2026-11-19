@@ -1,6 +1,7 @@
 import ErrorBoundary from './ErrorBoundary.jsx'
 import {applyTheme,readTheme} from './themes.js'
 import {startAppUpdates} from './appUpdates.js'
+import {keepTypingFocus} from './typingFocus.js'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
@@ -14,6 +15,7 @@ import './cozy-game.css'
 import './themes.css'
 
 applyTheme(readTheme())
+keepTypingFocus()
 
 createRoot(document.getElementById('root')).render(<React.StrictMode><IconContext.Provider value={{weight: "fill"}}><ErrorBoundary><StartupLoader><App /></StartupLoader></ErrorBoundary></IconContext.Provider></React.StrictMode>)
 

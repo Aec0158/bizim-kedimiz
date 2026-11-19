@@ -1,8 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {PANTRY_TYPES,PANTRY_VARIETIES,PANTRY_SKUS,PANTRY_SKU_INDEX,STARTER_KIT,PANTRY_LIMITS,largestPack,sizesFor} from '../src/pantryCatalog.js'
-import {slotSummary,consumePatch,resolveVariety,pantryPurchasePatch,starterPatch,needsStarter,treatPatch,nextTreat,treatJoyNow,mealJoyNow,pantryJoyBonus,godotPantrySummary,formatAmount,varietyLine,unitPrice,partnerPantryNotice,pantrySeen} from '../src/pantryModel.js'
+import {slotSummary,consumePatch,resolveVariety,pantryPurchasePatch,starterPatch,needsStarter,treatPatch,nextTreat,treatJoyNow,mealJoyNow,pantryJoyBonus,godotPantrySummary,storeOf,storeVarieties,drawnPacks,storageContents,storageAlerts,STORES,formatAmount,varietyLine,unitPrice,partnerPantryNotice,pantrySeen} from '../src/pantryModel.js'
 import {applyRoomPatch} from '../src/pantryActions.js'
+import {storageSpots,STORAGE_SIZE} from '../src/pantryStorage.js'
+import {defaultRoomLayout,bounds,item} from '../src/roomCatalog.js'
 import {shopState,spentCoins,COIN_RATES} from '../src/shopModel.js'
 const H=3600000,now=1_800_000_000_000
 const room=(extra={})=>({members:{ownerUid:'a',partnerUid:'b'},careLog:Array.from({length:200},(_,i)=>({id:String(i+1),actorUid:'a',action:'pet',at:now-1000-i})),...extra})
@@ -91,13 +93,52 @@ test('meals: wet food adds a little more mood than basic dry, fading in three ho
  assert.equal(pantryJoyBonus({use:{food:{variety:'wetTonKarides',at:now}},treat:{at:now,joy:10}},now),16)
  assert.equal(pantryJoyBonus(undefined,now),0)
 })
-test('Godot summary: fill against the largest pack, colours, null when empty, total treats',()=>{
- assert.deepEqual(godotPantrySummary(undefined),{food:null,water:null,litter:null,treats:0})
+test('storage: cold products in the fridge, everything else in the pantry cabinet',()=>{
+ assert.deepEqual(storeVarieties('fridge').map(v=>v.id),['wetTavukPate','wetHindiJole','wetSomon','wetKuzuSos','wetTonKarides','snackKrema','snackKediOtu','snackKek'])
+ for(const v of PANTRY_VARIETIES)assert.ok(['fridge','pantry'].includes(storeOf(v.id)),v.id)
+ for(const t of ['dry','water','litter'])assert.ok(PANTRY_VARIETIES.filter(v=>v.type===t).every(v=>storeOf(v.id)==='pantry'))
+ assert.equal(storeOf('nope'),null);assert.equal(STORES.fridge.tab,'wet');assert.equal(STORES.pantry.tab,'dry')
+})
+test('Godot summary: every owned variety in its storage with pack count and fill, low-stock marks',()=>{
+ assert.deepEqual(godotPantrySummary(undefined),{stores:{pantry:[],fridge:[]},alert:{pantry:true,fridge:false}})
  const p=starter()
- assert.deepEqual(godotPantrySummary(p),{food:{fill:Math.round(1500/7000*1000)/1000,color:'#e8b04a',kind:'dry',variety:'dryTavuk'},water:{fill:Math.round(10000/19000*1000)/1000,variety:'waterKaynak'},litter:{fill:.5,color:'#cbbba0',variety:'litterBentonit'},treats:5})
- const wet=godotPantrySummary({stock:{wetSomon:2040,snackKek:2,snackCubuk:3},inUse:{food:'wetSomon'}})
- assert.deepEqual(wet.food,{fill:1,color:'#f3967a',kind:'wet',variety:'wetSomon'});assert.equal(wet.treats,5);assert.equal(largestPack('wet'),1020)
- assert.equal(godotPantrySummary({stock:{dryTavuk:59}}).food,null)
+ assert.deepEqual(godotPantrySummary(p),{stores:{
+  pantry:[['dryTavuk','#e8b04a',1,.5],['snackCubuk','#d4955b',5,.17],['waterKaynak','#8cc8ea',2,1],['litterBentonit','#cbbba0',1,1]],
+  fridge:[['wetTavukPate','#f2c79a',6,1]]},alert:{pantry:false,fridge:false}})
+ // Packs: dry 3 kg bags (max 2), wet one can per 85 g (max 6), water 5 L bottles, litter 10 L sacks.
+ assert.deepEqual(drawnPacks('dryTavuk',7000),{count:2,fill:1});assert.deepEqual(drawnPacks('dryTavuk',4500),{count:2,fill:.5});assert.deepEqual(drawnPacks('dryTavuk',30),{count:1,fill:.01})
+ assert.deepEqual(drawnPacks('wetSomon',170),{count:2,fill:1});assert.deepEqual(drawnPacks('wetSomon',2040),{count:6,fill:1})
+ assert.deepEqual(drawnPacks('waterMineral',19000),{count:2,fill:1});assert.deepEqual(drawnPacks('litterCam',2500),{count:1,fill:.25})
+ assert.deepEqual(drawnPacks('snackTon',40),{count:6,fill:1});assert.deepEqual(drawnPacks('snackKek',2),{count:2,fill:1});assert.deepEqual(drawnPacks('snackKrema',6),{count:2,fill:1})
+ assert.equal(drawnPacks('dryTavuk',0),null);assert.equal(drawnPacks('nope',5),null)
+ // Every variety the room owns is listed (not only the one in use); none twice.
+ const all=Object.fromEntries(PANTRY_VARIETIES.map(v=>[v.id,5000]))
+ const c=storageContents({stock:all});assert.equal(c.pantry.length+c.fridge.length,PANTRY_VARIETIES.length)
+ assert.ok(c.fridge.every(([id])=>storeOf(id)==='fridge')&&c.pantry.every(([id])=>storeOf(id)==='pantry'))
+ // Low marks follow the storage of the product in use.
+ assert.deepEqual(storageAlerts({stock:{wetSomon:170,waterKaynak:5000,litterBentonit:10000},inUse:{food:'wetSomon'}}),{pantry:false,fridge:true})
+ assert.deepEqual(storageAlerts({stock:{dryTavuk:3000,waterKaynak:500,litterBentonit:10000}}),{pantry:true,fridge:false})
+ // Small: the full catalogue in stock stays under 1,5 kB of JSON.
+ assert.ok(JSON.stringify(godotPantrySummary({stock:all})).length<1500)
+})
+test('storage spots: kitchen only, against a wall beside the fridge, clear of furniture and doors',()=>{
+ const feed=defaultRoomLayout('feed')
+ assert.equal(storageSpots('home',defaultRoomLayout('home')),null);assert.equal(storageSpots('bath',defaultRoomLayout('bath')),null)
+ const spots=storageSpots('feed',feed);assert.deepEqual(spots,{pantry:[1.4,-5.3,0],fridge:null})
+ const rect=([x,z,r],s)=>r%180?{x,z,w:s.d,d:s.w}:{x,z,w:s.w,d:s.d}
+ const clear=(spot,size,items)=>{const a=rect(spot,size);assert.ok(Math.abs(a.x)+a.w/2<=5.8001&&Math.abs(a.z)+a.d/2<=5.8001);for(const v of Object.values(items)){if(v.wall!=='floor'||v.product==='rug')continue;const b={x:v.x,z:v.z,...bounds(v)};assert.ok(!(Math.abs(a.x-b.x)<(a.w+b.w)/2&&Math.abs(a.z-b.z)<(a.d+b.d)/2),`overlaps ${v.product}`)};assert.ok(!(Math.abs(a.x+5.4)<(a.w+1.6)/2&&Math.abs(a.z)<(a.d+3)/2),'door')}
+ clear(spots.pantry,STORAGE_SIZE.pantry,feed)
+ // No fridge item: a fridge is drawn too, and the cabinet stands beside it.
+ const noFridge=Object.fromEntries(Object.entries(feed).filter(([,v])=>v.product!=='fridge'))
+ const drawn=storageSpots('feed',noFridge);assert.ok(drawn.fridge&&drawn.pantry);clear(drawn.fridge,STORAGE_SIZE.fridge,noFridge);clear(drawn.pantry,STORAGE_SIZE.pantry,noFridge)
+ assert.ok(Math.abs(drawn.pantry[0]-drawn.fridge[0])<=(STORAGE_SIZE.pantry.w+STORAGE_SIZE.fridge.w)/2+.5,'cabinet beside the drawn fridge')
+ // Furniture moved onto the spot: the cabinet makes way instead of blocking the edit.
+ const moved={...feed,99:item('sofa',1.4,-5,{})};const next=storageSpots('feed',moved);assert.notDeepEqual(next.pantry,spots.pantry);clear(next.pantry,STORAGE_SIZE.pantry,moved)
+ // A low wall item over the back wall pushes it away from under it.
+ const shelf={...feed,98:item('cabinet',1.4,-5.72,{y:2})};const under=storageSpots('feed',shelf);assert.ok(Math.abs(under.pantry[0]-1.4)>=(2.6+2.7)/2||under.pantry[2]===90)
+ // A crowded kitchen: no spot rather than an overlap.
+ const full=Object.fromEntries(Array.from({length:30},(_,i)=>[String(i),item('shelf',-5.15+(i%9)*1.3,-5.15+Math.floor(i/9)*3.4,{})]))
+ const none=storageSpots('feed',full);if(none.pantry)clear(none.pantry,STORAGE_SIZE.pantry,full)
 })
 test('partner notices: treats and pantry purchases by the other member only',()=>{
  const profiles={a:{name:'Ahmet'},b:{name:'Eda'}}

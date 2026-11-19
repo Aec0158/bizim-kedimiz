@@ -7,7 +7,8 @@ ledger. Treats (özel mamalar) can be given at any time.
 - Catalogue, the single source of truth: `src/pantryCatalog.js`
 - Pure logic (patches, summaries, treat math): `src/pantryModel.js`
 - Database glue: `src/pantryActions.js`, with the App hooks in `src/usePantry.jsx`
-- UI: `src/PantryPanel.jsx` (shop category and sheet) and `src/PantryStrip.jsx` (care area and counts)
+- UI: `src/PantryPanel.jsx` (shop category and sheet), `src/PantryStrip.jsx` (care area and counts) and `src/PantryStoragePeek.jsx` (fridge / cabinet card)
+- Storage in the house: `src/pantryStorage.js` (spots) and `godot/pantry.gd` (fridge, cabinet, products, doors)
 - Rules: `scripts/pantry-rules.mjs`, applied by `node scripts/shop-rules.mjs`
 
 ## Data model
@@ -134,19 +135,64 @@ accept only once. No care data is touched.
 The three old shop treats (Ton Balıklı Ödül, Kedi Kreması, Taze Kedi Otu) are retired. They are
 no longer sold, but rooms that still have some can use them from the "Eski ödüller" shop tab.
 
+## Storage in the house (buzdolabı and kiler dolabı)
+
+All stock is kept in one place, the kitchen (Mutfak). This is presentation only: the data shape and
+the rules are unchanged.
+
+| Storage | Products |
+|---|---|
+| Buzdolabı (fridge) | All yaş mamalar, Krema Ödül, Kedi Otu (fresh), Doğum Günü Keki |
+| Kiler dolabı (pantry cabinet) | All kuru mamalar, sular, kumlar, Ödül Çubuğu, Ton Balığı Gevreği, Kurutulmuş Tavuk |
+
+The split is `store` in `src/pantryCatalog.js` (type default, per-variety override); `storeOf()` and
+`storageContents()` in `src/pantryModel.js` read it.
+
+- **Fridge.** The kitchen's fridge furniture item is the fridge. Godot builds it as an original
+  procedural fridge with a hinged door (`pantry.gd attach_fridge`, called from `integrated.gd
+  make_item`), so it can still be moved, recoloured or removed in the room editor like any item.
+  When the kitchen has no fridge item, a fridge is drawn as well. The Kenney `kitchen/fridge.glb`
+  is no longer loaded and is left out of the pck.
+- **Pantry cabinet.** An original procedural wooden cabinet with lattice doors, four shelves
+  (litter, water, dry food, treat jars) and a "Kiler" sign. It is not a layout item.
+  `src/pantryStorage.js storageSpots()` puts it against a wall beside the fridge, clear of
+  furniture, door openings and low wall items, with room for its doors to swing. When furniture
+  moves onto its spot it moves out of the way, so it never blocks editing.
+- **Amounts.** Every variety the room owns is drawn, not only the one in use. Dry food is drawn
+  as 3 kg bags (up to 2), wet food as one can per pouch (up to 6), water as 5 L bottles (up to 2),
+  litter as 10 L sacks (up to 2), each shrinking or crumpling with what is left. Dry treats sit
+  in a jar per variety, and cold treats are drawn as tubs, pots or cake slices. When a shelf is
+  full, every variety still gets its first pack before any variety gets a second.
+- **Interaction.** Tapping the fridge (item) or the cabinet opens its door with a Tween on the
+  hinge, plus a warm interior glow and light. A card over the house (`PantryStoragePeek.jsx`)
+  lists what that storage holds, with "Kullan" (next meal, water or litter), "Ver" (treats) and
+  "Kileri aç · Satın al" (the Kiler sheet on the matching tab). The door closes on a second tap,
+  ✕, Back, another room, editing, opening the sheet, or after 45 s.
+- **Low stock.** A "!" floats over the storage that holds the in-use product of a low slot.
+- **Fallback renderer.** `IllustratedHouse` opens the fridge card from the fridge item. The cabinet
+  is only drawn in 3D.
+
 ## Godot contract
 
 `src/GodotHouse.jsx` posts `pantry` next to `pet` and `care`, but leaves it out of the scene key,
-so a stock change never rebuilds the room:
+so a stock change, a storage move or a door never rebuilds the room:
 
 ```
-pantry:{food:{fill,color,kind:'dry'|'wet',variety}|null, water:{fill,variety}|null,
-        litter:{fill,color,variety}|null, treats:Number}
+pantry:{stores:{pantry:[[variety,color,count,fill],…], fridge:[…]},
+        alert:{pantry:Boolean, fridge:Boolean},
+        spot:{pantry:[x,z,rotation]|null, fridge:[x,z,rotation]|null}|null,  // room units; kitchen only
+        open:'fridge'|'pantry'|''}
 ```
 
-`fill` is the in-use variety's amount divided by the largest pack of its type, clamped to 0..1. A
-value of `null` means nothing of that kind is in stock. The key is left out when the pantry cannot
-be read, for example while the new rules are not deployed yet.
+`count` is the number of packs to draw and `fill` is how full the last pack is (`drawnPacks`). The
+whole catalogue in stock stays under 1.5 kB. `spot.fridge` is set only when the kitchen has no
+fridge item. The key is left out when the pantry cannot be read, and the fridge then stays closed
+and empty.
+
+Godot → web: a tap on the drawn cabinet or fridge posts `{action:'storage', id:'pantry'|'fridge'}`
+through the generic collider kinds in `integrated.gd`. A tap on the fridge item posts
+`{action:'item', id}`, and the web maps a `fridge` product to the same handler. The web toggles
+`storageOpen` and sends it back as `pantry.open`.
 
 ## Deploying
 

@@ -13,6 +13,7 @@ import './styles.css'
 import './mobile-ui.css'
 import './cozy-game.css'
 import './themes.css'
+import './home-ui.css'
 
 applyTheme(readTheme())
 keepTypingFocus()

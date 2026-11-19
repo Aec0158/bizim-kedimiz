@@ -99,7 +99,7 @@ parent.postMessage({type:'bizim-3d',action:'boot'},location.origin);
 addEventListener('DOMContentLoaded',()=>{const canvas=document.getElementById('canvas');const resize=()=>{const w=innerWidth,h=innerHeight,scale=Math.min(window.devicePixelRatio||1,2,1080/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));canvas.style.width='100%';canvas.style.height='100%';};resize();addEventListener('resize',resize);});
 // The first launch can start before the PWA worker controls this frame. Use the
 // same permanent file store in that case, too, rather than downloading twice.
-const nativeFetch=window.fetch.bind(window),localFiles=new Set(["engine-35c37e8376ecb5c5.js","engine-35c37e8376ecb5c5.wasm","engine-35c37e8376ecb5c5.audio.worklet.js","engine-35c37e8376ecb5c5.audio.position.worklet.js","home-582778e147947a04.pck"]);
+const nativeFetch=window.fetch.bind(window),localFiles=new Set(["engine-35c37e8376ecb5c5.js","engine-35c37e8376ecb5c5.wasm","engine-35c37e8376ecb5c5.audio.worklet.js","engine-35c37e8376ecb5c5.audio.position.worklet.js","home-137c52ae44c11c2d.pck"]);
 window.fetch=async(input,options)=>{const url=new URL(typeof input==='string'?input:input.url,location.href);if(url.origin!==location.origin||!localFiles.has(url.pathname.split('/').pop())||options?.method&&options.method!=='GET')return nativeFetch(input,options);let cache;try{cache=await caches.open('bizim-godot-immutable-v1');const saved=await cache.match(url.href,{ignoreVary:true});if(saved)return saved}catch{}const response=await nativeFetch(input,options);if(cache&&response.ok)try{await cache.put(url.href,response.clone())}catch{}return response;};
 addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;if(e.data?.type==='bizim-state'&&window.bizimReceive)window.bizimReceive(JSON.stringify(e.data.payload));if(e.data?.type==='bizim-capture'&&window.bizimCapture)window.bizimCapture();});
 addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='bizim-visibility'&&window.bizimPause)window.bizimPause(e.data.paused);});
@@ -126,7 +126,7 @@ for(const type of ['gesturestart','gesturechange','gestureend'])addEventListener
 
 		<script src="engine-35c37e8376ecb5c5.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-35c37e8376ecb5c5","experimentalVK":false,"fileSizes":{"home-582778e147947a04.pck":3775936,"engine-35c37e8376ecb5c5.wasm":28808865},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"home-582778e147947a04.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-35c37e8376ecb5c5","experimentalVK":false,"fileSizes":{"home-137c52ae44c11c2d.pck":3775968,"engine-35c37e8376ecb5c5.wasm":28808865},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"home-137c52ae44c11c2d.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

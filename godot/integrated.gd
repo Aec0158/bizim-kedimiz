@@ -1415,13 +1415,16 @@ func update_overlay(delta: float, visible_size: Vector2) -> void:
 
 ## Compiles every room's materials before the first switch: on a phone the
 ## first look at a room otherwise stalls the glide for a second while WebGL
-## links shaders. A tiny off-screen view looks at one room per step with every
-## lamp lit; the visible frame is untouched.
+## links shaders. A tiny off-screen view renders one room (with every lamp lit)
+## every WARM_GAP frames, so the page stays responsive between the steps; the
+## visible frame is untouched.
+const WARM_GAP := 12
+
 func warm_shaders() -> void:
-	if warm_frames == 0:
+	if not is_instance_valid(warm_view):
 		warm_view = SubViewport.new()
 		warm_view.size = Vector2i(96,96)
-		warm_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		warm_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		var eye := Camera3D.new()
 		eye.projection = Camera3D.PROJECTION_ORTHOGONAL
 		eye.size = 9.0
@@ -1429,19 +1432,25 @@ func warm_shaders() -> void:
 		warm_view.add_child(eye)
 		add_child(warm_view)
 		eye.current = true
+	var step := warm_frames/WARM_GAP
+	var phase := warm_frames%WARM_GAP
+	warm_frames += 1
+	if step >= ROOM_IDS.size():
+		warm_view.queue_free()
+		shaders_warmed = true
+		visual_state = []
+		return
+	if phase == 0:
 		for id in rooms:
 			for light in rooms[id].lamps:
 				if is_instance_valid(light):
 					light.visible = true
 					light.light_energy = maxf(light.light_energy,.002)
-	var step := warm_frames/2
-	if step < ROOM_IDS.size():
 		var eye := warm_view.get_child(0) as Camera3D
 		eye.transform = Transform3D(camera.basis,camera_home+room_offset(ROOM_IDS[step])+fit_shift)
-	warm_frames += 1
-	if step >= ROOM_IDS.size():
-		warm_view.queue_free()
-		shaders_warmed = true
+		warm_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	elif phase == 2:
+		# Back to the focused room's lamps only.
 		visual_state = []
 
 ## Asks the page to focus another room (tap on it); the camera starts gliding at once.

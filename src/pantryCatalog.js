@@ -6,11 +6,13 @@
 // Prices: docs/pantry.md explains the balance against the Pati Parası income.
 export const PANTRY_TYPES=[
  {id:'dry',title:'Kuru Mama',icon:'🥣',unit:'g',portion:60,slot:'food',portionName:'öğün'},
- {id:'wet',title:'Yaş Mama',icon:'🥫',unit:'g',portion:85,slot:'food',portionName:'öğün'},
+ {id:'wet',title:'Yaş Mama',icon:'🥫',unit:'g',portion:85,slot:'food',portionName:'öğün',store:'fridge'},
  {id:'snack',title:'Özel Mamalar',icon:'🍬',unit:'adet',portion:1,slot:'treat',portionName:'adet'},
  {id:'water',title:'Su',icon:'💧',unit:'ml',portion:500,slot:'water',portionName:'değişim'},
  {id:'litter',title:'Kum',icon:'🪣',unit:'ml',portion:2500,slot:'litter',portionName:'değişim'},
 ]
+// store: where the house keeps a product. Everything sits in the kitchen's pantry cabinet (kiler
+// dolabı) except what real life keeps cold: wet food (type default) and the fresh/creamy treats.
 export const PANTRY_TYPE_INDEX=Object.fromEntries(PANTRY_TYPES.map(t=>[t.id,t]))
 // Pack sizes per type: amount in base units, display label and the base price (multiplied per variety).
 // Bigger packs are always cheaper per kg / L / piece.
@@ -43,10 +45,10 @@ export const PANTRY_VARIETIES=[
  V('wet','wetTonKarides','Ton & Karides','🦐','#e98b8b',1.3,'Ton ve karides, bayram sofrası.',{joy:6}),
  V('snack','snackCubuk','Ödül Çubuğu','🥢','#d4955b',1,'Çiğnemesi keyifli, küçük bir ödül.',{boost:6}),
  V('snack','snackTon','Ton Balığı Gevreği','🐟','#7fb2d4',1.2,'İncecik ton gevrekleri, avuçtan yenir.',{boost:7}),
- V('snack','snackKrema','Krema Ödül','🥛','#f4e1c1',1.25,'Tüpten yalanan kremamsı ödül.',{boost:8}),
+ V('snack','snackKrema','Krema Ödül','🥛','#f4e1c1',1.25,'Tüpten yalanan kremamsı ödül.',{boost:8,store:'fridge'}),
  V('snack','snackTavuk','Kurutulmuş Tavuk','🍗','#c98b5e',1.4,'Fırınlanmış tavuk şeritleri.',{boost:8}),
- V('snack','snackKediOtu','Kedi Otu','🌿','#86b86a',1.6,'Taze kedi otu; birkaç dakikalık çılgınlık.',{boost:10}),
- V('snack','snackKek','Doğum Günü Keki','🎂','#f29fb5',1,'Özel günler için kedi dostu minik kek.',{boost:15,sizes:'cake'}),
+ V('snack','snackKediOtu','Kedi Otu','🌿','#86b86a',1.6,'Taze kedi otu; birkaç dakikalık çılgınlık.',{boost:10,store:'fridge'}),
+ V('snack','snackKek','Doğum Günü Keki','🎂','#f29fb5',1,'Özel günler için kedi dostu minik kek.',{boost:15,sizes:'cake',store:'fridge'}),
  V('water','waterKaynak','Kaynak Suyu','💧','#8cc8ea',1,'Dağdan gelmiş gibi serin ve taze.'),
  V('water','waterFiltre','Filtrelenmiş Su','🫧','#a9d8e8',1.2,'Süzülmüş, berrak, tadı yumuşak.'),
  V('water','waterMineral','Mineralli Su','💎','#7fb7c9',1.5,'Hafif mineralli, kediler için dengeli.'),

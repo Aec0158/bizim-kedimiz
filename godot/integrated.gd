@@ -274,7 +274,10 @@ func make_item(id: String, value: Dictionary) -> void:
 	var size := Vector3(dims.w,dims.h,dims.d)*float(value.scale)*0.5
 	var color := Color(str(value.color))
 	var product: String = {"velvetSofa":"sofa","moonLamp":"starLamp","cloudRug":"rug","catCastle":"scratchingPost"}.get(str(value.product),str(value.product))
-	if GENERATED_MODELS.has(product) or MODELS.has(product):
+	if product == "fridge":
+		# Kiler: the kitchen fridge opens and holds the cold products (pantry.gd).
+		Pantry.attach_fridge(root,size,color)
+	elif GENERATED_MODELS.has(product) or MODELS.has(product):
 		model(GENERATED_MODELS.get(product,MODELS.get(product,"")),root,size)
 		var palette := str({"sofa":"navy","chair":"mustard","bed":"blush","table":"oak","shelf":"oak","rug":"terracotta","cushion":"blush","basket":"linen","pouf":"linen","painting":"oak"}.get(product,""))
 		if palette == "":
@@ -616,20 +619,22 @@ func _process(delta: float) -> void:
 var visual_state: Array = []
 const Pantry := preload("res://pantry.gd")
 
-## Supply corner. `pantry` is a live field like the cat state: it is not part of
-## the scene key, so stock changes only update these props in place. An old web
-## build that sends no `pantry` keeps the room exactly as before.
+## Kiler storage (fridge and pantry cabinet). `pantry` is a live field like the
+## cat state: it is not part of the scene key, so stock changes and door state
+## only update these nodes in place. An old web build that sends no `pantry`
+## keeps the room as before (fridge closed and empty).
 func update_pantry(delta: float) -> void:
 	var node := room_root.get_node_or_null("Pantry")
 	if not payload.has("pantry"):
 		if node:
 			node.visible = false
+			node.close_all(payload.layout.items,item_nodes)
 		return
 	if node == null:
 		node = Pantry.new()
 		room_root.add_child(node)
 	var data = payload.pantry
-	node.refresh(data if data is Dictionary else {},payload.layout.items,str(payload.room),layout_key,bool(payload.get("motion",false)),delta)
+	node.refresh(data if data is Dictionary else {},payload.layout.items,item_nodes,bool(payload.get("editing",false)),bool(payload.get("motion",false)),delta)
 
 func update_visuals() -> void:
 	var next := [payload.lighting,payload.get("furniture",{}),payload.get("quality","balanced"),last_revision,room_root.get_instance_id()]

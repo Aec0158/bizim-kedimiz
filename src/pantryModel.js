@@ -79,17 +79,42 @@ export function mealJoyNow(pantry,now){
  return left>0?joy*left:0
 }
 export const pantryJoyBonus=(pantry,now)=>Math.round(treatJoyNow(pantry,now)+mealJoyNow(pantry,now))
-// Data posted to Godot. fill = in-use amount / largest pack of its type; null = nothing in stock.
+// Data posted to Godot (GodotHouse adds the storage spot and the open door). Godot draws every
+// owned variety in its storage: stores = {pantry,fridge} contents (storageContents), alert = a
+// low-stock mark per storage. The earlier per-slot fields are gone: only pantry.gd read them.
 export function godotPantrySummary(pantry){
- const fill=id=>Math.max(0,Math.min(1,amountOf(pantry,id)/largestPack(PANTRY_INDEX[id].type)))
- const r=v=>Math.round(v*1000)/1000
- const food=resolveVariety(pantry,'food'),water=resolveVariety(pantry,'water'),litter=resolveVariety(pantry,'litter')
- return {
-  food:food?{fill:r(fill(food)),color:PANTRY_INDEX[food].color,kind:PANTRY_INDEX[food].type,variety:food}:null,
-  water:water?{fill:r(fill(water)),variety:water}:null,
-  litter:litter?{fill:r(fill(litter)),color:PANTRY_INDEX[litter].color,variety:litter}:null,
-  treats:varietiesFor('treat').reduce((s,v)=>s+amountOf(pantry,v.id),0),
- }
+ return {stores:storageContents(pantry),alert:storageAlerts(pantry)}
+}
+// Storage (presentation only, the data shape is unchanged): every product lives in the kitchen's
+// pantry cabinet, except what is kept cold in real life, which goes in the fridge.
+export const STORES={
+ fridge:{id:'fridge',title:'Buzdolabı',icon:'🧊',tab:'wet',note:'Soğukta saklananlar: yaş mamalar, krema ödül, taze kedi otu ve kek.',empty:'Buzdolabı boş. Yaş mama ya da soğuk bir ödül alalım.'},
+ pantry:{id:'pantry',title:'Kiler Dolabı',icon:'🗄️',tab:'dry',note:'Kuru mamalar, sular, kumlar ve kuru ödüller burada.',empty:'Kiler dolabı boş. Mama, su ve kum alalım.'},
+}
+export const storeOf=variety=>{const v=PANTRY_INDEX[variety];return v?(v.store||PANTRY_TYPE_INDEX[v.type].store||'pantry'):null}
+export const storeVarieties=store=>PANTRY_VARIETIES.filter(v=>storeOf(v.id)===store)
+// How Godot draws an amount: one pack per `unit` (the last one partly full), at most `cap` packs.
+// Pantry treats sit in one jar per variety: count = visible pieces. Cold treats: one tub / pot /
+// slice per unit.
+const DRAW={dry:[3000,2],wet:[85,6],water:[5000,2],litter:[10000,2],snack:[1,6],snackFridge:[5,3],snackKek:[1,3]}
+export function drawnPacks(variety,amount){
+ const v=PANTRY_INDEX[variety];if(!v||!(amount>0))return null
+ if(v.type==='snack'&&storeOf(variety)==='pantry')return {count:Math.min(DRAW.snack[1],amount),fill:Math.round(Math.min(1,amount/30)*100)/100}
+ const [unit,cap]=v.type==='snack'?(variety==='snackKek'?DRAW.snackKek:DRAW.snackFridge):DRAW[v.type]
+ const count=Math.min(cap,Math.ceil(amount/unit)),rest=amount-(count-1)*unit
+ return {count,fill:v.type==='wet'||v.type==='snack'?1:Math.round(Math.max(0,Math.min(1,rest/unit))*100)/100}
+}
+// Per storage: [variety, color, count, fill] for every owned variety, in catalogue order.
+export function storageContents(pantry){
+ const out={pantry:[],fridge:[]}
+ for(const v of PANTRY_VARIETIES){const d=drawnPacks(v.id,amountOf(pantry,v.id));if(d)out[storeOf(v.id)].push([v.id,v.color,d.count,d.fill])}
+ return out
+}
+// A "!" over the storage that holds the in-use product of a slot that is running low.
+export function storageAlerts(pantry){
+ const alert={pantry:false,fridge:false}
+ for(const slot of ['food','water','litter']){const s=slotSummary(pantry,slot);if(!s.low)continue;alert[s.variety?storeOf(s.variety):'pantry']=true}
+ return alert
 }
 const num=(v,d=2)=>v.toLocaleString('tr-TR',{maximumFractionDigits:d})
 export function formatAmount(type,amount){

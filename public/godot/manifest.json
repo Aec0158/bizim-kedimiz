@@ -17,19 +17,19 @@
       "bytes": 2973,
       "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
     },
-    "home-43cf997d11834b6a.pck": {
-      "bytes": 3743620,
-      "sha256": "43cf997d11834b6a12ccedf2460980508cb2c83b1aebddab1b89b3a0ef1c7ebf"
+    "home-dda5406f8d8d2bbb.pck": {
+      "bytes": 3745768,
+      "sha256": "dda5406f8d8d2bbb729cfb0d51b2dca5af078e53f242e2a3df2d8df0a059e901"
     },
-    "launcher-17f8bf975b90d422.html": {
+    "launcher-44d5b6f5e8e4be7c.html": {
       "bytes": 8115,
-      "sha256": "4fb1c82ff31305b15327e7b2f293895db19be5b1eab6ce430d5d0d3afc86e86c"
+      "sha256": "a848c24e8a18bbdd913cc187e41d35aaf6660504e9d987e7ad89a906b92e37cb"
     }
   },
   "sources": {
     "godot/room.gd": "a5f3952621e1c77352efc83b368212bed508f3a8b0e8eba23ab33f281f1fbb18",
-    "godot/integrated.gd": "93a47ce752abfbadc33b9ad0908b7fe691baa4da8a1975e8c1fc92386d171521",
-    "godot/pantry.gd": "5608ffd52750de3e0b9356b92ebb98683269b9e0fd04171cdbd9ac35adc23aec",
+    "godot/integrated.gd": "d46b1fc593403e78169d299741c797a5dee169f27f8e136982f02a889519e3da",
+    "godot/pantry.gd": "c7f8d4843c9be5a4af69a56ce81a4bddae2825ef5dd616810fb22df92981ee68",
     "godot/animated_cat.gd": "d6388d4f0b82bf513f032a3af992f05f13bbead643d6ea98e7019d6f2f0d4724",
     "godot/assets/cat/quaternius-cat.glb": "842c5f96c480b9a7800994345ed83be5e9ba5fc8e18be633f2b7cfe09cf8fef7",
     "godot/assets/generated/README.md": "3a4b49d4ae9e0a0eafa9082ec2cac76f837b501fc577597df41afe39c7950af6",
@@ -39,7 +39,7 @@
     "godot/assets/generated/THIRD_PARTY.md": "13f20c5646d3dfe02d8797bc58fe9c9a5c3aea1ac36600ae05729c613965e93d",
     "godot/main.tscn": "b2bc88c53ef870e019b1a4a15786d6996efe44159ba41623aa02b7a5846d7fb6",
     "godot/project.godot": "891a3c63aeec5376a78af52d02112a1172fc05540aa1d730bb6d68cd52e2396c",
-    "godot/export_presets.cfg": "1e9480860c0e96ad25f7e3bac40e3300757a9f380f6be4486c04fd4fbcf9ea0a",
+    "godot/export_presets.cfg": "c706d40af3fcae215838f1fe20c14ed44bc7a7703adef889bb20b1ceb7c9afc7",
     "scripts/export-godot.mjs": "5a03f5f08e5a48e5cff4d2fe0ab29677f193902d6dbe18145a3777c7d8710d3e",
     "godot/slim.gdbuild": "ea011c778dddeab42ae9a064474a31d20f155171dbbf9e7fa6fe86fbe55a02cb",
     "scripts/build-godot-template.sh": "9e807fb568e1ab6828346e76fcb38db6d76c5edbf76e595fdfef04b1775deab3",
@@ -72,6 +72,6 @@
     "godot/assets/art/classic-wave.webp.import": "e8cfa0710fe4a1db5b32c54c747993425052ac21e54b2444e816a672f0f4c3c6"
   },
   "integration": {
-    "src/godotBundle.json": "b07494a2a276cd92d45cf2eeb85002937ff2df7dd5f43d55f5491986e4e5541d"
+    "src/godotBundle.json": "3bf308dd03da8ffa093301f9ec1e4456b93f58f8158be56c2a8d119c723f0951"
   }
 }

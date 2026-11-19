@@ -34,6 +34,32 @@ test('kiler: shared stock, buying with coins, care consumes portions, treats any
   // Feed in the kitchen: one 60 g portion of the in-use dry food; the partner's count drops live.
   await a.locator('.house').scrollIntoViewIfNeeded();await a.locator('.house-compass button').filter({hasText:'Mutfak'}).click()
   await expect(a.locator('.house-webgl')).toHaveAttribute('data-room','feed',{timeout:30000});await expect(a.locator('.house-webgl')).toHaveAttribute('data-journey','idle',{timeout:20000})
+  // Kiler storage in the kitchen: a tap on the fridge or the pantry cabinet (Godot posts
+  // {action:'storage'}) opens its door and a card with what it holds; a second tap closes it.
+  const house=a.locator('.house-webgl'),godot=a.frames().find(f=>f.url().includes('/godot/launcher-'))
+  const tap=kind=>godot.evaluate(k=>parent.postMessage({type:'bizim-3d',action:'storage',storage:k,id:k},location.origin),kind)
+  await tap('fridge')
+  const fridge=a.getByRole('dialog',{name:'Buzdolabı',exact:true});await expect(fridge).toBeVisible();await expect(house).toHaveAttribute('data-storage','fridge')
+  await expect(fridge.getByRole('listitem',{name:'Buzdolabı: Tavuklu Pate'})).toContainText('510 g · 6 öğün')
+  await expect(fridge.getByRole('listitem')).toHaveCount(1)
+  await a.waitForTimeout(700);await shot(a,'09-fridge-open');expect(await noSideScroll(a)).toBe(true)
+  await tap('fridge');await expect(fridge).toHaveCount(0);await expect(house).toHaveAttribute('data-storage','')
+  await tap('pantry')
+  const cabinet=a.getByRole('dialog',{name:'Kiler Dolabı',exact:true});await expect(cabinet).toBeVisible();await expect(house).toHaveAttribute('data-storage','pantry')
+  await expect(cabinet.getByRole('listitem',{name:'Kiler Dolabı: Tavuklu'})).toContainText('1,5 kg · 25 öğün')
+  await expect(cabinet.getByRole('listitem',{name:'Kiler Dolabı: Ödül Çubuğu'}).getByRole('button',{name:'Ödül Çubuğu ver'})).toBeVisible()
+  await expect(cabinet.getByRole('listitem')).toHaveCount(4)
+  await a.waitForTimeout(700);await shot(a,'10-pantry-open')
+  // The card leads into the Kiler sheet on the matching tab; the door closes behind it.
+  await cabinet.getByRole('button',{name:'🥫 Kileri aç · Satın al',exact:true}).click()
+  const storeSheet=a.getByRole('dialog',{name:'Kiler',exact:true});await expect(storeSheet.getByRole('button',{name:/Kuru Mama/})).toHaveAttribute('aria-current','page')
+  await expect(house).toHaveAttribute('data-storage','');await storeSheet.getByRole('button',{name:'Kileri kapat',exact:true}).click();await expect(storeSheet).toHaveCount(0)
+  // Wet food chosen from the fridge card becomes the next meal.
+  await tap('fridge');await fridge.getByRole('button',{name:'Tavuklu Pate kullan',exact:true}).click()
+  await expect.poll(()=>admin('GET',`rooms/${room}/pantry/inUse/food`)).toBe('wetTavukPate')
+  await expect(fridge.getByRole('listitem',{name:'Buzdolabı: Tavuklu Pate'})).toContainText('Kullanımda')
+  await a.getByRole('button',{name:'Buzdolabı kapağını kapat',exact:true}).click();await expect(fridge).toHaveCount(0)
+  await admin('PUT',`rooms/${room}/pantry/inUse/food`,'dryTavuk')
   await a.getByRole('button',{name:'Besle',exact:true}).click()
   await expect(count(b,'food')).toHaveText('Mama · 30 öğün');await section(a,'Bakım');await expect(count(a,'food')).toHaveText('Mama · 30 öğün')
   expect((await admin('GET',`rooms/${room}/pantry/stock/dryTavuk`))).toBe(1440)

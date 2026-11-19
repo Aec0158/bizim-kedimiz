@@ -1,0 +1,85 @@
+extends RefCounted
+## Zoom and pan of the orthographic house camera (two-finger pinch, mouse
+## wheel / trackpad pinch, and a gentle close-up while a signature plays).
+## Pure math so camera_view_test.gd can check it headless.
+##
+## zoom 1 = the whole room exactly as before. Zooming in narrows the
+## orthographic size; `pan` slides the camera in its own right/up plane (world
+## units). The pan is clamped so the zoomed view never leaves the zoom-1
+## frame: the room always stays framed and zooming back out recentres it.
+
+const MIN_ZOOM := 1.0
+const MAX_ZOOM := 2.6
+## Close-up while a signature plays (only when the user is zoomed out further).
+const SIGNATURE_ZOOM := 1.7
+const SMOOTHING := 12.0
+
+## What the user asked for (pinch/wheel). The camera eases towards it.
+var zoom := 1.0
+var pan := Vector2.ZERO
+## What the camera currently shows.
+var shown_zoom := 1.0
+var shown_pan := Vector2.ZERO
+## Signature close-up: camera-plane point to centre on, or null.
+var focus = null
+
+## Half width/height (world units) of the zoom-1 view.
+static func half_extent(viewport: Vector2, base_size: float) -> Vector2:
+	return Vector2(base_size*viewport.x/maxf(viewport.y,1.0),base_size)*.5
+
+static func clamp_pan(value: Vector2, at_zoom: float, half: Vector2) -> Vector2:
+	var limit := half*(1.0-1.0/at_zoom)
+	return Vector2(clampf(value.x,-limit.x,limit.x),clampf(value.y,-limit.y,limit.y))
+
+## Screen pixel → camera-plane offset from the view centre at zoom 1 (y up).
+static func screen_offset(point: Vector2, viewport: Vector2, base_size: float) -> Vector2:
+	var per_pixel := base_size/maxf(viewport.y,1.0)
+	return Vector2(point.x-viewport.x*.5,viewport.y*.5-point.y)*per_pixel
+
+## Scales the zoom by `factor` keeping the room point under `anchor` still,
+## then moves it to `moved_to` (a two-finger pan). Returns true if it changed.
+func zoom_about(factor: float, anchor: Vector2, moved_to: Vector2, viewport: Vector2, base_size: float) -> bool:
+	if not is_finite(factor) or factor <= 0.0 or viewport.x < 1.0 or viewport.y < 1.0:
+		return false
+	var world := pan+screen_offset(anchor,viewport,base_size)/zoom
+	var next_zoom := clampf(zoom*factor,MIN_ZOOM,MAX_ZOOM)
+	var next_pan := clamp_pan(world-screen_offset(moved_to,viewport,base_size)/next_zoom,next_zoom,half_extent(viewport,base_size))
+	var changed := not is_equal_approx(next_zoom,zoom) or not next_pan.is_equal_approx(pan)
+	zoom = next_zoom
+	pan = next_pan
+	focus = null  # the user's own gesture wins over a signature close-up
+	return changed
+
+## Two touches moved from (a0,b0) to (a1,b1): pinch distance ratio zooms, the
+## midpoint drags the room along.
+func pinch(a0: Vector2, b0: Vector2, a1: Vector2, b1: Vector2, viewport: Vector2, base_size: float) -> bool:
+	var before := a0.distance_to(b0)
+	var after := a1.distance_to(b1)
+	if before < 8.0 or after < 8.0:
+		return false
+	return zoom_about(after/before,(a0+b0)*.5,(a1+b1)*.5,viewport,base_size)
+
+func reset() -> void:
+	zoom = 1.0
+	pan = Vector2.ZERO
+	focus = null
+
+func is_zoomed() -> bool:
+	return zoom > MIN_ZOOM+.001
+
+## Target the camera eases towards: the user's view, or the signature close-up.
+func target(viewport: Vector2, base_size: float) -> Array:
+	if focus is Vector2:
+		var z := maxf(zoom,SIGNATURE_ZOOM)
+		return [z,clamp_pan(focus,z,half_extent(viewport,base_size))]
+	return [zoom,clamp_pan(pan,zoom,half_extent(viewport,base_size))]
+
+## Advances the shown view. `immediate` snaps (reduced motion, live pinch).
+func step(delta: float, viewport: Vector2, base_size: float, immediate := false) -> void:
+	var goal := target(viewport,base_size)
+	var k := 1.0 if immediate else 1.0-exp(-maxf(delta,0.0)*SMOOTHING)
+	shown_zoom = lerpf(shown_zoom,goal[0],k)
+	shown_pan = clamp_pan(shown_pan.lerp(goal[1],k),shown_zoom,half_extent(viewport,base_size))
+	if absf(shown_zoom-goal[0]) < .0005 and shown_pan.distance_to(goal[1]) < .0005:
+		shown_zoom = goal[0]
+		shown_pan = goal[1]

@@ -223,3 +223,68 @@ test('pantry supplies render beside the bowls and update without rebuilding the 
  expect(shots.low.equals(shots.full)).toBe(false)
  expect(errors).toEqual([])
 })
+
+// Regression: Misket had no Godot signature, and a premium signature only played if the cat
+// was rebuilt within 4 s of the tap (wall clock). The request is now a token the house sends
+// once painted and visible, until Godot acknowledges it (data-signature).
+test('İmza and Evde dene play the cat signature in the house, Misket included',async({page})=>{
+ test.setTimeout(150000)
+ const errors=[];page.on('pageerror',e=>errors.push(e.message))
+ await page.setViewportSize({width:412,height:915})
+ await page.addInitScript(()=>{if(window!==parent)return;localStorage.setItem('bizim-person','Ölçüm');localStorage.setItem('bizim-room','PERFTEST01')})
+ await page.goto('/')
+ const scene=page.locator('.godot-scene'),nav=page.getByRole('navigation',{name:'Ana menü'})
+ await expect(scene).toHaveAttribute('data-rendered-room','home',{timeout:120000})
+ // Slow phone: the engine works 6x slower, so the tab switch and cat rebuild take seconds.
+ const cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:6})
+ await nav.getByRole('button',{name:'Diğer',exact:true}).click();await page.getByRole('button',{name:/Kedilerim/}).click()
+ await page.getByRole('region',{name:'Kedilerim'}).getByRole('button',{name:/imza hareketini oynat/}).first().click()
+ await expect(scene).toHaveAttribute('data-signature','misket_stretch:played',{timeout:30000})
+ await nav.getByRole('button',{name:'Mağaza',exact:true}).click();await page.getByRole('button',{name:'🐱 Premium Kediler',exact:true}).click()
+ await page.getByRole('button',{name:'Sakura kedisini evde dene'}).click()
+ await expect(scene).toHaveAttribute('data-character','cat_sakura',{timeout:30000})
+ await expect(scene).toHaveAttribute('data-signature','joy_hop:played',{timeout:30000})
+ await expect(scene).toHaveAttribute('data-signature-count','2')
+ // The try-on banner replays it; the cat holds still while it plays.
+ await page.locator('.cat-try-on').getByRole('button',{name:'İmza',exact:true}).click()
+ await expect(scene).toHaveAttribute('data-signature-count','3',{timeout:30000})
+ await expect(scene).toHaveAttribute('data-behavior','signature')
+ await cdp.send('Emulation.setCPUThrottlingRate',{rate:1})
+ // Nothing replays by itself afterwards.
+ await page.waitForTimeout(1500);await expect(scene).toHaveAttribute('data-signature-count','3')
+ expect(errors).toEqual([])
+})
+
+// Two-finger pinch zooms the room (CDP touch events, as Android Chrome sends them); a pinch
+// never taps/walks, and one-finger taps still do.
+test('two-finger pinch zooms the 3D house in and out without tapping',async({browser})=>{
+ test.setTimeout(90000)
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true})
+ const page=await context.newPage()
+ try{
+  await page.addInitScript(()=>{window.godotEvents=[];window.addEventListener('message',e=>{if(['walk','camera','cat','item','door'].includes(e.data?.action))window.godotEvents.push(e.data)})})
+  await page.goto(GODOT_ENTRY);await page.waitForFunction(()=>typeof window.bizimReceive==='function',null,{timeout:60000})
+  await page.evaluate(data=>window.bizimReceive(JSON.stringify(data)),{...snapshot(),motion:true})
+  await page.waitForTimeout(500)
+  const cdp=await context.newCDPSession(page)
+  const touch=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y],id)=>({x,y,id}))})
+  async function pinch(from,to){
+   await touch('touchStart',[[195-from,420],[195+from,420]])
+   for(let i=1;i<=8;i++){const d=from+(to-from)*i/8;await touch('touchMove',[[195-d,420],[195+d,420]]);await page.waitForTimeout(30)}
+   await touch('touchEnd',[]);await page.waitForTimeout(200)
+  }
+  const zoom=async()=>(await page.evaluate(()=>window.godotEvents.filter(e=>e.action==='camera').at(-1)?.zoom))??1
+  await pinch(40,120)
+  const zoomedIn=await zoom();expect(zoomedIn).toBeGreaterThan(2)
+  await pinch(120,70)
+  const zoomedOut=await zoom();expect(zoomedOut).toBeLessThan(zoomedIn);expect(zoomedOut).toBeGreaterThan(1)
+  await pinch(120,10)
+  expect(await zoom()).toBe(1)
+  expect(await page.evaluate(()=>window.godotEvents.filter(e=>e.action!=='camera'))).toEqual([])
+  // The page itself is not browser-zoomed by the pinch.
+  expect(await page.evaluate(()=>visualViewport.scale)).toBe(1)
+  // A single-finger tap on the floor still walks the cat.
+  await page.touchscreen.tap(150,500);await page.waitForTimeout(300)
+  expect(await page.evaluate(()=>window.godotEvents.filter(e=>e.action==='walk').length)).toBe(1)
+ }finally{await context.close()}
+})

@@ -10,6 +10,8 @@ const Signatures := preload("res://cat_signatures.gd")
 const Effects := preload("res://cat_effects.gd")
 const PoseModifier := preload("res://cat_pose_modifier.gd")
 const COAT_SHADER := preload("res://cat_coat.gdshader")
+## Misket and the classic coats have no premium look but still own a signature.
+const FREE_SIGNATURE := "misket_stretch"
 const REGIONS_PATH := "res://assets/generated/cat/character_regions.png"
 const PATTERNS_PATH := "res://assets/generated/cat/character_patterns.png"
 const CLIP_MAP := {"Idle":"idle", "Walk":"walk", "Run":"run", "Idle_Eating":"eat", "Sleep":"sleep", "Sit":"sit", "Play":"jump", "Stretch":"idle_alt", "Call":"call"}
@@ -152,7 +154,7 @@ func configure(pet: Dictionary) -> void:
 	clear_look()
 	character = Characters.resolve(pet.get("character"))
 	look = Characters.get_look(character)
-	signature_id = str(look.get("signature",""))
+	signature_id = str(look.get("signature",FREE_SIGNATURE))
 	var coat := str(pet.get("coat","peach"))
 	# Unknown or future coats fall back to the untinted orange misket.
 	var variant: String = "misket" if not look.is_empty() else COAT_VARIANTS.get(coat,"misket")
@@ -212,13 +214,9 @@ func configure(pet: Dictionary) -> void:
 		add_child(toy)
 	effects_enabled = pet.get("effects",true) != false
 	update_effect()
-	# Load-time value is the baseline; only a newer timestamp plays (a tap
-	# a few seconds before the room was built still plays once).
-	var at := float(pet.get("signatureAt",0)) if pet.get("signatureAt") != null else 0.0
-	signature_seen = at
-	if at > 0 and Time.get_unix_time_from_system()*1000.0-at < 4000.0:
-		signature_seen = -1.0
-		update_live(pet)
+	# signatureAt is not handled here: the web page sends a request token only
+	# while the house is painted and visible, until this cat acknowledges it
+	# (update_live). A rebuild keeps signature_seen, so it never replays.
 
 ## Transform from `node`'s space to this cat's space (works outside the tree).
 func cat_from(node: Node3D) -> Transform3D:
@@ -375,19 +373,25 @@ func update_effect() -> void:
 		coat_material.set_shader_parameter("glow",.55 if wanted and id == "night_glow" else 0.0)
 
 ## Per-frame live fields from the web pet dict (they never rebuild the room).
-func update_live(pet: Dictionary) -> void:
+## `signatureAt` is an opaque request token (0 = none). A new token plays the
+## signature once, however long ago it was made: no wall-clock comparison, so
+## a slow tab switch or room rebuild can no longer swallow it. Returns true when
+## a new token was consumed (the caller acknowledges it to the web page).
+func update_live(pet: Dictionary) -> bool:
 	var enabled: bool = pet.get("effects",true) != false
 	if enabled != effects_enabled:
 		effects_enabled = enabled
 		update_effect()
 	var at = pet.get("signatureAt")
-	if at != null and float(at) > signature_seen:
-		signature_seen = float(at)
-		start_signature()
+	if at == null or float(at) <= 0.0 or float(at) == signature_seen:
+		return false
+	signature_seen = float(at)
+	start_signature()
+	return true
 
-func start_signature() -> void:
+func start_signature() -> bool:
 	if signature_id == "" or not Signatures.DATA.has(signature_id) or skeleton == null:
-		return
+		return false
 	end_signature()
 	signature_active = true
 	signature_time = 0.0
@@ -403,6 +407,7 @@ func start_signature() -> void:
 			add_child(node)
 		node.set_meta("prop",name)
 		signature_props.append(node)
+	return true
 
 func end_signature() -> void:
 	for node in signature_props:

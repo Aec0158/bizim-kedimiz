@@ -114,6 +114,7 @@ func run() -> void:
 	root.add_child(cat)
 	var ids: Array = ["misket"]+cats.keys()+["cat_future_unknown",""]
 	var report := []
+	var token := 1000
 	for round in 2:
 		for id in ids:
 			cat.configure({"character":id,"coat":"lavender","accessory":"crown","effects":true,"signatureAt":0})
@@ -132,6 +133,13 @@ func run() -> void:
 				assert((body.get_active_material(0) as StandardMaterial3D).albedo_texture.resource_path.ends_with("lavender_animal_cat_albedo.png"))
 				assert(cat.accessory_nodes.size() == 1)
 				assert(cat.effect_node == null)
+				# Misket and the classic coats play "Gerinir ve mırlar" too.
+				token += 1
+				assert(cat.signature_id == "misket_stretch" and Signatures.DATA.has(cat.signature_id))
+				assert(cat.update_live({"signatureAt":token}) and cat.signature_active,"Misket signature starts for '%s'" % id)
+				cat.animate({"route":[],"mode":"idle"},true)
+				assert(cat.behaviour == "Signature" and cat.current_clip == "Stretch")
+				cat.end_signature()
 				continue
 			var look: Dictionary = Characters.CATS[resolved]
 			assert(body.get_active_material(0) is ShaderMaterial,"Premium coat shader for "+id)
@@ -173,7 +181,8 @@ func run() -> void:
 				seen[cat.behaviour] = true
 				assert(cat.player.current_animation == cat.clips[cat.current_clip])
 			# signatureAt: a newer value plays the signature once, an equal one does not.
-			cat.update_live({"signatureAt":1000})
+			token += 1
+			assert(cat.update_live({"signatureAt":token}),"New token is consumed for "+id)
 			assert(cat.signature_active,"Signature starts for "+id)
 			var props: Array = cat.signature_props.duplicate()
 			cat.animate({"route":[],"mode":"idle"},true)
@@ -186,8 +195,12 @@ func run() -> void:
 			assert(not cat.signature_active and cat.signature_props.is_empty())
 			for prop in props:
 				assert(not is_instance_valid(prop),"Signature props freed")
-			cat.update_live({"signatureAt":1000})
+			assert(not cat.update_live({"signatureAt":token}),"Same token is not consumed twice")
 			assert(not cat.signature_active,"Same timestamp must not replay")
+			# A rebuild of the same cat (configure) keeps the token: no replay.
+			cat.configure({"character":id,"effects":true,"signatureAt":token})
+			assert(not cat.update_live({"signatureAt":token}) and not cat.signature_active,"Rebuild must not replay "+id)
+			assert(not cat.update_live({"signatureAt":0}),"0 means no request")
 			for behaviour in BEHAVIOURS:
 				assert(seen.has(behaviour),"%s missing behaviour %s (saw %s)" % [id,behaviour,seen.keys()])
 			if round == 0:

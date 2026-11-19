@@ -9,6 +9,7 @@ Godot 4.7.2 Compatibility renderer, GDScript, tek iş parçacıklı WebAssembly.
 - Özgün tablo dokuları: `node scripts/export-godot-art.mjs`.
 - Godot değişiklikleri: `godot --headless --path godot --editor --import --quit`, ardından `node scripts/export-godot.mjs` ve `pnpm build`.
 - Temel kontrol: `godot --headless --path godot --script res://smoke_test.gd`.
+- Kamera yakınlaştırma (iki parmak / tekerlek) ve imza isteği: `godot --headless --path godot --script res://camera_view_test.gd`.
 - Web sahnesi: `pnpm exec playwright test tests/e2e/godot-renderer.spec.mjs`.
 - Firebase ve uygulama kontrolleri: `pnpm test:integration`.
 

@@ -3,8 +3,11 @@ import assert from 'node:assert/strict'
 import {CAT_COLLECTIONS,PREMIUM_CATS,FREE_CAT,catsIn,catPrice,collectionSinglesTotal,PACK_PRICES,remainingPackPrice,roundUp99} from '../src/catCollections.js'
 import {BILLING_PRODUCTS,LEDGER_ENTRIES} from '../src/billingCatalog.js'
 import {collectionPatch,collectionStatus,collectionOwned,ownedCollections,collectionPrice,collectionComplete,catOwned,catOwnedSingly,catPurchaseStatus,catPurchasePatch,claimDayCandidates,istanbulDay,claimPatch,passPatch} from '../src/elmasModel.js'
-import {catUnlocked,ownedCatIds,catStatus,catSource,selectionUpdate,renameUpdate,sanitizeCatName,catDisplayName,petDisplayName,selectedCat,partnerSwitchNotice,CAT_NAME_MAX} from '../src/catModel.js'
-import {tryOnCat,endTryOn,presentedCharacter,tryOnActive,catPreviewSnapshot,playCatSignature} from '../src/catPreview.js'
+import {catById,catUnlocked,ownedCatIds,catStatus,catSource,selectionUpdate,renameUpdate,sanitizeCatName,catDisplayName,petDisplayName,selectedCat,partnerSwitchNotice,CAT_NAME_MAX} from '../src/catModel.js'
+import {tryOnCat,endTryOn,presentedCharacter,tryOnActive,catPreviewSnapshot,playCatSignature,pendingSignature,acknowledgeSignature} from '../src/catPreview.js'
+import {readFileSync} from 'node:fs'
+import {createCatBehavior} from '../src/catBehavior.js'
+import {defaultRoomLayout} from '../src/roomCatalog.js'
 import {applyShopPatch} from '../src/shopModel.js'
 import {createBilling,TEST_PURCHASE_LABEL} from '../src/billing.js'
 import {careForPet} from '../src/domain.js'
@@ -169,6 +172,40 @@ test('try-on is local and expires; signature stamp is separate',()=>{
  assert.ok(tryOnActive(catPreviewSnapshot(),t+5))
  playCatSignature(t+10);assert.equal(catPreviewSnapshot().signatureAt,t+10)
  endTryOn();assert.equal(presentedCharacter('cat_sakura'),'cat_sakura')
+})
+// Regression: Misket's 'misket_stretch' had no Godot component, so its İmza never played.
+test('every cat (Misket + 19 premium) has a Godot signature component',()=>{
+ const godot=readFileSync(new URL('../godot/cat_signatures.gd',import.meta.url),'utf8'),data=godot.slice(godot.indexOf('const DATA'),godot.indexOf('static func length'))
+ const cats=[catById(FREE_CAT),...PREMIUM_CATS]
+ assert.equal(cats.length,20)
+ for(const cat of cats){assert.ok(cat.signature?.id&&cat.signature.label,cat.id);assert.match(data,new RegExp(`"${cat.signature.id}":\\s*\\{"length"`),`${cat.id} → ${cat.signature.id}`);assert.match(godot,new RegExp(`^\\t\\t"${cat.signature.id}":$`,'m'),`pose for ${cat.signature.id}`)}
+ assert.match(readFileSync(new URL('../godot/animated_cat.gd',import.meta.url),'utf8'),/FREE_SIGNATURE := "misket_stretch"/)
+})
+// Regression: the request used to expire 4 s after the tap (wall clock), so a slow tab switch or
+// cat rebuild swallowed it. It is now a token, pending until Godot acknowledges it.
+test('signature request stays pending until the house acknowledges it, then never replays',()=>{
+ playCatSignature(5000);const token=catPreviewSnapshot().signatureAt
+ assert.equal(pendingSignature(),token)
+ assert.equal(pendingSignature(catPreviewSnapshot(),0),token,'any age: no clock check')
+ acknowledgeSignature(Number(String(token)))
+ assert.equal(pendingSignature(),0,'acknowledged → 0 is sent; a rebooted engine does not replay it')
+ acknowledgeSignature(NaN);acknowledgeSignature(0);assert.equal(pendingSignature(),0)
+ playCatSignature(token+1);assert.equal(pendingSignature(),token+1,'a new tap is a new request')
+ acknowledgeSignature(token+1)
+ assert.equal(pendingSignature({signatureAt:0},0),0)
+})
+test('the cat holds still while its signature plays',()=>{
+ const cat=createCatBehavior('home'),layout={items:defaultRoomLayout('home'),look:{}},props={room:'home',layout,pet:{hunger:80,joy:80,energy:80,updatedAt:Date.now()},now:Date.now(),preferences:{motion:true},onReaction(){},onRoomChange(){}}
+ assert.equal(cat.perform(3),false,'not before the first update')
+ cat.update(props,.05);cat.moveTo({x:2,z:-1.4})
+ assert.ok(cat.perform(3.4));assert.equal(cat.state.route.length,0);assert.equal(cat.state.mode,'signature')
+ for(let i=0;i<40;i++)cat.update(props,.05)
+ assert.equal(cat.state.mode,'signature','still holding at 2 s')
+ for(let i=0;i<40;i++)cat.update(props,.05)
+ assert.notEqual(cat.state.mode,'signature','released after the signature')
+ assert.equal(cat.perform(NaN),false)
+ assert.equal(createCatBehavior('home').perform(2),false)
+ cat.update({...props,editing:true},.05);assert.equal(cat.perform(3),false,'not while editing')
 })
 test('billing: collection test purchase is labelled, confirmed and only then granted',async()=>{
  const seen=[],granted=[]

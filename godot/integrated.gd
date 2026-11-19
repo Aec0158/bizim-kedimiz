@@ -28,6 +28,16 @@ var prewarm_index := 0
 var prewarm_memory := 0.0
 var prewarm_video := 0.0
 var prewarm_nodes := 0.0
+const CameraView := preload("res://camera_view.gd")
+const Signatures := preload("res://cat_signatures.gd")
+## Pinch / wheel zoom (camera_view.gd). `touches` holds the active fingers by
+## index; while two or more are down the emulated mouse (first finger) must
+## not tap, walk or drag furniture.
+var view := CameraView.new()
+var touches: Dictionary = {}
+var multi_touch := false
+var camera_home := Vector3.ZERO
+var reported_zoom := 1.0
 
 ## The pet fields that shape the built cat. `effects` and `signatureAt` are
 ## live fields applied every frame (animated_cat.update_live) and must never
@@ -574,7 +584,19 @@ func _process(delta: float) -> void:
 			RenderingServer.frame_post_draw.connect(func(): emit_event({"action":"prewarmReady","rooms":room_cache.size(),"staticBytes":Performance.get_monitor(Performance.MEMORY_STATIC)-prewarm_memory,"videoBytes":Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),"videoDeltaBytes":Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)-prewarm_video,"nodeDelta":Performance.get_monitor(Performance.OBJECT_NODE_COUNT)-prewarm_nodes,"nodes":Performance.get_monitor(Performance.OBJECT_NODE_COUNT)}),CONNECT_ONE_SHOT)
 	var state: Dictionary = payload.cat
 	var visible_size := get_viewport().get_visible_rect().size
-	camera.size = (7.0 if zoomed else 8.8)/minf(visible_size.x/maxf(visible_size.y,1),1)
+	var base_size := (7.0 if zoomed else 8.8)/minf(visible_size.x/maxf(visible_size.y,1),1)
+	if camera_home == Vector3.ZERO:
+		camera_home = camera.position
+	# The signature close-up (set when it starts, below) ends with it; the
+	# camera then eases back to the user's own view.
+	if not cat.signature_active:
+		view.focus = null
+	view.step(delta,visible_size,base_size,touches.size() >= 2 or not payload.motion)
+	camera.size = base_size/view.shown_zoom
+	if not is_equal_approx(view.zoom,reported_zoom):
+		reported_zoom = view.zoom
+		emit_event({"action":"camera","zoom":snappedf(view.zoom,.01)})
+	camera.position = camera_home+camera.basis.x*view.shown_pan.x+camera.basis.y*view.shown_pan.y
 	for id in door_leaves:
 		var journey = state.get("journey")
 		var angle := -1.3 if journey is Dictionary and journey.get("door") == id else 0.0
@@ -584,14 +606,20 @@ func _process(delta: float) -> void:
 	var direction := point-cat.position
 	if direction.length() > .001 and not state.route.is_empty():
 		cat.rotation.y = lerp_angle(cat.rotation.y,atan2(direction.x,direction.z),minf(delta*10,1))
-	elif state.mode in ["idle","sit","pet","attention","play","excited"]:
+	elif cat.signature_active or state.mode in ["idle","sit","pet","attention","play","excited","signature"]:
 		cat.rotation.y = lerp_angle(cat.rotation.y,.65,minf(delta*3,1))
 	cat.position = point
 	var sleeping: bool = state.mode == "sleep"
 	# Authored clips include their own posture and vertical motion.
 	cat.rotation.z = 0.0
 	cat.scale = Vector3.ONE
-	cat.update_live(payload.get("pet",{}))
+	var pet: Dictionary = payload.get("pet",{})
+	if cat.update_live(pet):
+		# Acknowledge the request token so the page stops sending it; `length`
+		# lets the page hold the cat still while the signature plays.
+		emit_event({"action":"signature","at":String.num_int64(int(float(pet.signatureAt))),"id":cat.signature_id,"character":cat.character,"played":cat.signature_active,"length":Signatures.length(cat.signature_id)})
+		if cat.signature_active and not payload.editing:
+			view.focus = camera_plane(cat.position+Vector3(0,.35,0))
 	cat.animate(state,payload.motion)
 	bubble.text = "Zzz" if sleeping else str(state.thought)
 	update_visuals()
@@ -612,6 +640,7 @@ func _process(delta: float) -> void:
 			zoomed = not zoomed
 		if cmd.type == "overview":
 			zoomed = false
+			view.reset()
 
 var visual_state: Array = []
 const Pantry := preload("res://pantry.gd")
@@ -681,8 +710,55 @@ func place_at(point: Vector2, id: String) -> void:
 			pos.y = value.y
 		emit_event({"action":"place","id":id,"point":{"x":snappedf(pos.x,.1),"y":snappedf(pos.y,.1),"z":snappedf(pos.z,.1)}})
 
+## Camera-plane (right, up) offset of a world point from the point the
+## zoom-1 camera looks at (room.gd: look_at(0, .9, 0)).
+func camera_plane(point: Vector3) -> Vector2:
+	var offset := point-Vector3(0,.9,0)
+	return Vector2(offset.dot(camera.basis.x),offset.dot(camera.basis.y))
+
+func base_camera_size() -> float:
+	var size := get_viewport().get_visible_rect().size
+	return (7.0 if zoomed else 8.8)/minf(size.x/maxf(size.y,1),1)
+
+## Touches are tracked before the GUI/unhandled pass so a pinch is known
+## before the emulated mouse events of its first finger are handled.
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			touches[event.index] = event.position
+		else:
+			touches.erase(event.index)
+		if touches.size() >= 2:
+			multi_touch = true
+			drag_id = ""
+			dragging = true
+		elif touches.is_empty() and multi_touch:
+			# The first finger's emulated mouse release is handled in this same
+			# input flush; only afterwards may a new single tap act again.
+			set_deferred("multi_touch",false)
+	elif event is InputEventScreenDrag and touches.has(event.index):
+		if touches.size() >= 2 and not payload.is_empty():
+			var keys := touches.keys()
+			var before := [touches[keys[0]],touches[keys[1]]]
+			touches[event.index] = event.position
+			view.pinch(before[0],before[1],touches[keys[0]],touches[keys[1]],get_viewport().get_visible_rect().size,base_camera_size())
+			get_viewport().set_input_as_handled()
+		else:
+			touches[event.index] = event.position
+	elif event is InputEventMagnifyGesture and not payload.is_empty():
+		view.zoom_about(event.factor,event.position,event.position,get_viewport().get_visible_rect().size,base_camera_size())
+		get_viewport().set_input_as_handled()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if payload.is_empty():
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		# Mouse wheel and Chrome's trackpad pinch (ctrl+wheel) zoom at the cursor.
+		var steps: float = event.factor if event.factor > 0.0 else 1.0
+		var factor := pow(1.12,steps if event.button_index == MOUSE_BUTTON_WHEEL_UP else -steps)
+		view.zoom_about(factor,event.position,event.position,get_viewport().get_visible_rect().size,base_camera_size())
+		return
+	if multi_touch and (event is InputEventMouseButton or event is InputEventMouseMotion):
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:

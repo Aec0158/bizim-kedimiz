@@ -45,5 +45,5 @@ export function createCatBehavior(room='home'){
   updateEmotion()
   return state
  }
- return {state,update,travel,moveTo(target){if(p&&!p.editing&&!state.journey&&route(target,true)){state.mode='walk';state.waitUntil=elapsed+6}},get elapsed(){return elapsed}}
+ return {state,update,travel,perform(seconds){if(!p||p.editing||state.journey||!(seconds>0))return false;state.route=[];pose('signature',Math.min(seconds,8),'');return true},moveTo(target){if(p&&!p.editing&&!state.journey&&route(target,true)){state.mode='walk';state.waitUntil=elapsed+6}},get elapsed(){return elapsed}}
 }

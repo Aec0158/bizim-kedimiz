@@ -1,6 +1,16 @@
 extends "res://room.gd"
+## The whole house (Salon, Yatak odası, Mutfak, Banyo) is built once as one
+## connected building on a plinth. The page sends every room's layout; the
+## room it shows (`payload.room`) is only the camera focus. Switching rooms
+## glides the camera, it never rebuilds. An edit patches only that room's items.
+##
+## Each room keeps its own orientation (back wall -z, left wall -x), so a
+## focused room looks exactly as a single room did, and items keep their
+## room-local coordinates. Interior walls in front of the focused room (and all
+## interior walls in the overview) are cut down to a low stub, dollhouse style.
 
 var payload: Dictionary = {}
+## Scene key of the focused room (room, layout, pet look, care).
 var layout_key := ""
 var selected_id := ""
 var drag_id := ""
@@ -11,20 +21,21 @@ var last_command := -1
 var zoomed := false
 var bubble: Label3D
 var sun_light: DirectionalLight3D
+## Aliases of the focused room's state (rooms[active_room]).
 var item_nodes: Dictionary = {}
 var door_leaves: Dictionary = {}
+var scene_description: Dictionary = {}
 var selection: MeshInstance3D
 var snapshot_callback: JavaScriptObject
 var capture_callback: JavaScriptObject
 var capture_pending := false
 var model_cache: Dictionary = {}
-var room_cache: Dictionary = {}
 var active_room := ""
 var last_revision := ""
-var scene_description: Dictionary = {}
 var first_drawn := false
 var prewarm_done := false
-var prewarm_index := 0
+var prewarm_total := -1
+var prewarm_built := 0
 var prewarm_memory := 0.0
 var prewarm_video := 0.0
 var prewarm_nodes := 0.0
@@ -39,6 +50,34 @@ var multi_touch := false
 var camera_home := Vector3.ZERO
 var reported_zoom := 1.0
 
+const ROOM_IDS := ["home","sleep","feed","bath"]
+## Room origins in the building (metres). Salon in front, Yatak odası to its
+## left, Mutfak behind it and Banyo in the back corner. Neighbours share walls:
+## the Salon's left door opens into the bedroom, its centre back door into the
+## kitchen.
+const ROOM_OFFSETS := {"home":Vector3(0,0,0),"sleep":Vector3(-6,0,0),"feed":Vector3(0,0,-6),"bath":Vector3(-6,0,-6)}
+const HOUSE_CENTER := Vector3(-3,0,-3)
+## Interior walls ("owner:side") and the room that lies behind them.
+const INTERIOR_WALLS := {"home:left":"sleep","home:back":"feed","sleep:back":"bath","feed:left":"bath"}
+## Cut-away wall height as a fraction of the full 2.3 m wall.
+const CUT := .17
+var house_root: Node3D
+var ground_material: StandardMaterial3D
+## id -> {root, items, lamps, doors (target -> leaf), door_nodes (target -> [node, side]), walls (side -> {mesh, body}), cut (side -> float), description}
+var rooms: Dictionary = {}
+## Latest layout of every room as sent by the page (the focused room uses payload.layout).
+var room_layouts: Dictionary = {}
+var cat_look = null
+var building := ""
+var room_anchor := Vector3.INF
+var anchor_room := ""
+var anchor_until := 0.0
+var overview := 0.0
+var overview_center := Vector3.ZERO
+var cat_pop := 1.0
+var wall_shader: Shader
+var wall_materials: Dictionary = {}
+
 ## The pet fields that shape the built cat. `effects` and `signatureAt` are
 ## live fields applied every frame (animated_cat.update_live) and must never
 ## rebuild or invalidate a prepared room.
@@ -48,8 +87,8 @@ func pet_look(pet) -> Dictionary:
 	look.erase("signatureAt")
 	return look
 
-func remember_scene() -> void:
-	scene_description = {"look":payload.layout.look,"items":payload.layout.items,"pet":pet_look(payload.pet),"care":payload.get("care",{})}
+func describe(layout: Dictionary) -> Dictionary:
+	return {"look":layout.look,"items":layout.items,"care":payload.get("care",{})}
 
 func item_shape(value: Dictionary) -> Dictionary:
 	var shape := value.duplicate()
@@ -57,52 +96,79 @@ func item_shape(value: Dictionary) -> Dictionary:
 		shape.erase(field)
 	return shape
 
-func patch_scene(key: String, notify: bool = true) -> bool:
-	if active_room != str(payload.room) or scene_description.is_empty():
-		return false
-	if scene_description.look != payload.layout.look:
-		return false
-	var started := Time.get_ticks_usec()
-	if scene_description.pet != pet_look(payload.pet) and is_instance_valid(cat):
-		# Character/coat/accessory change: rebuild only the cat in place. The
-		# old rig, mounts and effects are freed; collider and bubble stay.
-		cat.configure(payload.get("pet",{}))
-	var previous: Dictionary = scene_description.items
-	var next: Dictionary = payload.layout.items
+func room_offset(id: String) -> Vector3:
+	return ROOM_OFFSETS.get(id,Vector3.ZERO)
+
+## Points the room.gd globals (room_root, item_nodes, lamps, door_leaves) at a room.
+func bind(id: String) -> void:
+	if not rooms.has(id):
+		return
+	var state: Dictionary = rooms[id]
+	room_root = state.root
+	item_nodes = state.items
+	lamps = state.lamps
+	door_leaves = state.doors
+	scene_description = state.description
+
+func rebind_active() -> void:
+	if rooms.has(active_room):
+		bind(active_room)
+
+## Desired layout of a room: the focused one from payload.layout, others from the page's list.
+func desired_layout(id: String):
+	if id == active_room and payload.has("layout"):
+		return payload.layout
+	return room_layouts.get(id)
+
+## Brings a room in line with `layout`: builds it, rebuilds it (look changed)
+## or patches only the changed items. Returns {rebuilt, changed}.
+func sync_room(id: String, layout: Dictionary) -> Dictionary:
+	if not rooms.has(id) or rooms[id].description.is_empty() or rooms[id].description.look != layout.look:
+		build_room_state(id,layout)
+		return {"rebuilt":true,"changed":layout.items.size()}
+	return {"rebuilt":false,"changed":patch_room(id,layout)}
+
+func patch_room(id: String, layout: Dictionary) -> int:
+	var state: Dictionary = rooms[id]
+	var description: Dictionary = state.description
+	var care: Dictionary = payload.get("care",{})
+	if description.items == layout.items and description.care == care:
+		return 0
+	bind(id)
+	building = id
+	var previous: Dictionary = description.items
+	var next: Dictionary = layout.items
 	var changed := 0
-	for id in item_nodes.keys():
-		if not next.has(id):
-			item_nodes[id].free()
-			item_nodes.erase(id)
+	for item_id in item_nodes.keys():
+		if not next.has(item_id):
+			item_nodes[item_id].free()
+			item_nodes.erase(item_id)
 			changed += 1
 	# Filter freed item lights before adding replacements. The ceiling stays alive.
 	lamps = lamps.filter(func(light): return is_instance_valid(light))
-	for id in next:
-		var value: Dictionary = next[id]
+	for item_id in next:
+		var value: Dictionary = next[item_id]
 		var care_field: String = {"food":"food","water":"waterDue","litter":"litterDue"}.get(str(value.product),"")
-		var care_changed: bool = care_field != "" and scene_description.care.get(care_field) != payload.get("care",{}).get(care_field)
-		if previous.has(id) and previous[id] == value and not care_changed:
+		var care_changed: bool = care_field != "" and description.care.get(care_field) != care.get(care_field)
+		if previous.has(item_id) and previous[item_id] == value and not care_changed:
 			continue
 		changed += 1
-		if not care_changed and previous.has(id) and item_nodes.has(id) and item_shape(previous[id]) == item_shape(value):
-			var node: Node3D = item_nodes[id]
+		if not care_changed and previous.has(item_id) and item_nodes.has(item_id) and item_shape(previous[item_id]) == item_shape(value):
+			var node: Node3D = item_nodes[item_id]
 			node.position = Vector3(value.x,value.y,value.z)*.5
 			node.rotation.y = PI/2 if value.wall == "left" else deg_to_rad(float(value.rotation))
 		else:
-			if item_nodes.has(id):
-				item_nodes[id].free()
-				item_nodes.erase(id)
+			if item_nodes.has(item_id):
+				item_nodes[item_id].free()
+				item_nodes.erase(item_id)
 			lamps = lamps.filter(func(light): return is_instance_valid(light))
-			make_item(id,value)
-	layout_key = key
-	remember_scene()
-	var notification := {"action":"sceneReady","room":active_room,"incremental":true,"changedItems":changed,"rootId":room_root.get_instance_id(),"cacheHit":false,"buildMs":(Time.get_ticks_usec()-started)/1000.0}
-	notification["selectedInstance"] = item_nodes[str(payload.selected)].get_instance_id() if item_nodes.has(str(payload.selected)) else 0
-	if notify:
-		RenderingServer.frame_post_draw.connect(func():
-			first_drawn = true
-			emit_event(notification),CONNECT_ONE_SHOT)
-	return true
+			make_item(item_id,value)
+	state.lamps = lamps
+	state.description = describe(layout)
+	building = ""
+	rebind_active()
+	visual_state = []
+	return changed
 
 const MODELS := {
 	"sofa":"sofa", "chair":"armchair", "bed":"bed", "table":"coffee_table",
@@ -152,11 +218,24 @@ func _ready() -> void:
 
 var pause_callback: JavaScriptObject
 
+## `rooms` (every room's layout, sent only when one changes) and the older
+## `prewarm` list are stored apart from the frame payload; `layout` (focused
+## room) is kept when a frame omits it.
 func take_snapshot(args: Array) -> void:
 	if args.size() != 1:
 		return
 	var parsed = JSON.parse_string(str(args[0]))
 	if parsed is Dictionary:
+		if parsed.get("rooms") is Dictionary:
+			for id in parsed.rooms:
+				if parsed.rooms[id] is Dictionary and parsed.rooms[id].has("items"):
+					room_layouts[str(id)] = parsed.rooms[id]
+		parsed.erase("rooms")
+		if parsed.get("prewarm") is Array:
+			for entry in parsed.prewarm:
+				if entry is Dictionary and entry.get("layout") is Dictionary:
+					room_layouts[str(entry.room)] = entry.layout
+		parsed.erase("prewarm")
 		if not parsed.has("layout") and payload.has("layout"):
 			parsed["layout"] = payload.layout
 		payload = parsed
@@ -176,12 +255,284 @@ func capture_preview(_args: Array) -> void:
 		emit_event({"action":"preview","room":payload.room,"revision":payload.get("sceneRevision",0),"image":"data:image/webp;base64,"+Marshalls.raw_to_base64(image.save_webp_to_buffer(false,.72))})
 	,CONNECT_ONE_SHOT)
 
-func build_cat() -> void:
+func build_house_cat() -> void:
 	cat = preload("res://animated_cat.gd").new()
-	room_root.add_child(cat)
+	house_root.add_child(cat)
 	cat.configure(payload.get("pet",{}))
-	cat.position = Vector3(0,0,1.5)
+	cat_look = pet_look(payload.get("pet",{}))
+	cat.position = room_offset(str(payload.get("room","home")))+Vector3(0,0,1.5)
 	target = cat.position
+	collider(cat,Vector3(.55,.8,.95),Vector3(0,.4,0),"cat","")
+	bubble = Label3D.new()
+	cat.add_child(bubble)
+	bubble.position.y = 1.1
+	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	bubble.font_size = 48
+	bubble.pixel_size = .003
+	selection = MeshInstance3D.new()
+	house_root.add_child(selection)
+	var ring := TorusMesh.new()
+	ring.inner_radius = .42
+	ring.outer_radius = .46
+	selection.mesh = ring
+	selection.material_override = material(Color("5ea7a3"))
+	selection.visible = false
+
+## Built once: the building's plinth, the garden around it, roof-edge eaves
+## over the outer walls, the cat and the selection ring.
+func ensure_house() -> void:
+	if is_instance_valid(house_root):
+		return
+	# The native editor's preview room (room.gd build_room) gives way to the house.
+	if is_instance_valid(room_root):
+		room_root.free()
+	house_root = Node3D.new()
+	house_root.name = "House"
+	add_child(house_root)
+	# Garden lawn (tinted with the themed exterior colour in update_visuals).
+	var lawn := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(140,140)
+	lawn.mesh = plane
+	ground_material = material(Color("cdd3a4"))
+	ground_material.roughness = 1.0
+	lawn.material_override = ground_material
+	lawn.position = Vector3(-3,-.62,-3)
+	lawn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	house_root.add_child(lawn)
+	build_house_cat()
+
+var decor_built := false
+
+## The plinth, eaves, hedges and garden plants: built after the focused room's
+## first frame (background step) so they never delay the first paint.
+func build_decor() -> void:
+	decor_built = true
+	var shell := SurfaceTool.new()
+	shell.begin(Mesh.PRIMITIVE_TRIANGLES)
+	shell.set_color(Color.WHITE)
+	# Brick plinth with a lighter stone lip and a front step.
+	add_box(shell,Vector3(-3,-.36,-3),Vector3(13.2,.5,13.2),Color("b07a62"))
+	add_box(shell,Vector3(-3,-.125,-3),Vector3(13.4,.05,13.4),Color("e9d6bb"))
+	add_box(shell,Vector3(0,-.47,3.95),Vector3(2.2,.3,.8),Color("d9c3a3"))
+	add_box(shell,Vector3(3.95,-.47,-6),Vector3(.8,.3,2.2),Color("d9c3a3"))
+	# Eaves on the outer back/left walls: a tiled roof edge leaning outwards
+	# and pale beams running over the wall tops.
+	var roof := Color("9c6650")
+	for i in range(13):
+		var along := -9.5+i
+		add_box(shell,Vector3(along+.5,2.52,-9.32),Vector3(1.02,.09,.78),roof.lightened(.06 if i%2 else 0.0),Vector3(-.42,0,0))
+		add_box(shell,Vector3(-9.32,2.52,along+.5),Vector3(.78,.09,1.02),roof.lightened(0.0 if i%2 else .06),Vector3(0,0,.42))
+	for i in range(9):
+		var at := -8.25+i*1.5
+		add_box(shell,Vector3(at,2.42,-8.6),Vector3(.14,.14,1.6),Color("efe1c8"))
+		add_box(shell,Vector3(-8.6,2.42,at),Vector3(1.6,.14,.14),Color("efe1c8"))
+	add_box(shell,Vector3(-3,2.38,-9.05),Vector3(12.2,.16,.2),Color("d8bfa0"))
+	add_box(shell,Vector3(-9.05,2.38,-3),Vector3(.2,.16,12.2),Color("d8bfa0"))
+	# Hedge boxes along the front of the plinth.
+	for spot in [Vector3(-7.6,-.32,4.1),Vector3(-5.2,-.32,4.15),Vector3(4.15,-.32,-8.2),Vector3(4.1,-.32,-2.6)]:
+		add_box(shell,spot,Vector3(1.3,.55,.7) if absf(spot.z) > 4 and spot.x < 0 else Vector3(.7,.55,1.3),Color("8fa86b"))
+	var paint := StandardMaterial3D.new()
+	paint.vertex_color_use_as_albedo = true
+	paint.roughness = .9
+	shell.generate_normals()
+	var mesh := shell.commit()
+	var node := MeshInstance3D.new()
+	node.name = "Plinth"
+	node.mesh = mesh
+	node.material_override = paint
+	house_root.add_child(node)
+	# A few potted plants in the garden (the same CC0 catalogue models).
+	for entry in [["plants/palm",Vector3(4.6,-.6,1.8),Vector3(1.1,2.4,1.1)],["plants/plant",Vector3(1.7,-.6,4.7),Vector3(.8,1.3,.8)],["plants/cactus",Vector3(-2.2,-.6,4.6),Vector3(.5,.9,.5)],["plants/plant",Vector3(4.7,-.6,-4.3),Vector3(.8,1.4,.8)],["plants/palm",Vector3(-10.4,-.6,3.2),Vector3(1.0,2.2,1.0)],["plants/plant",Vector3(3.6,-.6,-10.2),Vector3(.8,1.3,.8)]]:
+		var pot := Node3D.new()
+		house_root.add_child(pot)
+		pot.position = entry[1]
+		model(entry[0],pot,entry[2])
+
+## Appends a box (optionally rotated, radians) with vertex colour.
+func add_box(st: SurfaceTool, center: Vector3, size: Vector3, color: Color, euler := Vector3.ZERO) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var arrays := mesh.get_mesh_arrays()
+	var basis := Basis.from_euler(euler)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	st.set_color(color)
+	for index in indices:
+		st.add_vertex(center+basis*vertices[index])
+
+func wall_material(color: Color, pattern: String) -> Material:
+	var key := color.to_html(false)+pattern
+	if wall_materials.has(key):
+		return wall_materials[key]
+	var made: Material
+	if pattern == "plain":
+		made = material(color)
+	else:
+		if wall_shader == null:
+			wall_shader = Shader.new()
+			wall_shader.code = """shader_type spatial;
+uniform vec4 base_color:source_color;
+uniform int pattern=0;
+varying vec3 world_position;
+varying vec3 world_normal;
+void vertex(){world_position=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;world_normal=normalize((MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
+void fragment(){
+ vec2 p=vec2(abs(world_normal.z)>.5?world_position.x:world_position.z,world_position.y);
+ vec2 cell=fract(p*3.0);float ink=0.0;
+ if(pattern==0){ink=step(.98,cell.x);}
+ if(pattern==1){ink=1.0-step(.065,length(cell-.5));}
+ if(pattern==2){vec2 d=abs(cell-.5);ink=(1.0-step(.026,min(d.x,d.y)))*(1.0-step(.12,max(d.x,d.y)));}
+ if(pattern==3){ink=max(1.0-step(.025,fract(p.y*5.0)),1.0-step(.025,fract(p.x*3.0+floor(p.y*5.0)*.5)));}
+ if(pattern==4){vec2 h=(cell-.5)*2.0;h.y=-h.y+.25;float a=h.x*h.x+h.y*h.y-.18;ink=1.0-step(0.0,a*a*a-h.x*h.x*h.y*h.y*h.y);}
+ if(pattern==5){ink=1.0-step(.035,abs(cell.y-.5-.18*sin(p.x*9.0)));}
+ if(pattern==6){vec2 d=abs(cell-.5);ink=(1.0-step(.3,d.x*1.6+d.y))*.9;}
+ ALBEDO=base_color.rgb*(1.0-ink*.14);ROUGHNESS=.9;
+}"""
+		var paint := ShaderMaterial.new()
+		paint.shader = wall_shader
+		paint.set_shader_parameter("base_color",color)
+		paint.set_shader_parameter("pattern",["panels","dots","stars","bricks","hearts","waves","diamonds"].find(pattern))
+		made = paint
+	wall_materials[key] = made
+	return made
+
+## One wall side as merged geometry (one draw call for the paint, one for the
+## trim). `segments` are [center, size] pairs in room-local metres.
+func build_wall(state: Dictionary, side: String, segments: Array, look: Dictionary) -> void:
+	var group := Node3D.new()
+	group.name = "Wall_"+side
+	state.root.add_child(group)
+	var paint := SurfaceTool.new()
+	paint.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var trim := SurfaceTool.new()
+	trim.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for segment in segments:
+		var pos: Vector3 = segment[0]
+		var size: Vector3 = segment[1]
+		add_box(paint,pos,size,Color.WHITE)
+		add_box(trim,Vector3(pos.x,2.32,pos.z),Vector3(size.x+.03,.07,size.z+.03),Color("fff0d9"))
+	for pair in [[paint,wall_material(Color(str(look.wall)),str(look.get("wallpaper","plain")))],[trim,material(Color("fff0d9"))]]:
+		var st: SurfaceTool = pair[0]
+		st.generate_normals()
+		var node := MeshInstance3D.new()
+		node.mesh = st.commit()
+		node.material_override = pair[1]
+		group.add_child(node)
+	# Taps on a wall stop there instead of reaching the room behind it.
+	var body := StaticBody3D.new()
+	body.set_meta("kind","wall")
+	body.set_meta("id",side)
+	state.root.add_child(body)
+	var shape := CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = Vector3(.12,2.3,6) if side == "left" else Vector3(6,2.3,.12)
+	shape.shape = box_shape
+	shape.position = Vector3(-3,1.15,0) if side == "left" else Vector3(0,1.15,-3)
+	body.add_child(shape)
+	state.walls[side] = {"group":group,"body":body}
+	state.cut[side] = 1.0
+
+func build_room_state(id: String, layout: Dictionary) -> void:
+	if rooms.has(id) and is_instance_valid(rooms[id].root):
+		rooms[id].root.free()
+	var root := Node3D.new()
+	root.name = "Room_"+id
+	house_root.add_child(root)
+	root.position = room_offset(id)
+	var lamp_list: Array[OmniLight3D] = []
+	var state := {"id":id,"root":root,"items":{},"lamps":lamp_list,"doors":{},"door_nodes":{},"walls":{},"cut":{},"applied":{},"description":{}}
+	rooms[id] = state
+	bind(id)
+	building = id
+	var look: Dictionary = layout.look
+	box(root,Vector3(0,-.12,0),Vector3(6,.22,6),Color("a37963"))
+	var rows := 8 if look.floor == "stone" else 16
+	var spacing := 6.0/rows
+	var tiles := MultiMeshInstance3D.new()
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = true
+	var tile := BoxMesh.new()
+	tile.size = Vector3(.986,.02,spacing-.015)
+	var floor_paint := StandardMaterial3D.new()
+	floor_paint.vertex_color_use_as_albedo = true
+	floor_paint.roughness = .85
+	tile.material = floor_paint
+	batch.mesh = tile
+	batch.instance_count = rows*6
+	tiles.multimesh = batch
+	root.add_child(tiles)
+	for row in range(rows):
+		for col in range(6):
+			var color := Color(str(look.floorColor)).lightened(float((row+col)%3)*.04)
+			if look.floor == "walnut":
+				color = color.darkened(.25)
+			batch.set_instance_transform(row*6+col,Transform3D(Basis.IDENTITY,Vector3(-2.5+col,0,-3+spacing/2+row*spacing)))
+			batch.set_instance_color(row*6+col,color)
+	# Actual openings, not door meshes painted onto an unbroken wall.
+	build_wall(state,"left",[[Vector3(-3,1.15,-1.8),Vector3(.1,2.3,2.4)],[Vector3(-3,1.15,1.8),Vector3(.1,2.3,2.4)],[Vector3(-3,2.12,0),Vector3(.1,.36,1.2)]],look)
+	if id == "home":
+		build_wall(state,"back",[[Vector3(-1.8,1.15,-3),Vector3(2.4,2.3,.1)],[Vector3(1,1.15,-3),Vector3(.8,2.3,.1)],[Vector3(2.8,1.15,-3),Vector3(.4,2.3,.1)],[Vector3(0,2.12,-3),Vector3(1.2,.36,.1)],[Vector3(2,2.12,-3),Vector3(1.2,.36,.1)]],look)
+	else:
+		build_wall(state,"back",[[Vector3(0,1.15,-3),Vector3(6,2.3,.1)]],look)
+	for item_id in layout.items:
+		make_item(item_id,layout.items[item_id])
+	var ceiling := OmniLight3D.new()
+	root.add_child(ceiling)
+	ceiling.position = Vector3(0,2.25,0)
+	ceiling.light_color = Color("ffe0bd")
+	ceiling.omni_range = 6
+	lamps.append(ceiling)
+	make_door("sleep" if id == "home" else "home",Vector3(-2.96,0,0),PI/2,"left")
+	if id == "home":
+		make_door("feed",Vector3(0,0,-2.96),0,"back")
+		make_door("bath",Vector3(2,0,-2.96),0,"back")
+	state.lamps = lamps
+	state.description = describe(layout)
+	building = ""
+	rebind_active()
+	visual_state = []
+
+func make_door(id: String, pos: Vector3, angle: float, side: String) -> void:
+	var node := Node3D.new()
+	room_root.add_child(node)
+	node.position = pos
+	node.rotation.y = angle
+	var leaf := Node3D.new()
+	node.add_child(leaf)
+	leaf.position.x = -.575
+	door_leaves[id] = leaf
+	rooms[building].door_nodes[id] = [node,side]
+	box(leaf,Vector3(.575,1,0),Vector3(1.15,2,.08),Color("c89e73"))
+	for x in [-.62,.62]:
+		box(node,Vector3(x,1,0),Vector3(.08,2.1,.12),Color("f9ebd5"))
+	box(node,Vector3(0,2.05,0),Vector3(1.3,.08,.12),Color("f9ebd5"))
+	sphere(leaf,Vector3(.98,1,.1),Vector3.ONE*.07,Color("b58b42"))
+	collider(node,Vector3(1.2,2,.2),Vector3(0,1,0),"door",id)
+	var label := Label3D.new()
+	node.add_child(label)
+	label.name = "Label"
+	label.position = Vector3(0,2.2,.07)
+	label.text = {"home":"Salon","sleep":"Yatak Odası","feed":"Mutfak","bath":"Banyo"}[id]
+	label.font_size = 36
+	label.pixel_size = .003
+	label.modulate = Color("5b4537")
+
+## Which room a collider belongs to ("" = the cat or the house itself).
+func room_of(node: Node) -> String:
+	for id in rooms:
+		if is_instance_valid(rooms[id].root) and rooms[id].root.is_ancestor_of(node):
+			return id
+	return ""
+
+## Which room's floor a world point is on, or "".
+func room_at(point: Vector3) -> String:
+	for id in rooms:
+		var local := point-room_offset(id)
+		if absf(local.x) <= 3.0 and absf(local.z) <= 3.0:
+			return id
+	return ""
 
 func emit_event(event: Dictionary) -> void:
 	if not OS.has_feature("web"):
@@ -383,230 +734,193 @@ func custom_product(root: Node3D, product: String, s: Vector3, color: Color) -> 
 				for z in [-.2,.2]:
 					sphere(root,Vector3(s.x*x,s.y+.015,s.z*z),Vector3.ONE*Vector3(.14,.02,.14),Color("3b4141"))
 
-func rebuild() -> void:
-	if is_instance_valid(room_root):
-		remove_child(room_root)
-		room_root.queue_free()
-	room_root = Node3D.new()
-	add_child(room_root)
-	lamps = []
-	paws = []
-	item_nodes = {}
-	door_leaves = {}
-	var look: Dictionary = payload.layout.look
-	box(room_root,Vector3(0,-.12,0),Vector3(6,.22,6),Color("a37963"))
-	var rows := 8 if look.floor == "stone" else 16
-	var spacing := 6.0/rows
-	var tiles := MultiMeshInstance3D.new()
-	var batch := MultiMesh.new()
-	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.use_colors = true
-	var tile := BoxMesh.new()
-	tile.size = Vector3(.986,.02,spacing-.015)
-	var paint := StandardMaterial3D.new()
-	paint.vertex_color_use_as_albedo = true
-	paint.roughness = .85
-	tile.material = paint
-	batch.mesh = tile
-	batch.instance_count = rows*6
-	tiles.multimesh = batch
-	room_root.add_child(tiles)
-	for row in range(rows):
-		for col in range(6):
-			var color := Color(str(look.floorColor)).lightened(float((row+col)%3)*.04)
-			if look.floor == "walnut":
-				color = color.darkened(.25)
-			batch.set_instance_transform(row*6+col,Transform3D(Basis.IDENTITY,Vector3(-2.5+col,0,-3+spacing/2+row*spacing)))
-			batch.set_instance_color(row*6+col,color)
-	# Actual openings, not door meshes painted onto an unbroken wall.
-	wall_segment(Vector3(-3,1.15,-1.8),Vector3(.1,2.3,2.4),Color(str(look.wall)))
-	wall_segment(Vector3(-3,1.15,1.8),Vector3(.1,2.3,2.4),Color(str(look.wall)))
-	wall_segment(Vector3(-3,2.12,0),Vector3(.1,.36,1.2),Color(str(look.wall)))
-	if payload.room == "home":
-		wall_segment(Vector3(-1.8,1.15,-3),Vector3(2.4,2.3,.1),Color(str(look.wall)))
-		wall_segment(Vector3(1,1.15,-3),Vector3(.8,2.3,.1),Color(str(look.wall)))
-		wall_segment(Vector3(2.8,1.15,-3),Vector3(.4,2.3,.1),Color(str(look.wall)))
-		for x in [0,2]:
-			wall_segment(Vector3(x,2.12,-3),Vector3(1.2,.36,.1),Color(str(look.wall)))
-	else:
-		wall_segment(Vector3(0,1.15,-3),Vector3(6,2.3,.1),Color(str(look.wall)))
-	for id in payload.layout.items:
-		make_item(id,payload.layout.items[id])
-	var ceiling := OmniLight3D.new()
-	room_root.add_child(ceiling)
-	ceiling.position = Vector3(0,2.25,0)
-	ceiling.light_color = Color("ffe0bd")
-	ceiling.omni_range = 6
-	lamps.append(ceiling)
-	make_door("sleep" if payload.room == "home" else "home",Vector3(-2.96,0,0),PI/2)
-	if payload.room == "home":
-		make_door("feed",Vector3(0,0,-2.96),0)
-		make_door("bath",Vector3(2,0,-2.96),0)
-	build_cat()
-	collider(cat,Vector3(.55,.8,.95),Vector3(0,.4,0),"cat","")
-	bubble = Label3D.new()
-	cat.add_child(bubble)
-	bubble.position.y = 1.1
-	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	bubble.font_size = 48
-	bubble.pixel_size = .003
-	selection = MeshInstance3D.new()
-	room_root.add_child(selection)
-	var ring := TorusMesh.new()
-	ring.inner_radius = .42
-	ring.outer_radius = .46
-	selection.mesh = ring
-	selection.material_override = material(Color("5ea7a3"))
+func layout_key_for_payload() -> String:
+	return JSON.stringify([payload.room,payload.layout,pet_look(payload.get("pet",{})),payload.get("care",{})])
 
-func wall_segment(pos: Vector3, size: Vector3, color: Color) -> void:
-	var wall := box(room_root,pos,size,color)
-	var pattern := str(payload.layout.look.get("wallpaper","plain"))
-	if pattern != "plain":
-		var shader := Shader.new()
-		shader.code = """shader_type spatial;
-uniform vec4 base_color:source_color;
-uniform int pattern=0;
-varying vec3 world_position;
-varying vec3 world_normal;
-void vertex(){world_position=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;world_normal=normalize((MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
-void fragment(){
- vec2 p=vec2(abs(world_normal.z)>.5?world_position.x:world_position.z,world_position.y);
- vec2 cell=fract(p*3.0);float ink=0.0;
- if(pattern==0){ink=step(.98,cell.x);}
- if(pattern==1){ink=1.0-step(.065,length(cell-.5));}
- if(pattern==2){vec2 d=abs(cell-.5);ink=(1.0-step(.026,min(d.x,d.y)))*(1.0-step(.12,max(d.x,d.y)));}
- if(pattern==3){ink=max(1.0-step(.025,fract(p.y*5.0)),1.0-step(.025,fract(p.x*3.0+floor(p.y*5.0)*.5)));}
- if(pattern==4){vec2 h=(cell-.5)*2.0;h.y=-h.y+.25;float a=h.x*h.x+h.y*h.y-.18;ink=1.0-step(0.0,a*a*a-h.x*h.x*h.y*h.y*h.y);}
- if(pattern==5){ink=1.0-step(.035,abs(cell.y-.5-.18*sin(p.x*9.0)));}
- if(pattern==6){vec2 d=abs(cell-.5);ink=(1.0-step(.3,d.x*1.6+d.y))*.9;}
- ALBEDO=base_color.rgb*(1.0-ink*.14);ROUGHNESS=.9;
-}"""
-		var paint := ShaderMaterial.new()
-		paint.shader = shader
-		paint.set_shader_parameter("base_color",color)
-		paint.set_shader_parameter("pattern",["panels","dots","stars","bricks","hearts","waves","diamonds"].find(pattern))
-		wall.material_override = paint
-	box(room_root,Vector3(pos.x,2.32,pos.z),Vector3(size.x+.03,.07,size.z+.03),Color("fff0d9"))
-
-func make_door(id: String, pos: Vector3, angle: float) -> void:
-	var node := Node3D.new()
-	room_root.add_child(node)
-	node.position = pos
-	node.rotation.y = angle
-	var leaf := Node3D.new()
-	node.add_child(leaf)
-	leaf.position.x = -.575
-	door_leaves[id] = leaf
-	box(leaf,Vector3(.575,1,0),Vector3(1.15,2,.08),Color("c89e73"))
-	for x in [-.62,.62]:
-		box(node,Vector3(x,1,0),Vector3(.08,2.1,.12),Color("f9ebd5"))
-	box(node,Vector3(0,2.05,0),Vector3(1.3,.08,.12),Color("f9ebd5"))
-	sphere(leaf,Vector3(.98,1,.1),Vector3.ONE*.07,Color("b58b42"))
-	collider(node,Vector3(1.2,2,.2),Vector3(0,1,0),"door",id)
-	var label := Label3D.new()
-	node.add_child(label)
-	label.position = Vector3(0,2.2,.07)
-	label.text = {"home":"Salon","sleep":"Yatak Odası","feed":"Mutfak","bath":"Banyo"}[id]
-	label.font_size = 36
-	label.pixel_size = .003
-	label.modulate = Color("5b4537")
-
-func change_scene(key: String, notify: bool = true) -> void:
+## The focused room follows payload.room/layout. Switching to a built room only
+## moves the camera (cacheHit); an edit patches only the changed items.
+func sync_active() -> void:
+	var key := layout_key_for_payload()
+	var room := str(payload.room)
+	if key == layout_key and room == active_room:
+		return
 	var started := Time.get_ticks_usec()
-	if active_room != "" and is_instance_valid(room_root):
-		room_cache[active_room] = {"key":layout_key,"root":room_root,"lamps":lamps,"items":item_nodes,"doors":door_leaves,"cat":cat,"bubble":bubble,"selection":selection,"description":scene_description}
-		remove_child(room_root)
-		room_root = null
-	active_room = str(payload.room)
-	var cached: Dictionary = room_cache.get(active_room,{})
-	var description: Dictionary = cached.get("description",{})
-	# Care changes affect bowl/litter contents, not the prepared room geometry.
-	var hit: bool = not description.is_empty() and description.look == payload.layout.look and description.items == payload.layout.items and description.pet == pet_look(payload.pet)
-	room_cache.erase(active_room)
-	if hit:
-		room_root = cached.root
-		add_child(room_root)
-		lamps = cached.lamps
-		item_nodes = cached.items
-		door_leaves = cached.doors
-		cat = cached.cat
-		bubble = cached.bubble
-		selection = cached.selection
-		scene_description = description
-		patch_scene(key,false)
-	else:
-		if cached.has("root"):
-			cached.root.free()
-		rebuild()
+	var switched := room != active_room
+	var existed := rooms.has(room)
+	var look := pet_look(payload.get("pet",{}))
+	if cat_look != look and is_instance_valid(cat):
+		# Character/coat/accessory change: rebuild only the cat in place.
+		cat.configure(payload.get("pet",{}))
+		cat_look = look
+	active_room = room
+	var result := sync_room(room,payload.layout)
+	bind(room)
 	layout_key = key
-	remember_scene()
-	var notification := {"action":"sceneReady","room":active_room,"incremental":false,"rootId":room_root.get_instance_id(),"cacheHit":hit,"buildMs":(Time.get_ticks_usec()-started)/1000.0}
+	if switched:
+		anchor_room = room
+	var notification := {"action":"sceneReady","room":room,"incremental":not switched and not result.rebuilt,"changedItems":result.changed,"rootId":room_root.get_instance_id(),"cacheHit":switched and existed and not result.rebuilt,"buildMs":(Time.get_ticks_usec()-started)/1000.0}
 	notification["selectedInstance"] = item_nodes[str(payload.selected)].get_instance_id() if item_nodes.has(str(payload.selected)) else 0
-	if notify:
-		RenderingServer.frame_post_draw.connect(func():
-			first_drawn = true
-			emit_event(notification),CONNECT_ONE_SHOT)
+	RenderingServer.frame_post_draw.connect(func():
+		first_drawn = true
+		emit_event(notification),CONNECT_ONE_SHOT)
+
+## After the first frame: build (then keep in step) the other rooms, one per frame.
+func sync_background() -> void:
+	if not decor_built:
+		build_decor()
+		return
+	if prewarm_total < 0 and not room_layouts.is_empty():
+		prewarm_total = 0
+		for id in room_layouts:
+			if id != active_room and not rooms.has(id):
+				prewarm_total += 1
+		prewarm_memory = Performance.get_monitor(Performance.MEMORY_STATIC)
+		prewarm_video = Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)
+		prewarm_nodes = Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
+	for id in ROOM_IDS:
+		if id == active_room or not room_layouts.has(id):
+			continue
+		var layout: Dictionary = room_layouts[id]
+		var state = rooms.get(id)
+		if state != null and state.description.look == layout.look and state.description.items == layout.items and state.description.care == payload.get("care",{}):
+			continue
+		var fresh := state == null
+		sync_room(id,layout)
+		if fresh and not prewarm_done:
+			prewarm_built += 1
+			var done := prewarm_built
+			var total := maxi(prewarm_total,done)
+			RenderingServer.frame_post_draw.connect(func(): emit_event({"action":"prewarmProgress","done":done,"total":total}),CONNECT_ONE_SHOT)
+		return
+	if not prewarm_done and prewarm_total >= 0:
+		prewarm_done = true
+		RenderingServer.frame_post_draw.connect(func(): emit_event({"action":"prewarmReady","rooms":rooms.size(),"staticBytes":Performance.get_monitor(Performance.MEMORY_STATIC)-prewarm_memory,"videoBytes":Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),"videoDeltaBytes":Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)-prewarm_video,"nodeDelta":Performance.get_monitor(Performance.OBJECT_NODE_COUNT)-prewarm_nodes,"nodes":Performance.get_monitor(Performance.OBJECT_NODE_COUNT)}),CONNECT_ONE_SHOT)
+
+## Zoom that fits the whole building in the view, and the overview's centre.
+func house_fit_zoom(visible_size: Vector2, base_size: float) -> float:
+	var lo := Vector2(INF,INF)
+	var hi := Vector2(-INF,-INF)
+	var origin := HOUSE_CENTER+Vector3(0,.9,0)
+	for x in [-9.7,3.7]:
+		for z in [-9.7,3.7]:
+			for y in [-.6,2.7]:
+				var p := Vector3(x,y,z)-origin
+				var q := Vector2(p.dot(camera.basis.x),p.dot(camera.basis.y))
+				lo = lo.min(q)
+				hi = hi.max(q)
+	var mid := (lo+hi)*.5
+	overview_center = HOUSE_CENTER+camera.basis.x*mid.x+camera.basis.y*mid.y
+	var half := CameraView.half_extent(visible_size,base_size)
+	var extent := (hi-lo)*.5
+	return clampf(minf(half.x/maxf(extent.x,.1),half.y/maxf(extent.y,.1))*.97,.1,1.0)
+
+## Height (fraction) a wall should have now.
+func wall_target(owner: String, side: String) -> float:
+	var key := owner+":"+side
+	if not INTERIOR_WALLS.has(key):
+		return 1.0
+	# Cut when the room behind the wall is the focused one or lies in front of
+	# it towards the camera (+x/+z): for the back corner room that is every
+	# interior wall.
+	var behind := room_offset(INTERIOR_WALLS[key])
+	var focused := room_offset(active_room)
+	var focus := CUT if behind.x >= focused.x-.01 and behind.z >= focused.z-.01 else 1.0
+	return lerpf(focus,CUT,smoothstep(.1,.55,overview))
+
+func update_walls(delta: float) -> void:
+	var k := minf(delta*7,1.0) if payload.get("motion",false) else 1.0
+	for id in rooms:
+		var state: Dictionary = rooms[id]
+		for side in state.walls:
+			var goal := wall_target(id,side)
+			var now: float = state.cut[side]
+			now = goal if absf(goal-now) < .002 else lerpf(now,goal,k)
+			state.cut[side] = now
+			var whole := now > .9
+			if state.applied.get(side) == [now,whole]:
+				continue
+			state.applied[side] = [now,whole]
+			state.walls[side].group.scale.y = now
+			(state.walls[side].body as StaticBody3D).collision_layer = 1 if whole else 0
+			# Items and doors on a cut wall are hidden (and untappable) with it.
+			var items: Dictionary = state.description.get("items",{})
+			for item_id in state.items:
+				if items.has(item_id) and str(items[item_id].get("wall","floor")) == side:
+					var node: Node3D = state.items[item_id]
+					node.visible = whole
+					set_collision(node,whole)
+			for door_id in state.door_nodes:
+				var entry: Array = state.door_nodes[door_id]
+				if entry[1] == side:
+					entry[0].visible = whole
+					set_collision(entry[0],whole)
+
+func set_collision(node: Node, enabled: bool) -> void:
+	for child in node.get_children():
+		if child is StaticBody3D:
+			child.collision_layer = 1 if enabled else 0
 
 func _exit_tree() -> void:
-	for saved in room_cache.values():
-		saved.root.free()
-	room_cache.clear()
+	rooms.clear()
 
 func _process(delta: float) -> void:
-	if payload.is_empty():
+	if payload.is_empty() or not payload.has("layout"):
 		return
-	var revision := str(payload.sceneRevision) if payload.has("sceneRevision") else JSON.stringify([payload.room,payload.layout,pet_look(payload.pet),payload.get("care",{})])
-	if revision != last_revision:
+	ensure_house()
+	var revision := str(payload.sceneRevision) if payload.has("sceneRevision") else layout_key_for_payload()
+	if revision != last_revision or not rooms.has(str(payload.room)):
 		last_revision = revision
-		var key := JSON.stringify([payload.room,payload.layout,pet_look(payload.pet),payload.get("care",{})])
-		if key != layout_key:
-			if not patch_scene(key):
-				change_scene(key)
-	# Build one cached room per frame, restoring the selected room BEFORE drawing.
-	# The first room stays visible and interactive throughout background preparation.
-	if first_drawn and not prewarm_done and payload.has("prewarm") and not active_room.is_empty():
-		var rooms: Array = payload.prewarm
-		if prewarm_index == 0:
-			prewarm_memory = Performance.get_monitor(Performance.MEMORY_STATIC)
-			prewarm_video = Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)
-			prewarm_nodes = Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
-		if prewarm_index < rooms.size():
-			var live := payload
-			payload = live.duplicate()
-			payload.room = rooms[prewarm_index].room
-			payload.layout = rooms[prewarm_index].layout
-			change_scene(JSON.stringify([payload.room,payload.layout,pet_look(payload.pet),payload.get("care",{})]),false)
-			payload = live
-			change_scene(layout_key_for_payload(),false)
-			prewarm_index += 1
-			var done := prewarm_index
-			RenderingServer.frame_post_draw.connect(func(): emit_event({"action":"prewarmProgress","done":done,"total":rooms.size()}),CONNECT_ONE_SHOT)
-		else:
-			change_scene(layout_key_for_payload(),false)
-			prewarm_done = true
-			RenderingServer.frame_post_draw.connect(func(): emit_event({"action":"prewarmReady","rooms":room_cache.size(),"staticBytes":Performance.get_monitor(Performance.MEMORY_STATIC)-prewarm_memory,"videoBytes":Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),"videoDeltaBytes":Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)-prewarm_video,"nodeDelta":Performance.get_monitor(Performance.OBJECT_NODE_COUNT)-prewarm_nodes,"nodes":Performance.get_monitor(Performance.OBJECT_NODE_COUNT)}),CONNECT_ONE_SHOT)
+		sync_active()
+	# The web build waits for the focused room's first drawn frame; headless
+	# tests (no frame_post_draw) start once that room exists.
+	if first_drawn or (not OS.has_feature("web") and rooms.has(active_room)):
+		sync_background()
 	var state: Dictionary = payload.cat
 	var visible_size := get_viewport().get_visible_rect().size
-	var base_size := (7.0 if zoomed else 8.8)/minf(visible_size.x/maxf(visible_size.y,1),1)
+	var base_size := base_camera_size()
 	if camera_home == Vector3.ZERO:
-		camera_home = camera.position
+		# Orthographic: moving back along the view axis changes nothing on
+		# screen but keeps the garden in front of the near plane when zoomed out.
+		camera_home = camera.position+camera.basis.z*30
+		camera.far = 200
+	var editing: bool = payload.get("editing",false)
+	view.set_min_zoom(1.0 if editing else house_fit_zoom(visible_size,base_size))
 	# The signature close-up (set when it starts, below) ends with it; the
 	# camera then eases back to the user's own view.
 	if not cat.signature_active:
 		view.focus = null
 	view.step(delta,visible_size,base_size,touches.size() >= 2 or not payload.motion)
 	camera.size = base_size/view.shown_zoom
+	overview = CameraView.overview_amount(view.shown_zoom,view.min_zoom)
 	if not is_equal_approx(view.zoom,reported_zoom):
 		reported_zoom = view.zoom
-		emit_event({"action":"camera","zoom":snappedf(view.zoom,.01)})
-	camera.position = camera_home+camera.basis.x*view.shown_pan.x+camera.basis.y*view.shown_pan.y
-	for id in door_leaves:
-		var journey = state.get("journey")
-		var angle := -1.3 if journey is Dictionary and journey.get("door") == id else 0.0
-		var leaf: Node3D = door_leaves[id]
-		leaf.rotation.y = lerp_angle(leaf.rotation.y,angle,minf(delta*6,1)) if payload.motion else angle
-	var point := Vector3(state.x,0,state.z)*.5
+		emit_event({"action":"camera","zoom":snappedf(view.zoom,.01),"overview":view.zoom < .999})
+	# The camera glides between rooms and out to the whole house.
+	if anchor_room == "" or (anchor_room != active_room and elapsed > anchor_until):
+		anchor_room = active_room
+	var goal := room_offset(anchor_room)
+	if room_anchor == Vector3.INF or not payload.motion:
+		room_anchor = goal
+	else:
+		room_anchor = room_anchor.lerp(goal,minf(delta*6,1))
+		if room_anchor.distance_to(goal) < .002:
+			room_anchor = goal
+	elapsed += delta
+	camera.position = camera_home+room_anchor.lerp(overview_center,overview)+camera.basis.x*view.shown_pan.x+camera.basis.y*view.shown_pan.y
+	update_walls(delta)
+	var journey = state.get("journey")
+	for id in rooms:
+		for door_id in rooms[id].doors:
+			var angle := -1.3 if id == active_room and journey is Dictionary and journey.get("door") == door_id else 0.0
+			var leaf: Node3D = rooms[id].doors[door_id]
+			leaf.rotation.y = lerp_angle(leaf.rotation.y,angle,minf(delta*6,1)) if payload.motion else angle
+	var point := room_offset(active_room)+Vector3(state.x,0,state.z)*.5
 	var direction := point-cat.position
+	if direction.length() > 1.6:
+		# Went through a door into another room: appear at its door.
+		cat.position = point
+		cat_pop = .55 if payload.motion else 1.0
+		direction = Vector3.ZERO
 	if direction.length() > .001 and not state.route.is_empty():
 		cat.rotation.y = lerp_angle(cat.rotation.y,atan2(direction.x,direction.z),minf(delta*10,1))
 	elif cat.signature_active or state.mode in ["idle","sit","pet","attention","play","excited","signature"]:
@@ -615,7 +929,8 @@ func _process(delta: float) -> void:
 	var sleeping: bool = state.mode == "sleep"
 	# Authored clips include their own posture and vertical motion.
 	cat.rotation.z = 0.0
-	cat.scale = Vector3.ONE
+	cat_pop = minf(1.0,cat_pop+delta*2.5)
+	cat.scale = Vector3.ONE*cat_pop
 	var pet: Dictionary = payload.get("pet",{})
 	if cat.update_live(pet):
 		# Acknowledge the request token so the page stops sending it; `length`
@@ -632,8 +947,8 @@ func _process(delta: float) -> void:
 	(selection.material_override as StandardMaterial3D).albedo_color = Color("c45e54") if payload.get("issue","") != "" else Color("5ea7a3")
 	if selection.visible:
 		var item: Node3D = item_nodes[selected_id]
-		selection.position = item.position + Vector3(0,.03,0)
-		var screen := camera.unproject_position(item.position+Vector3(0,.4,0))
+		selection.global_position = item.global_position + Vector3(0,.03,0)
+		var screen := camera.unproject_position(item.global_position+Vector3(0,.4,0))
 		var viewport_size := get_viewport().get_visible_rect().size
 		emit_event({"action":"projection","point":[screen.x/viewport_size.x,screen.y/viewport_size.y]})
 	var cmd = payload.get("command")
@@ -644,29 +959,40 @@ func _process(delta: float) -> void:
 		if cmd.type == "overview":
 			zoomed = false
 			view.reset()
+		if cmd.type == "house":
+			# Toggle between the focused room and the whole house.
+			if view.zoom < .999:
+				view.reset()
+			else:
+				view.reset()
+				view.zoom = view.min_zoom
 
 var visual_state: Array = []
 const Pantry := preload("res://pantry.gd")
 
-## Kiler storage (fridge and pantry cabinet). `pantry` is a live field like the
-## cat state: it is not part of the scene key, so stock changes and door state
-## only update these nodes in place. An old web build that sends no `pantry`
-## keeps the room as before (fridge closed and empty).
+## Kiler storage (fridge and pantry cabinet) lives in the kitchen, whichever
+## room is focused. `pantry` is a live field like the cat state: it is not part
+## of the scene key, so stock changes and door state only update these nodes in
+## place. An old web build that sends no `pantry` keeps the kitchen as before.
 func update_pantry(delta: float) -> void:
-	var node := room_root.get_node_or_null("Pantry")
+	if not rooms.has("feed"):
+		return
+	var kitchen: Dictionary = rooms.feed
+	var node = kitchen.root.get_node_or_null("Pantry")
+	var items: Dictionary = kitchen.description.get("items",{})
 	if not payload.has("pantry"):
 		if node:
 			node.visible = false
-			node.close_all(payload.layout.items,item_nodes)
+			node.close_all(items,kitchen.items)
 		return
 	if node == null:
 		node = Pantry.new()
-		room_root.add_child(node)
+		kitchen.root.add_child(node)
 	var data = payload.pantry
-	node.refresh(data if data is Dictionary else {},payload.layout.items,item_nodes,bool(payload.get("editing",false)),bool(payload.get("motion",false)),delta)
+	node.refresh(data if data is Dictionary else {},items,kitchen.items,bool(payload.get("editing",false)),bool(payload.get("motion",false)),delta)
 
 func update_visuals() -> void:
-	var next := [payload.lighting,payload.get("furniture",{}),payload.get("quality","balanced"),last_revision,room_root.get_instance_id()]
+	var next := [payload.lighting,payload.get("furniture",{}),payload.get("quality","balanced"),last_revision,active_room,rooms.size()]
 	if next == visual_state:
 		return
 	visual_state = next.duplicate(true)
@@ -675,55 +1001,86 @@ func update_visuals() -> void:
 	sun_light.light_color = Color(str(lighting.sunColor))
 	sun_light.shadow_enabled = payload.get("quality","balanced") != "economy"
 	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if payload.get("quality","balanced") == "economy" else Viewport.MSAA_2X
-	for light in lamps:
-		light.light_energy = .18 if lighting.lampsOn else 0
-	for id in item_nodes:
-		var root: Node3D = item_nodes[id]
-		var active: bool = payload.get("furniture",{}).get(str(payload.room)+":"+str(id),false)
-		var detail := root.get_node_or_null("InteractiveDetail")
-		if detail:
-			detail.visible = active
-		if str(payload.layout.items[id].product) == "tv":
-			tint_model(root,"kenney_metalDark",Color("82bdc4") if active else Color("454b4d"))
-		for curtain_name in ["CurtainLeft","CurtainRight"]:
-			var curtain := root.get_node_or_null(curtain_name)
-			if curtain:
-				curtain.scale.x = .35 if active else 1.0
+	for id in rooms:
+		var state: Dictionary = rooms[id]
+		# Only the focused room's lamps run (lights are the costly part on phones).
+		for light in state.lamps:
+			if is_instance_valid(light):
+				light.visible = id == active_room
+				light.light_energy = .18 if lighting.lampsOn and id == active_room else 0
+		var items: Dictionary = state.description.get("items",{})
+		for item_id in state.items:
+			var root: Node3D = state.items[item_id]
+			var active: bool = payload.get("furniture",{}).get(id+":"+str(item_id),false)
+			var detail := root.get_node_or_null("InteractiveDetail")
+			if detail:
+				detail.visible = active
+			if items.has(item_id) and str(items[item_id].product) == "tv":
+				tint_model(root,"kenney_metalDark",Color("82bdc4") if active else Color("454b4d"))
+			for curtain_name in ["CurtainLeft","CurtainRight"]:
+				var curtain := root.get_node_or_null(curtain_name)
+				if curtain:
+					curtain.scale.x = .35 if active else 1.0
+	var exterior := Color(str(payload.layout.look.background)) if lighting.mode == "day" else Color(str(lighting.background))
+	if ground_material:
+		ground_material.albedo_color = Color("a9b884").lerp(exterior,.22)
 	var environment := get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if environment:
-		environment.environment.background_color = Color(str(payload.layout.look.background)) if lighting.mode == "day" else Color(str(lighting.background))
+		environment.environment.background_color = exterior
 		environment.environment.ambient_light_energy = .32 if lighting.mode == "day" else .18 if lighting.mode == "sunset" else .055
 
-func pick(point: Vector2) -> Dictionary:
+## First collider under a screen point. With `only_active`, colliders of the
+## other rooms are skipped (editing).
+func pick(point: Vector2, only_active := false) -> Dictionary:
 	var from := camera.project_ray_origin(point)
-	var to := from+camera.project_ray_normal(point)*100
-	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,to))
+	var query := PhysicsRayQueryParameters3D.create(from,from+camera.project_ray_normal(point)*200)
+	var exclude: Array[RID] = []
+	for attempt in 8:
+		query.exclude = exclude
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty() or not only_active:
+			return hit
+		var room := room_of(hit.collider)
+		if room == "" or room == active_room:
+			return hit
+		exclude.append(hit.rid)
+	return {}
 
 func place_at(point: Vector2, id: String) -> void:
 	if not payload.layout.items.has(id):
 		return
 	var value: Dictionary = payload.layout.items[id]
+	var offset := room_offset(active_room)
 	var plane := Plane(Vector3.UP,float(value.y)*.5)
 	if value.wall == "back":
-		plane = Plane(Vector3.BACK,-2.86)
+		plane = Plane(Vector3.BACK,offset.z-2.86)
 	elif value.wall == "left":
-		plane = Plane(Vector3.RIGHT,-2.86)
+		plane = Plane(Vector3.RIGHT,offset.x-2.86)
 	var result = plane.intersects_ray(camera.project_ray_origin(point),camera.project_ray_normal(point))
 	if result != null:
-		var pos: Vector3 = result*2
+		var pos: Vector3 = (result-offset)*2
 		if value.wall == "floor":
 			pos.y = value.y
 		emit_event({"action":"place","id":id,"point":{"x":snappedf(pos.x,.1),"y":snappedf(pos.y,.1),"z":snappedf(pos.z,.1)}})
 
-## Camera-plane (right, up) offset of a world point from the point the
-## zoom-1 camera looks at (room.gd: look_at(0, .9, 0)).
+## Camera-plane (right, up) offset of a world point from the point the zoom-1
+## camera looks at in the focused room (room.gd: look_at(0, .9, 0) + offset).
 func camera_plane(point: Vector3) -> Vector2:
-	var offset := point-Vector3(0,.9,0)
+	var offset := point-(room_offset(active_room)+Vector3(0,.9,0))
 	return Vector2(offset.dot(camera.basis.x),offset.dot(camera.basis.y))
 
 func base_camera_size() -> float:
 	var size := get_viewport().get_visible_rect().size
 	return (7.0 if zoomed else 8.8)/minf(size.x/maxf(size.y,1),1)
+
+## Asks the page to focus another room (tap on it); the camera starts gliding at once.
+func request_room(id: String) -> void:
+	if id == "" or id == active_room or payload.get("editing",false):
+		return
+	anchor_room = id
+	anchor_until = elapsed+1.5
+	view.reset()
+	emit_event({"action":"room","id":id})
 
 ## Touches are tracked before the GUI/unhandled pass so a pinch is known
 ## before the emulated mouse events of its first finger are handled.
@@ -769,31 +1126,45 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.pressed:
 			press_position = event.position
 			dragging = false
-			var hit := pick(event.position)
 			drag_id = ""
-			if payload.editing and not hit.is_empty() and hit.collider.get_meta("kind","") == "item":
-				drag_id = str(hit.collider.get_meta("id"))
-				emit_event({"action":"select","id":drag_id})
+			if payload.editing:
+				var hit := pick(event.position,true)
+				if not hit.is_empty() and hit.collider.get_meta("kind","") == "item":
+					drag_id = str(hit.collider.get_meta("id"))
+					emit_event({"action":"select","id":drag_id})
 		else:
 			if dragging:
 				drag_id = ""
 				return
-			var hit := pick(event.position)
 			if payload.editing:
+				var hit := pick(event.position,true)
 				if not hit.is_empty() and hit.collider.get_meta("kind","") == "item":
 					emit_event({"action":"select","id":str(hit.collider.get_meta("id"))})
 				elif selected_id != "":
 					place_at(event.position,selected_id)
-			elif not hit.is_empty():
-				emit_event({"action":str(hit.collider.get_meta("kind","")),"id":str(hit.collider.get_meta("id",""))})
-			else:
-				var point = Plane(Vector3.UP,0).intersects_ray(camera.project_ray_origin(event.position),camera.project_ray_normal(event.position))
-				if point != null and absf(point.x)<=2.7 and absf(point.z)<=2.7:
-					emit_event({"action":"walk","point":{"x":point.x*2,"z":point.z*2}})
+				return
+			var hit := pick(event.position)
+			if not hit.is_empty():
+				var room := room_of(hit.collider)
+				var kind := str(hit.collider.get_meta("kind",""))
+				if room != "" and room != active_room:
+					# A tap on another room (its furniture or its doors) focuses it.
+					if kind != "wall":
+						request_room(room)
+				elif kind != "wall":
+					emit_event({"action":kind,"id":str(hit.collider.get_meta("id",""))})
+				return
+			var point = Plane(Vector3.UP,0).intersects_ray(camera.project_ray_origin(event.position),camera.project_ray_normal(event.position))
+			if point == null:
+				return
+			var room := room_at(point)
+			if room != "" and room != active_room:
+				request_room(room)
+				return
+			var local: Vector3 = point-room_offset(active_room)
+			if absf(local.x)<=2.7 and absf(local.z)<=2.7:
+				emit_event({"action":"walk","point":{"x":local.x*2,"z":local.z*2}})
 	if event is InputEventMouseMotion and drag_id != "" and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		if event.position.distance_to(press_position)>5:
 			dragging = true
 			place_at(event.position,drag_id)
-
-func layout_key_for_payload() -> String:
-	return JSON.stringify([payload.room,payload.layout,pet_look(payload.pet),payload.get("care",{})])

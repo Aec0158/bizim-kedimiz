@@ -229,10 +229,14 @@ func run() -> void:
 	tap_hits(drawn, "storage", "fridge")
 
 	# Other rooms have no storage spot: nothing drawn and nothing to tap.
+	# The whole house stays built: focusing the bathroom keeps the kitchen (and
+	# its Pantry node) in place; storage never appears in another room.
+	var kitchen_pantry := pantry_node()
 	await send(payload("bath",starter("pantry",null),3),3)
-	var other := pantry_node()
-	check(not other.units.pantry.visible and not other.units.fridge.visible, "No storage outside the kitchen")
-	check((other.units.pantry.get_node("Tap") as StaticBody3D).collision_layer == 0)
+	check(pantry_node() == null, "No storage outside the kitchen")
+	check(house.rooms.feed.root.get_node_or_null("Pantry") == kitchen_pantry, "The kitchen's storage stays built while another room is focused")
+	check(not kitchen_pantry.units.pantry.visible and not kitchen_pantry.units.fridge.visible, "A null spot hides the drawn storage")
+	check((kitchen_pantry.units.pantry.get_node("Tap") as StaticBody3D).collision_layer == 0)
 
 	# pantry dropped (old web build): storage hidden, fridge doors shut.
 	await send(payload("feed",starter("fridge"),1),2)

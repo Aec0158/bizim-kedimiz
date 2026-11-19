@@ -10,6 +10,7 @@ Godot 4.7.2 Compatibility renderer, GDScript, tek iş parçacıklı WebAssembly.
 - Godot değişiklikleri: `godot --headless --path godot --editor --import --quit`, ardından `node scripts/export-godot.mjs` ve `pnpm build`.
 - Temel kontrol: `godot --headless --path godot --script res://smoke_test.gd`.
 - Kamera yakınlaştırma (iki parmak / tekerlek) ve imza isteği: `godot --headless --path godot --script res://camera_view_test.gd`.
+- Bütün ev (odalar bir kez kurulur, geçişte yeniden kurulum yok, kesik duvarlar): `godot --headless --path godot --script res://house_test.gd`.
 - Web sahnesi: `pnpm exec playwright test tests/e2e/godot-renderer.spec.mjs`.
 - Firebase ve uygulama kontrolleri: `pnpm test:integration`.
 
@@ -39,7 +40,15 @@ Canlı Godot düğümleri/GPU kaynakları kapanan süreçle birlikte sonlanır. 
 
 Web açılışında örnek oda kurulmaz. Motorun `ready` bildirimi yalnız veri köprüsünü açar; React, gerçek kayıtlı sahnenin ilk çiziminden gelen `sceneReady` bildirimine kadar iframe'i gizler. İlk açılışta krem renkli DOM yükleme durumu vardır; oda değişirken motor yeniden başlatılmaz.
 
-Son dört oda sahnesi, geometrisi ve kedi/bakım görünümü eşleştiğinde yeniden kullanılır. Pasif odalar sahne ağacından çıkarılır; animasyon/fizik çalıştırmaz. Düzenlenen odanın eski sürümü silinir, değişen kayıt yeni sahne oluşturur. Oda belleği ekran kapatıldığında temizlenir.
+### Bütün ev
+
+Dört oda (Salon, Yatak odası, Mutfak, Banyo) tek bir bina olarak bir kaide üzerinde **bir kez** kurulur: Salon önde, Yatak odası solunda, Mutfak arkasında, Banyo arka köşede (`ROOM_OFFSETS`, 6 m aralık, ortak duvarlar). Her oda kendi yönünü korur (arka duvar -z, sol duvar -x); odaklanan oda eski tek oda görünümüyle aynıdır, eşyalar oda içi koordinatlarını korur. React her odanın düzenini `rooms` alanıyla yalnız değiştiğinde gönderir; odaklanan oda `layout` ile gelir. Önce odaklanan oda kurulur ve çizilir, diğer odalar, kaide, saçak kirişleri ve bahçe bitkileri ilk kareden sonra her karede bir parça olarak hazırlanır (`prewarmProgress`/`prewarmReady`).
+
+Oda değişimi yeniden kurulum yapmaz: kamera yeni odaya kayar (`sceneReady.cacheHit=true`, `buildMs`≈0). Bir düzenleme yalnız o odanın değişen eşyalarını yamar; ortağın başka odadaki değişikliği arka planda o odayı yamar. Görünüm (duvar kâğıdı/zemin) değişirse yalnız o oda yeniden kurulur. Kiler (buzdolabı ve dolap) her zaman mutfaktadır.
+
+Odaklanan odanın önündeki iç duvarlar alçak bir kesit olarak kesilir (üzerindeki eşyalar/kapılar gizlenir, dokunma almaz). İki parmakla veya tekerlekle zoom 1'in altına inilince kamera bütün eve kayar ve tüm iç duvarlar kesilir (dollhouse görünümü); başlıktaki ev düğmesi (`house` komutu) aynı geçişi yapar. Düzenleme sırasında kamera odaya kilitlidir. Başka bir odaya (zeminine veya eşyasına) dokunmak o odaya geçer (`room` olayı). Kedi kapıdan çıkınca yeni odanın kapısında belirir; kapılar mevcut veri modelindeki yerlerinde kaldığı için yalnız Salon→Yatak odası ve Salon→Mutfak kapıları fiziksel olarak komşu odaya açılır.
+
+Lambalar yalnız odaklanan odada yanar; görüş dışındaki odalar frustum ile ayıklanır. Duvarlar oda başına iki çizim çağrısında birleştirilir, kaide/saçak tek ağdır. Test: `godot --headless --path godot --script res://house_test.gd`.
 
 Motor dosyaları ve oyun paketi birbirinden bağımsız içerik hash'i taşıyan adreslerle yüklenir. Service worker bu değişmez adresleri uygulama sürümleri arasında korur; güncellenen oyun paketi aynı WASM motorunu yeniden indirtmez. En çok 16 dosya tutulur. Eski `index.*` adresleri önceki istemcilerle uyumluluk için korunur. Üç büyük klasik tablo dokusu yalnız 3D içe aktarımda 1024 pikselle ve kayıplı sıkıştırmayla sınırlıdır; asıl önizlemeler değişmez.
 

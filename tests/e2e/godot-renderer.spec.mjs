@@ -262,7 +262,7 @@ test('two-finger pinch zooms the 3D house in and out without tapping',async({bro
  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true})
  const page=await context.newPage()
  try{
-  await page.addInitScript(()=>{window.godotEvents=[];window.addEventListener('message',e=>{if(['walk','camera','cat','item','door'].includes(e.data?.action))window.godotEvents.push(e.data)})})
+  await page.addInitScript(()=>{window.godotEvents=[];window.addEventListener('message',e=>{if(['walk','camera','cat','item','door','room'].includes(e.data?.action))window.godotEvents.push(e.data)})})
   await page.goto(GODOT_ENTRY);await page.waitForFunction(()=>typeof window.bizimReceive==='function',null,{timeout:60000})
   await page.evaluate(data=>window.bizimReceive(JSON.stringify(data)),{...snapshot(),motion:true})
   await page.waitForTimeout(500)
@@ -278,13 +278,59 @@ test('two-finger pinch zooms the 3D house in and out without tapping',async({bro
   const zoomedIn=await zoom();expect(zoomedIn).toBeGreaterThan(2)
   await pinch(120,70)
   const zoomedOut=await zoom();expect(zoomedOut).toBeLessThan(zoomedIn);expect(zoomedOut).toBeGreaterThan(1)
+  // Pinching out past the room shows the whole house.
   await pinch(120,10)
-  expect(await zoom()).toBe(1)
+  const house=await zoom();expect(house).toBeLessThan(1);expect(house).toBeGreaterThan(.2)
+  expect(await page.evaluate(()=>window.godotEvents.filter(e=>e.action==='camera').at(-1).overview)).toBe(true)
   expect(await page.evaluate(()=>window.godotEvents.filter(e=>e.action!=='camera'))).toEqual([])
+  // The room button (overview command) frames the room again.
+  await page.evaluate(data=>window.bizimReceive(JSON.stringify(data)),{...snapshot(),motion:true,command:{id:1,type:'overview'}})
+  await page.waitForTimeout(400)
+  expect(await zoom()).toBe(1)
   // The page itself is not browser-zoomed by the pinch.
   expect(await page.evaluate(()=>visualViewport.scale)).toBe(1)
   // A single-finger tap on the floor still walks the cat.
   await page.touchscreen.tap(150,500);await page.waitForTimeout(300)
   expect(await page.evaluate(()=>window.godotEvents.filter(e=>e.action==='walk').length)).toBe(1)
  }finally{await context.close()}
+})
+
+// The whole house is built once: every room is in the scene from the start, a room switch only
+// moves the camera (same room roots, cacheHit, no rebuild) and a tap on another room asks to focus it.
+test('switching rooms never rebuilds the house; all rooms are built once',async({page})=>{
+ test.setTimeout(90000)
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ await page.setViewportSize({width:412,height:915})
+ await page.addInitScript(()=>{window.events=[];window.addEventListener('message',e=>{if(e.data?.type==='bizim-3d')window.events.push(e.data)})})
+ await page.goto(GODOT_ENTRY);await page.waitForFunction(()=>typeof window.bizimReceive==='function',null,{timeout:60000})
+ const rooms=Object.fromEntries(['sleep','feed','bath'].map(room=>[room,snapshot(room).layout]))
+ const send=value=>page.evaluate(v=>window.bizimReceive(JSON.stringify(v)),value)
+ await send({...snapshot('home'),sceneRevision:1,rooms,motion:true})
+ await page.waitForFunction(()=>window.events.some(e=>e.action==='prewarmReady'),null,{timeout:30000})
+ const ready=await page.evaluate(()=>window.events.find(e=>e.action==='prewarmReady'))
+ expect(ready.rooms).toBe(4)
+ const first=await page.evaluate(()=>window.events.find(e=>e.action==='sceneReady'))
+ const roots={home:first.rootId}
+ let revision=2
+ for(const room of ['feed','home','sleep','home','bath','feed']){
+  const count=await page.evaluate(()=>window.events.filter(e=>e.action==='sceneReady').length)
+  const others=Object.fromEntries(['home','sleep','feed','bath'].filter(id=>id!==room).map(id=>[id,snapshot(id).layout]))
+  await send({...snapshot(room),sceneRevision:revision++,rooms:others,motion:true})
+  await page.waitForFunction(n=>window.events.filter(e=>e.action==='sceneReady').length>n,count)
+  const event=await page.evaluate(()=>window.events.filter(e=>e.action==='sceneReady').at(-1))
+  expect(event.room).toBe(room);expect(event.cacheHit).toBe(true);expect(event.incremental).toBe(false);expect(event.changedItems).toBe(0)
+  roots[room]??=event.rootId;expect(event.rootId).toBe(roots[room])
+  await page.waitForTimeout(700)
+  await page.screenshot({path:`test-results/house-${room}.png`})
+ }
+ expect(new Set(Object.values(roots)).size).toBe(4)
+ // Zoomed out, a tap on another room asks the page to focus it.
+ await send({...snapshot('feed'),sceneRevision:revision++,motion:true,command:{id:5,type:'house'}})
+ await page.waitForTimeout(1200)
+ await page.screenshot({path:'test-results/house-overview.png'})
+ const box=await page.locator('canvas').boundingBox()
+ for(const [x,y] of [[.25,.45],[.3,.5],[.2,.5],[.35,.42]]){await page.mouse.click(box.x+box.width*x,box.y+box.height*y);await page.waitForTimeout(150)}
+ const asked=await page.evaluate(()=>window.events.filter(e=>e.action==='room').map(e=>e.id))
+ expect(asked.length).toBeGreaterThan(0);expect(asked.every(id=>['home','sleep','bath'].includes(id))).toBe(true)
+ expect(errors).toEqual([])
 })

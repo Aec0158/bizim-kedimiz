@@ -14,7 +14,7 @@ import {subscribeCatPreview,catPreviewSnapshot,presentedCharacter,pendingSignatu
 import {selectedCat} from './catModel.js'
 import {catEffectsEnabled} from './experiencePreferences.js'
 import {godotPantrySummary} from './pantryModel.js'
-import {storageSpots} from './pantryStorage.js'
+import {storageSpots,STORAGE_ROOM} from './pantryStorage.js'
 
 // Firebase and domain rules stay in the authenticated parent. The iframe receives
 // only render data, never credentials, tokens, messages or write capabilities.
@@ -28,7 +28,9 @@ export default function GodotHouse(props){
  latest.current=props
  const [installation,setInstallation]=useState({ready:false,done:0,total:bundle.files.length,error:''}),[retry,setRetry]=useState(0),[captureVersion,setCaptureVersion]=useState(0)
  const signature=previewSignature(props),scope=props.storageScope||'demo'
- const painted=paintedRoom===props.room
+ // The whole house is built once: after the first draw a room switch only moves the camera, so
+ // the house stays visible (no loading cover) while the next room is focused.
+ const painted=paintedRoom!==null
  useEffect(()=>{startupSceneStart()},[props.room])
  useEffect(()=>{traceStartup('mount');return()=>traceStartup('unmount')},[])
  useEffect(()=>{
@@ -47,13 +49,13 @@ export default function GodotHouse(props){
  useEffect(()=>{
   if(failed||!installation.ready||!startup.dataReady)return
   startupEngineStart();setPaintedRoom(null)
-  const cat=createCatBehavior(props.room);let ready=false,alive=true,last=performance.now(),elapsed=0,layoutSource=null,layout=null,layoutSignature='',raf=0,nextSend=0,sceneKey='',sceneRevision=0,pantrySource=null,pantry,spots=null
+  const cat=createCatBehavior(props.room);let ready=false,alive=true,last=performance.now(),elapsed=0,layoutSource=null,layout=null,layoutSignature='',raf=0,nextSend=0,sceneKey='',sceneRevision=0,pantrySource=null,pantry,spots=null,spotsSource=null,roomsSource=null,roomsSignature=''
   const origin=location.origin;let scenePainted=false,warmComplete=false
   function receive(e){
    if(!alive||!host.current||e.origin!==origin||e.source!==frame.current?.contentWindow||e.data?.type!=='bizim-3d')return
    const p=latest.current,{action,id,point}=e.data
-   if(action==='boot'){startupEngineStart(true);setPaintedRoom(null);ready=false;scenePainted=false;warmComplete=false;layoutSource=null;layoutSignature='';armTimeout();return}
-   if(action==='ready'){if(ready){armTimeout();startupEngineStart(true);setPaintedRoom(null);scenePainted=false;warmComplete=false;}startupStage('engine',1);ready=true;layoutSource=null;layoutSignature='';host.current.dataset.ready='true';return}
+   if(action==='boot'){startupEngineStart(true);setPaintedRoom(null);ready=false;scenePainted=false;warmComplete=false;layoutSource=null;layoutSignature='';roomsSource=null;roomsSignature='';armTimeout();return}
+   if(action==='ready'){if(ready){armTimeout();startupEngineStart(true);setPaintedRoom(null);scenePainted=false;warmComplete=false;}startupStage('engine',1);ready=true;layoutSource=null;layoutSignature='';roomsSource=null;roomsSignature='';host.current.dataset.ready='true';return}
    if(action==='prewarmProgress'){startupStage('rooms',e.data.done/(e.data.total+1));return}
    if(action==='prewarmReady'){warmComplete=true;startupStage('rooms',1);host.current.dataset.prewarm=JSON.stringify(e.data);return}
    if(action==='sceneReady'||action==='resumed'){if(e.data.room!==p.room)return;startupStage('scene',1);scenePainted=true;clearTimeout(timeout);setPaintedRoom(e.data.room);setCaptureVersion(value=>value+1);host.current.dataset.renderedRoom=e.data.room;host.current.dataset.cacheHit=String(e.data.cacheHit);host.current.dataset.buildMs=String(e.data.buildMs);return}
@@ -61,7 +63,7 @@ export default function GodotHouse(props){
    if(action==='error'){startupStage('fallback',1);setFailed(true);return}
    // Godot consumed a signature request: stop sending it and hold the cat still while it plays.
    if(action==='signature'){acknowledgeSignature(Number(e.data.at));if(e.data.played)cat.perform(Number(e.data.length));host.current.dataset.signature=`${e.data.id||''}:${e.data.played?'played':'skipped'}`;host.current.dataset.signatureCount=String(Number(host.current.dataset.signatureCount||0)+1);return}
-   if(action==='camera'){host.current.dataset.cameraZoom=String(e.data.zoom);return}
+   if(action==='camera'){host.current.dataset.cameraZoom=String(e.data.zoom);host.current.dataset.overview=String(!!e.data.overview);return}
    if(action==='projection'&&Array.isArray(point)){host.current.dataset.selectionScreen=[Number(point[0])*host.current.clientWidth,Number(point[1])*host.current.clientHeight].map(v=>v.toFixed(1)).join(',');return}
    if(p.editing){
     if(action==='select'&&p.layout.items[id]){p.onDragStart?.();p.onSelect(id)}
@@ -71,6 +73,8 @@ export default function GodotHouse(props){
    // Kiler storage: a tap on the drawn pantry cabinet / fridge, or on the kitchen's fridge item.
    if(action==='storage'){const kind=e.data.storage||id;if(kind==='fridge'||kind==='pantry')p.onStorage?.(kind);return}
    if(cat.state.journey)return
+   // A tap on another room of the house (or its floor) focuses it; the cat follows through its door.
+   if(action==='room'){if(id!==p.room&&p.preparedLayouts?.[id])p.onRoomChange?.(id);return}
    if(action==='cat')p.onCatMenu?.()
    if(action==='door')cat.travel(id)
    if(action==='walk'&&point&&Number.isFinite(point.x)&&Number.isFinite(point.z))cat.moveTo(point)
@@ -107,7 +111,13 @@ export default function GodotHouse(props){
    let remaining=dt,state=cat.state
    while(remaining>0){const step=Math.min(remaining,.05);state=cat.update(p,step);remaining-=step}
    let layoutChanged=false
-   if(layoutSource!==p.layout){layoutSource=p.layout;const signature=JSON.stringify([p.room,p.layout]);if(signature!==layoutSignature){layoutSignature=signature;layoutChanged=true;layout={...p.layout,items:Object.fromEntries(Object.entries(p.layout.items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))};spots=storageSpots(p.room,p.layout.items)}}
+   if(layoutSource!==p.layout){layoutSource=p.layout;const signature=JSON.stringify([p.room,p.layout]);if(signature!==layoutSignature){layoutSignature=signature;layoutChanged=true;layout={...p.layout,items:Object.fromEntries(Object.entries(p.layout.items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))}}}
+   // Kiler lives in the kitchen whichever room is focused (the whole house is drawn).
+   const kitchenItems=p.room===STORAGE_ROOM?p.layout.items:p.preparedLayouts?.[STORAGE_ROOM]?.items
+   if(spotsSource!==kitchenItems){spotsSource=kitchenItems;spots=kitchenItems?storageSpots(STORAGE_ROOM,kitchenItems):null}
+   // Every other room's layout, sent only when one changes; Godot keeps them all built.
+   let rooms
+   if(roomsSource!==p.preparedLayouts||layoutChanged){roomsSource=p.preparedLayouts;const others=Object.entries(p.preparedLayouts||{}).filter(([id])=>id!==p.room),signature=JSON.stringify([p.room,others]);if(signature!==roomsSignature){roomsSignature=signature;rooms=Object.fromEntries(others.map(([room,value])=>[room,{...value,look:{...value.look,background:themedExterior(value.look?.background,readTheme())},items:Object.fromEntries(Object.entries(value.items||{}).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))}]))}}
    const lighting=lightingFor(p.preferences,p.now)
    // character: selected (or locally tried) cat id; effects: graphics setting; signatureAt: pending one-shot
    // signature request, sent only once this room is painted and visible (see catPreview.pendingSignature).
@@ -116,8 +126,7 @@ export default function GodotHouse(props){
    // Kiler summary rides next to pet/care but stays out of the scene key: stock changes, the storage
    // spots (derived from the layout) and the open door never rebuild the room.
    if(pantrySource!==p.pantry||pantry===undefined){pantrySource=p.pantry;pantry=p.pantryReady?godotPantrySummary(p.pantry):undefined}
-   const prewarm=!warmComplete&&p.preparedLayouts?Object.entries(p.preparedLayouts).filter(([id])=>id!==p.room).map(([room,value])=>({room,layout:{...value,look:{...value.look,background:themedExterior(value.look?.background,readTheme())},items:Object.fromEntries(Object.entries(value.items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))}})):[]
-   const data={room:p.room,sceneRevision,prewarm,...(layoutChanged?{layout}:{}),editing:p.editing,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:p.furniture,motion:p.preferences?.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches,quality:p.preferences?.quality||'balanced',command:p.command}
+   const data={room:p.room,sceneRevision,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:p.furniture,motion:p.preferences?.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches,quality:p.preferences?.quality||'balanced',command:p.command}
    frame.current?.contentWindow?.postMessage({type:'bizim-state',payload:data},origin)
    const diagnostics={renderer:'godot-3d',storage:p.storageOpen||'',room:p.room,character:p.pet.character||'misket',catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,catId:state.id,emotion:state.emotion,behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length),light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:String(lighting.lampsOn?Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product)).length):0)}
    if(!scenePainted)diagnostics.renderer='godot-loading'

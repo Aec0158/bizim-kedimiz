@@ -3,17 +3,23 @@ extends RefCounted
 ## wheel / trackpad pinch, and a gentle close-up while a signature plays).
 ## Pure math so camera_view_test.gd can check it headless.
 ##
-## zoom 1 = the whole room exactly as before. Zooming in narrows the
+## zoom 1 = the focused room exactly as before. Zooming in narrows the
 ## orthographic size; `pan` slides the camera in its own right/up plane (world
 ## units). The pan is clamped so the zoomed view never leaves the zoom-1
 ## frame: the room always stays framed and zooming back out recentres it.
+## Below zoom 1 (down to `min_zoom`, set by the house to fit the whole
+## building) the pan is zero: integrated.gd glides the camera from the room to
+## the house centre as the zoom approaches `min_zoom` (overview).
 
+## The room framing; also the floor while editing or before the house is known.
 const MIN_ZOOM := 1.0
 const MAX_ZOOM := 2.6
 ## Close-up while a signature plays (only when the user is zoomed out further).
 const SIGNATURE_ZOOM := 1.7
 const SMOOTHING := 12.0
 
+## Lowest zoom allowed right now (whole house); never above MIN_ZOOM.
+var min_zoom := MIN_ZOOM
 ## What the user asked for (pinch/wheel). The camera eases towards it.
 var zoom := 1.0
 var pan := Vector2.ZERO
@@ -28,7 +34,7 @@ static func half_extent(viewport: Vector2, base_size: float) -> Vector2:
 	return Vector2(base_size*viewport.x/maxf(viewport.y,1.0),base_size)*.5
 
 static func clamp_pan(value: Vector2, at_zoom: float, half: Vector2) -> Vector2:
-	var limit := half*(1.0-1.0/at_zoom)
+	var limit := half*maxf(0.0,1.0-1.0/maxf(at_zoom,.001))
 	return Vector2(clampf(value.x,-limit.x,limit.x),clampf(value.y,-limit.y,limit.y))
 
 ## Screen pixel → camera-plane offset from the view centre at zoom 1 (y up).
@@ -42,7 +48,7 @@ func zoom_about(factor: float, anchor: Vector2, moved_to: Vector2, viewport: Vec
 	if not is_finite(factor) or factor <= 0.0 or viewport.x < 1.0 or viewport.y < 1.0:
 		return false
 	var world := pan+screen_offset(anchor,viewport,base_size)/zoom
-	var next_zoom := clampf(zoom*factor,MIN_ZOOM,MAX_ZOOM)
+	var next_zoom := clampf(zoom*factor,minf(min_zoom,MIN_ZOOM),MAX_ZOOM)
 	var next_pan := clamp_pan(world-screen_offset(moved_to,viewport,base_size)/next_zoom,next_zoom,half_extent(viewport,base_size))
 	var changed := not is_equal_approx(next_zoom,zoom) or not next_pan.is_equal_approx(pan)
 	zoom = next_zoom
@@ -66,6 +72,17 @@ func reset() -> void:
 
 func is_zoomed() -> bool:
 	return zoom > MIN_ZOOM+.001
+
+## 0 at the room framing (zoom >= 1), 1 at the whole-house overview.
+static func overview_amount(at_zoom: float, lowest: float) -> float:
+	if lowest >= MIN_ZOOM-.001:
+		return 0.0
+	return clampf((MIN_ZOOM-at_zoom)/(MIN_ZOOM-lowest),0.0,1.0)
+
+## Raises the floor (editing locks the camera on the room) or lowers it again.
+func set_min_zoom(value: float) -> void:
+	min_zoom = clampf(value,.05,MIN_ZOOM)
+	zoom = maxf(zoom,min_zoom)
 
 ## Target the camera eases towards: the user's view, or the signature close-up.
 func target(viewport: Vector2, base_size: float) -> Array:

@@ -17,20 +17,20 @@
       "bytes": 2973,
       "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
     },
-    "home-43cf997d11834b6a.pck": {
-      "bytes": 3743620,
-      "sha256": "43cf997d11834b6a12ccedf2460980508cb2c83b1aebddab1b89b3a0ef1c7ebf"
+    "home-fe69cc8f7c1bc34b.pck": {
+      "bytes": 3749992,
+      "sha256": "fe69cc8f7c1bc34b5530cf6fe2631ad806d9581a194adabdc3fb2edefa0ac60b"
     },
-    "launcher-17f8bf975b90d422.html": {
-      "bytes": 8115,
-      "sha256": "4fb1c82ff31305b15327e7b2f293895db19be5b1eab6ce430d5d0d3afc86e86c"
+    "launcher-911ec3807cb3be0e.html": {
+      "bytes": 8420,
+      "sha256": "20ad418bc4cd4d26d45b0c0e3faf85a9cbaeb185b2ff41cfe8b80770da740af6"
     }
   },
   "sources": {
     "godot/room.gd": "a5f3952621e1c77352efc83b368212bed508f3a8b0e8eba23ab33f281f1fbb18",
-    "godot/integrated.gd": "93a47ce752abfbadc33b9ad0908b7fe691baa4da8a1975e8c1fc92386d171521",
+    "godot/integrated.gd": "effb6da789da9ea5f5c7e80909000b736f9a8a2377f65446165995baf9ffc747",
     "godot/pantry.gd": "5608ffd52750de3e0b9356b92ebb98683269b9e0fd04171cdbd9ac35adc23aec",
-    "godot/animated_cat.gd": "d6388d4f0b82bf513f032a3af992f05f13bbead643d6ea98e7019d6f2f0d4724",
+    "godot/animated_cat.gd": "dceae74e788e8ddcc67e32fe61c4f6c67cd2a4aee690806331b1fa3086de2a59",
     "godot/assets/cat/quaternius-cat.glb": "842c5f96c480b9a7800994345ed83be5e9ba5fc8e18be633f2b7cfe09cf8fef7",
     "godot/assets/generated/README.md": "3a4b49d4ae9e0a0eafa9082ec2cac76f837b501fc577597df41afe39c7950af6",
     "godot/assets/generated/manifest.json": "57ea1f3c1b924b6a176fbe4a9ae7bdc3c2b804e33afa0e9efca84dc66e406a91",
@@ -39,8 +39,8 @@
     "godot/assets/generated/THIRD_PARTY.md": "13f20c5646d3dfe02d8797bc58fe9c9a5c3aea1ac36600ae05729c613965e93d",
     "godot/main.tscn": "b2bc88c53ef870e019b1a4a15786d6996efe44159ba41623aa02b7a5846d7fb6",
     "godot/project.godot": "891a3c63aeec5376a78af52d02112a1172fc05540aa1d730bb6d68cd52e2396c",
-    "godot/export_presets.cfg": "1e9480860c0e96ad25f7e3bac40e3300757a9f380f6be4486c04fd4fbcf9ea0a",
-    "scripts/export-godot.mjs": "5a03f5f08e5a48e5cff4d2fe0ab29677f193902d6dbe18145a3777c7d8710d3e",
+    "godot/export_presets.cfg": "a81c4cd9c74d029ccb2f9f5dcb9844cba2bb797c237410d9f3590e847ef0adcd",
+    "scripts/export-godot.mjs": "3d4deca2518b54ec5b98c9ce168869ff039d08f23f1163fe83846b9a84c9641a",
     "godot/slim.gdbuild": "ea011c778dddeab42ae9a064474a31d20f155171dbbf9e7fa6fe86fbe55a02cb",
     "scripts/build-godot-template.sh": "9e807fb568e1ab6828346e76fcb38db6d76c5edbf76e595fdfef04b1775deab3",
     "godot/templates/web_release_slim.zip": "b239209ed1789e18901154af932f3982eeed2f5b19b19de06720de0ba087cb87",
@@ -60,9 +60,10 @@
     "scripts/prepare-cat-coats.py": "d357b83e6085a9fbf01d9cfc94fa3ce54a83cf4c2aac1dd966da969c7a136b13",
     "godot/cat_characters.gd": "59f18bd00dafaf96e651f0cb750d45948a3d9907896d422c2e0197264f55f1f8",
     "godot/cat_accessories.gd": "0440065347b78e22dc86ede88657f65ca6133733825a29a61f2e396a2a873d5a",
-    "godot/cat_signatures.gd": "c798ea4aa1ac1b7f20e19d22eab9647b4d71ce96322dee391ecf9bb34deff5a5",
+    "godot/cat_signatures.gd": "7487909ccd62548a703cc84453359eb32f9a2f1f054862acea9057f9efe2da0e",
     "godot/cat_effects.gd": "0978a14d43991933d438d91d450e052d946e243e983e6043e028a72580437640",
     "godot/cat_pose_modifier.gd": "4f43da2d76aed4a9a8974f0b0b2babd0d08abf99f57d086d3c7ea4c3814e0130",
+    "godot/camera_view.gd": "e83235b5d86c24e322988c8d66965494dcfa738495a03631efb865146e7fd93d",
     "godot/cat_coat.gdshader": "5c88163c342241e770cfa1a0ac8f4aee7beaa08d0ad7cb92d9dc99e6b68235a0",
     "godot/assets/generated/cat/character_regions.png": "b5e85bf541ed88c20f7a59f6375f1c1b343974e4087e84f6c3ff5c00011001cc",
     "godot/assets/generated/cat/character_patterns.png": "17a35dc323eb3411e24c931baca8f399fd4352c8fe1e35d91b436db8e981bc35",
@@ -72,6 +73,6 @@
     "godot/assets/art/classic-wave.webp.import": "e8cfa0710fe4a1db5b32c54c747993425052ac21e54b2444e816a672f0f4c3c6"
   },
   "integration": {
-    "src/godotBundle.json": "b07494a2a276cd92d45cf2eeb85002937ff2df7dd5f43d55f5491986e4e5541d"
+    "src/godotBundle.json": "3b2de02fb1a47e2e7ce89edb9cadc1608a5d8cfc16fb7739ecc72bd2ac61aa13"
   }
 }

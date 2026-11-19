@@ -35,6 +35,9 @@ window.fetch=async(input,options)=>{const url=new URL(typeof input==='string'?in
 addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;if(e.data?.type==='bizim-state'&&window.bizimReceive)window.bizimReceive(JSON.stringify(e.data.payload));if(e.data?.type==='bizim-capture'&&window.bizimCapture)window.bizimCapture();});
 addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='bizim-visibility'&&window.bizimPause)window.bizimPause(e.data.paused);});
 addEventListener('error',()=>parent.postMessage({type:'bizim-3d',action:'error'},location.origin));
+// Two-finger pinch zooms the 3D room (Godot touch events), never the page. Godot already
+// cancels touchstart/touchmove; iOS Safari also needs its own gesture events cancelled.
+for(const type of ['gesturestart','gesturechange','gestureend'])addEventListener(type,e=>e.preventDefault(),{passive:false});
 </script>`
 html=html.replace('</head>',bridge+`<style>body,#canvas{background:#e8cbb0!important}#status-splash{visibility:hidden}#status-progress{accent-color:#9d7954}#status::after{content:'Evimiz hazırlanıyor…';position:absolute;top:57%;width:100%;text-align:center;color:#5b4537;font:16px sans-serif}</style>\n</head>`).replace('function displayFailureNotice(err) {',"function displayFailureNotice(err) { parent.postMessage({type:'bizim-3d',action:'error'},location.origin);")
 const sources=['godot/room.gd','godot/integrated.gd','godot/pantry.gd','godot/animated_cat.gd','godot/assets/cat/quaternius-cat.glb','godot/assets/generated/README.md','godot/assets/generated/manifest.json','godot/assets/generated/KENNEY_MAPPING.md','godot/assets/generated/KENNEY_LICENSE.txt','godot/assets/generated/THIRD_PARTY.md','godot/main.tscn','godot/project.godot','godot/export_presets.cfg','scripts/export-godot.mjs']
@@ -44,7 +47,7 @@ sources.push(...['misket','beyaz','kara','kiremit','sari'].map(name=>`godot/asse
  ...['bow','crown'].map(name=>`godot/assets/generated/accessories/${name}.glb`),
  ...['lavender','galaxy','golden'].map(name=>`godot/assets/generated/cat/${name}_animal_cat_albedo.png`),
  'godot/assets/generated/cat/LICENSE.txt','godot/assets/generated/cat/README.md','scripts/prepare-cute-cat.py','scripts/prepare-cat-coats.py',
- ...['cat_characters','cat_accessories','cat_signatures','cat_effects','cat_pose_modifier'].map(name=>`godot/${name}.gd`),'godot/cat_coat.gdshader',
+ ...['cat_characters','cat_accessories','cat_signatures','cat_effects','cat_pose_modifier','camera_view'].map(name=>`godot/${name}.gd`),'godot/cat_coat.gdshader',
  ...['regions','patterns'].map(name=>`godot/assets/generated/cat/character_${name}.png`),'scripts/prepare-cat-characters.py')
 sources.push(...['mona','pearl','wave'].map(name=>`godot/assets/art/classic-${name}.webp.import`))
 for(const path of sources)manifest.sources[path]=createHash('sha256').update(await readFile(path)).digest('hex')

@@ -20,6 +20,13 @@ export function endTryOn(){
  emit()
 }
 export function playCatSignature(now=Date.now()){state={...state,signatureAt:now};emit()}
+// signatureAt is a request token, not a clock. The house sends it to Godot only while the
+// room is painted and visible, and keeps sending it until Godot acknowledges it
+// ({action:'signature',at}); then it sends 0. A slow tab switch or cat rebuild can no longer
+// make the request expire, and a rebooted engine never replays an old one.
+let acknowledged=0
+export const pendingSignature=(preview=state,done=acknowledged)=>preview.signatureAt>0&&preview.signatureAt!==done?preview.signatureAt:0
+export function acknowledgeSignature(at){if(Number.isFinite(at)&&at>0)acknowledged=at}
 // Şu an evde görünen kedi: etkin deneme varsa o, yoksa odanın seçili kedisi.
 export function presentedCharacter(selected,preview=state,now=Date.now()){return preview.character&&preview.until>now?preview.character:selected}
 export const tryOnActive=(preview=state,now=Date.now())=>!!preview.character&&preview.until>now

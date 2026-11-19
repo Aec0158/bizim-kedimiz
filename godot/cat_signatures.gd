@@ -15,6 +15,8 @@ extends RefCounted
 const Accessories := preload("res://cat_accessories.gd")
 
 const DATA := {
+	## Free misket (and the classic coats): "Gerinir ve mırlar" (src/catModel.js).
+	"misket_stretch": {"length":3.4, "props":[]},
 	"tail_show": {"length":3.2, "props":[]},
 	"elegant_sit": {"length":3.4, "props":[]},
 	"wink_twinkle": {"length":2.8, "props":["twinkle_star"]},
@@ -56,6 +58,15 @@ static func pose(id: String, t: float) -> Dictionary:
 		p.props[prop] = e
 	var b: Dictionary = p.bones
 	match id:
+		"misket_stretch":
+			# Long stretch on the authored clip, then a content purr: eyes
+			# close, head tilts and the tail sways slowly.
+			p.clip = "Stretch"
+			var purr := smoothstep(1.6,2.1,t)*e
+			b["Head"] = Vector3(-.22*e*(1.0-purr)+.12*purr,0,sin(t*1.8)*.16*purr)
+			b["Tail_1"] = Vector3(.45*e,0,0)
+			b["Tail_2"] = Vector3(0,sin(t*2.2)*.35*e,0)
+			p.lids = .85*purr
 		"tail_show":
 			b["Tail_1"] = Vector3(.75*e,0,0)
 			b["Tail_2"] = Vector3(.2*e,sin(t*3.2)*.45*e,0)

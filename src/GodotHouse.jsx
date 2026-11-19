@@ -10,7 +10,7 @@ import {bowlHasFood,waterNeedsChanging,litterNeedsCleaning} from './houseCare.js
 import IllustratedHouse from './IllustratedHouse.jsx'
 import bundle from './godotBundle.json'
 import {prepareHomeFiles,requestHomePersistence,previewSignature,readHomePreview,saveHomePreview} from './homeFiles.js'
-import {subscribeCatPreview,catPreviewSnapshot,presentedCharacter} from './catPreview.js'
+import {subscribeCatPreview,catPreviewSnapshot,presentedCharacter,pendingSignature,acknowledgeSignature} from './catPreview.js'
 import {selectedCat} from './catModel.js'
 import {catEffectsEnabled} from './experiencePreferences.js'
 import {godotPantrySummary} from './pantryModel.js'
@@ -58,6 +58,9 @@ export default function GodotHouse(props){
    if(action==='sceneReady'||action==='resumed'){if(e.data.room!==p.room)return;startupStage('scene',1);scenePainted=true;clearTimeout(timeout);setPaintedRoom(e.data.room);setCaptureVersion(value=>value+1);host.current.dataset.renderedRoom=e.data.room;host.current.dataset.cacheHit=String(e.data.cacheHit);host.current.dataset.buildMs=String(e.data.buildMs);return}
    if(action==='preview'){if(!p.editing&&e.data.room===p.room&&e.data.revision===sceneRevision)saveHomePreview(localStorage,p.storageScope||'demo',p.room,previewSignature(p),e.data.image);return}
    if(action==='error'){startupStage('fallback',1);setFailed(true);return}
+   // Godot consumed a signature request: stop sending it and hold the cat still while it plays.
+   if(action==='signature'){acknowledgeSignature(Number(e.data.at));if(e.data.played)cat.perform(Number(e.data.length));host.current.dataset.signature=`${e.data.id||''}:${e.data.played?'played':'skipped'}`;host.current.dataset.signatureCount=String(Number(host.current.dataset.signatureCount||0)+1);return}
+   if(action==='camera'){host.current.dataset.cameraZoom=String(e.data.zoom);return}
    if(action==='projection'&&Array.isArray(point)){host.current.dataset.selectionScreen=[Number(point[0])*host.current.clientWidth,Number(point[1])*host.current.clientHeight].map(v=>v.toFixed(1)).join(',');return}
    if(p.editing){
     if(action==='select'&&p.layout.items[id]){p.onDragStart?.();p.onSelect(id)}
@@ -102,8 +105,9 @@ export default function GodotHouse(props){
    let layoutChanged=false
    if(layoutSource!==p.layout){layoutSource=p.layout;const signature=JSON.stringify([p.room,p.layout]);if(signature!==layoutSignature){layoutSignature=signature;layoutChanged=true;layout={...p.layout,items:Object.fromEntries(Object.entries(p.layout.items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))}}}
    const lighting=lightingFor(p.preferences,p.now)
-   // character: selected (or locally tried) cat id; effects: graphics setting; signatureAt: local one-shot signature animation.
-   const pet={name:p.pet.name,coat:p.pet.coat,accessory:p.pet.accessory,toy:p.pet.toy,character:p.pet.character,effects:catEffectsEnabled(p.preferences),signatureAt:catPreviewSnapshot().signatureAt},care={food:bowlHasFood(p.pet,p.now),waterDue:waterNeedsChanging(p.houseCare?.water,p.now),litterDue:litterNeedsCleaning(p.houseCare?.litter,p.now)},key=JSON.stringify([p.room,{...pet,signatureAt:0},care])
+   // character: selected (or locally tried) cat id; effects: graphics setting; signatureAt: pending one-shot
+   // signature request, sent only once this room is painted and visible (see catPreview.pendingSignature).
+   const pet={name:p.pet.name,coat:p.pet.coat,accessory:p.pet.accessory,toy:p.pet.toy,character:p.pet.character,effects:catEffectsEnabled(p.preferences),signatureAt:scenePainted?pendingSignature():0},care={food:bowlHasFood(p.pet,p.now),waterDue:waterNeedsChanging(p.houseCare?.water,p.now),litterDue:litterNeedsCleaning(p.houseCare?.litter,p.now)},key=JSON.stringify([p.room,{...pet,signatureAt:0},care])
    if(layoutChanged||sceneKey!==key){sceneKey=key;sceneRevision++}
    // Kiler summary rides next to pet/care but stays out of the scene key: stock changes never rebuild the room.
    if(pantrySource!==p.pantry||pantry===undefined){pantrySource=p.pantry;pantry=p.pantryReady?godotPantrySummary(p.pantry):undefined}

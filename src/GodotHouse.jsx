@@ -49,7 +49,7 @@ export default function GodotHouse(props){
  useEffect(()=>{
   if(failed||!installation.ready||!startup.dataReady)return
   startupEngineStart();setPaintedRoom(null)
-  const cat=createCatBehavior(props.room);let ready=false,alive=true,last=performance.now(),elapsed=0,layoutSource=null,layout=null,layoutSignature='',raf=0,nextSend=0,sceneKey='',sceneRevision=0,pantrySource=null,pantry,spots=null,spotsSource=null,roomsSource=null,roomsSignature=''
+  const cat=createCatBehavior(props.room,{walkThrough:true});let ready=false,alive=true,last=performance.now(),elapsed=0,layoutSource=null,layout=null,layoutSignature='',raf=0,nextSend=0,sceneKey='',sceneRevision=0,pantrySource=null,pantry,spots=null,spotsSource=null,roomsSource=null,roomsSignature=''
   const origin=location.origin;let scenePainted=false,warmComplete=false
   function receive(e){
    if(!alive||!host.current||e.origin!==origin||e.source!==frame.current?.contentWindow||e.data?.type!=='bizim-3d')return
@@ -63,6 +63,7 @@ export default function GodotHouse(props){
    if(action==='error'){startupStage('fallback',1);setFailed(true);return}
    // Godot consumed a signature request: stop sending it and hold the cat still while it plays.
    if(action==='signature'){acknowledgeSignature(Number(e.data.at));if(e.data.played)cat.perform(Number(e.data.length));host.current.dataset.signature=`${e.data.id||''}:${e.data.played?'played':'skipped'}`;host.current.dataset.signatureCount=String(Number(host.current.dataset.signatureCount||0)+1);return}
+   if(action==='glide'){host.current.dataset.glide=String(e.data.t);host.current.dataset.glideRoom=String(e.data.room||'');return}
    if(action==='camera'){host.current.dataset.cameraZoom=String(e.data.zoom);host.current.dataset.overview=String(!!e.data.overview);return}
    if(action==='projection'&&Array.isArray(point)){host.current.dataset.selectionScreen=[Number(point[0])*host.current.clientWidth,Number(point[1])*host.current.clientHeight].map(v=>v.toFixed(1)).join(',');return}
    if(p.editing){
@@ -74,7 +75,7 @@ export default function GodotHouse(props){
    if(action==='storage'){const kind=e.data.storage||id;if(kind==='fridge'||kind==='pantry')p.onStorage?.(kind);return}
    if(cat.state.journey)return
    // A tap on another room of the house (or its floor) focuses it; the cat follows through its door.
-   if(action==='room'){if(id!==p.room&&p.preparedLayouts?.[id])p.onRoomChange?.(id);return}
+   if(action==='room'){if(id!==p.room&&p.preparedLayouts?.[id]&&!cat.go(id))p.onRoomChange?.(id);return}
    if(action==='cat')p.onCatMenu?.()
    if(action==='door')cat.travel(id)
    if(action==='walk'&&point&&Number.isFinite(point.x)&&Number.isFinite(point.z))cat.moveTo(point)

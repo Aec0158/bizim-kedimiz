@@ -17,18 +17,18 @@
       "bytes": 2973,
       "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
     },
-    "home-1cc822b2e782e3af.pck": {
-      "bytes": 3763760,
-      "sha256": "1cc822b2e782e3afd75a425b0f1936b8cf5145c43ae79aaa6482e03aa975e394"
+    "home-7bfdedd45b7af8d9.pck": {
+      "bytes": 3771264,
+      "sha256": "7bfdedd45b7af8d9561dd89879f8bf870c64355408793a4c38d1a238b575d2b2"
     },
-    "launcher-4eec6775d5a510f1.html": {
+    "launcher-9f4e26ec30146c88.html": {
       "bytes": 8420,
-      "sha256": "c8782196369aa42afcd420dc0fe4cd6f8428a99698e12e301dcbfc4c0e384ab4"
+      "sha256": "1d6d4ade9be98918ed8f991c6054efd4643759dd4fc76ca9e0d8e05aacabbe6d"
     }
   },
   "sources": {
     "godot/room.gd": "a5f3952621e1c77352efc83b368212bed508f3a8b0e8eba23ab33f281f1fbb18",
-    "godot/integrated.gd": "4bae3d6fd81d67590b5c03b0f6bf6e92fe6fed223df9f1127e977c1eaef09d32",
+    "godot/integrated.gd": "2fea13a59f3bc654c6c75bd71fc80432811f3167cf247279f0d32d04d1f4c997",
     "godot/pantry.gd": "c7f8d4843c9be5a4af69a56ce81a4bddae2825ef5dd616810fb22df92981ee68",
     "godot/animated_cat.gd": "dceae74e788e8ddcc67e32fe61c4f6c67cd2a4aee690806331b1fa3086de2a59",
     "godot/assets/cat/quaternius-cat.glb": "842c5f96c480b9a7800994345ed83be5e9ba5fc8e18be633f2b7cfe09cf8fef7",
@@ -63,7 +63,7 @@
     "godot/cat_signatures.gd": "7487909ccd62548a703cc84453359eb32f9a2f1f054862acea9057f9efe2da0e",
     "godot/cat_effects.gd": "0978a14d43991933d438d91d450e052d946e243e983e6043e028a72580437640",
     "godot/cat_pose_modifier.gd": "4f43da2d76aed4a9a8974f0b0b2babd0d08abf99f57d086d3c7ea4c3814e0130",
-    "godot/camera_view.gd": "dd315b5eebd043275b14c443724a7cb95cfa8a4be20101ea1bff1acf8870da89",
+    "godot/camera_view.gd": "7c25d40ddd11f7867a3decd776435273d4a4565debe79e8b91f42ad25af4ded4",
     "godot/cat_coat.gdshader": "5c88163c342241e770cfa1a0ac8f4aee7beaa08d0ad7cb92d9dc99e6b68235a0",
     "godot/assets/generated/cat/character_regions.png": "b5e85bf541ed88c20f7a59f6375f1c1b343974e4087e84f6c3ff5c00011001cc",
     "godot/assets/generated/cat/character_patterns.png": "17a35dc323eb3411e24c931baca8f399fd4352c8fe1e35d91b436db8e981bc35",
@@ -73,6 +73,6 @@
     "godot/assets/art/classic-wave.webp.import": "e8cfa0710fe4a1db5b32c54c747993425052ac21e54b2444e816a672f0f4c3c6"
   },
   "integration": {
-    "src/godotBundle.json": "60d354d5fad4ed5b7498d22ad25e1165610e74ae11fdf6c58f9f53080ba28a06"
+    "src/godotBundle.json": "662a61747f54e3d62a95a72962b9488a2c4ffcbb944a3f055cb83df834b95c98"
   }
 }

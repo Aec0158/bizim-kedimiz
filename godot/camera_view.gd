@@ -100,3 +100,26 @@ func step(delta: float, viewport: Vector2, base_size: float, immediate := false)
 	if absf(shown_zoom-goal[0]) < .0005 and shown_pan.distance_to(goal[1]) < .0005:
 		shown_zoom = goal[0]
 		shown_pan = goal[1]
+
+## Room-switch glide (integrated.gd update_glide). Neighbouring rooms are 6 m
+## apart: about 0.85 s, the diagonal (Salon ↔ Banyo) 1 s.
+const GLIDE_MIN := .6
+const GLIDE_MAX := 1.0
+## Largest clock step per frame: a slow (shader / layout) frame pauses the
+## glide; it never jumps to the end.
+const GLIDE_MAX_STEP := 1.0/15.0
+
+static func glide_length(distance: float) -> float:
+	return clampf(.45+distance*.07,GLIDE_MIN,GLIDE_MAX)
+
+## Peak extra orthographic size mid-glide (a gentle zoom-out arc).
+static func glide_arc(distance: float) -> float:
+	return clampf(distance*.018,0.0,.16)
+
+static func glide_arc_amount(arc: float, t: float) -> float:
+	return arc*sin(PI*clampf(t,0.0,1.0)) if t < 1.0 else 0.0
+
+## Ease-in-out (smootherstep): zero speed at both ends.
+static func glide_ease(t: float) -> float:
+	var x := clampf(t,0.0,1.0)
+	return x*x*x*(x*(x*6.0-15.0)+10.0)

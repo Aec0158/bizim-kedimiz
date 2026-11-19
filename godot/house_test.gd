@@ -62,10 +62,24 @@ func run() -> void:
 	# Kitchen focus: only the Salon's back wall (in front of the kitchen) is cut.
 	await send(payload("feed",20),40)
 	check(house.rooms.home.cut.back < .3 and house.rooms.home.cut.left == 1.0 and house.rooms.sleep.cut.back == 1.0,"Kitchen focus cuts only the wall in front of it")
-	await send(payload("bath",21),2)
+	# The switch is a visible eased glide: intermediate positions, no jump.
+	var start: Vector3 = house.camera.position
+	await send(payload("bath",21),1)
+	var samples: Array[float] = []
 	for i in 60:
 		await process_frame
-	var expected: Vector3 = house.camera_home+house.ROOM_OFFSETS.bath
+		samples.append(house.camera.position.distance_to(start))
+	var total: float = samples[-1]
+	var mid := 0
+	for value in samples:
+		if value > total*.1 and value < total*.9:
+			mid += 1
+	check(mid >= 8,"Glide shows intermediate frames (%d mid-way samples)" % mid)
+	var biggest := 0.0
+	for i in range(1,samples.size()):
+		biggest = maxf(biggest,samples[i]-samples[i-1])
+	check(biggest < total*.2,"No frame jumps more than a fifth of the way (%f of %f)" % [biggest,total])
+	var expected: Vector3 = house.camera_home+house.ROOM_OFFSETS.bath+house.fit_shift
 	check(house.camera.position.distance_to(expected) < .05,"Camera centred on the bathroom: %s vs %s" % [house.camera.position,expected])
 	check(house.camera.position.distance_to(camera_before) > 5,"Camera moved across the house")
 
@@ -74,6 +88,24 @@ func run() -> void:
 	check(house.rooms.bath.cut.left == 1.0 and house.rooms.bath.cut.back == 1.0,"The bathroom's own walls stand")
 	check(house.rooms.home.cut.left < .3 and house.rooms.home.cut.back < .3,"The Salon's walls in front of the back corner are cut too")
 	check((house.rooms.feed.walls.left.body as StaticBody3D).collision_layer == 0,"A cut wall does not block taps")
+
+	# A slow frame (shader compile on a phone) pauses the glide instead of skipping it.
+	house.update_glide(0.0,{})
+	var before_t: float = house.glide_t
+	await send(payload("feed",22),1)
+	house.update_glide(1.5,{})
+	check(house.glide_t < .2,"A 1.5 s frame advances the glide by one step only (t=%f)" % house.glide_t)
+	# Reduced motion: no glide, a short fade from the background colour.
+	var still := payload("home",23)
+	still.motion = false
+	await send(still,2)
+	check(house.glide_t == 1.0 and house.room_anchor.is_equal_approx(house.ROOM_OFFSETS.home+house.fit_shift),"Reduced motion switches without a glide")
+	check(house.dip > .5 or house.dip_rect.color.a > 0,"Reduced motion fades the new room in")
+	await send(payload("bath",24),70)
+	# Eaves over the focused room are hidden; the neighbours keep theirs.
+	check(not house.eaves.bath.visible and house.eaves.feed.visible and house.eaves.sleep.visible,"Eaves over the focused bathroom hidden")
+	check(house.veil.visible and float((house.veil.material as ShaderMaterial).get_shader_parameter("strength")) > .3,"Neighbouring rooms are veiled")
+	check(house.shaders_warmed,"Every room's materials were warmed up before switches")
 
 	# An edit in one room patches only that room.
 	var edited := payload("bath",7)

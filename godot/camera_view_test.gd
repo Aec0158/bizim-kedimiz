@@ -96,6 +96,17 @@ func run() -> void:
 	v.focus = null
 	check(near(v.target(vp,base)[0],2.4))
 
+	# Room-switch glide: eased (still at both ends), monotonic, 0.6–1 s, a small arc.
+	check(near(CameraView.glide_ease(0.0),0.0) and near(CameraView.glide_ease(1.0),1.0) and near(CameraView.glide_ease(.5),.5),"Glide ease endpoints")
+	check(CameraView.glide_ease(.05) < .01 and CameraView.glide_ease(.95) > .99,"Glide starts and ends gently")
+	var last := -1.0
+	for i in 21:
+		var e := CameraView.glide_ease(i/20.0)
+		check(e >= last,"Glide ease is monotonic")
+		last = e
+	check(CameraView.glide_length(6.0) >= .75 and CameraView.glide_length(6.0) <= .95 and CameraView.glide_length(8.5) <= 1.0,"Neighbour glide ≈0.85 s, diagonal ≤1 s")
+	check(CameraView.glide_arc_amount(CameraView.glide_arc(6.0),.5) > .05 and CameraView.glide_arc_amount(.1,1.0) == 0.0,"Zoom-out arc mid-glide only")
+
 	await integrated_checks()
 	if failures:
 		print("FAIL camera view: %d check(s) failed" % failures)

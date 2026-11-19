@@ -27,3 +27,33 @@ test('explicit navigation opens immediately and enters through the destination d
  for(let i=0;i<10;i++)cat.update(props,.025)
  assert.equal(cat.state.journey,null);assert.equal(cat.state.id,id);assert.equal(cat.state.room,'feed')
 })
+
+// 3D house (GodotHouse): rooms are one building, so the cat walks through the shared doorway at a natural
+// pace while the camera glides; the Salon↔bedroom/kitchen doorways keep the cat continuous in world space.
+const OFFSET={home:[0,0],sleep:[-12,0],feed:[0,-12],bath:[-12,-12]}  // room origins in room units (6 m = 12 units)
+function walkThrough(from,target,dt=1/30){
+ const now=Date.UTC(2026,10,16,12),cat=createCatBehavior(from,{walkThrough:true});let changed=0,elapsed=0,exitAt=null,last=null,biggest=0
+ const props={room:from,layout:{items:defaultRoomLayout(from)},pet:{hunger:80,joy:80,energy:80,updatedAt:now},now,preferences:{motion:false},onRoomChange:room=>{changed++;exitAt=elapsed;props.room=room;props.layout={items:defaultRoomLayout(room)}}}
+ cat.update(props,0);props.command={id:1,type:'navigate',room:target}
+ do{cat.update(props,dt);elapsed+=dt
+  const world=[cat.state.x+OFFSET[cat.state.room][0],cat.state.z+OFFSET[cat.state.room][1]]
+  if(last)biggest=Math.max(biggest,Math.hypot(world[0]-last[0],world[1]-last[1]));last=world
+ }while(cat.state.journey&&elapsed<5)
+ return {cat,changed,elapsed,exitAt,biggest}
+}
+test('walk-through journeys cross the shared doorway without a jump and at a visible pace',()=>{
+ for(const [from,target] of [['home','sleep'],['sleep','home'],['home','feed'],['feed','home']]){
+  const r=walkThrough(from,target)
+  assert.equal(r.changed,1);assert.equal(r.cat.state.room,target);assert.equal(r.cat.state.journey,null)
+  assert.ok(r.exitAt>=.25&&r.exitAt<=.9,`${from}->${target} exit ${r.exitAt}`)
+  assert.ok(r.elapsed>.5&&r.elapsed<=1.8,`${from}->${target} total ${r.elapsed}`)
+  // At most one frame of running (12 units/s at 30 fps) plus the doorway threshold gap.
+  assert.ok(r.biggest<.7,`${from}->${target} jump ${r.biggest}`)
+ }
+})
+test('walk-through navigation without a shared doorway still switches (bathroom) and taps fall back',()=>{
+ const r=walkThrough('home','bath');assert.equal(r.changed,1);assert.equal(r.cat.state.room,'bath');assert.equal(r.cat.state.journey,null)
+ const cat=createCatBehavior('sleep',{walkThrough:true}),props={room:'sleep',layout:{items:defaultRoomLayout('sleep')},pet:{hunger:80,joy:80,energy:80,updatedAt:Date.now()},now:Date.now(),preferences:{motion:false},onRoomChange(){}}
+ cat.update(props,0);assert.equal(cat.go('feed'),false);assert.equal(cat.state.journey,null)
+ assert.equal(cat.go('home'),true);assert.equal(cat.state.journey.stage,'exit');assert.equal(cat.state.message,'')
+})

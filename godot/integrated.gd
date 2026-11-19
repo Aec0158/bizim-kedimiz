@@ -77,6 +77,34 @@ var overview_center := Vector3.ZERO
 var cat_pop := 1.0
 var wall_shader: Shader
 var wall_materials: Dictionary = {}
+## Room-switch glide (camera_view.gd glide_*): the camera eases from `glide_from`
+## to `glide_to` over `glide_length` seconds with a slight zoom-out arc. Its
+## clock advances at most GLIDE_MAX_STEP per frame, so a slow frame pauses the
+## glide instead of skipping it (that skip was the old "teleport").
+var glide_from := Vector3.INF
+var glide_to := Vector3.INF
+var glide_t := 1.0
+var glide_length := 0.0
+var glide_arc := 0.0
+## Room the camera is heading to before the page confirms it (a tap on another
+## room, or the cat walking out through a door).
+var pending_room := ""
+var pending_until := 0.0
+## Reduced motion: a short dip to the background colour instead of a glide.
+var dip := 0.0
+var overlay: CanvasLayer
+var veil: ColorRect
+var dip_rect: ColorRect
+## Roof-edge eaves over each back/left room ("room" -> MeshInstance3D).
+var eaves: Dictionary = {}
+## Hidden after a long jump (no shared doorway) until the glide is well under way.
+var cat_waiting := false
+var shaders_warmed := false
+var warm_view: SubViewport
+var warm_frames := 0
+var fit_key := Vector2.ZERO
+var fit_size := 8.8
+var fit_shift := Vector3.ZERO
 
 ## The pet fields that shape the built cat. `effects` and `signatureAt` are
 ## live fields applied every frame (animated_cat.update_live) and must never
@@ -289,7 +317,7 @@ func ensure_house() -> void:
 	house_root = Node3D.new()
 	house_root.name = "House"
 	add_child(house_root)
-	# Garden lawn (tinted with the themed exterior colour in update_visuals).
+	# Garden lawn (fixed natural palette per time of day, see update_visuals).
 	var lawn := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(140,140)
@@ -316,22 +344,9 @@ func build_decor() -> void:
 	add_box(shell,Vector3(-3,-.125,-3),Vector3(13.4,.05,13.4),Color("e9d6bb"))
 	add_box(shell,Vector3(0,-.47,3.95),Vector3(2.2,.3,.8),Color("d9c3a3"))
 	add_box(shell,Vector3(3.95,-.47,-6),Vector3(.8,.3,2.2),Color("d9c3a3"))
-	# Eaves on the outer back/left walls: a tiled roof edge leaning outwards
-	# and pale beams running over the wall tops.
-	var roof := Color("9c6650")
-	for i in range(13):
-		var along := -9.5+i
-		add_box(shell,Vector3(along+.5,2.52,-9.32),Vector3(1.02,.09,.78),roof.lightened(.06 if i%2 else 0.0),Vector3(-.42,0,0))
-		add_box(shell,Vector3(-9.32,2.52,along+.5),Vector3(.78,.09,1.02),roof.lightened(0.0 if i%2 else .06),Vector3(0,0,.42))
-	for i in range(9):
-		var at := -8.25+i*1.5
-		add_box(shell,Vector3(at,2.42,-8.6),Vector3(.14,.14,1.6),Color("efe1c8"))
-		add_box(shell,Vector3(-8.6,2.42,at),Vector3(1.6,.14,.14),Color("efe1c8"))
-	add_box(shell,Vector3(-3,2.38,-9.05),Vector3(12.2,.16,.2),Color("d8bfa0"))
-	add_box(shell,Vector3(-9.05,2.38,-3),Vector3(.2,.16,12.2),Color("d8bfa0"))
-	# Hedge boxes along the front of the plinth.
+	# Hedge boxes along the front of the plinth (a fresh sage that suits every theme).
 	for spot in [Vector3(-7.6,-.32,4.1),Vector3(-5.2,-.32,4.15),Vector3(4.15,-.32,-8.2),Vector3(4.1,-.32,-2.6)]:
-		add_box(shell,spot,Vector3(1.3,.55,.7) if absf(spot.z) > 4 and spot.x < 0 else Vector3(.7,.55,1.3),Color("8fa86b"))
+		add_box(shell,spot,Vector3(1.3,.55,.7) if absf(spot.z) > 4 and spot.x < 0 else Vector3(.7,.55,1.3),Color("86a77f"))
 	var paint := StandardMaterial3D.new()
 	paint.vertex_color_use_as_albedo = true
 	paint.roughness = .9
@@ -342,12 +357,49 @@ func build_decor() -> void:
 	node.mesh = mesh
 	node.material_override = paint
 	house_root.add_child(node)
+	build_eaves(paint)
 	# A few potted plants in the garden (the same CC0 catalogue models).
 	for entry in [["plants/palm",Vector3(4.6,-.6,1.8),Vector3(1.1,2.4,1.1)],["plants/plant",Vector3(1.7,-.6,4.7),Vector3(.8,1.3,.8)],["plants/cactus",Vector3(-2.2,-.6,4.6),Vector3(.5,.9,.5)],["plants/plant",Vector3(4.7,-.6,-4.3),Vector3(.8,1.4,.8)],["plants/palm",Vector3(-10.4,-.6,3.2),Vector3(1.0,2.2,1.0)],["plants/plant",Vector3(3.6,-.6,-10.2),Vector3(.8,1.3,.8)]]:
 		var pot := Node3D.new()
 		house_root.add_child(pot)
 		pot.position = entry[1]
 		model(entry[0],pot,entry[2])
+
+## Eaves on the outer back/left walls: a tiled roof edge leaning outwards and
+## pale beams over the wall tops. One mesh per room (sleep/feed/bath) so the
+## eaves over the focused room can be hidden: on a phone they would cover its
+## back walls.
+func build_eaves(paint: Material) -> void:
+	var roof := Color("9c6650")
+	var parts := {}
+	for id in ["sleep","feed","bath"]:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		parts[id] = st
+	# Back edge (z = -9): x in [-9.5,-3) belongs to the bathroom, [-3,3.5] to the kitchen.
+	for i in range(13):
+		var along := -9.5+i
+		var back: String = "bath" if along+.5 < -3 else "feed"
+		var left: String = "bath" if along+.5 < -3 else "sleep"
+		add_box(parts[back],Vector3(along+.5,2.52,-9.32),Vector3(1.02,.09,.78),roof.lightened(.06 if i%2 else 0.0),Vector3(-.42,0,0))
+		add_box(parts[left],Vector3(-9.32,2.52,along+.5),Vector3(.78,.09,1.02),roof.lightened(0.0 if i%2 else .06),Vector3(0,0,.42))
+	for i in range(9):
+		var at := -8.25+i*1.5
+		add_box(parts["bath" if at < -3 else "feed"],Vector3(at,2.42,-8.6),Vector3(.14,.14,1.6),Color("efe1c8"))
+		add_box(parts["bath" if at < -3 else "sleep"],Vector3(-8.6,2.42,at),Vector3(1.6,.14,.14),Color("efe1c8"))
+	add_box(parts.bath,Vector3(-6,2.38,-9.05),Vector3(6.2,.16,.2),Color("d8bfa0"))
+	add_box(parts.feed,Vector3(.05,2.38,-9.05),Vector3(6.1,.16,.2),Color("d8bfa0"))
+	add_box(parts.bath,Vector3(-9.05,2.38,-6),Vector3(.2,.16,6.2),Color("d8bfa0"))
+	add_box(parts.sleep,Vector3(-9.05,2.38,.05),Vector3(.2,.16,6.1),Color("d8bfa0"))
+	for id in parts:
+		var st: SurfaceTool = parts[id]
+		st.generate_normals()
+		var node := MeshInstance3D.new()
+		node.name = "Eaves_"+id
+		node.mesh = st.commit()
+		node.material_override = paint
+		house_root.add_child(node)
+		eaves[id] = node
 
 ## Appends a box (optionally rotated, radians) with vertex colour.
 func add_box(st: SurfaceTool, center: Vector3, size: Vector3, color: Color, euler := Vector3.ZERO) -> void:
@@ -792,6 +844,9 @@ func sync_background() -> void:
 			var total := maxi(prewarm_total,done)
 			RenderingServer.frame_post_draw.connect(func(): emit_event({"action":"prewarmProgress","done":done,"total":total}),CONNECT_ONE_SHOT)
 		return
+	if prewarm_done and not shaders_warmed and camera_home != Vector3.ZERO:
+		warm_shaders()
+		return
 	if not prewarm_done and prewarm_total >= 0:
 		prewarm_done = true
 		RenderingServer.frame_post_draw.connect(func(): emit_event({"action":"prewarmReady","rooms":rooms.size(),"staticBytes":Performance.get_monitor(Performance.MEMORY_STATIC)-prewarm_memory,"videoBytes":Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),"videoDeltaBytes":Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)-prewarm_video,"nodeDelta":Performance.get_monitor(Performance.OBJECT_NODE_COUNT)-prewarm_nodes,"nodes":Performance.get_monitor(Performance.OBJECT_NODE_COUNT)}),CONNECT_ONE_SHOT)
@@ -890,24 +945,20 @@ func _process(delta: float) -> void:
 	if not cat.signature_active:
 		view.focus = null
 	view.step(delta,visible_size,base_size,touches.size() >= 2 or not payload.motion)
-	camera.size = base_size/view.shown_zoom
 	overview = CameraView.overview_amount(view.shown_zoom,view.min_zoom)
 	if not is_equal_approx(view.zoom,reported_zoom):
 		reported_zoom = view.zoom
 		emit_event({"action":"camera","zoom":snappedf(view.zoom,.01),"overview":view.zoom < .999})
-	# The camera glides between rooms and out to the whole house.
-	if anchor_room == "" or (anchor_room != active_room and elapsed > anchor_until):
-		anchor_room = active_room
-	var goal := room_offset(anchor_room)
-	if room_anchor == Vector3.INF or not payload.motion:
-		room_anchor = goal
-	else:
-		room_anchor = room_anchor.lerp(goal,minf(delta*6,1))
-		if room_anchor.distance_to(goal) < .002:
-			room_anchor = goal
+	# The camera glides between rooms (and out to the whole house).
+	update_glide(delta,state)
+	camera.size = base_size/view.shown_zoom*(1.0+CameraView.glide_arc_amount(glide_arc,glide_t))
 	elapsed += delta
 	camera.position = camera_home+room_anchor.lerp(overview_center,overview)+camera.basis.x*view.shown_pan.x+camera.basis.y*view.shown_pan.y
 	update_walls(delta)
+	for id in eaves:
+		# Eaves over the room being looked at would hide its back walls on a phone.
+		eaves[id].visible = id != anchor_room or overview > .5
+	update_overlay(delta,visible_size)
 	var journey = state.get("journey")
 	for id in rooms:
 		for door_id in rooms[id].doors:
@@ -917,10 +968,15 @@ func _process(delta: float) -> void:
 	var point := room_offset(active_room)+Vector3(state.x,0,state.z)*.5
 	var direction := point-cat.position
 	if direction.length() > 1.6:
-		# Went through a door into another room: appear at its door.
+		# A door without a shared doorway (e.g. Salon → Banyo): the cat waits
+		# out of sight until the camera has mostly arrived, then steps in.
 		cat.position = point
-		cat_pop = .55 if payload.motion else 1.0
 		direction = Vector3.ZERO
+		cat_waiting = payload.motion and glide_t < .6
+		cat_pop = .7 if payload.motion else 1.0
+	if cat_waiting and (glide_t >= .6 or not payload.motion):
+		cat_waiting = false
+	cat.visible = not cat_waiting
 	if direction.length() > .001 and not state.route.is_empty():
 		cat.rotation.y = lerp_angle(cat.rotation.y,atan2(direction.x,direction.z),minf(delta*10,1))
 	elif cat.signature_active or state.mode in ["idle","sit","pet","attention","play","excited","signature"]:
@@ -929,8 +985,9 @@ func _process(delta: float) -> void:
 	var sleeping: bool = state.mode == "sleep"
 	# Authored clips include their own posture and vertical motion.
 	cat.rotation.z = 0.0
-	cat_pop = minf(1.0,cat_pop+delta*2.5)
-	cat.scale = Vector3.ONE*cat_pop
+	if not cat_waiting:
+		cat_pop = minf(1.0,cat_pop+delta*2.5)
+	cat.scale = Vector3.ONE*(1.0-pow(1.0-cat_pop,3.0))
 	var pet: Dictionary = payload.get("pet",{})
 	if cat.update_live(pet):
 		# Acknowledge the request token so the page stops sending it; `length`
@@ -1023,7 +1080,9 @@ func update_visuals() -> void:
 					curtain.scale.x = .35 if active else 1.0
 	var exterior := Color(str(payload.layout.look.background)) if lighting.mode == "day" else Color(str(lighting.background))
 	if ground_material:
-		ground_material.albedo_color = Color("a9b884").lerp(exterior,.22)
+		# A fixed, natural garden palette (no theme tint: an olive lawn clashed
+		# with the purple themes); dimmer at dusk, deep green at night/dark themes.
+		ground_material.albedo_color = {"day":Color("8fb08a"),"sunset":Color("86a07f")}.get(str(lighting.mode),Color("3c5044"))
 	var environment := get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if environment:
 		environment.environment.background_color = exterior
@@ -1066,19 +1125,198 @@ func place_at(point: Vector2, id: String) -> void:
 ## Camera-plane (right, up) offset of a world point from the point the zoom-1
 ## camera looks at in the focused room (room.gd: look_at(0, .9, 0) + offset).
 func camera_plane(point: Vector3) -> Vector2:
-	var offset := point-(room_offset(active_room)+Vector3(0,.9,0))
+	var offset := point-(room_offset(active_room)+Vector3(0,.9,0)+fit_shift)
 	return Vector2(offset.dot(camera.basis.x),offset.dot(camera.basis.y))
 
+## Zoom-1 framing: the focused room (floor and its walls) fills the view.
 func base_camera_size() -> float:
-	var size := get_viewport().get_visible_rect().size
-	return (7.0 if zoomed else 8.8)/minf(size.x/maxf(size.y,1),1)
+	update_fit(get_viewport().get_visible_rect().size)
+	return fit_size*(.8 if zoomed else 1.0)
+
+## Orthographic size and centre shift that fit one room in a viewport (all rooms
+## share size and orientation, so one fit serves every room).
+func update_fit(visible_size: Vector2) -> void:
+	if visible_size == fit_key or not is_instance_valid(camera):
+		return
+	fit_key = visible_size
+	var lo := Vector2(INF,INF)
+	var hi := Vector2(-INF,-INF)
+	var origin := Vector3(0,.9,0)
+	for p in [Vector3(-3,-.15,-3),Vector3(3,-.15,-3),Vector3(-3,-.15,3),Vector3(3,-.15,3),Vector3(-3,2.36,-3),Vector3(3,2.36,-3),Vector3(-3,2.36,3)]:
+		var q := Vector2((p-origin).dot(camera.basis.x),(p-origin).dot(camera.basis.y))
+		lo = lo.min(q)
+		hi = hi.max(q)
+	var mid := (lo+hi)*.5
+	fit_shift = camera.basis.x*mid.x+camera.basis.y*mid.y
+	var aspect := visible_size.x/maxf(visible_size.y,1.0)
+	fit_size = maxf(hi.y-lo.y,(hi.x-lo.x)/maxf(aspect,.1))*FIT_MARGIN
+
+const FIT_MARGIN := 1.05
+const VEIL_STRENGTH := .42
+
+## Room the camera should show: the page's room, or where it is heading (the
+## cat walking out of a door, a tap on another room the page has not confirmed).
+func camera_room(state: Dictionary) -> String:
+	if payload.get("editing",false):
+		pending_room = ""
+		return active_room
+	var journey = state.get("journey")
+	if journey is Dictionary and str(journey.get("stage","")) in ["exit","waiting"] and rooms.has(str(journey.get("to",""))):
+		return str(journey.to)
+	if pending_room != "":
+		if pending_room == active_room or elapsed > pending_until:
+			pending_room = ""
+		else:
+			return pending_room
+	return active_room
+
+func update_glide(delta: float, state: Dictionary) -> void:
+	anchor_room = camera_room(state)
+	var goal := room_offset(anchor_room)+fit_shift
+	if room_anchor == Vector3.INF:
+		room_anchor = goal
+		glide_to = goal
+		glide_t = 1.0
+	elif not goal.is_equal_approx(glide_to):
+		var distance := room_anchor.distance_to(goal)
+		if not payload.get("motion",false):
+			# Reduced motion: no travel, a short fade in from the background.
+			room_anchor = goal
+			glide_t = 1.0
+			if distance > 1.0:
+				dip = 1.0
+		elif distance < .3:
+			room_anchor = goal
+			glide_t = 1.0
+		else:
+			glide_from = room_anchor
+			glide_length = CameraView.glide_length(distance)
+			glide_arc = CameraView.glide_arc(distance)
+			glide_t = 0.0
+		glide_to = goal
+	if glide_t < 1.0:
+		glide_t = minf(1.0,glide_t+minf(delta,CameraView.GLIDE_MAX_STEP)/maxf(glide_length,.01))
+		room_anchor = glide_from.lerp(glide_to,CameraView.glide_ease(glide_t))
+		# Progress for the page's diagnostics (data-glide) and the e2e glide test.
+		emit_event({"action":"glide","t":snappedf(glide_t,.001),"room":anchor_room})
+	else:
+		room_anchor = glide_to
+
+## Screen overlay: a soft veil over everything outside the room being looked at
+## (neighbouring rooms recede, the focused one reads at a glance), and the
+## reduced-motion fade.
+func ensure_overlay() -> void:
+	if is_instance_valid(overlay):
+		return
+	overlay = CanvasLayer.new()
+	overlay.name = "FocusOverlay"
+	add_child(overlay)
+	veil = ColorRect.new()
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shader := Shader.new()
+	shader.code = """shader_type canvas_item;
+uniform vec4 edges[8];
+uniform int count = 0;
+uniform vec4 tint : source_color = vec4(1.0);
+uniform float strength = 0.0;
+uniform float soft = 20.0;
+uniform vec2 size = vec2(1.0);
+void fragment(){
+ vec2 p = UV*size;
+ float d = -100000.0;
+ for(int i = 0; i < 8; i++){ if(i >= count){ break; } d = max(d, dot(p-edges[i].xy, edges[i].zw)); }
+ COLOR = vec4(tint.rgb, count > 2 ? strength*smoothstep(0.0, soft, d) : 0.0);
+}"""
+	var paint := ShaderMaterial.new()
+	paint.shader = shader
+	veil.material = paint
+	overlay.add_child(veil)
+	dip_rect = ColorRect.new()
+	dip_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dip_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dip_rect.color = Color(1,1,1,0)
+	overlay.add_child(dip_rect)
+
+func update_overlay(delta: float, visible_size: Vector2) -> void:
+	ensure_overlay()
+	var lighting: Dictionary = payload.get("lighting",{})
+	# A neutral haze (warm white by day, deep blue at night) so it never tints the garden or furniture.
+	var tint := Color("1d2433") if lighting.get("mode","day") == "night" else Color("f6f1ea")
+	dip = maxf(0.0,dip-delta/.28)
+	dip_rect.color = Color(tint,dip*.9)
+	var paint := veil.material as ShaderMaterial
+	var strength := VEIL_STRENGTH*(1.0-smoothstep(.05,.6,overview))
+	veil.visible = strength > .01
+	if not veil.visible:
+		return
+	# Silhouette of the framed room's box, from the camera's current anchor, so
+	# the clear window glides along with the camera.
+	var center := room_anchor-fit_shift
+	var points := PackedVector2Array()
+	for x in [-3.1,3.1]:
+		for z in [-3.1,3.1]:
+			for y in [-.2,2.38]:
+				points.append(camera.unproject_position(center+Vector3(x,y,z)))
+	var hull := Geometry2D.convex_hull(points)
+	var middle := Vector2.ZERO
+	for i in hull.size()-1:
+		middle += hull[i]
+	middle /= maxf(hull.size()-1,1)
+	var edges: Array[Vector4] = []
+	for i in mini(hull.size()-1,8):
+		var a := hull[i]
+		var b := hull[i+1]
+		var normal := Vector2(b.y-a.y,a.x-b.x).normalized()
+		if normal.dot(middle-a) > 0:
+			normal = -normal
+		edges.append(Vector4(a.x,a.y,normal.x,normal.y))
+	while edges.size() < 8:
+		edges.append(Vector4.ZERO)
+	paint.set_shader_parameter("edges",edges)
+	paint.set_shader_parameter("count",mini(hull.size()-1,8))
+	paint.set_shader_parameter("tint",tint)
+	paint.set_shader_parameter("strength",strength)
+	paint.set_shader_parameter("soft",visible_size.y*.04)
+	paint.set_shader_parameter("size",visible_size)
+
+## Compiles every room's materials before the first switch: on a phone the
+## first look at a room otherwise stalls the glide for a second while WebGL
+## links shaders. A tiny off-screen view looks at one room per step with every
+## lamp lit; the visible frame is untouched.
+func warm_shaders() -> void:
+	if warm_frames == 0:
+		warm_view = SubViewport.new()
+		warm_view.size = Vector2i(96,96)
+		warm_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		var eye := Camera3D.new()
+		eye.projection = Camera3D.PROJECTION_ORTHOGONAL
+		eye.size = 9.0
+		eye.far = 200
+		warm_view.add_child(eye)
+		add_child(warm_view)
+		eye.current = true
+		for id in rooms:
+			for light in rooms[id].lamps:
+				if is_instance_valid(light):
+					light.visible = true
+					light.light_energy = maxf(light.light_energy,.002)
+	var step := warm_frames/2
+	if step < ROOM_IDS.size():
+		var eye := warm_view.get_child(0) as Camera3D
+		eye.transform = Transform3D(camera.basis,camera_home+room_offset(ROOM_IDS[step])+fit_shift)
+	warm_frames += 1
+	if step >= ROOM_IDS.size():
+		warm_view.queue_free()
+		shaders_warmed = true
+		visual_state = []
 
 ## Asks the page to focus another room (tap on it); the camera starts gliding at once.
 func request_room(id: String) -> void:
 	if id == "" or id == active_room or payload.get("editing",false):
 		return
-	anchor_room = id
-	anchor_until = elapsed+1.5
+	pending_room = id
+	pending_until = elapsed+2.5
 	view.reset()
 	emit_event({"action":"room","id":id})
 

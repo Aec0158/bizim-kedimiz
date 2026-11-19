@@ -59,23 +59,37 @@ button:disabled.pantry-buy,.pantry-panel button:disabled,.pantry-strip button:di
 .pantry-sheet-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;cursor:pointer}
 .pantry-sheet .pantry-head{padding-right:44px}
 .pantry-confirm{z-index:180}
-/* Storage card over the lower part of the house view: the tapped fridge / pantry cabinet and what it
-   holds. Compact (under half the view, the list scrolls) so the storage at the back wall and its
-   open door stay visible above it. */
-.storage-peek{position:absolute;z-index:82;left:50%;bottom:6px;transform:translateX(-50%);width:min(380px,calc(100% - 16px));max-height:min(46%,330px);box-sizing:border-box;display:flex;flex-direction:column;background:var(--card);color:var(--text);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 10px 28px #59453630;overflow:hidden;animation:storage-in .22s ease-out}
-@keyframes storage-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+/* Storage sheet: the tapped fridge / pantry cabinet and what it holds. It sits in the page flow under
+   the 3D view (beside it on wide screens) instead of over it, so the open door stays in sight; the
+   room view shrinks to make space and the list scrolls inside the sheet. */
+.storage-peek{position:relative;z-index:2;flex:0 1 auto;min-height:0;max-height:min(360px,44dvh);margin:6px 4px 0;box-sizing:border-box;display:flex;flex-direction:column;background:var(--card);color:var(--text);border:1.5px solid var(--line);border-radius:20px;box-shadow:0 -4px 18px #5945361a;overflow:hidden;animation:storage-in .22s ease-out}
+@keyframes storage-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.storage-peek{animation:none}}
-.storage-peek header{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 10px;border-bottom:1px solid var(--line)}
-.storage-peek header>div{flex:1;min-width:0;display:grid;gap:2px}.storage-peek header b{font-size:15px}.storage-peek header small{font-size:10.5px;line-height:1.3;color:var(--muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.storage-badge{display:grid;place-items:center;width:32px;height:32px;border-radius:12px;background:var(--soft);font-size:21px;flex:none}
+.storage-peek header{flex:none;display:flex;gap:10px;align-items:center;padding:8px 8px 8px 12px;border-bottom:1px solid var(--line)}
+.storage-peek header>div{flex:1;min-width:0;display:grid;gap:2px}.storage-peek header b{font-size:16px;line-height:1.2}.storage-peek header small{font-size:12px;line-height:1.35;color:var(--muted)}
+.storage-badge{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--soft);font-size:22px;flex:none}
 .storage-close{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--text);font-size:15px;cursor:pointer}
-.storage-peek .pantry-empty{padding:12px 14px;margin:0}
-.storage-list{list-style:none;margin:0;padding:5px 8px;display:grid;gap:5px;overflow-y:auto;min-height:0}
-.storage-list li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:2px 4px 2px 6px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.storage-peek .pantry-empty{padding:14px;margin:0;font-size:13px}
+.storage-list{flex:1 1 auto;list-style:none;margin:0;padding:8px 10px;display:grid;align-content:start;gap:6px;overflow-y:auto;min-height:64px;overscroll-behavior:contain;scroll-snap-type:y proximity;scroll-padding:8px}
+.storage-list li{scroll-snap-align:start;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:56px;padding:6px 6px 6px 8px;border:1px solid var(--line);border-radius:14px;background:var(--soft);box-sizing:border-box}
 .storage-list li.low{border-color:#d99a22}
-.storage-list .pantry-icon{width:30px;height:30px;font-size:18px;border-radius:10px}
-.storage-name{min-width:0;display:grid;gap:1px}.storage-name b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.storage-name small{font-size:11px;color:var(--muted);display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-.storage-list button,.storage-peek footer button{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--accent-ink);padding:6px 12px;font:inherit;font-size:12px;min-height:44px;min-width:56px;cursor:pointer}
-.storage-list .pantry-primary,.storage-peek footer .pantry-go{background:var(--accent);color:var(--on-accent);border-color:transparent;font-weight:700}
+.storage-list .pantry-icon{width:40px;height:40px;font-size:21px;border-radius:12px}
+.storage-name{min-width:0;display:grid;gap:2px}.storage-name b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}.storage-name small{font-size:12px;line-height:1.3;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.storage-list .pantry-using{font-size:12px;padding:6px 8px}
+.storage-list button,.storage-peek footer button{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--accent-ink);padding:6px 14px;font:inherit;font-size:13px;font-weight:700;min-height:44px;min-width:64px;cursor:pointer}
+/* --strong (ink) rather than --accent: white text on the Şeftali / Pamuk accent is under 4.5:1. */
+.storage-list .pantry-primary,.storage-peek footer .pantry-go{background:var(--strong);color:var(--on-accent);border-color:transparent}
 .storage-list button:disabled{opacity:.55;cursor:default}
-.storage-peek footer{padding:5px 8px 7px;border-top:1px solid var(--line);display:flex}.storage-peek footer button{flex:1}
+.storage-peek footer{flex:none;padding:8px 10px;border-top:1px solid var(--line);display:flex}.storage-peek footer button{flex:1;min-height:48px;font-size:14px}
+.storage-list button:focus-visible,.storage-peek footer button:focus-visible,.storage-close:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
+/* While the sheet is open the room view gives it room: door shortcuts, water row, furniture list
+   and (on phones) the care buttons step aside until it closes. */
+.cozy-house.storage-open>.furniture-interactions{display:none}
+@media(max-width:899px){.cozy-game-mode:has(.cozy-house.storage-open) .room-main-action.care-dock{display:none}}
+@media(min-width:900px){
+ .cozy-game-mode .cozy-house.storage-open{display:grid;grid-template-columns:minmax(0,1fr) min(380px,36%);grid-template-rows:auto minmax(0,1fr);column-gap:10px;align-content:stretch}
+ .cozy-house.storage-open>.house-heading{grid-column:1/-1}
+ .cozy-house.storage-open>.house-view{grid-column:1;grid-row:2}
+ .cozy-house.storage-open>.storage-peek{grid-column:2;grid-row:2;align-self:stretch;max-height:none;margin:0 0 4px;box-shadow:0 6px 18px #5945361a}
+ .cozy-house.storage-open>:not(.house-heading,.house-view,.storage-peek,.experience-settings){grid-column:1/-1}
+}

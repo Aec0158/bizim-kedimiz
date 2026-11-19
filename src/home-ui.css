@@ -1,0 +1,67 @@
+/* Home screen (Kedim → Evimiz) chrome: header presence, needs row, room toolbar, room switcher,
+   cat speech bubble and the daily care row. Loaded after themes.css; colours are theme tokens only. */
+
+/* Partner presence: one line, "● Kedo 42 dk"; the full sentence stays for screen readers and as a tooltip. */
+.topbar .partner-presence{white-space:nowrap;overflow:hidden;min-width:0;max-width:min(34vw,150px);font-size:11px;line-height:1.2;gap:5px;color:var(--muted)}
+.presence-short{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.presence-short b{font-weight:650;color:var(--text);margin-right:4px}
+.presence-full{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* Needs row: three equal columns plus the chevron, never wider than the screen. */
+.cozy-game-mode .care-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 16px;gap:10px;padding:6px 12px;align-items:center}
+.cozy-game-mode .care-overview>span{min-width:0}
+.cozy-game-mode .care-overview small,.cozy-game-mode .care-overview b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cozy-game-mode .care-overview b{gap:4px}
+.cozy-game-mode .care-overview em{overflow:hidden;text-overflow:ellipsis}
+.cozy-game-mode .care-overview>svg{justify-self:end;flex:none}
+
+/* Room toolbar: every icon carries a short caption. */
+.cozy-house:not(.editing-house) .house-heading{height:52px;min-height:52px;padding-right:48px}
+.cozy-house:not(.editing-house) .house-heading h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cozy-house:not(.editing-house) .room-scene-tools{flex:none;gap:2px}
+.cozy-house:not(.editing-house) .room-scene-tools button{flex-direction:column;gap:2px;min-width:44px;min-height:48px;padding:4px 2px}
+.cozy-house:not(.editing-house) .room-scene-tools button>span{display:block;font-size:10px;line-height:1.1;font-weight:600;letter-spacing:0;color:var(--text);white-space:nowrap}
+.cozy-house:not(.editing-house)>.experience-settings>summary{width:46px;height:52px;min-height:52px;padding:0 0 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--text)}
+.cozy-house:not(.editing-house)>.experience-settings>summary:before{font-size:19px;transform:none;line-height:19px;height:19px;overflow:hidden}
+.cozy-house:not(.editing-house)>.experience-settings>summary:after{content:'Ayarlar';font-size:10px;line-height:1.1;font-weight:600;letter-spacing:0;color:var(--text)}
+.cozy-house:not(.editing-house)>.experience-settings[open]{top:54px}
+.cozy-house:not(.editing-house)>.experience-settings[open]>summary:after{content:'Kapat'}
+@media(max-width:374px){
+ .cozy-house:not(.editing-house) .house-heading{padding-left:2px;gap:4px}
+ .cozy-house:not(.editing-house) .room-scene-tools button{min-width:44px;padding:4px 0}
+ .cozy-house:not(.editing-house)>.experience-settings>summary{width:44px}
+ .cozy-house:not(.editing-house) .house-heading{padding-right:44px}
+}
+@media(max-height:680px) and (max-width:899px){
+ .cozy-house:not(.editing-house) .house-heading{height:44px;min-height:44px}
+ .cozy-house:not(.editing-house) .room-scene-tools button{min-height:44px}
+ .cozy-house:not(.editing-house) .room-scene-tools button>span,.cozy-house:not(.editing-house)>.experience-settings>summary:after{display:none}
+ .cozy-house:not(.editing-house)>.experience-settings>summary{height:44px;min-height:44px}
+}
+
+/* Room switcher: all four rooms in one segmented row, the current one filled. */
+.cozy-house .room-switcher{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px;margin:4px 6px 0;min-height:50px;background:var(--soft);border:1px solid var(--line);border-radius:14px}
+.cozy-house .room-switcher button{letter-spacing:0;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 6px;border:0;border-radius:11px;background:transparent;color:var(--text);font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;cursor:pointer}
+.cozy-house .room-switcher button>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cozy-house .room-switcher button>svg{flex:none}
+.cozy-house .room-switcher button.is-current{background:var(--strong);color:var(--on-accent);cursor:default}
+.cozy-house .room-switcher button:disabled{opacity:1;cursor:progress}
+@media(hover:hover){.cozy-house .room-switcher button:not(.is-current):hover{background:var(--card)}}
+@media(max-width:459px){.cozy-house .room-switcher button>svg{display:none}.cozy-house .room-switcher button{padding:4px 3px}}
+
+/* Cat speech: a small bubble in the scene's lower-left corner, never over the middle of the room. */
+.cozy-house .cat-speech{left:10px;right:auto;bottom:10px;transform:none;z-index:6;width:auto;max-width:min(60%,250px);margin:0;padding:6px 10px 7px;display:flex;flex-direction:column;gap:1px;border-radius:12px 12px 12px 4px;background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:0 2px 8px #00000024;font-size:12px;line-height:1.35;pointer-events:none;animation:cat-speech-in .18s ease-out}
+.cozy-house .cat-speech b{font-size:10px;font-weight:700;line-height:1.2;color:var(--accent-ink)}
+.cozy-house .cat-speech em{font-style:normal;font-weight:600;color:var(--muted)}
+.cozy-house .cat-speech span{color:var(--text)}
+@keyframes cat-speech-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cozy-house .cat-speech{animation:none}}
+
+/* Daily care row (Mutfak water / Banyo litter): a clear action when due, a quiet check when done. */
+.cozy-house .house-maintenance{min-height:48px;margin:4px 6px 0;padding:3px 4px 3px 12px;border:1px solid var(--line);background:var(--card)}
+.cozy-house .house-maintenance>span{color:var(--text)}
+.cozy-house .house-maintenance.is-due>button{background:var(--strong)!important;color:var(--on-accent)!important;border:0!important;min-height:44px;padding:8px 14px;border-radius:11px}
+.cozy-house .house-maintenance.is-due>button:disabled{opacity:.75}
+.cozy-house .house-maintenance .care-done{grid-area:action;display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:12px;font-weight:650;color:var(--text);padding:6px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.cozy-house .house-maintenance .care-done svg{color:var(--accent-ink);flex:none}
+@media(min-width:900px){.cozy-game-mode .cozy-house:not(.editing-house) .house-heading{padding-left:35px;padding-right:74px}}

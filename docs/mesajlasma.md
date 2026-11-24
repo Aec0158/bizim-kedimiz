@@ -56,3 +56,13 @@ Presence partnerin profil adını kullanır; partner yoksa üst bar göstergesi 
 Paralel geliştirmede izolasyon: `firebase.chat.json` Auth 9196, RTDB 9197 ve Functions 5196 portlarını; `playwright.chat.config.mjs` 4196 preview portunu kullanır. Çalıştırma: `FUNCTIONS_EMULATOR_HOST=127.0.0.1:5196 pnpm exec firebase emulators:exec --config firebase.chat.json --project bizim-kedimiz --only auth,database,functions "pnpm test:rules && pnpm exec playwright test --config playwright.chat.config.mjs"`. Varsayılan uygulama emülatör portları korunmuştur; sadece test yapılandırması Vite port değişkenlerini verir.
 
 Son cila doğrulaması: 86/86 birim testi, 28/28 kural testi ve Pamuk/Gece iki kullanıcılı Playwright 2/2 geçti (1,7 dk). Üretim derlemesi başarılı; mevcut bundle boyutu ve karışık statik/dinamik import uyarıları sürüyor. 412×915 yedi durum ve 360×915 sohbet/presence için toplam 18 PNG üretildi ve görsel olarak kontrol edildi. Gerçek mobil klavye ve native Android bu çalışmada doğrulanmadı.
+
+## DM düzeni (2026-11-24)
+
+Sohbet artık tek partner başlığı, aktiflik durumu, gruplu yuvarlak balonlar ve alt yazma çubuğu kullanır. Ana uygulamanın üst çubuğu sohbet açıkken gizlenir; alt gezinme korunur. Mesaj listesi kendi içinde kayar ve visualViewport değişiminde yazma alanına yer bırakır. Geri düğmesi eve döner; bilgi alanı ve medya görüntüleyicisi uygulamanın geri katmanıyla kapanır.
+
+Kamera, galeri ve kısa video seçimi aynı yazma çubuğundadır. Çok satırlı metin desteklenir (mevcut 300 karakter sınırı korunur); masaüstünde Enter gönderir, Shift+Enter yeni satır açar. Telefon klavyesinde Enter yeni satırdır. Son kendi mesajında okuma durumu gösterilir. Medya alanı bilgileri başlıktaki bilgi düğmesine taşındı; kendi mesajında basılı tutma / üç nokta düzenleme ve silmeyi açar.
+
+Gönderim kuyruğuna yazma başarısızsa metin ve seçilen ek korunur. Gönderim sırasında düğmeye tekrar basılması aynı taslağı iki kez kuyruğa eklemez. Fotoğraf/video ile gönderilen metin artık medya altında görünür. Yeni veritabanı alanı veya kural değişikliği yoktur; sesli arama ve yeni tepki/veri özellikleri eklenmedi. Fiziksel cihaz klavye testi ayrıca gerekir.
+
+Doğrulama: 161 birim testi, iki kullanıcılı Pamuk/Gece mesaj-medya testleri (2/2), dar ekran mesaj menüsü ve DM yazma/taslak/medya hatası senaryoları geçti. Son gruplama değişikliğinden sonra DM senaryosu tekrar geçti. Üretim derlemesi başarılı; açık/gece ekran görüntüleri incelendi. Klavye yüksekliği daraltılmış tarayıcıyla denendi; fiziksel telefon testi yapılmadı.

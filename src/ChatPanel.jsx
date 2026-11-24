@@ -1,10 +1,11 @@
 import {memo,useCallback,useLayoutEffect,useEffect,useRef,useState} from 'react'
-import {Paperclip,Camera,VideoCamera,Eye, X, Play, Lock} from '@phosphor-icons/react'
+import {Paperclip,Camera,VideoCamera,Eye, X, Play, Lock, ArrowLeft, Info, ArrowUp} from '@phosphor-icons/react'
 import {ref,get,onValue,set,serverTimestamp} from 'firebase/database'
 import {registerPlugin} from '@capacitor/core'
 import {db} from './firebase.js'
 import useChatScroll from './useChatScroll.js'
 import {prepareAttachment,sendChatItem,removeMedia,loadMedia,outbox} from './chatStore.js'
+import {useBackLayer} from './appBack.js'
 import './chat.css'
 const secure=registerPlugin('SecureMedia')
 function Viewer({content,mime,once,name,onClose}){
@@ -45,11 +46,15 @@ function MessageTools({message,onManage,children}){
  return <div className="message-tools" onContextMenu={e=>{e.preventDefault();show()}}><div onPointerDown={e=>{if(e.button===0)timer.current=setTimeout(show,550)}} onPointerUp={cancel} onPointerCancel={cancel} onPointerMove={cancel}>{children}</div><details ref={menu} className="message-actions"><summary aria-label="Mesaj işlemleri">⋯</summary><div>{message.mediaId===undefined&&<button type="button" onClick={()=>{menu.current.open=false;onManage(message)}}>Düzenle</button>}<button type="button" onClick={()=>{menu.current.open=false;onManage(message,true)}}>Sil</button></div></details></div>
 }
 function dayLabel(at){const day=new Date(at);day.setHours(0,0,0,0);const today=new Date();today.setHours(0,0,0,0);return day.getTime()===today.getTime()?'Bugün':day.getTime()===today.getTime()-86400000?'Dün':day.toLocaleDateString('tr-TR')}
-function ChatContent({active,room,uid,person,messages,partnerRead,partner,online,label,live,onDemoSend,onManage}){
+function ChatContent({active,room,uid,person,messages,partnerRead,partner,partnerName,online,label,live,onDemoSend,onManage,onBack}){
  const [text,setText]=useState(''),[once,setOnce]=useState(false),[index,setIndex]=useState({}),[pending,setPending]=useState([]),[status,setStatus]=useState(''),[viewer,setViewer]=useState(null),[connected,setConnected]=useState(false)
- const [attachment,setAttachment]=useState(null)
+ const [attachment,setAttachment]=useState(null),[sending,setSending]=useState(false),[info,setInfo]=useState(false)
+ const composing=useRef(false),draftMedia=useRef(null),input=useRef(null)
+ useEffect(()=>{draftMedia.current=attachment;return()=>{if(attachment?.url)URL.revokeObjectURL(attachment.url)}},[attachment])
  const scroll=useChatScroll(active,messages),working=useRef(false),alive=useRef(true),viewerRef=useRef(null)
  useEffect(()=>{if(!active)return;const viewport=window.visualViewport;const update=()=>document.documentElement.style.setProperty('--chat-height',`${viewport?.height||window.innerHeight}px`);update();viewport?.addEventListener('resize',update);return()=>{viewport?.removeEventListener('resize',update);document.documentElement.style.removeProperty('--chat-height')}},[active])
+ useBackLayer(active&&info,()=>setInfo(false),40)
+ useBackLayer(active&&!!viewer,()=>close(),70)
  const scope=`${room}:${uid}`
  useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[])
  useEffect(()=>{if(!live||!db)return;return onValue(ref(db,'.info/connected'),s=>setConnected(s.val()===true))},[live])
@@ -65,7 +70,18 @@ function ChatContent({active,room,uid,person,messages,partnerRead,partner,online
   const observer=new IntersectionObserver(mark,{root:node,threshold:.5});node?.querySelectorAll('[data-message]').forEach(el=>observer.observe(el));node?.addEventListener('scroll',mark);document.addEventListener('visibilitychange',mark);const timer=setTimeout(mark,400)
   return()=>{observer.disconnect();node?.removeEventListener('scroll',mark);document.removeEventListener('visibilitychange',mark);clearTimeout(timer)}
  },[active,messages,room,uid,live])
- async function enqueue(media){try{if(!live){if(media)throw new Error('Medya için hesapla giriş yap.');await onDemoSend(text);setText('');return}const recipient=partner;if(media&&!recipient)throw new Error('Önce partnerin odaya katılmalı.');await outbox('put',{id:crypto.randomUUID(),scope,text,media,once,recipient});setText('');await refresh();setStatus(connected?'Kuyrukta':'Çevrimdışı · kuyrukta');flush()}catch(e){setStatus(e.message)}}
+ async function enqueue(media){
+  if(composing.current||(!text.trim()&&!media))return false
+  const draft=text;composing.current=true;setSending(true)
+  try{
+   if(!live){if(media)throw new Error('Medya için hesapla giriş yap.');await onDemoSend(draft)}
+   else{const recipient=partner;if(media&&!recipient)throw new Error('Önce partnerin odaya katılmalı.');await outbox('put',{id:crypto.randomUUID(),scope,text:draft,media,once,recipient});await refresh();setStatus(connected?'Kuyrukta':'Çevrimdışı · kuyrukta');flush()}
+   setText(current=>current===draft?'':current);return true
+  }catch(e){setStatus(e.message);return false}
+  finally{composing.current=false;setSending(false)}
+ }
+ async function submit(){const selected=draftMedia.current;if(await enqueue(selected?.media)){if(draftMedia.current===selected){setAttachment(null);setOnce(false)}scroll.jumpToLatest();input.current?.focus()}}
+
  async function choose(e){const file=e.target.files?.[0];e.target.value='';if(!file)return;setStatus('Medya hazırlanıyor…');try{const media=await prepareAttachment(file);setAttachment({media,url:URL.createObjectURL(file),type:media.mime,size:file.size});setStatus('')}catch(e){setStatus(e.message)}}
  async function close(){secure.setSecure({enabled:false}).catch(()=>{});const current=viewerRef.current;viewerRef.current=null;setViewer(null);if(current?.once){try{await removeMedia(room,current.id);setStatus('Tek görüntülemelik medya silindi.')}catch(e){setStatus('Silme bekliyor; bağlantı gelince yeniden denenecek.');await outbox('put',{id:`delete-${scope}-${current.id}`,scope:`delete:${scope}`,mediaId:current.id,token:current.token})}}}
  useEffect(()=>{if(!connected)return;outbox('getAll').then(async all=>{for(const item of all.filter(x=>x.scope===`delete:${scope}`)){try{if((await get(ref(db,`rooms/${room}/mediaIndex/${item.mediaId}`))).val()?.token===item.token)await removeMedia(room,item.mediaId);await outbox('delete',item.id)}catch{}}})},[connected,scope])
@@ -76,7 +92,48 @@ function ChatContent({active,room,uid,person,messages,partnerRead,partner,online
   clean();const timer=setInterval(clean,30000);return()=>clearInterval(timer)
  },[connected,index,room,uid])
  async function open(id,meta,cached){if(viewerRef.current)return;viewerRef.current={id,once:false};try{if(meta.once&&meta.sender===uid)throw new Error('Tek görüntülemelik medyayı yalnız alıcı açabilir.');if(meta.once){viewerRef.current={id,once:true,token:meta.token};await secure.setSecure({enabled:true}).catch(()=>{});}const content=cached||await loadMedia(room,id,meta,n=>setStatus(`İndirme %${n}`));const v={id,...meta,content};viewerRef.current=v;setViewer(v);setStatus('')}catch(e){setStatus(e.message);if(meta.once)await close();else viewerRef.current=null}}
- return <><h1>Notlarımız ♡</h1><section className="chat-card"><div className="chat-head"><b>Bizim küçük sohbetimiz</b><span>{online?'Partnerin çevrimiçi':label}</span></div><div className="messages" ref={scroll.containerRef}>{messages.map((m,i)=>{const meta=index[m.mediaId],valid=meta?.token===m.mediaToken;return <div className="message-group" key={m.id}>{(i===0||dayLabel(messages[i-1].at)!==dayLabel(m.at))&&<div className="day-divider">{dayLabel(m.at)}</div>}<div data-message={m.id} key={m.id} className={`message-row ${m.senderUid===uid?'mine':''}`}><div className="bubble-wrap"><small>{m.sender}</small>{m.senderUid===uid?<MessageTools message={m} onManage={onManage}><div className="bubble">{m.mediaId!==undefined?valid?<><MediaCard room={room} id={m.mediaId} meta={meta} uid={uid} onOpen={open}/>{meta.sender===uid&&!meta.openedAt&&<button onClick={()=>removeMedia(room,m.mediaId).catch(e=>setStatus(e.message))}>Medyayı sil</button>}</>:'Açıldı / silindi':m.text}</div></MessageTools>:<div className="bubble">{m.mediaId!==undefined?valid?<><MediaCard room={room} id={m.mediaId} meta={meta} uid={uid} onOpen={open}/>{meta.sender===uid&&!meta.openedAt&&<button onClick={()=>removeMedia(room,m.mediaId).catch(e=>setStatus(e.message))}>Medyayı sil</button>}</>:'Açıldı / silindi':m.text}</div>}<small>{new Date(m.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} {m.senderUid===uid&&partnerRead>=m.at?'Görüldü ✓✓':''}</small></div></div></div>})}</div>{attachment&&<div className="attachment-preview">{attachment.type.startsWith('video/')?<video src={attachment.url} muted/>:<img src={attachment.url} alt="Seçilen medya"/>}<span>{(attachment.size/1024/1024).toFixed(2)} MB</span><button type="button" aria-label="Eki kaldır" onClick={()=>{URL.revokeObjectURL(attachment.url);setAttachment(null)}}><X size={20}/></button><button type="button" aria-pressed={once} onClick={()=>setOnce(!once)}><Eye weight="fill" size={20}/> Tek görüntüleme {once?'açık':'kapalı'}</button></div>}<form className="message-form" onSubmit={e=>{e.preventDefault();if(attachment){enqueue(attachment.media);URL.revokeObjectURL(attachment.url);setAttachment(null)}else enqueue()}}><input value={text} maxLength={300} placeholder="Ona küçük bir not bırak…" onChange={e=>setText(e.target.value)}/><button disabled={!text.trim()&&!attachment}>Gönder</button></form><div className="chat-attachments"><label aria-label="Galeriden medya" title="Galeri"><Paperclip size={22} weight="fill"/><input aria-label="Galeriden medya" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" onChange={choose}/></label><label className="camera-capture" aria-label="Fotoğraf çek" title="Fotoğraf çek"><Camera size={22} weight="fill"/><input aria-label="Fotoğraf çek" type="file" accept="image/*" capture="environment" onChange={choose}/></label><label className="camera-capture" aria-label="Video çek" title="Video çek"><VideoCamera size={22} weight="fill"/><input aria-label="Video çek" type="file" accept="video/*" capture="environment" onChange={choose}/></label></div><p role="status">{status} {pending.length>0&&`${pending.length} gönderi kuyrukta`}</p>{pending.length>0&&<button onClick={flush}>Yeniden dene</button>}<details><summary>Medya alanı · {Object.keys(index).length}/18</summary><p>En fazla 144 MB kodlanmış medya. Video: 30 sn / 6 MB. Fotoğraflar sıkıştırılır.</p><button onClick={async()=>{try{for(const [id,m]of Object.entries(index))if(m.sender===uid&&!m.openedAt)await removeMedia(room,id);setStatus('Kendi medyaların temizlendi.')}catch(e){setStatus(e.message)}}}>Kendi eski medyalarımı temizle</button></details></section>{viewer&&(viewer.once?<Viewer {...viewer} name={person} onClose={close}/>:<NormalViewer {...viewer} onClose={close}/>)}</>
+ const name=partnerName||messages.findLast(m=>m.senderUid!==uid)?.sender||'Partnerin'
+ const lastOwn=messages.findLast(m=>m.senderUid===uid)
+ return <section className="chat-card dm-chat" aria-label="Sohbet">
+  <header className="chat-head dm-head">
+   <button className="dm-icon" type="button" aria-label="Eve dön" onClick={onBack}><ArrowLeft size={24}/></button>
+   <span className={`dm-avatar ${online?'is-online':''}`} aria-hidden="true">{name.slice(0,1).toLocaleUpperCase('tr-TR')}</span>
+   <div className="dm-person"><h1>{name}</h1><span>{online?'Şu an aktif':partner?label:'Ortak sohbetiniz'}</span></div>
+   <button className="dm-icon" type="button" aria-label="Sohbet bilgileri" aria-expanded={info} onClick={()=>setInfo(!info)}><Info size={25}/></button>
+  </header>
+  {info&&<aside className="dm-info" aria-label="Sohbet bilgileri"><b>Size özel sohbet</b><p>Fotoğraf, kısa video veya tek görüntülemelik bir an paylaş.</p><details><summary>Medya alanı · {Object.keys(index).length}/18</summary><p>Video: en fazla 30 sn / 6 MB. Fotoğraflar sıkıştırılır.</p><button type="button" onClick={async()=>{try{for(const [id,m]of Object.entries(index))if(m.sender===uid&&!m.openedAt)await removeMedia(room,id);setStatus('Kendi medyaların temizlendi.')}catch(e){setStatus(e.message)}}}>Kendi eski medyalarımı temizle</button></details></aside>}
+  <div className="messages" ref={scroll.containerRef}>
+   {!messages.length&&<div className="dm-empty"><span className="dm-avatar" aria-hidden="true">{name.slice(0,1).toLocaleUpperCase('tr-TR')}</span><h2>{name}</h2><p>Bir mesaj, gününü güzelleştirebilir.<br/>İlk küçük notunu bırak ♡</p></div>}
+   {messages.map((m,i)=>{
+    const meta=index[m.mediaId],valid=meta?.token===m.mediaToken,mine=m.senderUid===uid,previous=messages[i-1]
+    const day=i===0||dayLabel(previous.at)!==dayLabel(m.at),grouped=!day&&previous.senderUid===m.senderUid&&m.at-previous.at<300000
+    const next=messages[i+1],showTime=!next||next.senderUid!==m.senderUid||next.at-m.at>=300000||dayLabel(next.at)!==dayLabel(m.at)
+    const body=<div className={`bubble ${m.mediaId!==undefined?'media-bubble':''}`}>{m.mediaId!==undefined?valid?<><MediaCard room={room} id={m.mediaId} meta={meta} uid={uid} onOpen={open}/>{meta.sender===uid&&!meta.openedAt&&<button className="dm-media-delete" onClick={()=>removeMedia(room,m.mediaId).catch(e=>setStatus(e.message))}>Medyayı sil</button>}{m.text&&<p className="media-caption">{m.text}</p>}</>:'Açıldı / silindi':m.text}</div>
+    return <div className="message-group" key={m.id}>
+     {day&&<div className="day-divider">{dayLabel(m.at)}</div>}
+     <div data-message={m.id} className={`message-row ${mine?'mine':''} ${grouped?'grouped':''}`}>
+      {!mine&&<span className={`dm-message-avatar ${grouped?'quiet':''}`} aria-hidden="true">{name.slice(0,1).toLocaleUpperCase('tr-TR')}</span>}
+      <div className="bubble-wrap">
+       {mine?<MessageTools message={m} onManage={onManage}>{body}</MessageTools>:body}
+       {showTime&&<small className="dm-message-time">{new Date(m.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}{mine&&m.id===lastOwn?.id&&partnerRead>=m.at?' · Görüldü ✓✓':''}</small>}
+      </div>
+     </div>
+    </div>
+   })}
+  </div>
+  {scroll.unread>0&&<button className="dm-jump" type="button" onClick={()=>scroll.jumpToLatest()}>↓ {scroll.unread} yeni mesaj</button>}
+  <footer className="dm-composer">
+   {attachment&&<div className="attachment-preview">{attachment.type.startsWith('video/')?<video src={attachment.url} muted/>:<img src={attachment.url} alt="Seçilen medya"/>}<div><b>Göndermeye hazır</b><span>{(attachment.size/1024/1024).toFixed(2)} MB</span></div><button type="button" aria-label="Eki kaldır" onClick={()=>setAttachment(null)}><X size={20}/></button><button type="button" aria-pressed={once} onClick={()=>setOnce(!once)}><Eye size={18}/> Tek görüntüleme {once?'açık':'kapalı'}</button></div>}
+   <form className="message-form" onSubmit={e=>{e.preventDefault();submit()}}>
+    <label className="dm-camera" title="Fotoğraf çek"><Camera size={22}/><input aria-label="Fotoğraf çek" type="file" accept="image/*" capture="environment" onChange={choose}/></label>
+    <textarea ref={input} aria-label="Mesaj" value={text} maxLength={300} rows={1} placeholder="Ona küçük bir not bırak…" onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();submit()}}}/>
+    <div className="chat-attachments"><label aria-label="Galeriden medya" title="Galeri"><Paperclip size={22}/><input aria-label="Galeriden medya" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" onChange={choose}/></label><label className="camera-capture" aria-label="Video çek" title="Video çek"><VideoCamera size={22}/><input aria-label="Video çek" type="file" accept="video/*" capture="environment" onChange={choose}/></label></div>
+    {(text.trim()||attachment)&&<button className="dm-send" aria-label="Gönder" disabled={sending}><ArrowUp size={20} weight="bold"/></button>}
+   </form>
+   {(status||pending.length>0)&&<div className="dm-delivery"><p role="status">{status} {pending.length>0&&`${pending.length} gönderi kuyrukta`}</p>{pending.length>0&&<button type="button" onClick={flush}>Yeniden dene</button>}</div>}
+  </footer>
+  {viewer&&(viewer.once?<Viewer {...viewer} name={person} onClose={close}/>:<NormalViewer {...viewer} onClose={close}/>)}
+ </section>
 }
 
 // App's clock changes every second; callback identity alone must not redraw notes.
@@ -85,6 +142,7 @@ export default function ChatPanel(props){
  const latest=useRef(props)
  useLayoutEffect(()=>{latest.current=props})
  const onManage=useCallback((...args)=>latest.current.onManage(...args),[])
+ const onBack=useCallback(()=>latest.current.onBack?.(),[])
  const onDemoSend=useCallback((...args)=>latest.current.onDemoSend(...args),[])
- return <MemoChatContent {...props} onManage={onManage} onDemoSend={onDemoSend}/>
+ return <MemoChatContent {...props} onManage={onManage} onDemoSend={onDemoSend} onBack={onBack}/>
 }

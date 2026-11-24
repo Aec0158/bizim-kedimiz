@@ -22,7 +22,7 @@ test('iki kullanıcı: gönder, Sonra, yeniden aç, okundu ve sarılma',async({c
  await page.screenshot({path:'test-results/surpriz-gelen.png'});await card.getByRole('button',{name:'Sonra',exact:true}).click();await expect(page.getByRole('button',{name:/1 okunmamış sürpriz/})).toBeVisible();await page.reload();await expect(card).toBeVisible();await card.getByRole('button',{name:'Aç',exact:true}).click();await expect(page.locator('.gift-reveal')).toContainText('İkinci satır');await expect(card).toHaveCount(0);await page.screenshot({path:'test-results/surpriz-acildi.png'});await page.reload();await expect(card).toHaveCount(0)
  // Tomorrow's empty slot allows a fresh daily hug without waiting a day.
  await sender.evaluate(room=>{const key=`bizim-data-${room}`,data=JSON.parse(localStorage.getItem(key));data.gifts={};localStorage.setItem(key,JSON.stringify(data));dispatchEvent(new StorageEvent('storage',{key}))},room)
- await dock(sender,'Kedim');await expect(sender.getByLabel('Sana bir sürpriz var')).toHaveCount(0);await sender.getByRole('button',{name:'Sarıl gönder',exact:true}).click();await expect(card).toContainText('Kocaman bir sarılma');await page.screenshot({path:'test-results/surpriz-sarilma.png'})
+ await dock(sender,'Kedim');await expect(sender.getByLabel('Sana bir sürpriz var')).toHaveCount(0);await expect(sender.getByRole('button',{name:'Sarıl gönder',exact:true})).toHaveCount(0)
 })
 test('bölüm hatası menüleri korur ve güvenli hata kaydı gösterir',async({page})=>{
  await setup(page)

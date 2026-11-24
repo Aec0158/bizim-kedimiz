@@ -174,11 +174,6 @@
 /* Home screen fit (412x915 phones up to desktop): the hug button joins the top bar instead of taking
    a row above the room, care buttons size to their labels, the floating Şeftali dock never covers
    them, and the kitchen / bath care row reads as status + action. */
-.cozy-game-mode .home-hug{position:fixed;z-index:96;top:calc(var(--app-safe-top) + 2px);right:calc(max(0px,(100vw - 1100px) / 2) + 66px);margin:0;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:0;line-height:0;display:grid;place-items:center;border:1.5px solid var(--accent);background:var(--card);color:var(--text);box-shadow:0 2px 8px #5945361a;cursor:pointer}
-.cozy-game-mode .home-hug::before{content:'💗';font-size:20px;line-height:1}
-.cozy-game-mode:has(.home-hug) .topbar .profile-menu{margin-left:56px}
-@media(min-width:900px){.cozy-game-mode .home-hug{width:auto;padding:0 16px;border-radius:999px;font-size:14px;line-height:1.2;display:flex;gap:6px;align-items:center}.cozy-game-mode .home-hug::before{content:none}.cozy-game-mode:has(.home-hug) .topbar .profile-menu{margin-left:150px}}
-.cozy-game-mode .home-hug:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
 .cozy-game-mode .room-main-action.care-dock{height:auto;min-height:70px;padding:6px 4px 6px}
 .cozy-game-mode .care-dock>button{padding:6px 4px;gap:2px;min-height:58px!important}
 .cozy-game-mode .care-dock>button svg{width:20px;height:20px;flex:none}

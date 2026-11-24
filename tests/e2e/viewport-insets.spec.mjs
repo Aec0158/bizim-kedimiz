@@ -17,7 +17,7 @@ for(const native of [true,false])test.describe(native?'Expo safe area':'Browser 
   if(native)await expect(page.locator('html')).toHaveAttribute('data-native-insets','true')
   const bounds=()=>page.evaluate(()=>{
    const box=s=>{const r=document.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}}
-   return {header:box('.topbar'),dock:box('.mobile-dock'),care:box('.care-dock'),rooms:box('.room-switcher'),scene:box('.house-view'),hug:box('.home-hug'),height:innerHeight,scroll:document.documentElement.scrollHeight,width:innerWidth,scrollWidth:document.documentElement.scrollWidth}
+   return {header:box('.topbar'),dock:box('.mobile-dock'),care:box('.care-dock'),rooms:box('.room-switcher'),scene:box('.house-view'),height:innerHeight,scroll:document.documentElement.scrollHeight,width:innerWidth,scrollWidth:document.documentElement.scrollWidth}
   })
   const layout=await bounds()
   expect(layout.header.height).toBe(native?56:90)
@@ -29,7 +29,6 @@ for(const native of [true,false])test.describe(native?'Expo safe area':'Browser 
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.width)
   expect(layout.scroll).toBeLessThanOrEqual(layout.height+1)
   if(native){
-   expect(Math.abs((layout.hug.top+layout.hug.height/2)-(layout.header.top+layout.header.height/2))).toBeLessThan(2)
    await page.screenshot({path:'/tmp/eda-insets-expo.png'})
    await page.setViewportSize({width:360,height:640})
    const compact=await bounds();expect(compact.care.bottom).toBeLessThanOrEqual(compact.dock.top+1);expect(compact.scene.height).toBeGreaterThan(120)

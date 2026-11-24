@@ -95,7 +95,6 @@
 :root{--cozy-top:calc(56px + var(--app-safe-top));--cozy-bottom:calc(68px + var(--app-safe-bottom))}
 .app-shell .mobile-dock{height:calc(68px + var(--app-safe-bottom));padding:6px 8px calc(8px + var(--app-safe-bottom));align-items:center;box-sizing:border-box}
 .app-shell .mobile-dock button{height:52px;min-height:52px;justify-content:center;gap:4px;padding-top:0;padding-bottom:0}
-.cozy-game-mode .home-hug{top:calc(var(--app-safe-top) + 6px)}
 .cozy-game-mode .room-main-action.care-dock{min-height:72px;padding:8px 4px;gap:8px}
 .cozy-game-mode .care-dock>button{min-height:56px!important;box-shadow:none!important;border-radius:18px!important}
 .cozy-house .room-switcher{margin-top:6px;margin-bottom:4px}

@@ -6,6 +6,7 @@ extends Node3D
 ## SkeletonModifier3D layers procedural behaviours and signatures over clips.
 const Characters := preload("res://cat_characters.gd")
 const Accessories := preload("res://cat_accessories.gd")
+const Toys := preload("res://cat_toys.gd")
 const Signatures := preload("res://cat_signatures.gd")
 const Effects := preload("res://cat_effects.gd")
 const PoseModifier := preload("res://cat_pose_modifier.gd")
@@ -61,6 +62,9 @@ var attachments := {}
 var accessory_nodes: Array[Node3D] = []
 var effect_node: Node3D
 var effects_enabled := true
+var toy_node: Node3D
+var toy_id := "yarn"
+var toy_token := ""
 var signature_id := ""
 var active_signature_id := ""
 var performance_seen := ""
@@ -153,6 +157,7 @@ func clear_look() -> void:
 	for node in get_children():
 		if node.has_meta("cat_toy"):
 			node.free()
+	toy_node = null
 	pivot = null
 	rig = null
 	player = null
@@ -223,23 +228,18 @@ func configure(pet: Dictionary) -> void:
 	modifier.space = cat_from(skeleton).basis.orthonormalized()
 	modifier.lids_bone = skeleton.find_bone("Lids")
 	skeleton.add_child(modifier)
-	if look.is_empty():
-		mount_shop_accessory(str(pet.get("accessory","")))
-	else:
+	var chosen_accessory := str(pet.get("accessory","none"))
+	if not look.is_empty():
 		for id in look.accessories:
+			var made: Dictionary = Accessories.make(id)
+			if chosen_accessory in ["bow","crown","flowerCrown"] and made.get("bone","") == "Head":
+				continue
 			mount_accessory(id)
-	if str(pet.get("toy","")) in ["feather","laser"]:
-		var toy := MeshInstance3D.new()
-		var mesh := SphereMesh.new()
-		mesh.radius = .055
-		mesh.height = .11
-		toy.mesh = mesh
-		var paint := StandardMaterial3D.new()
-		paint.albedo_color = Color("ff244a") if pet.toy == "laser" else Color("b9a3d6")
-		toy.material_override = paint
-		toy.position = Vector3(.65,.08,0)
-		toy.set_meta("cat_toy",true)
-		add_child(toy)
+	mount_shop_accessory(chosen_accessory)
+	toy_id = str(pet.get("toy","yarn"))
+	if toy_id not in Toys.IDS:toy_id = "yarn"
+	toy_node = Toys.make(toy_id)
+	add_child(toy_node)
 	effects_enabled = pet.get("effects",true) != false
 	update_effect()
 	# signatureAt is not handled here: the web page sends a request token only
@@ -298,7 +298,7 @@ func mount_accessory(id: String) -> void:
 
 ## Legacy shop accessories for misket and the classic coats.
 func mount_shop_accessory(accessory: String) -> void:
-	if head_bone < 0 or accessory == "":
+	if head_bone < 0 or accessory in ["","none"]:
 		return
 	var head_origin := (cat_from(skeleton)*skeleton.get_bone_global_rest(head_bone)).origin
 	if accessory in ["bow","crown"]:
@@ -592,6 +592,24 @@ func animate(state: Dictionary, motion: bool, frame_delta: float = -1.0) -> void
 		speed = pose.speed
 	if walking and not signature_active:
 		clip = "Run" if behaviour == "Run" else "Walk"
+	var interaction: Dictionary = state.get("toyInteraction",{}) if state.get("toyInteraction") is Dictionary else {}
+	var toy_playing: bool = not interaction.is_empty() and not walking and motion and not signature_active
+	var toy_pose: Dictionary = {}
+	var toy_time := float(interaction.get("time",0.0))
+	if toy_playing:
+		toy_pose = Toys.frame(toy_id,toy_time)
+		pose = toy_pose
+		clip = toy_pose.clip
+		speed = toy_pose.speed
+		pivot.position = toy_pose.offset+Vector3(0,toy_pose.lift,0)
+	elif not signature_active:
+		pivot.position = Vector3.ZERO
+		pivot.rotation = Vector3.ZERO
+	if is_instance_valid(toy_node):
+		toy_node.visible = not walking and not signature_active
+		if not toy_playing:
+			toy_node.position = Vector3(0,.085,.39) if toy_id in ["yarn","ball"] else Vector3(0,.045,.39)
+			toy_node.rotation = Vector3.ZERO
 	if not clips.has(clip):
 		clip = {"Drink":"Idle_Eating","Pet":"Sit","Groom":"Sit"}.get(clip,"Idle")
 	if clip != current_clip:
@@ -613,6 +631,8 @@ func animate(state: Dictionary, motion: bool, frame_delta: float = -1.0) -> void
 	# Advance the mixer and its blend using the same bounded clock as the choreography.
 	player.advance(delta)
 	apply_pose(pose,delta,motion)
+	if toy_playing and is_instance_valid(toy_node):
+		Toys.update(toy_node,toy_id,toy_pose,self,toy_time)
 
 ## Smoothly blends the behaviour/signature layer into the modifier.
 func apply_pose(pose: Dictionary, delta: float, motion: bool) -> void:

@@ -1,0 +1,50 @@
+import {test,expect} from '@playwright/test'
+test('wardrobe equips premium cats, removes accessories and plays purchased toys in the house',async({page})=>{
+ test.setTimeout(120000)
+ await page.setViewportSize({width:390,height:844})
+ await page.addInitScript(()=>{
+  if(window!==parent)return
+  localStorage.setItem('bizim-person','Deneme');localStorage.setItem('bizim-room','WARDROBE01')
+  localStorage.setItem('bizim-experience',JSON.stringify({motion:true,effects:false}))
+ })
+ await page.goto('/')
+ const scene=page.locator('.godot-scene'),nav=page.getByRole('navigation',{name:'Ana menü'})
+ await expect(scene).toHaveAttribute('data-rendered-room','home',{timeout:90000})
+ // Use the demo save, then reload through the same persistence path as real selections.
+ await page.evaluate(()=>{
+  const key='bizim-data-WARDROBE01',data=JSON.parse(localStorage.getItem(key))
+  data.pet={...data.pet,character:'cat_sakura',careCount:30}
+  data.elmas={...data.elmas,ownedCats:{cat_sakura:{at:Date.now(),by:'Deneme'}}}
+  data.shop={...data.shop,owned:{accScarf:0,accGlasses:1,toyFeather:2,toyLaser:3}}
+  localStorage.setItem(key,JSON.stringify(data))
+ })
+ await page.reload()
+ await expect(scene).toHaveAttribute('data-rendered-room','home',{timeout:90000})
+ await nav.getByRole('button',{name:'Oyunlar',exact:true}).click()
+ await page.getByRole('button',{name:'Görünüm',exact:true}).click()
+ const wardrobe=page.getByRole('region',{name:'Kedinin görünümü ve oyuncakları'})
+ await expect(wardrobe.getByRole('heading',{name:'Minik detaylar, ona özel'})).toBeVisible()
+ await wardrobe.getByRole('article',{name:'Örgü Atkı',exact:true}).getByRole('button').click()
+ await expect(wardrobe.getByRole('status')).toHaveText('Örgü Atkı takıldı.')
+ await wardrobe.getByRole('button',{name:'Evde gör'}).click()
+ await expect(scene).toHaveAttribute('data-accessory','scarf')
+ await page.screenshot({path:'test-results/wardrobe-scarf-home.png'})
+ await nav.getByRole('button',{name:'Oyunlar',exact:true}).click()
+ await page.getByRole('button',{name:'Görünüm',exact:true}).click()
+ await wardrobe.getByRole('article',{name:'Sade',exact:true}).getByRole('button').click()
+ await expect(wardrobe.getByRole('status')).toHaveText('Aksesuar çıkarıldı.')
+ await wardrobe.getByRole('button',{name:'Oyuncaklar',exact:true}).click()
+ await expect(wardrobe.getByRole('article',{name:'Lazer Işığı'})).toBeVisible()
+ await page.screenshot({path:'test-results/wardrobe-toys-mobile.png'})
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+ await wardrobe.getByRole('button',{name:'Tüy Oltası ile birlikte oyna'}).click()
+ await expect(scene).toHaveAttribute('data-toy-playing','feather',{timeout:15000})
+ await expect(scene).toHaveAttribute('data-accessory','none')
+ await page.screenshot({path:'test-results/wardrobe-feather-home.png'})
+ await nav.getByRole('button',{name:'Mağaza',exact:true}).click()
+ await page.getByRole('button',{name:'Kedi görünümü',exact:true}).click()
+ await page.getByRole('article',{name:'Örgü Atkı',exact:true}).getByRole('button',{name:'Tak',exact:true}).click()
+ await expect(page.getByRole('article',{name:'Örgü Atkı',exact:true}).getByRole('button',{name:'✓ Takılı',exact:true})).toBeVisible()
+ await nav.getByRole('button',{name:'Kedim',exact:true}).click()
+ await expect(scene).toHaveAttribute('data-accessory','scarf')
+})

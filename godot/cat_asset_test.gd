@@ -198,9 +198,10 @@ func run() -> void:
 			assert(body.get_active_material(0) is ShaderMaterial,"Premium coat shader for "+id)
 			var shader := body.get_active_material(0) as ShaderMaterial
 			assert(shader.get_shader_parameter("regions_tex") != null and shader.get_shader_parameter("patterns_tex") != null)
-			var expected := 0
+			var expected := 1 # Selected crown replaces built-in head pieces, retains the costume.
 			for accessory in look.accessories:
-				if not Accessories.make(accessory).has("prop"):
+				var made: Dictionary = Accessories.make(accessory)
+				if not made.has("prop") and made.get("bone","") != "Head":
 					expected += 1
 			assert(cat.accessory_nodes.size() == expected,"%s mounts %d/%d accessories" % [id,cat.accessory_nodes.size(),expected])
 			for node in cat.accessory_nodes:

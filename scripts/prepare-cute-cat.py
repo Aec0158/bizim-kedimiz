@@ -36,3 +36,7 @@ for name,target in {'beyaz':(.94,.93,.89),'kara':(.12,.13,.15),'kiremit':(.66,.2
     albedo.pixels[:]=pixels
     albedo.pack()
     bpy.ops.export_scene.gltf(filepath=str(ROOT/f'godot/assets/generated/cat/{name}.glb'),export_format='GLB',export_animations=True,export_animation_mode='ACTIONS',export_force_sampling=True)
+
+# Keep the runtime's authored Drink/Pet/Groom clips when regenerating from CC0 source.
+import runpy
+runpy.run_path(str(ROOT/'scripts/animate-cat-rig.py'), run_name='__main__')

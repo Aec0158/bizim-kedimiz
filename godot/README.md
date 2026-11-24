@@ -64,10 +64,10 @@ Renk seçicideki renk Kenney modellerinin kumaş/ahşap yüzeylerine düz bir re
 
 Tablolar özgün `src/princeArt.js` çizimleri ve `public/art/SOURCES.md` içinde açıklanan kamu malı eserlerden üretilir. Tam çözünürlüklü önizleme DOM görüntüleyicide açılır. Tamamlayıcı tesisat geometrileri özgündür.
 
-Kedi: Quaternius'un CC0 lisanslı Cat modeli, https://poly.pizza/m/qKICY6xla2 . Kaynak ve izin kaydı `assets/cat/LICENSE.md` içindedir. 238672 baytlık GLB, iskelet ve kendi Idle/Walk/Run/Idle_Eating animasyonlarıyla kullanılır. `animated_cat.gd` mevcut bakım durumlarını bu kliplere bağlar; ölüm/dövüş klipleri oynatılmaz. Kürk seçenekleri atlas dokusunu koruyan malzemeye uygulanır, aksesuar baş kemiğini izler.
+Ana kedi Vuena / Popyca Cute Pets CC0 modelidir: 19 kemik, 2.452 üçgen ve 32 iskelet klibi (12 genel hareket ve 20 kediye özel imza). Düzenlenebilir Blender dosyası `art/cats/cat-rig.blend`; üretici `scripts/animate-cat-rig.py`. Klasik renkler ve 19 premium görünüm aynı iskeleti paylaşır; kostümler deri ağırlıklarıyla, aksesuarlar kemik bağlantılarıyla hareket eder. Temel 9 klibe Blender ile drink/pet/groom eklenmiştir. Kaynak/lisans `assets/generated/cat/README.md` ve `LICENSE.txt` içindedir. `assets/cat/quaternius-cat.glb` yalnız eski yedek kaynaktır; lisansı o klasörde korunur.
 
 Godot Engine MIT lisanslıdır. Motor lisansı ve üçüncü taraf bildirimleri: https://godotengine.org/license/ ve https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt . Web motoru, 4.7.2 kaynaklarından boyut için derlenen özel şablondur; yeniden üretim ve özellik denetimi: [templates-notes.md](templates-notes.md).
 
 ## Sınırlar
 
-Kedi düşük poligonlu, iskeletli ücretsiz bir modeldir; fotogerçekçi değildir. Modelin ayrı uyku klibi yoktur; dinlenme pozu ve yavaş Idle klibi kullanılır. Mobilyalar statik modellerdir. Arayüz, sohbet, albüm ve menüler erişilebilir React kontrolleri olarak kalır; ev sahnesi gerçek 3D'dir. Fiziksel Android/iPhone performans ölçümü ayrıca yapılmalıdır.
+Kedi düşük poligonlu, iskeletli ücretsiz bir modeldir; fotogerçekçi değildir. Uyku, yürüme, koşma, oturma, yeme, oyun ve bakım klipleri vardır; bu çalışma fotogerçekçi yüz kası veya fizik simülasyonu eklemez. Mobilyalar statik modellerdir. Arayüz, sohbet, albüm ve menüler erişilebilir React kontrolleri olarak kalır; ev sahnesi gerçek 3D'dir. Fiziksel Android/iPhone performans ölçümü ayrıca yapılmalıdır.

@@ -14,7 +14,7 @@ const COAT_SHADER := preload("res://cat_coat.gdshader")
 const FREE_SIGNATURE := "misket_stretch"
 const REGIONS_PATH := "res://assets/generated/cat/character_regions.png"
 const PATTERNS_PATH := "res://assets/generated/cat/character_patterns.png"
-const CLIP_MAP := {"Idle":"idle", "Walk":"walk", "Run":"run", "Idle_Eating":"eat", "Sleep":"sleep", "Sit":"sit", "Play":"jump", "Stretch":"idle_alt", "Call":"call"}
+const CLIP_MAP := {"Idle":"idle", "Walk":"walk", "Run":"run", "Idle_Eating":"eat", "Sleep":"sleep", "Sit":"sit", "Play":"jump", "Stretch":"idle_alt", "Call":"call", "Drink":"drink", "Pet":"pet", "Groom":"groom"}
 ## Coats with their own GLB (recoloured by scripts/prepare-cute-cat.py).
 const COAT_VARIANTS := {"beyaz":"beyaz","silver":"beyaz","kara":"kara","kiremit":"kiremit","cocoa":"kiremit","sari":"sari"}
 ## Shop coats reuse misket's mesh/rig and only swap its fur albedo
@@ -22,13 +22,27 @@ const COAT_VARIANTS := {"beyaz":"beyaz","silver":"beyaz","kara":"kara","kiremit"
 ## a dark tint multiplies the orange fur, eyes and ears into black.
 const COAT_TEXTURES := {"lavender":"res://assets/generated/cat/lavender_animal_cat_albedo.png", "galaxy":"res://assets/generated/cat/galaxy_animal_cat_albedo.png", "golden":"res://assets/generated/cat/golden_animal_cat_albedo.png"}
 ## The 15 behaviours every cat supports, and their base clip.
-const BEHAVIOUR_CLIPS := {"Idle":"Idle", "Walk":"Walk", "Run":"Run", "Sit":"Sit", "Sleep":"Sleep", "Eat":"Idle_Eating", "Drink":"Idle_Eating",
-	"Play":"Play", "Happy":"Idle", "Sad":"Idle", "Angry":"Idle", "Attention":"Call", "Pet":"Sit", "Groom":"Sit", "Signature":"Idle", "Stretch":"Stretch"}
+const BEHAVIOUR_CLIPS := {"Idle":"Idle", "Walk":"Walk", "Run":"Run", "Sit":"Sit", "Sleep":"Sleep", "Eat":"Idle_Eating", "Drink":"Drink",
+	"Play":"Play", "Happy":"Idle", "Sad":"Idle", "Angry":"Idle", "Attention":"Call", "Pet":"Pet", "Groom":"Groom", "Signature":"Idle", "Stretch":"Stretch"}
 ## Web catBehavior.js modes → behaviour (emotion refines idle, see behaviour_for).
 const MODE_BEHAVIOUR := {"eat":"Eat", "drink":"Drink", "groom":"Groom", "sleep":"Sleep", "sit":"Sit", "play":"Play", "scratch":"Play",
 	"excited":"Happy", "stretch":"Stretch", "pet":"Pet", "attention":"Attention", "curious":"Attention", "angry":"Angry", "sleepy":"Sad"}
 
 static var coat_materials := {}
+static var shared_animations: AnimationLibrary
+static var shared_animation_root := NodePath("..")
+
+## Classic coats share the exact bone hierarchy with misket. Ship the 32 clips
+## once rather than copying them into four more mobile assets.
+static func animation_library() -> AnimationLibrary:
+	if shared_animations == null:
+		var source := (load("res://assets/generated/cat/misket.glb") as PackedScene).instantiate()
+		var source_player := source.find_children("*","AnimationPlayer",true,false)[0] as AnimationPlayer
+		shared_animations = source_player.get_animation_library("")
+		shared_animation_root = source_player.root_node
+		source.free()
+	return shared_animations
+
 
 var player: AnimationPlayer
 var skeleton: Skeleton3D
@@ -174,6 +188,13 @@ func configure(pet: Dictionary) -> void:
 	if look.is_empty() and coat in COAT_TEXTURES and ResourceLoader.exists(COAT_TEXTURES[coat]):
 		fur = load(COAT_TEXTURES[coat]) as Texture2D
 	find_rig(rig,fur)
+	if player == null:
+		var library := animation_library()
+		player = AnimationPlayer.new()
+		player.name = "AnimationPlayer"
+		player.root_node = shared_animation_root
+		player.add_animation_library("",library)
+		rig.add_child(player)
 	if not look.is_empty():
 		coat_material = coat_materials.get(character)
 	var body_bone := skeleton.find_bone("Spine")
@@ -185,6 +206,9 @@ func configure(pet: Dictionary) -> void:
 		rig.position.z *= -1
 	for clip in player.get_animation_list():
 		var simple := str(clip).get_slice("|",str(clip).get_slice_count("|")-1)
+		if simple.begins_with("sig_"):
+			clips[simple] = clip
+			player.get_animation(clip).loop_mode = Animation.LOOP_NONE
 		for semantic in CLIP_MAP:
 			if simple == CLIP_MAP[semantic] or simple == semantic:
 				clips[semantic] = clip
@@ -462,6 +486,8 @@ func behaviour_pose(name: String, t: float) -> Dictionary:
 			b["Ear_L"] = Vector3(0,0,.12)
 			b["Ear_R"] = Vector3(0,0,-.12)
 		"Pet":
+			if clips.has("Pet"):
+				return p  # Blender-authored clip already moves these bones.
 			b["Head"] = Vector3(-.1,0,sin(t*1.5)*.18)
 			b["Tail_2"] = Vector3(0,sin(t*1.2)*.25,0)
 			p.lids = .75
@@ -469,11 +495,15 @@ func behaviour_pose(name: String, t: float) -> Dictionary:
 			b["Head"] = Vector3(-.15,0,.16)
 			b["Tail_1"] = Vector3(.35,0,0)
 		"Groom":
+			if clips.has("Groom"):
+				return p  # Blender-authored clip already moves these bones.
 			b["FrontUpperLeg_R"] = Vector3(-1.15,0,.15)
 			b["Head"] = Vector3(.32+sin(t*8)*.07,0,-.18)
 			b["Jaw"] = Vector3(.08+.06*sin(t*8),0,0)
 			p.lids = .5
 		"Drink":
+			if clips.has("Drink"):
+				return p  # Blender-authored clip already moves these bones.
 			b["Head"] = Vector3(.1,0,0)
 			p.speed = .7
 		"Play":
@@ -501,6 +531,20 @@ func animate(state: Dictionary, motion: bool) -> void:
 		pose = Signatures.pose(signature_id,t)
 		clip = pose.clip
 		speed = pose.speed
+		var authored := "sig_"+signature_id
+		if clips.has(authored):
+			var root_turn: float = pose.turn
+			clip = authored
+			speed = 1.0
+			# Joint, eyelid and root motion are already baked by Blender.
+			# Keep the per-character wink, particles and prop visibility live.
+			pose.bones = {}
+			if not motion and absf(root_turn) > .001:
+				pose.bones["Root"] = Vector3(0,-root_turn,0)
+			pose.scale = {}
+			pose.lids = 0.0
+			pose.turn = 0.0
+			pose.lift = 0.0
 		pivot.rotation.y = pose.turn if motion else 0.0
 		pivot.position.y = pose.lift
 		if coat_material:
@@ -528,13 +572,21 @@ func animate(state: Dictionary, motion: bool) -> void:
 		speed = pose.speed
 	if walking and not signature_active:
 		clip = "Run" if behaviour == "Run" else "Walk"
+	if not clips.has(clip):
+		clip = {"Drink":"Idle_Eating","Pet":"Sit","Groom":"Sit"}.get(clip,"Idle")
 	if clip != current_clip:
+		var blend := .24 if clip.begins_with("sig_") or current_clip.begins_with("sig_") or clip in ["Drink","Pet","Groom"] or current_clip in ["Drink","Pet","Groom"] else .12
 		current_clip = clip
-		player.play(clips.get(clip,clips.get("Idle")),.12 if motion else 0)
+		player.play(clips.get(clip,clips.get("Idle")),blend if motion else 0)
 		# Frozen decorative motion still shows the requested posture.
 		if not motion and not walking:
 			player.seek(minf(.6,player.current_animation_length),true)
-	player.speed_scale = ((1.3 if clip == "Run" else 1.0)*speed) if walking or motion else 0.0
+	if signature_active and clip.begins_with("sig_"):
+		var signature_phase := (signature_time if motion else Signatures.length(signature_id)*.5)/Signatures.length(signature_id)
+		player.seek(minf(signature_phase*player.current_animation_length,player.current_animation_length-.001),true)
+		player.speed_scale = 0.0  # one shared clock for bones, props and effects
+	else:
+		player.speed_scale = ((1.3 if clip == "Run" else 1.0)*speed) if walking or motion else 0.0
 	apply_pose(pose,delta,motion)
 
 ## Smoothly blends the behaviour/signature layer into the modifier.

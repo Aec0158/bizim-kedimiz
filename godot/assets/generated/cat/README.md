@@ -85,3 +85,20 @@ alanlar kayarsa başarısız olur. Hepsi misket'in mesh'ini, iskeletini ve albed
   odayı yeniden kurmaz; `character` değişince yalnız kedi yerinde yeniden kurulur.
 - Mağaza portreleri: `godot --path godot --script cat_portraits.gd -- --out=$PWD/public/cats --effects=0 --quality=.9`
   (gerçek GPU gerekir, `--headless` olmaz) → `public/cats/<id>.webp`, 256 px, şeffaf, aynı kamera.
+
+
+## Blender kaynak dosyası ve ek kemik animasyonları
+
+Düzenlenebilir ortak kaynak: `art/cats/cat-rig.blend`. `scripts/animate-cat-rig.py`
+19 kemik ve deri ağırlıklarını koruyarak `drink` (2 sn), `pet` (3 sn), `groom` (3 sn)
+kliplerini ekler. Misket GLB’si 32 klibi taşır: 12 genel hareket ve 20 ayrı `sig_*` imza. Dört klasik renk aynı AnimationLibrary’yi kullanır; klipler paket içinde çoğaltılmaz. 19 premium karakter ve mağaza
+görünümleri de bu rig/klipleri paylaşır. Drink/Pet/Groom artık `eat`/`sit` üstündeki
+prosedürel hareket yerine Blender klibini çalar; eski kaynak eksikse eski poz yedeği
+korunur. Bu üç durumda giriş ve çıkış karışımı 0,24 sn'dir.
+
+`prepare-cute-cat.py` çalıştırıldığında ek klip üreticisi de sonunda çağrılır. Yalnız
+yeni klipleri üretmek için `blender --background --python "$PWD/scripts/animate-cat-rig.py"`.
+Kaynak model değiştirilmez; `.blend` dağıtılan oyun paketine eklenmez. Ayrıntılar:
+`art/cats/README.md`.
+
+20 imza klibi `export_signature_poses.gd` → `art/cats/signature-poses.json` → Blender hattıyla üretilir. Her kedi kendi `sig_<signature_id>` klibini oynatır; Root hareketi bake edilmiştir. Oyun yalnız prop/efektleri canlı yönetir.

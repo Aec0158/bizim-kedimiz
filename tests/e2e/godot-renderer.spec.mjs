@@ -106,7 +106,7 @@ test('CC0 cat authored postures, coats and head accessories render in the furnis
  await page.setViewportSize({width:1280,height:900})
  await page.goto(GODOT_ENTRY)
  await page.waitForFunction(()=>typeof window.bizimReceive==='function',null,{timeout:60000})
- for(const mode of ['walk','eat','sleep','sit']){
+ for(const mode of ['walk','eat','sleep','sit','drink','pet','groom']){
   const data=snapshot()
   data.cat.mode=mode==='walk'?'idle':mode
   // Walk uses a real route; a fixed position holds it still for gait inspection.

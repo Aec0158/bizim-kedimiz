@@ -82,6 +82,15 @@ func run() -> void:
 				if i == 0:
 					cat.player.seek(.5,true)
 				await process_frame
+			# Optional deterministic clip sample for rig QA (no initial crossfade).
+			var phase := float(arg("clip-phase","-1"))
+			if phase >= 0:
+				cat.player.play(cat.clips[cat.current_clip],0)
+				cat.player.advance(0)
+				cat.player.speed_scale = 0
+				cat.player.seek(cat.player.current_animation_length*clampf(phase,0,.999),true)
+				for settle in 3:
+					await process_frame
 			await RenderingServer.frame_post_draw
 			var image := viewport.get_texture().get_image()
 			image.resize(size,size,Image.INTERPOLATE_LANCZOS)

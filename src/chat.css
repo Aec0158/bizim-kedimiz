@@ -22,7 +22,7 @@
 .message-actions button{min-height:44px;border:0;border-radius:8px;padding:8px 16px;text-align:left;background:var(--card);color:var(--text);font-size:13px}
 .message-actions button:hover{background:var(--soft)}
 .message-actions summary:focus-visible{outline:2px solid var(--accent-ink);outline-offset:1px}
-.page-notlar .chat-card{height:calc(var(--chat-height,100dvh) - 190px - env(safe-area-inset-bottom));max-height:none;min-height:200px}
+.page-notlar .chat-card{height:calc(var(--chat-height,100dvh) - 190px - var(--app-safe-bottom));max-height:none;min-height:200px}
 .page-notlar .chat-head{height:auto;min-height:40px;padding:8px 12px}
 .page-notlar .chat-card .bubble{font-size:14px;line-height:1.6}
 
@@ -30,7 +30,7 @@
 .app-shell:has(.page-notlar){padding-top:0;padding-bottom:0}
 .app-shell:has(.page-notlar)>.topbar{display:none}
 .main-content.page-notlar{padding:0!important}
-.page-notlar .chat-card.dm-chat{position:relative;height:calc(var(--chat-height,100dvh) - 72px - env(safe-area-inset-bottom));min-height:180px;max-height:none;border:0;border-radius:0;background:var(--card);overflow:hidden;--dm-sent:#7450da;--dm-sent-end:#6241c2}
+.page-notlar .chat-card.dm-chat{position:relative;height:calc(var(--chat-height,100dvh) - 72px - var(--app-safe-bottom));min-height:180px;max-height:none;border:0;border-radius:0;background:var(--card);overflow:hidden;--dm-sent:#7450da;--dm-sent-end:#6241c2}
 .page-notlar .dm-chat .dm-head{display:flex;flex:none;gap:10px;min-height:72px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line)}
 .page-notlar .dm-head .dm-icon{display:grid;place-items:center;flex:none;width:40px;min-height:44px;padding:0;border:0;background:transparent;color:var(--text);border-radius:50%}
 .page-notlar .dm-head .dm-person{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}

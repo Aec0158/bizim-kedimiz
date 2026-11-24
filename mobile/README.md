@@ -30,6 +30,7 @@ Yerel web değişikliklerini denemek için kökte `pnpm dev --host 0.0.0.0`, ayr
 ## Dahil olanlar ve sınırlar
 
 - Web oyununun evi, kedileri, mağazası, sohbeti ve mini oyunları WebView içinde açılır. İlk yükleme internet ister; bütün oyunun çevrimdışı çalıştığı iddia edilmez.
+- Sistem çubuklarının güvenli alanını native SafeAreaView ayırır; web tarafına `data-native-insets` işareti verilir ve aynı boşluk ikinci kez eklenmez.
 - Android geri tuşu oyunun mevcut geri yığınına bağlanır. Çentik ve alt hareket alanları için safe area, klavye için boyut uyarlaması vardır.
 - Bağlantı veya WebView işlemi hatasında yeniden deneme ekranı çıkar. Dış HTTPS bağlantıları telefonun tarayıcısına gider.
 - Google OAuth gömülü WebView’da desteklenmediği için Google düğmesi bu kabukta gizlenir. E-posta/şifre girişi kullanılır. Google ile açılmış bir hesaba şifre eklemek için webde "Şifremi unuttum" akışı kullanılabilir.

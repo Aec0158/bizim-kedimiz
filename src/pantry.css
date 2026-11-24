@@ -52,10 +52,10 @@ button:disabled.pantry-buy,.pantry-panel button:disabled,.pantry-strip button:di
 .care-dock .pantry-count .pantry-badge{width:12px;height:12px;font-size:9px}
 .house-maintenance .pantry-count{display:block;font-size:11px;margin-top:2px}
 /* Empty-stock prompt and Kiler sheet */
-.pantry-prompt{position:fixed;z-index:170;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100vw - 32px),420px);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 12px 36px #0004}
+.pantry-prompt{position:fixed;z-index:170;left:50%;bottom:calc(86px + var(--app-safe-bottom));transform:translateX(-50%);width:min(calc(100vw - 32px),420px);background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 12px 36px #0004}
 .pantry-prompt p{margin:0 0 10px;font-size:14px;line-height:1.45}.pantry-prompt div{display:flex;gap:8px}.pantry-prompt .pantry-go{flex:1}
 .pantry-sheet{position:fixed;inset:0;z-index:160;background:#0007;display:flex;align-items:flex-end;justify-content:center}
-.pantry-sheet-body{position:relative;width:min(100%,720px);max-height:88vh;overflow-y:auto;overflow-x:hidden;background:var(--page,var(--card));border-radius:22px 22px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box}
+.pantry-sheet-body{position:relative;width:min(100%,720px);max-height:88vh;overflow-y:auto;overflow-x:hidden;background:var(--page,var(--card));border-radius:22px 22px 0 0;padding:16px 16px calc(24px + var(--app-safe-bottom));box-sizing:border-box}
 .pantry-sheet-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px;cursor:pointer}
 .pantry-sheet .pantry-head{padding-right:44px}
 .pantry-confirm{z-index:180}

@@ -24,7 +24,7 @@ button{min-height:44px;min-width:44px}
 .section-nav,.playroom-tabs{display:flex;gap:4px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--soft)}
 .section-nav button,.playroom-tabs button{flex:1;min-height:44px;border:0;border-radius:11px;color:var(--muted);background:transparent;justify-content:center}
 .section-nav button[aria-current=page],.section-nav button[aria-selected=true],.playroom-tabs button.active{background:var(--card);color:var(--accent-ink);box-shadow:var(--shadow);font-weight:700}
-.mobile-dock{padding:6px 8px max(8px,env(safe-area-inset-bottom));border:1px solid var(--line);box-shadow:var(--shadow)}
+.mobile-dock{padding:6px 8px max(8px,var(--app-safe-bottom));border:1px solid var(--line);box-shadow:var(--shadow)}
 .mobile-dock button{color:var(--muted);min-height:52px;background:transparent;transition:color .2s}
 .mobile-dock button>span{background:transparent;transition:transform .25s cubic-bezier(.2,.8,.3,1.4),background .2s}
 .mobile-dock button[aria-current=page]{color:var(--accent-ink);font-weight:800}

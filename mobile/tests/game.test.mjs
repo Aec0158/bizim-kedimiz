@@ -20,3 +20,13 @@ test('external pages open outside; scripts and unexpected schemes are blocked',(
  assert.equal(navigationTarget('https://bizim-kedimiz.onrender.com.evil.example/',source),'external');
 });
 test('web adaptation script is syntactically valid',()=>{assert.doesNotThrow(()=>new Function(EXPO_WEB_SCRIPT));});
+test('native inset ownership is set only on the top-level document, without duplicate styles',async()=>{
+ const {runInNewContext}=await import('node:vm');let styles=0
+ const document={documentElement:{dataset:{},appendChild(){styles++}},getElementById(){return styles?{}:null},createElement(){return {}},addEventListener(){}}
+ const window={};window.top=window
+ runInNewContext(EXPO_WEB_SCRIPT,{window,document});runInNewContext(EXPO_WEB_SCRIPT,{window,document})
+ assert.equal(document.documentElement.dataset.nativeInsets,'true');assert.equal(styles,1)
+ const childDocument={documentElement:{dataset:{}}}
+ runInNewContext(EXPO_WEB_SCRIPT,{window:{top:{}},document:childDocument})
+ assert.equal(childDocument.documentElement.dataset.nativeInsets,undefined)
+});

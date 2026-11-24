@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
 import StartupLoader from './StartupLoader.jsx'
 import { IconContext } from '@phosphor-icons/react'
+import './viewport.css'
 import './chat.css'
 import './live-games.css'
 import './styles.css'
@@ -16,6 +17,8 @@ import './themes.css'
 import './home-ui.css'
 import './app-ui.css'
 
+// Expo's SafeAreaView already excludes the system status/navigation bars.
+if(navigator.userAgent.includes('BizimKedimizExpo'))document.documentElement.dataset.nativeInsets='true'
 applyTheme(readTheme())
 keepTypingFocus()
 

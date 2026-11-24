@@ -24,6 +24,7 @@ export const EXPO_WEB_SCRIPT = `
 (function () {
   if (window.top !== window) return true;
   function adapt() {
+    document.documentElement.dataset.nativeInsets = 'true';
     if (document.getElementById('bizim-expo-style')) return;
     var style = document.createElement('style');
     style.id = 'bizim-expo-style';

@@ -93,3 +93,9 @@ button:disabled.pantry-buy,.pantry-panel button:disabled,.pantry-strip button:di
  .cozy-house.storage-open>.storage-peek{grid-column:2;grid-row:2;align-self:stretch;max-height:none;margin:0 0 4px;box-shadow:0 6px 18px #5945361a}
  .cozy-house.storage-open>:not(.house-heading,.house-view,.storage-peek,.experience-settings){grid-column:1/-1}
 }
+
+/* Two readable size options per row on phones, with room for unit prices. */
+.pantry-sizes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pantry-sizes button{min-height:68px;padding:8px;gap:4px}
+.pantry-sizes button b,.pantry-sizes button span{font-size:13px}
+.pantry-sizes button small{font-size:12px;line-height:1.4;overflow-wrap:anywhere}

@@ -11,3 +11,17 @@
 /* Badge sits on the icon corner and keeps white digits in every theme. */
 .mobile-dock button>span{position:relative}
 .mobile-dock .chat-unread{position:absolute;top:-6px;right:-12px;color:#fff!important;-webkit-text-fill-color:#fff;background:#b3123f;border:2px solid var(--card,#fff);box-shadow:0 1px 3px #0003}
+
+/* Message actions take a single quiet control instead of two repeated links. */
+.message-tools{position:relative;max-width:100%;min-width:0;padding-right:32px}
+.message-actions{position:absolute;right:0;top:0;z-index:3}
+.message-actions summary{display:grid;place-items:center;list-style:none;cursor:pointer;min-width:32px;min-height:44px;color:var(--muted);font-size:22px;border-radius:10px}
+.message-actions summary::-webkit-details-marker{display:none}
+.message-actions[open]{z-index:5}
+.message-actions>div{position:absolute;right:0;top:40px;display:flex;flex-direction:column;min-width:130px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px #0003}
+.message-actions button{min-height:44px;border:0;border-radius:8px;padding:8px 16px;text-align:left;background:var(--card);color:var(--text);font-size:13px}
+.message-actions button:hover{background:var(--soft)}
+.message-actions summary:focus-visible{outline:2px solid var(--accent-ink);outline-offset:1px}
+.page-notlar .chat-card{height:calc(var(--chat-height,100dvh) - 190px - env(safe-area-inset-bottom));max-height:none;min-height:200px}
+.page-notlar .chat-head{height:auto;min-height:40px;padding:8px 12px}
+.page-notlar .chat-card .bubble{font-size:14px;line-height:1.6}

@@ -27,3 +27,7 @@ android/local.properties
 .games-dist/
 .perf-dist/
 .lighthouseci/
+
+# Expo local device and Metro state
+mobile/.expo/
+mobile/dist/

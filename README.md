@@ -4,6 +4,18 @@ Uzak mesafedeki çiftler için ortak sanal kedi, anlık notlar, ruh hali paylaş
 
 Günlük çift sorusu iki kişi de yanıt verene kadar cevapları gizler. Ortak hayaller listesi, daha fazla ruh hali seçeneği ve değiştirilebilir kedi adı da içerir.
 
+## iOS ve Android — Expo Go
+
+`mobile/` klasöründe Expo Go projesi bulunur. Mevcut canlı oyun, WebView içinde açılır.
+
+```bash
+cd mobile
+npm ci
+npm start
+```
+
+Terminaldeki QR kodunu güncel Expo Go ile açın. Aynı Wi-Fi yoksa `npm run start:tunnel` kullanın. E-posta/şifreyle giriş desteklenir; ilk açılış internet gerektirir. Gerçek cihaz doğrulaması ve native özellik sınırları için [mobil kılavuz](mobile/README.md).
+
 ## Yerelde çalıştırma
 
 Node.js 24 veya üzeri gerekir.

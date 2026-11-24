@@ -1,0 +1,52 @@
+# Bizim Kedimiz — Expo Go (iOS / Android)
+
+Bu proje mevcut canlı oyunu Expo Go içindeki WebView ile çalıştırır. React/Godot web oyunu yeniden yazılmaz; kayıtlar ve partner eşleşmesi mevcut Firebase sisteminde kalır. Expo SDK 58 ve Expo Go içinde bulunan native modüller kullanılır.
+
+## Başlat
+
+Proje kökünde bir kez:
+
+```sh
+cd mobile
+npm ci
+npm start
+```
+
+Ya da bağımlılıklar kuruluysa kökten `pnpm expo`.
+
+1. iPhone veya Android telefona güncel Expo Go kur.
+2. Telefonu bilgisayarla aynı Wi-Fi ağına bağla.
+3. Terminaldeki QR kodunu Android’de Expo Go’dan, iPhone’da Kamera uygulamasından okut.
+4. Mevcut e-posta ve şifrenle giriş yap. Web tarayıcısının oturumu WebView’a otomatik taşınmaz; aynı hesaba girince kayıtların gelir.
+
+Farklı ağdaysan `npm run start:tunnel` (kökten `pnpm expo:tunnel`) kullan. Expo ilk kullanımda tünel yardımcı paketini yüklemeyi isteyebilir. Bilgisayar ve Metro açık kalmalı. Bu, App Store / Play Store’a dağıtılan bağımsız bir uygulama değildir.
+
+## Canlı oyun / yerel geliştirme
+
+Varsayılan adres `https://bizim-kedimiz.onrender.com/`. Canlı oyunun web güncellemeleri bu uygulamada da görünür.
+
+Yerel web değişikliklerini denemek için kökte `pnpm dev --host 0.0.0.0`, ayrı terminalde Expo çalıştır. `mobile/.env.example` dosyasını `mobile/.env` olarak kopyalayıp `EXPO_PUBLIC_GAME_URL=http://BILGISAYARIN_LAN_IP_ADRESI:5173/` yaz; Expo’yu yeniden başlat. Telefondaki `localhost` bilgisayarı göstermez. HTTP yalnız geliştirme modunda kabul edilir. Expo tüneli Vite sunucusunu tünellemez; bu yerel adres için aynı ağ gerekir.
+
+## Dahil olanlar ve sınırlar
+
+- Web oyununun evi, kedileri, mağazası, sohbeti ve mini oyunları WebView içinde açılır. İlk yükleme internet ister; bütün oyunun çevrimdışı çalıştığı iddia edilmez.
+- Android geri tuşu oyunun mevcut geri yığınına bağlanır. Çentik ve alt hareket alanları için safe area, klavye için boyut uyarlaması vardır.
+- Bağlantı veya WebView işlemi hatasında yeniden deneme ekranı çıkar. Dış HTTPS bağlantıları telefonun tarayıcısına gider.
+- Google OAuth gömülü WebView’da desteklenmediği için Google düğmesi bu kabukta gizlenir. E-posta/şifre girişi kullanılır. Google ile açılmış bir hesaba şifre eklemek için webde "Şifremi unuttum" akışı kullanılabilir.
+- Capacitor `SecureMedia` eklentisi Expo Go’ya yüklenemez. Tek görüntülemelik medyanın mevcut web davranışı kalır; ekran görüntüsü engelleme garantisi yoktur. Web Push ve gerçek mağaza ödemeleri Expo Go’ya taşınmış değildir.
+- Galeri/kamera seçicisi WebView ve Expo Go’nun cihaz izinlerine bağlıdır; gerçek iPhone ve Android’de ayrıca denenmelidir.
+- Godot WASM/WebGL, cihazın sistem WebView desteğini kullanır. Motorun mevcut alternatif çizimi korunur; gerçek cihaz performansı henüz doğrulanmadı.
+
+## Kontrol
+
+```sh
+npm test
+npm run typecheck
+npm run lint
+npx expo-doctor
+npm run export:check
+```
+
+İki platform için Metro çıktısı üretmek fiziksel cihaz testi yerine geçmez. Telefonda: giriş, oda değiştirme, iki parmakla yakınlaştırma, bakım, partner mesajı, fotoğraf seçme, klavye ve arka plandan dönüşü kontrol et.
+
+Kaynaklar: [Expo Go](https://expo.dev/go), [Expo WebView](https://docs.expo.dev/versions/v58.0.0/sdk/webview/).

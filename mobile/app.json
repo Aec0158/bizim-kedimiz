@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Bizim Kedimiz",
+    "slug": "bizim-kedimiz",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.bizimkedimiz.expo"
+    },
+    "android": {
+      "package": "com.bizimkedimiz.expo",
+      "softwareKeyboardLayoutMode": "resize"
+    },
+    "scheme": "bizimkedimiz",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}

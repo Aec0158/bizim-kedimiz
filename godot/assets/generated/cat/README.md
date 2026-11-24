@@ -91,7 +91,7 @@ alanlar kayarsa başarısız olur. Hepsi misket'in mesh'ini, iskeletini ve albed
 
 Düzenlenebilir ortak kaynak: `art/cats/cat-rig.blend`. `scripts/animate-cat-rig.py`
 19 kemik ve deri ağırlıklarını koruyarak `drink` (2 sn), `pet` (3 sn), `groom` (3 sn)
-kliplerini ekler. Misket GLB’si 32 klibi taşır: 12 genel hareket ve 20 ayrı `sig_*` imza. Dört klasik renk aynı AnimationLibrary’yi kullanır; klipler paket içinde çoğaltılmaz. 19 premium karakter ve mağaza
+kliplerini ekler. Misket GLB’si 72 klibi taşır: 12 genel hareket ve 60 ayrı `sig_*` imza. Dört klasik renk aynı AnimationLibrary’yi kullanır; klipler paket içinde çoğaltılmaz. 19 premium karakter ve mağaza
 görünümleri de bu rig/klipleri paylaşır. Drink/Pet/Groom artık `eat`/`sit` üstündeki
 prosedürel hareket yerine Blender klibini çalar; eski kaynak eksikse eski poz yedeği
 korunur. Bu üç durumda giriş ve çıkış karışımı 0,24 sn'dir.
@@ -101,4 +101,4 @@ yeni klipleri üretmek için `blender --background --python "$PWD/scripts/animat
 Kaynak model değiştirilmez; `.blend` dağıtılan oyun paketine eklenmez. Ayrıntılar:
 `art/cats/README.md`.
 
-20 imza klibi `export_signature_poses.gd` → `art/cats/signature-poses.json` → Blender hattıyla üretilir. Her kedi kendi `sig_<signature_id>` klibini oynatır; Root hareketi bake edilmiştir. Oyun yalnız prop/efektleri canlı yönetir.
+60 imza klibi `export_signature_poses.gd` → `art/cats/signature-poses.json` → Blender hattıyla üretilir. Her kedi kendi `sig_<signature_id>` klibini oynatır; Root hareketi bake edilmiştir. Oyun yalnız prop/efektleri canlı yönetir.

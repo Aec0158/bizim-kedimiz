@@ -113,6 +113,7 @@ func pet_look(pet) -> Dictionary:
 	var look: Dictionary = pet.duplicate() if pet is Dictionary else {}
 	look.erase("effects")
 	look.erase("signatureAt")
+	look.erase("signatureVariant")
 	return look
 
 func describe(layout: Dictionary) -> Dictionary:
@@ -1122,13 +1123,17 @@ func _process(delta: float) -> void:
 		cat_pop = minf(1.0,cat_pop+delta*2.5)
 	cat.scale = Vector3.ONE*(1.0-pow(1.0-cat_pop,3.0))
 	var pet: Dictionary = payload.get("pet",{})
+	if payload.editing:
+		cat.end_signature()
 	if cat.update_live(pet):
+		if payload.editing:
+			cat.end_signature()
 		# Acknowledge the request token so the page stops sending it; `length`
 		# lets the page hold the cat still while the signature plays.
-		emit_event({"action":"signature","at":String.num_int64(int(float(pet.signatureAt))),"id":cat.signature_id,"character":cat.character,"played":cat.signature_active,"length":Signatures.length(cat.signature_id)})
+		emit_event({"action":"signature","at":String.num_int64(int(float(pet.signatureAt))),"id":cat.active_signature_id,"character":cat.character,"played":cat.signature_active,"length":Signatures.length(cat.active_signature_id)})
 		if cat.signature_active and not payload.editing:
 			view.focus = camera_plane(cat.position+Vector3(0,.35,0))
-	cat.animate(state,payload.motion)
+	cat.animate(state,bool(payload.get("catMotion",payload.motion)),delta)
 	bubble.text = "Zzz" if sleeping else str(state.thought)
 	update_visuals()
 	update_pantry(delta)

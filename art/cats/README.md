@@ -2,7 +2,7 @@
 
 `cat-rig.blend` Blender 5.3 dosyasıdır. Misket, klasik renkler ve 19 premium görünüm aynı 19 kemikli, deriye bağlı iskeleti paylaşır. Dosya Pose Mode'da, kediye yakınlaştırılmış ve kemikler gövdenin önünde görünür olarak kaydedilir. Dope Sheet → Action Editor'dan klip seçilebilir.
 
-Toplam 32 klip vardır: 12 genel hareket ve 20 kediye özgü imza.
+Toplam 72 klip vardır: 12 genel hareket ve 20 kedinin her biri için üçer özel hareket (60 `sig_*` Action). Evde ortak beş davranış (etrafı izleme, dolaşma, temizlenme, gerinme, oyuncu sıçrama) ile üç özel hareket sırayla çalışır.
 
 Korunan temel klipler: `idle`, `walk`, `run`, `eat`, `sleep`, `sit`, `jump`, `idle_alt`, `call`.
 
@@ -17,10 +17,12 @@ Klipler 24 fps'de üretilir; üç ortak bakım klibinin 0/son pozları döngü i
 Üretmek için depo kökünde:
 
 ```sh
+node scripts/generate-cat-animation-sets.mjs
 godot --headless --path godot --script res://export_signature_poses.gd
 blender --background --python "$PWD/scripts/animate-cat-rig.py"
 godot --headless --path godot --editor --import --quit
 godot --headless --path godot --script res://cat_asset_test.gd
+godot --headless --path godot --script res://cat_playback_test.gd
 node scripts/export-godot.mjs
 pnpm build
 ```
@@ -31,7 +33,9 @@ Temel model Vuena / Popyca Cute Pets CC0 kaynağıdır. Asıl kaynak ve lisans: 
 
 ## Her kediye ayrı imza
 
-`signature-poses.json`, `godot/export_signature_poses.gd` ile mevcut karakter koreografilerinden ve Galaksi/Sakura için eklenen eklemlerden üretilir. Blender bu hareketleri kaynak kliple birleştirip 20 ayrı `sig_*` Action olarak kemiklere bake eder. Her Action'ın `cat_id`, `signature_id` ve süre bilgisi vardır. Gövde dönüşü ve yükselmesi Root kemiğindedir; oyunda ikinci kez uygulanmaz. Tek ortak saat, klip ile yıldız/çiçek/parşömen gibi aksesuarları eşzamanlı tutar. İmzalar tek seferliktir; tekrar isteği gelmeden döngüye girmez.
+`signature-poses.json`, `godot/export_signature_poses.gd` ile mevcut karakter koreografilerinden ve Galaksi/Sakura için eklenen eklemlerden üretilir. Blender bu hareketleri kaynak kliple birleştirip 60 ayrı `sig_*` Action olarak kemiklere bake eder. Her Action'ın `cat_id`, `signature_id` ve süre bilgisi vardır. Gövde dönüşü ve yükselmesi Root kemiğindedir; oyunda ikinci kez uygulanmaz. Tek ortak saat, klip ile yıldız/çiçek/parşömen gibi aksesuarları eşzamanlı tutar. Her özel klip tek seferliktir; ev davranışları sıradaki özel klibi ayrı bir yerel token ile başlatır. Kullanıcı bakımı, dolaşma veya düzenleme bu gösterileri keser. `Evde dene` 50 saniye sürer; her hareket ayrı düğmeden de seçilebilir.
+
+AnimationMixer manuel saatle her karede ilerletilir. Kare başına seek yapılmaz; böylece geçiş ağırlıkları donmaz. Mobil pakette ortak kütüphane dönüşüm sıkıştırmasıyla saklanır. `cat_playback_test.gd` bütün 60 hareketi gerçek kare ilerlemesiyle ölçer; kök yükselmesi, dönüşü ve kesilmeleri doğrular.
 
 | Kedi | Özel Blender klibi |
 |---|---|
@@ -58,8 +62,8 @@ Temel model Vuena / Popyca Cute Pets CC0 kaynağıdır. Asıl kaynak ve lisans: 
 
 ## Mobil paket
 
-32 klip yalnız Misket kaynağında saklanır. Dört klasik renk GLB’si yalnız aynı iskelet/deri/malzemeyi taşır; `animated_cat.gd` onlara ortak AnimationLibrary’yi bağlar. Böylece hareketler telefon paketinde beş kez çoğalmaz. Kaynak eski Quaternius modeli ve geliştirme/test araçları web paketine alınmaz; geçerli kedi modelleri paket manifestiyle zorunlu doğrulanır.
+72 klip yalnız Misket kaynağında saklanır. Dört klasik renk GLB’si yalnız aynı iskelet/deri/malzemeyi taşır; `animated_cat.gd` onlara ortak AnimationLibrary’yi bağlar. Böylece hareketler telefon paketinde beş kez çoğalmaz. Kaynak eski Quaternius modeli ve geliştirme/test araçları web paketine alınmaz; geçerli kedi modelleri paket manifestiyle zorunlu doğrulanır.
 
 ## Doğrulama
 
-161 birim testi, Godot iskelet/kemik/döngü testleri, 20 imzanın farklı keyframe verisi ve tek tam dönüş kontrolü, kıyafet/aksesuar testleri geçti. Kamera ve dört odalı sahne smoke testleri başarılı. WebAssembly üzerinde üç renderer/imza/evde dene senaryosu ve yedi genel hareketi kapsayan son bakım senaryosu geçti. Üretim derlemesi ve kaynak/paket bütünlüğü doğrulandı; paket 5.454.892 bayt ile mevcut 5,5 MB sınırının altında. Gerçek Android/iPhone performansı ayrıca kontrol edilmelidir.
+Otomatik davranış testi 20 kedinin tamamında beş ortak davranışı ve üçer özel hareketi doğrular. Godot canlı oynatma testi 60 hareketi kare kare ilerletir; gerçek Root yükselmesini/dönüşünü ve kullanıcı müdahalesiyle kesilmeyi kontrol eder. Varlık testi kaplamaları, kıyafetleri, aksesuarları, 72 klibi ve tekrar eden nonce isteklerini denetler. Mobil paket boyutu 5,6 MB sınırıyla birim testinde doğrulanır.

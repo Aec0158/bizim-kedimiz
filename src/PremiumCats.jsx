@@ -1,3 +1,4 @@
+import {catAnimations} from './catAnimationSets.js'
 import {useState} from 'react'
 import {CAT_COLLECTIONS,catsIn,catPrice,collectionSinglesTotal} from './catCollections.js'
 import {catStatus,catDisplayName,portraitUrl} from './catModel.js'
@@ -43,7 +44,7 @@ export default function PremiumCats({elmas,pet,catNames,online,busy,billingReady
       <p className="cat-signature"><span aria-hidden="true">✦</span> {cat.signature.label}</p>
       <div className="cat-actions">
        <button type="button" onClick={()=>onTry(cat.id)} aria-label={`${cat.name} kedisini evde dene`}>Evde dene</button>
-       <button type="button" onClick={()=>onSignature(cat.id)} aria-label={`${cat.name} imza hareketini oynat`}>İmza</button>
+       {catAnimations(cat.id).map((animation,index)=><button key={animation.id} type="button" onClick={()=>onSignature(cat.id,index)} aria-label={index===0?`${cat.name} imza hareketini oynat`:`${cat.name} · ${animation.label}`}>{animation.label}</button>)}
       </div>
       {buy.can?<button type="button" className="cat-use cat-buy-one" disabled={!online||busy||!billingReady} onClick={()=>onBuy(cat.id,{price:buy.price,reward:`🐱 ${cat.name} sizin`})} aria-label={`${cat.name} · Satın al · ${price}`}>Satın al · {price}</button>
        :<button type="button" className="cat-use" disabled={!s.unlocked||s.selected||!online||busy} onClick={()=>onSelect(cat.id)} aria-label={s.selected?`${cat.name} seçili`:`${cat.name} kedisini seç`}>{s.selected?'Seçili':s.unlocked?'Kullan':'Kilitli'}</button>}

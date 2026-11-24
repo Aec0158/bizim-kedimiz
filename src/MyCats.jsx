@@ -1,3 +1,4 @@
+import {catAnimations} from './catAnimationSets.js'
 import {useState} from 'react'
 import {CatPortrait} from './PremiumCats.jsx'
 import {ownedCatIds,catSource,catById,catDisplayName,selectedCat,CAT_NAME_MAX,MISKET_NAME_MAX,FREE_CAT,COLLECTION_INDEX,PREMIUM_CATS} from './catModel.js'
@@ -22,8 +23,8 @@ export default function MyCats({pet,elmas,catNames,online,onSelect,onRename,onTr
      <div className="my-cat-actions">
       <button type="button" className="cat-use" disabled={selected||!online} onClick={()=>onSelect(id)} aria-label={selected?`${name} seçili`:`${name} kedisini seç`}>{selected?'Seçili':'Seç'}</button>
       <button type="button" disabled={!online} onClick={()=>{setDraft(name);setEditing(id)}} aria-label={`${name} adını değiştir`}>Adını değiştir</button>
-      {!selected&&<button type="button" onClick={()=>onTry(id)} aria-label={`${name} kedisini evde dene`}>Evde dene</button>}
-      <button type="button" onClick={()=>onSignature(id)} aria-label={`${name} imza hareketini oynat`}>İmza</button>
+      <button type="button" onClick={()=>onTry(id)} aria-label={`${name} kedisini evde dene`}>Evde dene</button>
+      {catAnimations(id).map((animation,index)=><button key={animation.id} type="button" onClick={()=>onSignature(id,index)} aria-label={index===0?`${name} imza hareketini oynat`:`${name} · ${animation.label}`}>{animation.label}</button>)}
      </div>
     </div>
    </article>})}</div>

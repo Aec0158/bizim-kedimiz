@@ -63,7 +63,7 @@ func check_authored(cat: Node3D) -> void:
 
 func check_signature_library(cat: Node3D) -> void:
 	var seen := {}
-	for id in Signatures.DATA:
+	for id in Signatures.Sets.PROFILES:
 		var clip: String = "sig_"+str(id)
 		assert(cat.clips.has(clip))
 		var animation: Animation = cat.player.get_animation(cat.clips[clip])
@@ -77,7 +77,7 @@ func check_signature_library(cat: Node3D) -> void:
 		var fingerprint := hash(data)
 		assert(not seen.has(fingerprint),"Every signature has different bone keyframes: "+id)
 		seen[fingerprint] = id
-	assert(seen.size() == 20)
+	assert(seen.size() == 60)
 	var turn: Animation = cat.player.get_animation(cat.clips["sig_gentle_turn"])
 	var bone: int = cat.skeleton.find_bone("Root")
 	cat.player.play(cat.clips["sig_gentle_turn"],0)
@@ -89,7 +89,7 @@ func check_signature_library(cat: Node3D) -> void:
 	assert(first.angle_to(cat.skeleton.get_bone_pose_rotation(bone)) < .05,"Mevlevi completes one full turn")
 	cat.player.stop()
 	cat.current_clip = ""
-	print("PASS: 20 distinct Blender signature clips and single full-root turn")
+	print("PASS: 60 distinct Blender signature clips and single full-root turn")
 
 func run() -> void:
 	# --- legacy coats and shop accessories (misket rig) ---
@@ -110,8 +110,8 @@ func run() -> void:
 		check_authored(cat)
 		if coat == "peach":
 			check_signature_library(cat)
-		assert(cat.clips.size()==32)
-		assert(cat.player.get_animation_list().size()==32)
+		assert(cat.clips.size()==72)
+		assert(cat.player.get_animation_list().size()==72)
 		var box: AABB = cat.bounds_of(cat.rig)
 		assert(absf(box.position.y)<.001)
 		assert(absf(maxf(box.size.x,maxf(box.size.y,box.size.z))-.95)<.001)
@@ -175,7 +175,7 @@ func run() -> void:
 			assert(cat.character == resolved)
 			var body := cat.rig.find_child("cat_LOD1",true,false) as MeshInstance3D
 			assert(body.mesh.get_faces().size()/3 == 2452,"Shared misket mesh")
-			assert(cat.clips.size() == 32)
+			assert(cat.clips.size() == 72)
 			check_authored(cat)
 			assert(cat.rig.get_parent() == cat.pivot and cat.pivot.get_parent() == cat)
 			var triangles: int = cat.triangle_count()

@@ -110,7 +110,7 @@ export default function GodotHouse(props){
    nextSend=now+1000/(latest.current.preferences?.quality==='economy'?20:30)
    const p=latest.current;elapsed+=dt
    let remaining=dt,state=cat.state
-   while(remaining>0){const step=Math.min(remaining,.05);state=cat.update(p,step);remaining-=step}
+   while(remaining>0){const step=Math.min(remaining,.05);state=cat.update({...p,animationsReady:scenePainted},step);remaining-=step}
    let layoutChanged=false
    if(layoutSource!==p.layout){layoutSource=p.layout;const signature=JSON.stringify([p.room,p.layout]);if(signature!==layoutSignature){layoutSignature=signature;layoutChanged=true;layout={...p.layout,items:Object.fromEntries(Object.entries(p.layout.items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))}}}
    // Kiler lives in the kitchen whichever room is focused (the whole house is drawn).
@@ -122,14 +122,14 @@ export default function GodotHouse(props){
    const lighting=lightingFor(p.preferences,p.now)
    // character: selected (or locally tried) cat id; effects: graphics setting; signatureAt: pending one-shot
    // signature request, sent only once this room is painted and visible (see catPreview.pendingSignature).
-   const pet={name:p.pet.name,coat:p.pet.coat,accessory:p.pet.accessory,toy:p.pet.toy,character:p.pet.character,effects:catEffectsEnabled(p.preferences),signatureAt:scenePainted?pendingSignature():0},care={food:bowlHasFood(p.pet,p.now),waterDue:waterNeedsChanging(p.houseCare?.water,p.now),litterDue:litterNeedsCleaning(p.houseCare?.litter,p.now)},key=JSON.stringify([p.room,{...pet,signatureAt:0},care])
+   const pet={name:p.pet.name,coat:p.pet.coat,accessory:p.pet.accessory,toy:p.pet.toy,character:p.pet.character,effects:catEffectsEnabled(p.preferences),signatureVariant:catPreviewSnapshot().signatureVariant||0,signatureAt:scenePainted?pendingSignature():0},care={food:bowlHasFood(p.pet,p.now),waterDue:waterNeedsChanging(p.houseCare?.water,p.now),litterDue:litterNeedsCleaning(p.houseCare?.litter,p.now)},key=JSON.stringify([p.room,{...pet,signatureAt:0,signatureVariant:0},care])
    if(layoutChanged||sceneKey!==key){sceneKey=key;sceneRevision++}
    // Kiler summary rides next to pet/care but stays out of the scene key: stock changes, the storage
    // spots (derived from the layout) and the open door never rebuild the room.
    if(pantrySource!==p.pantry||pantry===undefined){pantrySource=p.pantry;pantry=p.pantryReady?godotPantrySummary(p.pantry):undefined}
-   const data={room:p.room,sceneRevision,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:p.furniture,motion:p.preferences?.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches,quality:p.preferences?.quality||'balanced',command:p.command}
+   const data={room:p.room,sceneRevision,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:p.furniture,catMotion:p.preferences?.motion!==false,motion:p.preferences?.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches,quality:p.preferences?.quality||'balanced',command:p.command}
    frame.current?.contentWindow?.postMessage({type:'bizim-state',payload:data},origin)
-   const diagnostics={renderer:'godot-3d',storage:p.storageOpen||'',room:p.room,character:p.pet.character||'misket',catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,catId:state.id,emotion:state.emotion,behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length),light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:String(lighting.lampsOn?Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product)).length):0)}
+   const diagnostics={renderer:'godot-3d',storage:p.storageOpen||'',room:p.room,character:p.pet.character||'misket',catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,catId:state.id,emotion:state.emotion,performance:state.performance?.id||'',performanceToken:state.performance?.token||'',behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length),light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:String(lighting.lampsOn?Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product)).length):0)}
    if(!scenePainted)diagnostics.renderer='godot-loading'
    for(const [key,value] of Object.entries(diagnostics))if(host.current.dataset[key]!==value)host.current.dataset[key]=value
   }

@@ -1,3 +1,4 @@
+import {catAnimations} from './catAnimationSets.js'
 import {findWalkPath,bounds,productById} from './roomCatalog.js'
 import {DOORS} from './houseNavigation.js'
 import {calculateNeed} from './domain.js'
@@ -11,8 +12,8 @@ export const PORTALS={sleep:{x:5.9,z:0},feed:{x:0,z:5.9}}
 const EXIT_SECONDS=.6,ENTER_SECONDS=.55
 const pace=(distance,seconds)=>Math.min(12,Math.max(4,distance/seconds))
 export function createCatBehavior(room='home',{walkThrough=false}={}){
- const state={id:globalThis.crypto?.randomUUID?.()||'cat-'+Date.now(),room,x:0,z:2.4,facing:1,mode:'idle',emotion:'relaxed',thought:'',thoughtUntil:0,nextThoughtAt:0,route:[],journey:null,waitUntil:2.5,poseUntil:0,transition:0,actions:null,message:''}
- let elapsed=0,commandId=0,previousEditing=false,previousItems=null,p,treatSeen
+ const state={id:globalThis.crypto?.randomUUID?.()||'cat-'+Date.now(),room,x:0,z:2.4,facing:1,mode:'idle',emotion:'relaxed',thought:'',thoughtUntil:0,nextThoughtAt:0,route:[],journey:null,waitUntil:2.5,poseUntil:0,transition:0,actions:null,message:'',performance:null}
+ let elapsed=0,commandId=0,previousEditing=false,previousItems=null,p,treatSeen,animationCharacter,animationStep=0,performanceToken=0
  const reaction=text=>{if(state.message!==text){state.message=text;p?.onReaction?.(text)}}
  function routeDistance(){let distance=0,point=state;for(const next of state.route){distance+=Math.hypot(next.x-point.x,next.z-point.z);point=next}return distance}
  function advance(dt,speed){let budget=dt*speed;while(state.route.length&&budget>0){const next=state.route[0],dx=next.x-state.x,dz=next.z-state.z,d=Math.hypot(dx,dz);state.facing=dx-dz<0?-1:1;if(d<=budget+.00001){state.x=next.x;state.z=next.z;state.route.shift();budget=Math.max(0,budget-d)}else{state.x+=dx/d*budget;state.z+=dz/d*budget;budget=0}}}
@@ -32,29 +33,38 @@ export function createCatBehavior(room='home',{walkThrough=false}={}){
   if((changed||elapsed>=state.nextThoughtAt)&&!['relaxed','happy'].includes(next.id)){state.thought=thoughtFor(next.id);state.thoughtUntil=elapsed+2.6;state.nextThoughtAt=elapsed+11}
   if(elapsed>state.thoughtUntil)state.thought=''
  }
- function care(action){if(state.journey||p.editing)return;if(action==='feed'&&state.room==='feed'&&approach('food')){state.mode='seekFood';reaction('Mama kabına gidiyorum…')}else if(action==='sleep'){if(approach('bed')||approach('cushion'))state.mode='seekSleep';else pose('sleep',16,'Sıcacık bir uyku…')}else if(action==='pet'){state.route=[];pose('pet',3,(p.personality?.affection??50)>55?'Mırr… Biraz daha yanında kalayım.':'Mırr… İyi ki varsın.')}else if(action==='play')pose('play',4,'Birlikte oyun zamanı!');else if(action==='treat'){state.route=[];pose('excited',3,'Mmm, ödül! Teşekkürler 💕')}}
- function update(props,dt){p=props;elapsed+=dt;state.transition=Math.max(0,state.transition-dt*3)
-  if(p.room!==state.room){const previous=state.room;state.room=p.room;const portal=portalFor(previous,p.room),door=portal?.entry||(state.room==='home'?DOORS[previous]:DOORS.home),start=portal?1:.86;state.x=door.x*start;state.z=door.z*start;state.journey={to:p.room,stage:'enter',door:portal?(p.room==='home'?previous:''):(state.room==='home'?previous:'home')};state.transition=1;route({x:door.x*.5,z:door.z*.5});if(!state.route.length){state.journey=null;p.onTravel?.(false)}else state.journey.speed=walkThrough?pace(routeDistance(),ENTER_SECONDS):Math.max(5,routeDistance()/.12)}
+ function care(action){state.performance=null;if(state.journey||p.editing)return;if(action==='feed'&&state.room==='feed'&&approach('food')){state.mode='seekFood';reaction('Mama kabına gidiyorum…')}else if(action==='sleep'){if(approach('bed')||approach('cushion'))state.mode='seekSleep';else pose('sleep',16,'Sıcacık bir uyku…')}else if(action==='pet'){state.route=[];pose('pet',3,(p.personality?.affection??50)>55?'Mırr… Biraz daha yanında kalayım.':'Mırr… İyi ki varsın.')}else if(action==='play')pose('play',4,'Birlikte oyun zamanı!');else if(action==='treat'){state.route=[];pose('excited',3,'Mmm, ödül! Teşekkürler 💕')}}
+ function update(props,dt){p=props;elapsed+=dt;
+  const character=p.pet.character||'misket'
+  if(animationCharacter!==character){animationCharacter=character;animationStep=0;state.performance=null;state.route=[];state.mode='idle';state.poseUntil=elapsed;state.waitUntil=elapsed+1}
+  if(p.animationsReady===false)state.waitUntil=Math.max(state.waitUntil,elapsed+1)
+state.transition=Math.max(0,state.transition-dt*3)
+  if(p.room!==state.room){state.performance=null;const previous=state.room;state.room=p.room;const portal=portalFor(previous,p.room),door=portal?.entry||(state.room==='home'?DOORS[previous]:DOORS.home),start=portal?1:.86;state.x=door.x*start;state.z=door.z*start;state.journey={to:p.room,stage:'enter',door:portal?(p.room==='home'?previous:''):(state.room==='home'?previous:'home')};state.transition=1;route({x:door.x*.5,z:door.z*.5});if(!state.route.length){state.journey=null;p.onTravel?.(false)}else state.journey.speed=walkThrough?pace(routeDistance(),ENTER_SECONDS):Math.max(5,routeDistance()/.12)}
   if(previousItems!==p.layout.items){previousItems=p.layout.items;if(state.route.length&&!p.editing){const destination=state.route.at(-1);if(!route(destination,true)){state.route=[];if(state.journey){state.journey=null;p.onTravel?.(false)}reaction('Düzen değişti. Yolumu yeniden bulayım.')}}}
-  if(previousEditing!==p.editing){previousEditing=p.editing;state.route=[];state.waitUntil=elapsed+2;state.mode='idle'}
+  if(previousEditing!==p.editing){previousEditing=p.editing;state.performance=null;state.route=[];state.waitUntil=elapsed+2;state.mode='idle'}
   if(p.command?.id!==commandId&&p.command){commandId=p.command.id;if(p.command.type==='navigate')navigate(p.command.room);if(['travel','door'].includes(p.command.type))travel(p.command.room);if(p.command.type==='reaction')care(p.command.action);if(p.command.type==='furniture'&&p.command.active){if(approach(p.command.product)){state.mode=p.command.product==='basket'?'seekToy':'seekCurious';reaction(p.command.product==='basket'?'Oyuncaklarımı buldum!':'Burada ne varmış?')}else pose('curious',3,'Burada ne varmış?')}}
   // A new treat (from either partner) makes the cat happy right away; the first value seen is only remembered.
   const treatAt=p.pantry?.treat?.at??null;if(treatSeen!==undefined&&treatAt!==treatSeen&&treatAt)care('treat');treatSeen=treatAt
   if(state.actions){const changed=Object.keys(p.pet.actions||{}).find(k=>(p.pet.actions[k]||0)>(state.actions[k]||0));if(changed)care(changed)}state.actions={...p.pet.actions}
   if(p.editing){state.thought='';return state}
   if(state.route.length){const energy=calculateNeed(p.pet,'energy',p.now),pace=energy<25?.72:energy<45?.88:1;advance(dt,state.journey?.speed??(1.7+(p.personality?.activity??50)*.004)*pace);if(!state.route.length){if(state.journey?.stage==='exit'){state.journey.stage='waiting';p.onRoomChange(state.journey.to)}else if(state.journey?.stage==='enter'){state.journey=null;p.onTravel?.(false);pose('sit',2,walkThrough?'':'Eve hoş geldik.')}else if(state.mode==='seekFood')pose(bowlHasFood(p.pet,p.now)?'eat':'angry',4,bowlHasFood(p.pet,p.now)?'Mırıl mırıl…':'Miyav! Mama kabım boş.');else if(state.mode==='seekSleep')pose('sleep',18,'Biraz dinleniyorum…');else if(state.mode==='seekToy')pose('excited',4,'Birlikte oynayalım mı?');else if(state.mode==='seekCurious')pose('curious',4,'Ne kadar ilginç…');else if(state.mode==='seekWater')pose('drink',4,'Taze su çok güzel.');else if(state.mode==='seekScratch')pose('scratch',4,'Patilerimi çalıştırıyorum.');else pose('sit',2,'')}
-  }else if(!state.journey){if(elapsed>state.poseUntil&&!['idle','walk','sit'].includes(state.mode))state.mode='idle';if(elapsed>state.waitUntil&&p.preferences?.motion!==false){const hunger=calculateNeed(p.pet,'hunger',p.now),energy=calculateNeed(p.pet,'energy',p.now),joy=calculateNeed(p.pet,'joy',p.now),hasFood=Object.values(p.layout.items).some(v=>v.product==='food')
-   if(energy<24){if(approach('bed')||approach('cushion')){state.mode='seekSleep';reaction('Uykum geldi… Sıcacık yerime gidiyorum.')}else pose('sleepy',4,'Biraz gözlerimi dinlendireyim…')}
-   else if(hunger<29&&hasFood&&approach('food')){state.mode='seekFood';reaction('Biraz mama bulayım…')}
-   else if(hunger<18)pose('angry',3,'Miyav… Karnım gerçekten çok acıktı.')
-   else if(joy<31&&(approach('basket')||approach('scratchingPost'))){state.mode=Object.values(p.layout.items).some(v=>v.product==='basket')?'seekToy':'seekScratch';reaction('Biraz eğlenmeye ihtiyacım var…')}
-   else if(state.room==='feed'&&!waterNeedsChanging(p.houseCare?.water,p.now)&&approach('water'))state.mode='seekWater'
-   else if((p.personality?.playfulness||0)>55&&Math.floor(elapsed)%2===0&&approach('basket')){state.mode='seekToy';reaction('Oyuncak sepetime bir bakayım.')}
-   else if((p.personality?.affection||0)>62&&Math.floor(elapsed)%4===0)pose('attention',3,'Biraz yanıma gelir misin?')
-   else if(Math.floor(elapsed)%3===0){pose(['groom','stretch','sit'][Math.floor(elapsed)%3],4,'')}
-   else{const points=[{x:1.4,z:2.4},{x:-2,z:1.6},{x:2.2,z:-1.4},{x:0,z:0}],point=points[Math.floor(elapsed/3)%points.length];if(route(point,true))state.mode='walk';state.waitUntil=elapsed+5}}}
+  }else if(!state.journey){if(elapsed>state.poseUntil&&!['idle','walk','sit'].includes(state.mode))state.mode='idle';if(elapsed>state.waitUntil&&p.preferences?.motion!==false){const step=animationStep++%8
+   state.performance=null
+   if([0,3,6].includes(step)){
+    const animation=catAnimations(character)[[0,3,6].indexOf(step)]
+    state.performance={id:animation.id,token:String(++performanceToken),character,duration:animation.length}
+    pose('signature',animation.length,'')
+   }else if(step===1){
+    const points=[{x:1.4,z:2.4},{x:-2,z:1.6},{x:2.2,z:-1.4},{x:0,z:0}],point=points[Math.floor(animationStep/8)%points.length]
+    if(route(point,true)){state.mode='walk';state.waitUntil=elapsed+5}else pose('idle',3,'')
+   }else if(step===7&&animationStep%16===0&&calculateNeed(p.pet,'energy',p.now)<24){
+    if(approach('bed')||approach('cushion'))state.mode='seekSleep';else pose('sleepy',4,'Biraz dinleneyim…')
+   }else if(step===7&&animationStep%16===0&&calculateNeed(p.pet,'hunger',p.now)<29&&approach('food'))state.mode='seekFood'
+   else pose(({2:'groom',4:'stretch',5:'play',7:'idle'})[step],step===7?3:4,'')
+  }}
+
   updateEmotion()
   return state
  }
- return {state,update,travel,go(target){return travel(target,()=>{})},perform(seconds){if(!p||p.editing||state.journey||!(seconds>0))return false;state.route=[];pose('signature',Math.min(seconds,8),'');return true},moveTo(target){if(p&&!p.editing&&!state.journey&&route(target,true)){state.mode='walk';state.waitUntil=elapsed+6}},get elapsed(){return elapsed}}
+ return {state,update,travel,go(target){return travel(target,()=>{})},perform(seconds){if(!p||p.editing||state.journey||!(seconds>0))return false;state.performance=null;state.route=[];pose('signature',Math.min(seconds,8),'');return true},moveTo(target){if(p&&!p.editing&&!state.journey&&route(target,true)){state.performance=null;state.mode='walk';state.waitUntil=elapsed+6}},get elapsed(){return elapsed}}
 }

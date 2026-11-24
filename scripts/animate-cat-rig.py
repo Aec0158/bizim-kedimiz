@@ -1,4 +1,4 @@
-"""Blender 5.3: author care clips and 20 individual signatures on the shared CC0 cat rig.
+"""Blender 5.3: author care clips and 60 individual signatures on the shared CC0 cat rig.
 
 Run: blender --background --python "$PWD/scripts/animate-cat-rig.py"
 Keeps skin weights, topology, materials, rest transforms and the nine source clips.
@@ -19,7 +19,7 @@ AUTHORED = {'drink': ('eat', 48), 'pet': ('sit', 72), 'groom': ('sit', 72)}
 STAGE.mkdir(parents=True, exist_ok=True)
 CHOREOGRAPHY = json.loads((ART / 'signature-poses.json').read_text())
 SIGNATURES = CHOREOGRAPHY['signatures']
-assert len(SIGNATURES) == 20 and len(CHOREOGRAPHY['characters']) == 20
+assert len(SIGNATURES) == 60 and len(CHOREOGRAPHY['characters']) == 20
 report = {'fps': 24, 'authored': list(AUTHORED) + ['sig_' + name for name in SIGNATURES], 'characters': CHOREOGRAPHY['characters'], 'variants': {}}
 
 
@@ -103,7 +103,7 @@ def author_signature(rig, mesh, name, profile, originals, closed_lids):
     for sample in profile['samples']:
         action = originals[sample['base']]
         start, end = action.frame_range
-        frame = sample['time'] * sample['speed'] * 24
+        frame = sample.get('base_time', sample['time'] * sample['speed']) * 24
         frame = min(frame, end) if sample['base'] == 'jump' else start + frame % max(1, end-start)
         bases.append(pose_at(rig, action, frame))
     rig.animation_data.action = None
@@ -111,7 +111,7 @@ def author_signature(rig, mesh, name, profile, originals, closed_lids):
     action.use_fake_user = True
     action['signature_id'] = name
     action['duration_seconds'] = profile['length']
-    action['cat_id'] = next(cat for cat, sig in CHOREOGRAPHY['characters'].items() if sig == name)
+    action['cat_id'] = next(cat for cat, items in CHOREOGRAPHY['sets'].items() if any(item['id'] == name for item in items))
     rig.animation_data.action = action
     vertices = [mesh.matrix_world @ v.co for v in mesh.data.vertices]
     size = max(max(v[i] for v in vertices)-min(v[i] for v in vertices) for i in range(3))
@@ -206,7 +206,7 @@ for variant in VARIANTS:
         rig.data.display_type = 'OCTAHEDRAL'
         rig['rig_notes'] = 'Shared skinned rig for Misket, classic coats and 19 premium looks. 32 clips: 12 general and 20 character signatures. Select a clip in Dope Sheet > Action Editor.'
         text = bpy.data.texts.new('START HERE — Kedi iskeleti')
-        text.write('19 kemik ve korunmuş deri ağırlıkları. 32 klip (20 sig_ klibi + 12 genel klip): idle, walk, run, eat, sleep, sit, jump, idle_alt, call, drink, pet, groom.\nDrink/Pet/Groom projeye özel Blender kemik animasyonlarıdır.\nBlender kaynak dosyası oyuna paketlenmez. GLB dosyalarını animate-cat-rig.py üretir.\n')
+        text.write('19 kemik ve korunmuş deri ağırlıkları. 72 klip (60 sig_ klibi + 12 genel klip): idle, walk, run, eat, sleep, sit, jump, idle_alt, call, drink, pet, groom.\nDrink/Pet/Groom projeye özel Blender kemik animasyonlarıdır.\nBlender kaynak dosyası oyuna paketlenmez. GLB dosyalarını animate-cat-rig.py üretir.\n')
         rig.select_set(True)
         bpy.context.view_layer.objects.active = rig
         bpy.context.scene.frame_start, bpy.context.scene.frame_end = 0, max(round(a.frame_range[1]) for a in bpy.data.actions)

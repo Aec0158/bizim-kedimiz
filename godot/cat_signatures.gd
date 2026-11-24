@@ -12,6 +12,7 @@ extends RefCounted
 ##   burst           [effect id, cat-space position] to fire once at `burst_at`
 ## Signature props are created on start and freed at the end.
 
+const Sets := preload("res://cat_animation_sets.gd")
 const Accessories := preload("res://cat_accessories.gd")
 
 const DATA := {
@@ -39,7 +40,7 @@ const DATA := {
 }
 
 static func length(id: String) -> float:
-	return DATA[id].length if DATA.has(id) else 0.0
+	return float(Sets.PROFILES[id].length) if Sets.PROFILES.has(id) else (float(DATA[id].length) if DATA.has(id) else 0.0)
 
 ## Ease in over .4 s and out over the last .5 s.
 static func envelope(t: float, total: float) -> float:
@@ -50,8 +51,8 @@ static func bump(t: float, a: float, b: float) -> float:
 	var r := .25*(b-a)
 	return smoothstep(a,a+r,t)*(1.0-smoothstep(b-r,b,t))
 
-static func pose(id: String, t: float) -> Dictionary:
-	var total := length(id)
+static func motif_pose(id: String, t: float) -> Dictionary:
+	var total: float = DATA[id].length
 	var e := envelope(t,total)
 	var p := {"clip":"Idle","speed":1.0,"bones":{},"scale":{},"lids":0.0,"wink":0.0,"turn":0.0,"lift":0.0,"glow":0.0,"props":{}}
 	for prop in DATA.get(id,{}).get("props",[]):
@@ -166,6 +167,135 @@ static func pose(id: String, t: float) -> Dictionary:
 			b["Head"] = Vector3(.32*e,0,0)
 			b["FrontUpperLeg_R"] = Vector3(-.5*maxf(0,sin(t*7))*e,0,0)
 			b["FrontUpperLeg_L"] = Vector3(-.5*maxf(0,-sin(t*7))*e,0,0)
+	return p
+
+static func has(id: String) -> bool:
+	return Sets.PROFILES.has(id) or DATA.has(id)
+
+static func meta(id: String) -> Dictionary:
+	var profile: Dictionary = Sets.PROFILES.get(id,{})
+	var result: Dictionary = DATA.get(profile.get("motif",id),{}).duplicate(true)
+	result["length"] = length(id)
+	if not profile.get("props",true):
+		result["props"] = []
+		result.erase("burst")
+	elif result.has("burst"):
+		result["burst_at"] = length(id)*.29
+	return result
+
+static func add_bone(p: Dictionary, name: String, offset: Vector3) -> void:
+	p.bones[name] = p.bones.get(name,Vector3.ZERO)+offset
+
+static func hop(t: float, start: float, span: float, height: float) -> float:
+	var u := clampf((t-start)/span,0,1)
+	return sin(PI*u)*height
+
+## Every set has anticipation, an articulated action and a soft recovery.
+static func pose(id: String, t: float) -> Dictionary:
+	if not Sets.PROFILES.has(id):
+		return motif_pose(id,t)
+	var profile: Dictionary = Sets.PROFILES[id]
+	var total := length(id)
+	var e := envelope(t,total)
+	var motif: String = profile.motif
+	var old_length: float = DATA[motif].length
+	var primary: bool = profile.style == "primary"
+	var p := motif_pose(motif,old_length*clampf(t/total,0,1) if primary else old_length*.5)
+	p["base_time"] = t*p.speed
+	p.props = {}
+	for prop in meta(id).get("props",[]):p.props[prop] = e
+	if not primary:
+		p.clip = "Sit"
+		p.speed = 1.0
+		p.base_time = t
+		p.turn = 0.0
+		p.lift = 0.0
+		for name in p.bones:p.bones[name] *= e*.45
+		p.lids *= e*.5
+	# A small listen/look before the main gesture, then a head/ear recovery.
+	var prepare := bump(t,0,.9)
+	var finish := bump(t,total-1.4,total)
+	var side := 1.0 if int(profile.accent)%2 == 0 else -1.0
+	add_bone(p,"Head",Vector3(-.08*prepare,side*.13*prepare,.08*side*finish))
+	add_bone(p,"Ear_L",Vector3(0,0,.12*prepare+.06*sin(t*2.4)*e))
+	add_bone(p,"Ear_R",Vector3(0,0,-.12*prepare-.06*sin(t*2.4)*e))
+	add_bone(p,"Tail_2",Vector3(0,.12*sin(t*2.1+float(profile.accent)*.3)*e,0))
+	if primary:
+		add_bone(p,"Head",Vector3(.16*finish,0,0))
+		if motif == "star_burst":add_bone(p,"Head",Vector3(0,sin(t*1.8)*.34*e,cos(t*1.8)*.10*e))
+		if motif == "gentle_turn":
+			p.turn = TAU*smoothstep(.8,total-.8,t)
+			p.base_time = t*.55
+			p.lids = .9*e
+		if motif in ["joy_hop","playful_hop"]:
+			var start := 1.1 if t < 3.1 else 3.1
+			p.lift = hop(t,start,.9,.20 if motif == "joy_hop" else .17)
+			p.base_time = maxf(0,t-start)*1.15
+			add_bone(p,"FrontUpperLeg_L",Vector3(-.7*bump(t,.5,1.5),0,0))
+			if motif == "playful_hop":p.turn = TAU*smoothstep(1.6,4.6,t)
+		return p
+	var act := bump(t,.7,total-1.0)
+	match str(profile.style):
+		"sniff":
+			add_bone(p,"Head",Vector3(.38*act,sin(t*2.5)*.16*act,0))
+			add_bone(p,"Jaw",Vector3(.04*maxf(0,sin(t*7))*act,0,0))
+			p.lids = .55*act
+		"listen","survey","stargaze":
+			p.clip = "Idle"
+			var sky := -.35 if profile.style == "stargaze" else -.12
+			add_bone(p,"Head",Vector3(sky*act,sin(t*1.6)*.48*act,.12*side*act))
+			add_bone(p,"Tail_1",Vector3(.25*act,0,0))
+			add_bone(p,"FrontUpperLeg_R",Vector3(-.35*bump(t,2.1,3.2),0,0))
+		"paw_wash","paw_polish","craft_greet":
+			var paw := bump(t,.8,3.5)
+			add_bone(p,"FrontUpperLeg_R",Vector3(-1.65*paw,0,.1*paw))
+			add_bone(p,"Head",Vector3(.35*paw,0,-.13*paw))
+			add_bone(p,"Jaw",Vector3(.08*maxf(0,sin(t*8))*paw,0,0))
+			add_bone(p,"FrontUpperLeg_L",Vector3(-.5*finish,0,0))
+			p.lids = .6*paw
+		"think","teach","measure","draw":
+			add_bone(p,"Head",Vector3(.3*act,sin(t*1.2)*.2*act,0))
+			var rate := 4.8 if profile.style in ["measure","draw"] else 2.2
+			add_bone(p,"FrontUpperLeg_R",Vector3(-.85*maxf(0,sin(t*rate))*act,0,0))
+			if profile.style == "draw":add_bone(p,"FrontUpperLeg_L",Vector3(-.75*maxf(0,-sin(t*rate))*act,0,0))
+			if profile.style == "teach":add_bone(p,"Head",Vector3(.12*sin(t*4)*act,0,0))
+			p.lids = .35*act
+		"pounce":
+			p.clip = "Idle"
+			add_bone(p,"Head",Vector3(.15*act,sin(t*1.5)*.3*act,0))
+			for leg in ["FrontUpperLeg_R","FrontUpperLeg_L"]:add_bone(p,leg,Vector3(-.35*act,0,0))
+			for leg in ["BackUpperLeg_R","BackUpperLeg_L"]:add_bone(p,leg,Vector3(.22*act,0,0))
+			add_bone(p,"Tail_1",Vector3(-.3*act,0,0))
+			add_bone(p,"Tail_2",Vector3(0,sin(t*7)*.28*act,0))
+		"double_hop","star_hop","flower_catch","twirl_hop":
+			p.clip = "Play"
+			var start := 1.0 if t < 3.1 else 3.1
+			p.base_time = maxf(0,t-start)*1.25
+			p.lift = hop(t,start,.9,.21 if profile.style == "star_hop" else .16)
+			add_bone(p,"Head",Vector3(-.2*bump(t,.4,1.4),side*.15*act,0))
+			add_bone(p,"FrontUpperLeg_R",Vector3(-.75*bump(t,1,2),0,.15*act))
+			if profile.style == "flower_catch":add_bone(p,"FrontUpperLeg_L",Vector3(-.7*bump(t,3,4),0,-.1*act))
+			if profile.style == "twirl_hop":p.turn = TAU*smoothstep(1.4,4.5,t)
+		"circle","orbit","bow_turn","explore","half_turn":
+			p.clip = "Walk"
+			p.speed = .55
+			p.base_time = t*.55
+			p.turn = TAU*smoothstep(.7,total-.9,t)
+			if profile.style == "half_turn":p.turn = PI*smoothstep(.7,2.6,t)*(1.0-smoothstep(3.0,5.0,t))
+			add_bone(p,"Head",Vector3(.3*finish,sin(t*1.5)*.22*act,side*.1*act))
+			if profile.style == "orbit":p.lids = .5*act
+		"royal_wave","march","sail":
+			p.clip = "Walk" if profile.style == "march" else "Sit"
+			p.speed = .65
+			p.base_time = t*.65
+			var salute := bump(t,1.0,3.6)
+			add_bone(p,"FrontUpperLeg_R",Vector3(-1.3*salute,sin(t*6)*.25*salute,0))
+			add_bone(p,"FrontUpperLeg_L",Vector3(-.8*bump(t,2.7,4.1),0,0))
+			add_bone(p,"Head",Vector3(.23*finish,-.13*act,0))
+		"warm_greet","meditate":
+			add_bone(p,"Head",Vector3(-.10*act,0,sin(t*1.5)*.22*act))
+			add_bone(p,"Spine",Vector3(.035*sin(t*2)*act,0,0))
+			p.lids = .9*act
 	return p
 
 ## Builds one signature prop. Returns {"node": Node3D, "bone": "" or bone name}.

@@ -1,0 +1,1388 @@
+{
+  "common": [
+    {
+      "mode": "idle",
+      "label": "Etrafı izleme"
+    },
+    {
+      "mode": "walk",
+      "label": "Dolaşma"
+    },
+    {
+      "mode": "groom",
+      "label": "Temizlenme"
+    },
+    {
+      "mode": "stretch",
+      "label": "Gerinme"
+    },
+    {
+      "mode": "play",
+      "label": "Oyuncu sıçrama"
+    }
+  ],
+  "sets": {
+    "misket": [
+      {
+        "id": "misket_stretch",
+        "label": "Gerinir, yüzünü yıkar ve mırlar",
+        "style": "primary",
+        "length": 6,
+        "motif": "misket_stretch",
+        "cat": "misket",
+        "index": 0,
+        "accent": 0,
+        "props": true
+      },
+      {
+        "id": "misket_stretch_discover",
+        "label": "Oyuncağa pusu",
+        "style": "pounce",
+        "length": 5.2,
+        "motif": "misket_stretch",
+        "cat": "misket",
+        "index": 1,
+        "accent": 0,
+        "props": false
+      },
+      {
+        "id": "misket_stretch_delight",
+        "label": "İki neşeli sıçrama",
+        "style": "double_hop",
+        "length": 5.8,
+        "motif": "misket_stretch",
+        "cat": "misket",
+        "index": 2,
+        "accent": 0,
+        "props": false
+      }
+    ],
+    "cat_van": [
+      {
+        "id": "tail_show",
+        "label": "Kuyruk gösterisi ve meraklı selam",
+        "style": "primary",
+        "length": 6,
+        "motif": "tail_show",
+        "cat": "cat_van",
+        "index": 0,
+        "accent": 1,
+        "props": true
+      },
+      {
+        "id": "tail_show_discover",
+        "label": "Suyu keşfeder",
+        "style": "sniff",
+        "length": 5.2,
+        "motif": "tail_show",
+        "cat": "cat_van",
+        "index": 1,
+        "accent": 1,
+        "props": false
+      },
+      {
+        "id": "tail_show_delight",
+        "label": "Çevik çift sıçrama",
+        "style": "double_hop",
+        "length": 5.8,
+        "motif": "tail_show",
+        "cat": "cat_van",
+        "index": 2,
+        "accent": 1,
+        "props": false
+      }
+    ],
+    "cat_ankara": [
+      {
+        "id": "elegant_sit",
+        "label": "Zarif oturuş ve kuyruk süzülüşü",
+        "style": "primary",
+        "length": 6,
+        "motif": "elegant_sit",
+        "cat": "cat_ankara",
+        "index": 0,
+        "accent": 2,
+        "props": true
+      },
+      {
+        "id": "elegant_sit_discover",
+        "label": "Tüylerini düzeltir",
+        "style": "paw_wash",
+        "length": 5.2,
+        "motif": "elegant_sit",
+        "cat": "cat_ankara",
+        "index": 1,
+        "accent": 2,
+        "props": false
+      },
+      {
+        "id": "elegant_sit_delight",
+        "label": "Zarif dönüş ve selam",
+        "style": "circle",
+        "length": 5.8,
+        "motif": "elegant_sit",
+        "cat": "cat_ankara",
+        "index": 2,
+        "accent": 2,
+        "props": false
+      }
+    ],
+    "cat_night_star": [
+      {
+        "id": "wink_twinkle",
+        "label": "Göz kırpar, yıldızına uzanır",
+        "style": "primary",
+        "length": 6,
+        "motif": "wink_twinkle",
+        "cat": "cat_night_star",
+        "index": 0,
+        "accent": 3,
+        "props": true
+      },
+      {
+        "id": "wink_twinkle_discover",
+        "label": "Gökyüzünü dinler",
+        "style": "stargaze",
+        "length": 5.2,
+        "motif": "wink_twinkle",
+        "cat": "cat_night_star",
+        "index": 1,
+        "accent": 3,
+        "props": true
+      },
+      {
+        "id": "wink_twinkle_delight",
+        "label": "Yıldıza sıçrar",
+        "style": "star_hop",
+        "length": 5.8,
+        "motif": "wink_twinkle",
+        "cat": "cat_night_star",
+        "index": 2,
+        "accent": 3,
+        "props": true
+      }
+    ],
+    "cat_sakura": [
+      {
+        "id": "joy_hop",
+        "label": "Yapraklara uzanır, zıplar ve iner",
+        "style": "primary",
+        "length": 6,
+        "motif": "joy_hop",
+        "cat": "cat_sakura",
+        "index": 0,
+        "accent": 4,
+        "props": true
+      },
+      {
+        "id": "joy_hop_discover",
+        "label": "Çiçeğini koklar",
+        "style": "sniff",
+        "length": 5.2,
+        "motif": "joy_hop",
+        "cat": "cat_sakura",
+        "index": 1,
+        "accent": 4,
+        "props": false
+      },
+      {
+        "id": "joy_hop_delight",
+        "label": "Uçuşan yaprakları yakalar",
+        "style": "flower_catch",
+        "length": 5.8,
+        "motif": "joy_hop",
+        "cat": "cat_sakura",
+        "index": 2,
+        "accent": 4,
+        "props": true
+      }
+    ],
+    "cat_galaxy": [
+      {
+        "id": "star_burst",
+        "label": "Yıldız yörüngesini başıyla izler",
+        "style": "primary",
+        "length": 6,
+        "motif": "star_burst",
+        "cat": "cat_galaxy",
+        "index": 0,
+        "accent": 5,
+        "props": true
+      },
+      {
+        "id": "star_burst_discover",
+        "label": "Göğü keşfeder",
+        "style": "stargaze",
+        "length": 5.2,
+        "motif": "star_burst",
+        "cat": "cat_galaxy",
+        "index": 1,
+        "accent": 5,
+        "props": true
+      },
+      {
+        "id": "star_burst_delight",
+        "label": "Yörünge dönüşü",
+        "style": "orbit",
+        "length": 5.8,
+        "motif": "star_burst",
+        "cat": "cat_galaxy",
+        "index": 2,
+        "accent": 5,
+        "props": true
+      }
+    ],
+    "cat_golden_paw": [
+      {
+        "id": "proud_sit",
+        "label": "Altın patisini gösterir ve selamlar",
+        "style": "primary",
+        "length": 6,
+        "motif": "proud_sit",
+        "cat": "cat_golden_paw",
+        "index": 0,
+        "accent": 6,
+        "props": true
+      },
+      {
+        "id": "proud_sit_discover",
+        "label": "Patilerini parlatır",
+        "style": "paw_polish",
+        "length": 5.2,
+        "motif": "proud_sit",
+        "cat": "cat_golden_paw",
+        "index": 1,
+        "accent": 6,
+        "props": false
+      },
+      {
+        "id": "proud_sit_delight",
+        "label": "Gururlu dönüş",
+        "style": "circle",
+        "length": 5.8,
+        "motif": "proud_sit",
+        "cat": "cat_golden_paw",
+        "index": 2,
+        "accent": 6,
+        "props": false
+      }
+    ],
+    "cat_ottoman_sultan": [
+      {
+        "id": "royal_greet",
+        "label": "Tahta yerleşir, selamlar ve baş eğer",
+        "style": "primary",
+        "length": 6,
+        "motif": "royal_greet",
+        "cat": "cat_ottoman_sultan",
+        "index": 0,
+        "accent": 7,
+        "props": true
+      },
+      {
+        "id": "royal_greet_discover",
+        "label": "Sarayını süzer",
+        "style": "survey",
+        "length": 5.2,
+        "motif": "royal_greet",
+        "cat": "cat_ottoman_sultan",
+        "index": 1,
+        "accent": 7,
+        "props": true
+      },
+      {
+        "id": "royal_greet_delight",
+        "label": "İki patili padişah selamı",
+        "style": "royal_wave",
+        "length": 5.8,
+        "motif": "royal_greet",
+        "cat": "cat_ottoman_sultan",
+        "index": 2,
+        "accent": 7,
+        "props": false
+      }
+    ],
+    "cat_ottoman_janissary": [
+      {
+        "id": "sentry_salute",
+        "label": "Dikleşir, nöbet selamı verir",
+        "style": "primary",
+        "length": 6,
+        "motif": "sentry_salute",
+        "cat": "cat_ottoman_janissary",
+        "index": 0,
+        "accent": 8,
+        "props": true
+      },
+      {
+        "id": "sentry_salute_discover",
+        "label": "Çevreyi dinler",
+        "style": "listen",
+        "length": 5.2,
+        "motif": "sentry_salute",
+        "cat": "cat_ottoman_janissary",
+        "index": 1,
+        "accent": 8,
+        "props": false
+      },
+      {
+        "id": "sentry_salute_delight",
+        "label": "Adımlı tören selamı",
+        "style": "march",
+        "length": 5.8,
+        "motif": "sentry_salute",
+        "cat": "cat_ottoman_janissary",
+        "index": 2,
+        "accent": 8,
+        "props": false
+      }
+    ],
+    "cat_ottoman_lala": [
+      {
+        "id": "read_scroll",
+        "label": "Parşömeni okur, düşünür ve onaylar",
+        "style": "primary",
+        "length": 6,
+        "motif": "read_scroll",
+        "cat": "cat_ottoman_lala",
+        "index": 0,
+        "accent": 9,
+        "props": true
+      },
+      {
+        "id": "read_scroll_discover",
+        "label": "Düşünceli mola",
+        "style": "think",
+        "length": 5.2,
+        "motif": "read_scroll",
+        "cat": "cat_ottoman_lala",
+        "index": 1,
+        "accent": 9,
+        "props": false
+      },
+      {
+        "id": "read_scroll_delight",
+        "label": "Dersini patisiyle anlatır",
+        "style": "teach",
+        "length": 5.8,
+        "motif": "read_scroll",
+        "cat": "cat_ottoman_lala",
+        "index": 2,
+        "accent": 9,
+        "props": true
+      }
+    ],
+    "cat_ottoman_palace_lady": [
+      {
+        "id": "graceful_greet",
+        "label": "Zarif eğilir ve patisiyle selamlar",
+        "style": "primary",
+        "length": 6,
+        "motif": "graceful_greet",
+        "cat": "cat_ottoman_palace_lady",
+        "index": 0,
+        "accent": 10,
+        "props": true
+      },
+      {
+        "id": "graceful_greet_discover",
+        "label": "Mücevherini inceler",
+        "style": "paw_polish",
+        "length": 5.2,
+        "motif": "graceful_greet",
+        "cat": "cat_ottoman_palace_lady",
+        "index": 1,
+        "accent": 10,
+        "props": false
+      },
+      {
+        "id": "graceful_greet_delight",
+        "label": "Saray dönüşü ve reverans",
+        "style": "bow_turn",
+        "length": 5.8,
+        "motif": "graceful_greet",
+        "cat": "cat_ottoman_palace_lady",
+        "index": 2,
+        "accent": 10,
+        "props": false
+      }
+    ],
+    "cat_ottoman_traveler": [
+      {
+        "id": "map_explore",
+        "label": "Haritayı inceler, yolu gösterir",
+        "style": "primary",
+        "length": 6,
+        "motif": "map_explore",
+        "cat": "cat_ottoman_traveler",
+        "index": 0,
+        "accent": 11,
+        "props": true
+      },
+      {
+        "id": "map_explore_discover",
+        "label": "Yeni izleri koklar",
+        "style": "sniff",
+        "length": 5.2,
+        "motif": "map_explore",
+        "cat": "cat_ottoman_traveler",
+        "index": 1,
+        "accent": 11,
+        "props": false
+      },
+      {
+        "id": "map_explore_delight",
+        "label": "Keşif turu",
+        "style": "explore",
+        "length": 5.8,
+        "motif": "map_explore",
+        "cat": "cat_ottoman_traveler",
+        "index": 2,
+        "accent": 11,
+        "props": false
+      }
+    ],
+    "cat_ottoman_raider": [
+      {
+        "id": "scout_watch",
+        "label": "Kulak kabartır, iki yanı gözetler",
+        "style": "primary",
+        "length": 6,
+        "motif": "scout_watch",
+        "cat": "cat_ottoman_raider",
+        "index": 0,
+        "accent": 12,
+        "props": true
+      },
+      {
+        "id": "scout_watch_discover",
+        "label": "Sessiz pusu",
+        "style": "pounce",
+        "length": 5.2,
+        "motif": "scout_watch",
+        "cat": "cat_ottoman_raider",
+        "index": 1,
+        "accent": 12,
+        "props": false
+      },
+      {
+        "id": "scout_watch_delight",
+        "label": "Çevik keşif sıçrayışı",
+        "style": "star_hop",
+        "length": 5.8,
+        "motif": "scout_watch",
+        "cat": "cat_ottoman_raider",
+        "index": 2,
+        "accent": 12,
+        "props": true
+      }
+    ],
+    "cat_ottoman_architect": [
+      {
+        "id": "draft_plan",
+        "label": "Planı ölçer, çizer ve kontrol eder",
+        "style": "primary",
+        "length": 6,
+        "motif": "draft_plan",
+        "cat": "cat_ottoman_architect",
+        "index": 0,
+        "accent": 13,
+        "props": true
+      },
+      {
+        "id": "draft_plan_discover",
+        "label": "Ölçüsünü kontrol eder",
+        "style": "measure",
+        "length": 5.2,
+        "motif": "draft_plan",
+        "cat": "cat_ottoman_architect",
+        "index": 1,
+        "accent": 13,
+        "props": true
+      },
+      {
+        "id": "draft_plan_delight",
+        "label": "İki patili çizim",
+        "style": "draw",
+        "length": 5.8,
+        "motif": "draft_plan",
+        "cat": "cat_ottoman_architect",
+        "index": 2,
+        "accent": 13,
+        "props": true
+      }
+    ],
+    "cat_ottoman_captain": [
+      {
+        "id": "spyglass_look",
+        "label": "Dürbünle tarar, gemi selamı verir",
+        "style": "primary",
+        "length": 6,
+        "motif": "spyglass_look",
+        "cat": "cat_ottoman_captain",
+        "index": 0,
+        "accent": 14,
+        "props": true
+      },
+      {
+        "id": "spyglass_look_discover",
+        "label": "Ufku dinler",
+        "style": "survey",
+        "length": 5.2,
+        "motif": "spyglass_look",
+        "cat": "cat_ottoman_captain",
+        "index": 1,
+        "accent": 14,
+        "props": true
+      },
+      {
+        "id": "spyglass_look_delight",
+        "label": "Denizci selamı ve adımı",
+        "style": "sail",
+        "length": 5.8,
+        "motif": "spyglass_look",
+        "cat": "cat_ottoman_captain",
+        "index": 2,
+        "accent": 14,
+        "props": false
+      }
+    ],
+    "cat_ottoman_prince": [
+      {
+        "id": "playful_hop",
+        "label": "Sıçrar, döner, kaftanını düzeltir",
+        "style": "primary",
+        "length": 6,
+        "motif": "playful_hop",
+        "cat": "cat_ottoman_prince",
+        "index": 0,
+        "accent": 15,
+        "props": true
+      },
+      {
+        "id": "playful_hop_discover",
+        "label": "Oyuna hazırlanır",
+        "style": "pounce",
+        "length": 5.2,
+        "motif": "playful_hop",
+        "cat": "cat_ottoman_prince",
+        "index": 1,
+        "accent": 15,
+        "props": false
+      },
+      {
+        "id": "playful_hop_delight",
+        "label": "Şehzade dönüşü ve sıçrayışı",
+        "style": "twirl_hop",
+        "length": 5.8,
+        "motif": "playful_hop",
+        "cat": "cat_ottoman_prince",
+        "index": 2,
+        "accent": 15,
+        "props": false
+      }
+    ],
+    "cat_ottoman_hatun": [
+      {
+        "id": "smell_flower",
+        "label": "Çiçek koklar, gözlerini kısar, selamlar",
+        "style": "primary",
+        "length": 6,
+        "motif": "smell_flower",
+        "cat": "cat_ottoman_hatun",
+        "index": 0,
+        "accent": 16,
+        "props": true
+      },
+      {
+        "id": "smell_flower_discover",
+        "label": "Şefkatli baş sürtüşü",
+        "style": "warm_greet",
+        "length": 5.2,
+        "motif": "smell_flower",
+        "cat": "cat_ottoman_hatun",
+        "index": 1,
+        "accent": 16,
+        "props": false
+      },
+      {
+        "id": "smell_flower_delight",
+        "label": "Çiçekli reverans",
+        "style": "bow_turn",
+        "length": 5.8,
+        "motif": "smell_flower",
+        "cat": "cat_ottoman_hatun",
+        "index": 2,
+        "accent": 16,
+        "props": false
+      }
+    ],
+    "cat_ottoman_mevlevi": [
+      {
+        "id": "gentle_turn",
+        "label": "Hazırlanır, tam tur döner ve sakinleşir",
+        "style": "primary",
+        "length": 6,
+        "motif": "gentle_turn",
+        "cat": "cat_ottoman_mevlevi",
+        "index": 0,
+        "accent": 17,
+        "props": true
+      },
+      {
+        "id": "gentle_turn_discover",
+        "label": "Huzurlu nefes ve salınım",
+        "style": "meditate",
+        "length": 5.2,
+        "motif": "gentle_turn",
+        "cat": "cat_ottoman_mevlevi",
+        "index": 1,
+        "accent": 17,
+        "props": false
+      },
+      {
+        "id": "gentle_turn_delight",
+        "label": "Yarım dönüş ve dönüş selamı",
+        "style": "half_turn",
+        "length": 5.8,
+        "motif": "gentle_turn",
+        "cat": "cat_ottoman_mevlevi",
+        "index": 2,
+        "accent": 17,
+        "props": false
+      }
+    ],
+    "cat_ottoman_palace_guard": [
+      {
+        "id": "guard_stance",
+        "label": "Dikleşir, çevreyi tarar, nöbete geçer",
+        "style": "primary",
+        "length": 6,
+        "motif": "guard_stance",
+        "cat": "cat_ottoman_palace_guard",
+        "index": 0,
+        "accent": 18,
+        "props": true
+      },
+      {
+        "id": "guard_stance_discover",
+        "label": "Kalkanını kontrol eder",
+        "style": "measure",
+        "length": 5.2,
+        "motif": "guard_stance",
+        "cat": "cat_ottoman_palace_guard",
+        "index": 1,
+        "accent": 18,
+        "props": true
+      },
+      {
+        "id": "guard_stance_delight",
+        "label": "Muhafız tören adımı",
+        "style": "march",
+        "length": 5.8,
+        "motif": "guard_stance",
+        "cat": "cat_ottoman_palace_guard",
+        "index": 2,
+        "accent": 18,
+        "props": false
+      }
+    ],
+    "cat_ottoman_guild_master": [
+      {
+        "id": "craft_work",
+        "label": "Sırayla iki patisiyle çalışır, inceler",
+        "style": "primary",
+        "length": 6,
+        "motif": "craft_work",
+        "cat": "cat_ottoman_guild_master",
+        "index": 0,
+        "accent": 19,
+        "props": true
+      },
+      {
+        "id": "craft_work_discover",
+        "label": "İşini kontrol eder",
+        "style": "think",
+        "length": 5.2,
+        "motif": "craft_work",
+        "cat": "cat_ottoman_guild_master",
+        "index": 1,
+        "accent": 19,
+        "props": false
+      },
+      {
+        "id": "craft_work_delight",
+        "label": "Patilerini siler ve selamlar",
+        "style": "craft_greet",
+        "length": 5.8,
+        "motif": "craft_work",
+        "cat": "cat_ottoman_guild_master",
+        "index": 2,
+        "accent": 19,
+        "props": false
+      }
+    ]
+  },
+  "profiles": {
+    "misket_stretch": {
+      "id": "misket_stretch",
+      "label": "Gerinir, yüzünü yıkar ve mırlar",
+      "style": "primary",
+      "length": 6,
+      "motif": "misket_stretch",
+      "cat": "misket",
+      "index": 0,
+      "accent": 0,
+      "props": true
+    },
+    "misket_stretch_discover": {
+      "id": "misket_stretch_discover",
+      "label": "Oyuncağa pusu",
+      "style": "pounce",
+      "length": 5.2,
+      "motif": "misket_stretch",
+      "cat": "misket",
+      "index": 1,
+      "accent": 0,
+      "props": false
+    },
+    "misket_stretch_delight": {
+      "id": "misket_stretch_delight",
+      "label": "İki neşeli sıçrama",
+      "style": "double_hop",
+      "length": 5.8,
+      "motif": "misket_stretch",
+      "cat": "misket",
+      "index": 2,
+      "accent": 0,
+      "props": false
+    },
+    "tail_show": {
+      "id": "tail_show",
+      "label": "Kuyruk gösterisi ve meraklı selam",
+      "style": "primary",
+      "length": 6,
+      "motif": "tail_show",
+      "cat": "cat_van",
+      "index": 0,
+      "accent": 1,
+      "props": true
+    },
+    "tail_show_discover": {
+      "id": "tail_show_discover",
+      "label": "Suyu keşfeder",
+      "style": "sniff",
+      "length": 5.2,
+      "motif": "tail_show",
+      "cat": "cat_van",
+      "index": 1,
+      "accent": 1,
+      "props": false
+    },
+    "tail_show_delight": {
+      "id": "tail_show_delight",
+      "label": "Çevik çift sıçrama",
+      "style": "double_hop",
+      "length": 5.8,
+      "motif": "tail_show",
+      "cat": "cat_van",
+      "index": 2,
+      "accent": 1,
+      "props": false
+    },
+    "elegant_sit": {
+      "id": "elegant_sit",
+      "label": "Zarif oturuş ve kuyruk süzülüşü",
+      "style": "primary",
+      "length": 6,
+      "motif": "elegant_sit",
+      "cat": "cat_ankara",
+      "index": 0,
+      "accent": 2,
+      "props": true
+    },
+    "elegant_sit_discover": {
+      "id": "elegant_sit_discover",
+      "label": "Tüylerini düzeltir",
+      "style": "paw_wash",
+      "length": 5.2,
+      "motif": "elegant_sit",
+      "cat": "cat_ankara",
+      "index": 1,
+      "accent": 2,
+      "props": false
+    },
+    "elegant_sit_delight": {
+      "id": "elegant_sit_delight",
+      "label": "Zarif dönüş ve selam",
+      "style": "circle",
+      "length": 5.8,
+      "motif": "elegant_sit",
+      "cat": "cat_ankara",
+      "index": 2,
+      "accent": 2,
+      "props": false
+    },
+    "wink_twinkle": {
+      "id": "wink_twinkle",
+      "label": "Göz kırpar, yıldızına uzanır",
+      "style": "primary",
+      "length": 6,
+      "motif": "wink_twinkle",
+      "cat": "cat_night_star",
+      "index": 0,
+      "accent": 3,
+      "props": true
+    },
+    "wink_twinkle_discover": {
+      "id": "wink_twinkle_discover",
+      "label": "Gökyüzünü dinler",
+      "style": "stargaze",
+      "length": 5.2,
+      "motif": "wink_twinkle",
+      "cat": "cat_night_star",
+      "index": 1,
+      "accent": 3,
+      "props": true
+    },
+    "wink_twinkle_delight": {
+      "id": "wink_twinkle_delight",
+      "label": "Yıldıza sıçrar",
+      "style": "star_hop",
+      "length": 5.8,
+      "motif": "wink_twinkle",
+      "cat": "cat_night_star",
+      "index": 2,
+      "accent": 3,
+      "props": true
+    },
+    "joy_hop": {
+      "id": "joy_hop",
+      "label": "Yapraklara uzanır, zıplar ve iner",
+      "style": "primary",
+      "length": 6,
+      "motif": "joy_hop",
+      "cat": "cat_sakura",
+      "index": 0,
+      "accent": 4,
+      "props": true
+    },
+    "joy_hop_discover": {
+      "id": "joy_hop_discover",
+      "label": "Çiçeğini koklar",
+      "style": "sniff",
+      "length": 5.2,
+      "motif": "joy_hop",
+      "cat": "cat_sakura",
+      "index": 1,
+      "accent": 4,
+      "props": false
+    },
+    "joy_hop_delight": {
+      "id": "joy_hop_delight",
+      "label": "Uçuşan yaprakları yakalar",
+      "style": "flower_catch",
+      "length": 5.8,
+      "motif": "joy_hop",
+      "cat": "cat_sakura",
+      "index": 2,
+      "accent": 4,
+      "props": true
+    },
+    "star_burst": {
+      "id": "star_burst",
+      "label": "Yıldız yörüngesini başıyla izler",
+      "style": "primary",
+      "length": 6,
+      "motif": "star_burst",
+      "cat": "cat_galaxy",
+      "index": 0,
+      "accent": 5,
+      "props": true
+    },
+    "star_burst_discover": {
+      "id": "star_burst_discover",
+      "label": "Göğü keşfeder",
+      "style": "stargaze",
+      "length": 5.2,
+      "motif": "star_burst",
+      "cat": "cat_galaxy",
+      "index": 1,
+      "accent": 5,
+      "props": true
+    },
+    "star_burst_delight": {
+      "id": "star_burst_delight",
+      "label": "Yörünge dönüşü",
+      "style": "orbit",
+      "length": 5.8,
+      "motif": "star_burst",
+      "cat": "cat_galaxy",
+      "index": 2,
+      "accent": 5,
+      "props": true
+    },
+    "proud_sit": {
+      "id": "proud_sit",
+      "label": "Altın patisini gösterir ve selamlar",
+      "style": "primary",
+      "length": 6,
+      "motif": "proud_sit",
+      "cat": "cat_golden_paw",
+      "index": 0,
+      "accent": 6,
+      "props": true
+    },
+    "proud_sit_discover": {
+      "id": "proud_sit_discover",
+      "label": "Patilerini parlatır",
+      "style": "paw_polish",
+      "length": 5.2,
+      "motif": "proud_sit",
+      "cat": "cat_golden_paw",
+      "index": 1,
+      "accent": 6,
+      "props": false
+    },
+    "proud_sit_delight": {
+      "id": "proud_sit_delight",
+      "label": "Gururlu dönüş",
+      "style": "circle",
+      "length": 5.8,
+      "motif": "proud_sit",
+      "cat": "cat_golden_paw",
+      "index": 2,
+      "accent": 6,
+      "props": false
+    },
+    "royal_greet": {
+      "id": "royal_greet",
+      "label": "Tahta yerleşir, selamlar ve baş eğer",
+      "style": "primary",
+      "length": 6,
+      "motif": "royal_greet",
+      "cat": "cat_ottoman_sultan",
+      "index": 0,
+      "accent": 7,
+      "props": true
+    },
+    "royal_greet_discover": {
+      "id": "royal_greet_discover",
+      "label": "Sarayını süzer",
+      "style": "survey",
+      "length": 5.2,
+      "motif": "royal_greet",
+      "cat": "cat_ottoman_sultan",
+      "index": 1,
+      "accent": 7,
+      "props": true
+    },
+    "royal_greet_delight": {
+      "id": "royal_greet_delight",
+      "label": "İki patili padişah selamı",
+      "style": "royal_wave",
+      "length": 5.8,
+      "motif": "royal_greet",
+      "cat": "cat_ottoman_sultan",
+      "index": 2,
+      "accent": 7,
+      "props": false
+    },
+    "sentry_salute": {
+      "id": "sentry_salute",
+      "label": "Dikleşir, nöbet selamı verir",
+      "style": "primary",
+      "length": 6,
+      "motif": "sentry_salute",
+      "cat": "cat_ottoman_janissary",
+      "index": 0,
+      "accent": 8,
+      "props": true
+    },
+    "sentry_salute_discover": {
+      "id": "sentry_salute_discover",
+      "label": "Çevreyi dinler",
+      "style": "listen",
+      "length": 5.2,
+      "motif": "sentry_salute",
+      "cat": "cat_ottoman_janissary",
+      "index": 1,
+      "accent": 8,
+      "props": false
+    },
+    "sentry_salute_delight": {
+      "id": "sentry_salute_delight",
+      "label": "Adımlı tören selamı",
+      "style": "march",
+      "length": 5.8,
+      "motif": "sentry_salute",
+      "cat": "cat_ottoman_janissary",
+      "index": 2,
+      "accent": 8,
+      "props": false
+    },
+    "read_scroll": {
+      "id": "read_scroll",
+      "label": "Parşömeni okur, düşünür ve onaylar",
+      "style": "primary",
+      "length": 6,
+      "motif": "read_scroll",
+      "cat": "cat_ottoman_lala",
+      "index": 0,
+      "accent": 9,
+      "props": true
+    },
+    "read_scroll_discover": {
+      "id": "read_scroll_discover",
+      "label": "Düşünceli mola",
+      "style": "think",
+      "length": 5.2,
+      "motif": "read_scroll",
+      "cat": "cat_ottoman_lala",
+      "index": 1,
+      "accent": 9,
+      "props": false
+    },
+    "read_scroll_delight": {
+      "id": "read_scroll_delight",
+      "label": "Dersini patisiyle anlatır",
+      "style": "teach",
+      "length": 5.8,
+      "motif": "read_scroll",
+      "cat": "cat_ottoman_lala",
+      "index": 2,
+      "accent": 9,
+      "props": true
+    },
+    "graceful_greet": {
+      "id": "graceful_greet",
+      "label": "Zarif eğilir ve patisiyle selamlar",
+      "style": "primary",
+      "length": 6,
+      "motif": "graceful_greet",
+      "cat": "cat_ottoman_palace_lady",
+      "index": 0,
+      "accent": 10,
+      "props": true
+    },
+    "graceful_greet_discover": {
+      "id": "graceful_greet_discover",
+      "label": "Mücevherini inceler",
+      "style": "paw_polish",
+      "length": 5.2,
+      "motif": "graceful_greet",
+      "cat": "cat_ottoman_palace_lady",
+      "index": 1,
+      "accent": 10,
+      "props": false
+    },
+    "graceful_greet_delight": {
+      "id": "graceful_greet_delight",
+      "label": "Saray dönüşü ve reverans",
+      "style": "bow_turn",
+      "length": 5.8,
+      "motif": "graceful_greet",
+      "cat": "cat_ottoman_palace_lady",
+      "index": 2,
+      "accent": 10,
+      "props": false
+    },
+    "map_explore": {
+      "id": "map_explore",
+      "label": "Haritayı inceler, yolu gösterir",
+      "style": "primary",
+      "length": 6,
+      "motif": "map_explore",
+      "cat": "cat_ottoman_traveler",
+      "index": 0,
+      "accent": 11,
+      "props": true
+    },
+    "map_explore_discover": {
+      "id": "map_explore_discover",
+      "label": "Yeni izleri koklar",
+      "style": "sniff",
+      "length": 5.2,
+      "motif": "map_explore",
+      "cat": "cat_ottoman_traveler",
+      "index": 1,
+      "accent": 11,
+      "props": false
+    },
+    "map_explore_delight": {
+      "id": "map_explore_delight",
+      "label": "Keşif turu",
+      "style": "explore",
+      "length": 5.8,
+      "motif": "map_explore",
+      "cat": "cat_ottoman_traveler",
+      "index": 2,
+      "accent": 11,
+      "props": false
+    },
+    "scout_watch": {
+      "id": "scout_watch",
+      "label": "Kulak kabartır, iki yanı gözetler",
+      "style": "primary",
+      "length": 6,
+      "motif": "scout_watch",
+      "cat": "cat_ottoman_raider",
+      "index": 0,
+      "accent": 12,
+      "props": true
+    },
+    "scout_watch_discover": {
+      "id": "scout_watch_discover",
+      "label": "Sessiz pusu",
+      "style": "pounce",
+      "length": 5.2,
+      "motif": "scout_watch",
+      "cat": "cat_ottoman_raider",
+      "index": 1,
+      "accent": 12,
+      "props": false
+    },
+    "scout_watch_delight": {
+      "id": "scout_watch_delight",
+      "label": "Çevik keşif sıçrayışı",
+      "style": "star_hop",
+      "length": 5.8,
+      "motif": "scout_watch",
+      "cat": "cat_ottoman_raider",
+      "index": 2,
+      "accent": 12,
+      "props": true
+    },
+    "draft_plan": {
+      "id": "draft_plan",
+      "label": "Planı ölçer, çizer ve kontrol eder",
+      "style": "primary",
+      "length": 6,
+      "motif": "draft_plan",
+      "cat": "cat_ottoman_architect",
+      "index": 0,
+      "accent": 13,
+      "props": true
+    },
+    "draft_plan_discover": {
+      "id": "draft_plan_discover",
+      "label": "Ölçüsünü kontrol eder",
+      "style": "measure",
+      "length": 5.2,
+      "motif": "draft_plan",
+      "cat": "cat_ottoman_architect",
+      "index": 1,
+      "accent": 13,
+      "props": true
+    },
+    "draft_plan_delight": {
+      "id": "draft_plan_delight",
+      "label": "İki patili çizim",
+      "style": "draw",
+      "length": 5.8,
+      "motif": "draft_plan",
+      "cat": "cat_ottoman_architect",
+      "index": 2,
+      "accent": 13,
+      "props": true
+    },
+    "spyglass_look": {
+      "id": "spyglass_look",
+      "label": "Dürbünle tarar, gemi selamı verir",
+      "style": "primary",
+      "length": 6,
+      "motif": "spyglass_look",
+      "cat": "cat_ottoman_captain",
+      "index": 0,
+      "accent": 14,
+      "props": true
+    },
+    "spyglass_look_discover": {
+      "id": "spyglass_look_discover",
+      "label": "Ufku dinler",
+      "style": "survey",
+      "length": 5.2,
+      "motif": "spyglass_look",
+      "cat": "cat_ottoman_captain",
+      "index": 1,
+      "accent": 14,
+      "props": true
+    },
+    "spyglass_look_delight": {
+      "id": "spyglass_look_delight",
+      "label": "Denizci selamı ve adımı",
+      "style": "sail",
+      "length": 5.8,
+      "motif": "spyglass_look",
+      "cat": "cat_ottoman_captain",
+      "index": 2,
+      "accent": 14,
+      "props": false
+    },
+    "playful_hop": {
+      "id": "playful_hop",
+      "label": "Sıçrar, döner, kaftanını düzeltir",
+      "style": "primary",
+      "length": 6,
+      "motif": "playful_hop",
+      "cat": "cat_ottoman_prince",
+      "index": 0,
+      "accent": 15,
+      "props": true
+    },
+    "playful_hop_discover": {
+      "id": "playful_hop_discover",
+      "label": "Oyuna hazırlanır",
+      "style": "pounce",
+      "length": 5.2,
+      "motif": "playful_hop",
+      "cat": "cat_ottoman_prince",
+      "index": 1,
+      "accent": 15,
+      "props": false
+    },
+    "playful_hop_delight": {
+      "id": "playful_hop_delight",
+      "label": "Şehzade dönüşü ve sıçrayışı",
+      "style": "twirl_hop",
+      "length": 5.8,
+      "motif": "playful_hop",
+      "cat": "cat_ottoman_prince",
+      "index": 2,
+      "accent": 15,
+      "props": false
+    },
+    "smell_flower": {
+      "id": "smell_flower",
+      "label": "Çiçek koklar, gözlerini kısar, selamlar",
+      "style": "primary",
+      "length": 6,
+      "motif": "smell_flower",
+      "cat": "cat_ottoman_hatun",
+      "index": 0,
+      "accent": 16,
+      "props": true
+    },
+    "smell_flower_discover": {
+      "id": "smell_flower_discover",
+      "label": "Şefkatli baş sürtüşü",
+      "style": "warm_greet",
+      "length": 5.2,
+      "motif": "smell_flower",
+      "cat": "cat_ottoman_hatun",
+      "index": 1,
+      "accent": 16,
+      "props": false
+    },
+    "smell_flower_delight": {
+      "id": "smell_flower_delight",
+      "label": "Çiçekli reverans",
+      "style": "bow_turn",
+      "length": 5.8,
+      "motif": "smell_flower",
+      "cat": "cat_ottoman_hatun",
+      "index": 2,
+      "accent": 16,
+      "props": false
+    },
+    "gentle_turn": {
+      "id": "gentle_turn",
+      "label": "Hazırlanır, tam tur döner ve sakinleşir",
+      "style": "primary",
+      "length": 6,
+      "motif": "gentle_turn",
+      "cat": "cat_ottoman_mevlevi",
+      "index": 0,
+      "accent": 17,
+      "props": true
+    },
+    "gentle_turn_discover": {
+      "id": "gentle_turn_discover",
+      "label": "Huzurlu nefes ve salınım",
+      "style": "meditate",
+      "length": 5.2,
+      "motif": "gentle_turn",
+      "cat": "cat_ottoman_mevlevi",
+      "index": 1,
+      "accent": 17,
+      "props": false
+    },
+    "gentle_turn_delight": {
+      "id": "gentle_turn_delight",
+      "label": "Yarım dönüş ve dönüş selamı",
+      "style": "half_turn",
+      "length": 5.8,
+      "motif": "gentle_turn",
+      "cat": "cat_ottoman_mevlevi",
+      "index": 2,
+      "accent": 17,
+      "props": false
+    },
+    "guard_stance": {
+      "id": "guard_stance",
+      "label": "Dikleşir, çevreyi tarar, nöbete geçer",
+      "style": "primary",
+      "length": 6,
+      "motif": "guard_stance",
+      "cat": "cat_ottoman_palace_guard",
+      "index": 0,
+      "accent": 18,
+      "props": true
+    },
+    "guard_stance_discover": {
+      "id": "guard_stance_discover",
+      "label": "Kalkanını kontrol eder",
+      "style": "measure",
+      "length": 5.2,
+      "motif": "guard_stance",
+      "cat": "cat_ottoman_palace_guard",
+      "index": 1,
+      "accent": 18,
+      "props": true
+    },
+    "guard_stance_delight": {
+      "id": "guard_stance_delight",
+      "label": "Muhafız tören adımı",
+      "style": "march",
+      "length": 5.8,
+      "motif": "guard_stance",
+      "cat": "cat_ottoman_palace_guard",
+      "index": 2,
+      "accent": 18,
+      "props": false
+    },
+    "craft_work": {
+      "id": "craft_work",
+      "label": "Sırayla iki patisiyle çalışır, inceler",
+      "style": "primary",
+      "length": 6,
+      "motif": "craft_work",
+      "cat": "cat_ottoman_guild_master",
+      "index": 0,
+      "accent": 19,
+      "props": true
+    },
+    "craft_work_discover": {
+      "id": "craft_work_discover",
+      "label": "İşini kontrol eder",
+      "style": "think",
+      "length": 5.2,
+      "motif": "craft_work",
+      "cat": "cat_ottoman_guild_master",
+      "index": 1,
+      "accent": 19,
+      "props": false
+    },
+    "craft_work_delight": {
+      "id": "craft_work_delight",
+      "label": "Patilerini siler ve selamlar",
+      "style": "craft_greet",
+      "length": 5.8,
+      "motif": "craft_work",
+      "cat": "cat_ottoman_guild_master",
+      "index": 2,
+      "accent": 19,
+      "props": false
+    }
+  }
+}

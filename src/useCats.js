@@ -22,9 +22,8 @@ export default function useCats({data,firebaseReady,room,uid,online,commit,setTo
  return {
   async select(id){try{await run('select',{id});endTryOn();setToast(`Artık evde ${catDisplayName(id,{pet:latest.current.pet,catNames:latest.current.catNames})} var 💛`)}catch(e){setToast(e.message||'Kedi değiştirilemedi.');throw e}},
   async rename(id,name){try{await run('rename',{id,name});setToast('Kedinin adı güncellendi.')}catch(e){setToast(e.message||'Ad kaydedilemedi.');throw e}},
-  // Local-only: show the cat at home (~20 s). "İmza" plays its signature animation once; a
-  // try-on ("Evde dene") also greets with it, so the cat's special move is seen on arrival.
+  // Local-only: a 50-second try-on shows all three performances; each named button plays one.
   open:goCats,
-  show(id,signature=false){if(id===selectedCat(latest.current.pet)){endTryOn();if(signature)playCatSignature()}else tryOnCat(id,{signature:true});goHome()},
+  show(id,signature=false,index=0){if(signature&&id===selectedCat(latest.current.pet)){endTryOn();playCatSignature(Date.now(),index)}else tryOnCat(id,{signature,signatureVariant:index});goHome()},
  }
 }

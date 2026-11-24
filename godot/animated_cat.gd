@@ -62,6 +62,9 @@ var accessory_nodes: Array[Node3D] = []
 var effect_node: Node3D
 var effects_enabled := true
 var signature_id := ""
+var active_signature_id := ""
+var performance_seen := ""
+var automatic_signature := false
 var signature_active := false
 var signature_time := 0.0
 var signature_seen := -1.0
@@ -195,6 +198,7 @@ func configure(pet: Dictionary) -> void:
 		player.root_node = shared_animation_root
 		player.add_animation_library("",library)
 		rig.add_child(player)
+	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	if not look.is_empty():
 		coat_material = coat_materials.get(character)
 	var body_bone := skeleton.find_bone("Spine")
@@ -410,17 +414,21 @@ func update_live(pet: Dictionary) -> bool:
 	if at == null or float(at) <= 0.0 or float(at) == signature_seen:
 		return false
 	signature_seen = float(at)
-	start_signature()
+	var choices: Array = Signatures.Sets.SETS.get(character,Signatures.Sets.SETS.misket)
+	start_signature(str(choices[clampi(int(pet.get("signatureVariant",0)),0,2)].id))
 	return true
 
-func start_signature() -> bool:
-	if signature_id == "" or not Signatures.DATA.has(signature_id) or skeleton == null:
+func start_signature(requested: String = "") -> bool:
+	var selected := requested if requested != "" else signature_id
+	if not Signatures.has(selected) or skeleton == null:
 		return false
 	end_signature()
+	active_signature_id = selected
+	current_clip = ""
 	signature_active = true
 	signature_time = 0.0
 	signature_burst_done = false
-	for name in Signatures.DATA[signature_id].props:
+	for name in Signatures.meta(active_signature_id).get("props",[]):
 		var made := Signatures.make_prop(name)
 		var node: Node3D = made.node
 		node.visible = false
@@ -439,6 +447,7 @@ func end_signature() -> void:
 			node.free()
 	signature_props.clear()
 	signature_active = false
+	automatic_signature = false
 	if is_instance_valid(pivot):
 		pivot.rotation = Vector3.ZERO
 		pivot.position = Vector3.ZERO
@@ -510,28 +519,39 @@ func behaviour_pose(name: String, t: float) -> Dictionary:
 			b["Tail_2"] = Vector3(0,sin(t*7)*.35,0)
 	return p
 
-func animate(state: Dictionary, motion: bool) -> void:
+func animate(state: Dictionary, motion: bool, frame_delta: float = -1.0) -> void:
 	var tick := Time.get_ticks_usec()
-	var delta := 0.0 if last_tick < 0 else minf((tick-last_tick)/1000000.0,.1)
+	var delta := minf(frame_delta,.1) if frame_delta >= 0.0 else (0.0 if last_tick < 0 else minf((tick-last_tick)/1000000.0,.1))
 	last_tick = tick
+	var performance: Dictionary = state.get("performance",{}) if state.get("performance") is Dictionary else {}
+	var token := str(performance.get("token",""))
+	var interrupted: bool = not state.get("route",[]).is_empty() or state.get("mode","") != "signature"
+	if automatic_signature and (interrupted or performance.is_empty() or not motion):
+		end_signature()
+	if motion and not interrupted and token != "" and token != performance_seen and performance.get("character","") == character:
+		performance_seen = token
+		if start_signature(str(performance.get("id",""))):
+			automatic_signature = true
 	var walking: bool = not state.get("route",[]).is_empty()
 	var next := behaviour_for(state)
 	var pose: Dictionary
 	var clip := ""
 	var speed := 1.0
+	if signature_active and not automatic_signature and signature_time > .12 and (walking or state.get("mode","") in ["pet","eat","drink","sleep","play","excited"]):
+		end_signature()
 	if signature_active:
 		signature_time += delta
-		var total := Signatures.length(signature_id)
+		var total := Signatures.length(active_signature_id)
 		if signature_time >= total:
 			end_signature()
 	if signature_active:
 		next = "Signature"
 		# Reduced motion: hold the signature's mid pose instead of animating it.
-		var t := signature_time if motion else Signatures.length(signature_id)*.5
-		pose = Signatures.pose(signature_id,t)
+		var t := signature_time if motion else Signatures.length(active_signature_id)*.5
+		pose = Signatures.pose(active_signature_id,t)
 		clip = pose.clip
 		speed = pose.speed
-		var authored := "sig_"+signature_id
+		var authored := "sig_"+active_signature_id
 		if clips.has(authored):
 			var root_turn: float = pose.turn
 			clip = authored
@@ -553,8 +573,8 @@ func animate(state: Dictionary, motion: bool) -> void:
 			node.visible = pose.props.get(node.get_meta("prop"),0.0) > .05
 			if node.visible and node.get_meta("prop") == "orbit_stars":
 				node.rotation.y = signature_time*2.4
-		var burst = Signatures.DATA[signature_id].get("burst")
-		if burst and effects_enabled and not signature_burst_done and signature_time >= Signatures.DATA[signature_id].burst_at:
+		var burst = Signatures.meta(active_signature_id).get("burst")
+		if burst and effects_enabled and not signature_burst_done and signature_time >= Signatures.meta(active_signature_id).burst_at:
 			signature_burst_done = true
 			var p := Effects.burst(burst[0],burst[1])
 			if p:
@@ -578,15 +598,20 @@ func animate(state: Dictionary, motion: bool) -> void:
 		var blend := .24 if clip.begins_with("sig_") or current_clip.begins_with("sig_") or clip in ["Drink","Pet","Groom"] or current_clip in ["Drink","Pet","Groom"] else .12
 		current_clip = clip
 		player.play(clips.get(clip,clips.get("Idle")),blend if motion else 0)
+		if clip.begins_with("sig_"):
+			player.seek(0,false)  # Restart a repeated request once; advance blends every frame.
 		# Frozen decorative motion still shows the requested posture.
 		if not motion and not walking:
 			player.seek(minf(.6,player.current_animation_length),true)
 	if signature_active and clip.begins_with("sig_"):
-		var signature_phase := (signature_time if motion else Signatures.length(signature_id)*.5)/Signatures.length(signature_id)
-		player.seek(minf(signature_phase*player.current_animation_length,player.current_animation_length-.001),true)
-		player.speed_scale = 0.0  # one shared clock for bones, props and effects
+		var signature_phase := (signature_time if motion else Signatures.length(active_signature_id)*.5)/Signatures.length(active_signature_id)
+		if not motion:
+			player.seek(minf(signature_phase*player.current_animation_length,player.current_animation_length-.001),true)
+		player.speed_scale = player.current_animation_length/Signatures.length(active_signature_id) if motion else 0.0
 	else:
 		player.speed_scale = ((1.3 if clip == "Run" else 1.0)*speed) if walking or motion else 0.0
+	# Advance the mixer and its blend using the same bounded clock as the choreography.
+	player.advance(delta)
 	apply_pose(pose,delta,motion)
 
 ## Smoothly blends the behaviour/signature layer into the modifier.

@@ -227,7 +227,7 @@ test('pantry supplies render beside the bowls and update without rebuilding the 
 // Regression: Misket had no Godot signature, and a premium signature only played if the cat
 // was rebuilt within 4 s of the tap (wall clock). The request is now a token the house sends
 // once painted and visible, until Godot acknowledges it (data-signature).
-test('İmza and Evde dene play the cat signature in the house, Misket included',async({page})=>{
+test('selected cats animate at home; three named performances and Evde dene work',async({page})=>{
  test.setTimeout(150000)
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
  await page.setViewportSize({width:412,height:915})
@@ -235,6 +235,8 @@ test('İmza and Evde dene play the cat signature in the house, Misket included',
  await page.goto('/')
  const scene=page.locator('.godot-scene'),nav=page.getByRole('navigation',{name:'Ana menü'})
  await expect(scene).toHaveAttribute('data-rendered-room','home',{timeout:120000})
+ await expect(scene).toHaveAttribute('data-performance','misket_stretch',{timeout:15000})
+ await expect(scene).toHaveAttribute('data-performance','misket_stretch_delight',{timeout:60000})
  // Slow phone: the engine works 6x slower, so the tab switch and cat rebuild take seconds.
  const cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:6})
  await nav.getByRole('button',{name:'Diğer',exact:true}).click();await page.getByRole('button',{name:/Kedilerim/}).click()
@@ -243,15 +245,15 @@ test('İmza and Evde dene play the cat signature in the house, Misket included',
  await nav.getByRole('button',{name:'Mağaza',exact:true}).click();await page.getByRole('button',{name:'🐱 Premium Kediler',exact:true}).click()
  await page.getByRole('button',{name:'Sakura kedisini evde dene'}).click()
  await expect(scene).toHaveAttribute('data-character','cat_sakura',{timeout:30000})
- await expect(scene).toHaveAttribute('data-signature','joy_hop:played',{timeout:30000})
- await expect(scene).toHaveAttribute('data-signature-count','2')
+ await expect(scene).toHaveAttribute('data-performance','joy_hop',{timeout:30000})
+ await expect(scene).toHaveAttribute('data-signature-count','1')
  // The try-on banner replays it; the cat holds still while it plays.
  await page.locator('.cat-try-on').getByRole('button',{name:'İmza',exact:true}).click()
- await expect(scene).toHaveAttribute('data-signature-count','3',{timeout:30000})
+ await expect(scene).toHaveAttribute('data-signature-count','2',{timeout:30000})
  await expect(scene).toHaveAttribute('data-behavior','signature')
  await cdp.send('Emulation.setCPUThrottlingRate',{rate:1})
- // Nothing replays by itself afterwards.
- await page.waitForTimeout(1500);await expect(scene).toHaveAttribute('data-signature-count','3')
+ // Manual request tokens are acknowledged once; autonomous performances have separate tokens.
+ await page.waitForTimeout(1500);await expect(scene).toHaveAttribute('data-signature-count','2')
  expect(errors).toEqual([])
 })
 

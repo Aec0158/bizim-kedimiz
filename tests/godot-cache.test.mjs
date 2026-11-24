@@ -21,6 +21,7 @@ test('exported HTML references content-addressed engine and game files independe
  const config=JSON.parse(html.match(/const GODOT_CONFIG = (.+);/)[1])
  assert.match(config.executable,/^engine-[a-f0-9]{16}$/);assert.match(config.mainPack,/^home-[a-f0-9]{16}\.pck$/)
  for(const file of [config.executable+'.js',config.executable+'.wasm',config.mainPack])assert.ok(manifest.files[file])
- // 5.5 MB: bench, piano and cat house must ship (2026-11-17), they are placeable catalog items.
- assert.ok(manifest.files[config.mainPack].bytes<5_500_000,'room bundle exceeds mobile startup budget')
+ // 5.6 MB: 60 skeletal performances (was 20), shared animation library and ORM maps.
+ // Compression keeps the new pack within ~65 KB of the previous 5,454,892-byte pack.
+ assert.ok(manifest.files[config.mainPack].bytes<5_600_000,'room bundle exceeds mobile startup budget')
 })

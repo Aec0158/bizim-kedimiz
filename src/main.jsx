@@ -14,10 +14,11 @@ import './mobile-ui.css'
 import './cozy-game.css'
 import './themes.css'
 import './home-ui.css'
+import './app-ui.css'
 
 applyTheme(readTheme())
 keepTypingFocus()
 
-createRoot(document.getElementById('root')).render(<React.StrictMode><IconContext.Provider value={{weight: "fill"}}><ErrorBoundary><StartupLoader><App /></StartupLoader></ErrorBoundary></IconContext.Provider></React.StrictMode>)
+createRoot(document.getElementById('root')).render(<React.StrictMode><IconContext.Provider value={{weight: "regular"}}><ErrorBoundary><StartupLoader><App /></StartupLoader></ErrorBoundary></IconContext.Provider></React.StrictMode>)
 
 if(import.meta.env.PROD)startAppUpdates()

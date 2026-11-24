@@ -23,6 +23,8 @@ for(const t of themes)test(`${t.id}: welcome, home, care, games and more`,async(
  await capture('bakim')
  const dock=label=>page.locator('.mobile-dock button').filter({hasText:label}).click()
  await dock('Oyunlar');await capture('oyunlar')
+ await dock('Biz');await capture('biz')
+ await dock('Mağaza');await capture('magaza')
  await dock('Diğer');await capture('diger')
  const room=await page.evaluate(()=>localStorage.getItem('bizim-room'))
  await page.locator('.menu-row').filter({hasText:'Tema/Görünüm'}).click()

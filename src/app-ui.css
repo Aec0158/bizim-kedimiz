@@ -1,0 +1,92 @@
+/* Shared app chrome follows the DM layout, using the existing five theme palettes.
+   Scene sizing, the room editor, full-screen game boards and DM styling stay local. */
+.app-shell{--ui-radius:22px;--ui-line:color-mix(in srgb,var(--line) 72%,transparent)}
+.app-shell .topbar{background:var(--card);border-bottom:1px solid var(--ui-line);box-shadow:none;backdrop-filter:none}
+.app-shell .brand{font-weight:750;letter-spacing:-.4px}
+.app-shell .brand-icon{border-radius:50%;background:var(--soft);color:var(--accent-ink)}
+.app-shell .profile-chip .avatar{border-radius:50%;box-shadow:none}
+.app-shell .profile-popover{border-radius:20px;border-color:var(--ui-line);box-shadow:0 8px 30px #00000014}
+.app-shell .main-content:not(.page-notlar) .screen-heading{margin-bottom:18px;min-height:44px;align-items:center;gap:12px}
+.app-shell .main-content:not(.page-notlar) .screen-heading h1{font-size:24px;font-weight:750;letter-spacing:-.6px;line-height:1.25;margin:0}
+.app-shell .main-content:not(.page-notlar) .screen-heading .eyebrow{display:none}
+.app-shell .main-content:not(.page-notlar) .screen-heading>svg{color:var(--accent-ink)}
+.app-shell .back-header{gap:10px;margin-bottom:18px;align-items:center}
+.app-shell .back-header button{width:44px;min-height:44px;border-radius:50%;background:var(--card);color:var(--text);border:1px solid var(--ui-line);box-shadow:none}
+.app-shell .back-header h1{font-size:22px;font-weight:700;letter-spacing:-.5px}
+/* Pills have one clear selected state; category overflow behavior is unchanged. */
+.app-shell .main-content .section-nav{border:0;background:transparent;padding:3px 0;gap:7px;box-shadow:none}
+.app-shell .main-content .section-nav button{border:1px solid var(--ui-line);border-radius:999px;background:var(--card);min-height:44px;padding:9px 12px;font-size:12px;font-weight:600;box-shadow:none;color:var(--muted)}
+.app-shell .main-content .section-nav button[aria-current=page]{background:var(--strong);color:var(--on-accent);border-color:transparent}
+.app-shell .main-content .section-nav button>svg{flex:none}
+/* Quiet surfaces keep the warm theme and make content, rather than framing, stand out. */
+.app-shell :is(.shop-product,.shop-history,.shop-wallet,.pantry-card,.custom-group,.level-summary,.badge-collection,.member-summary,.account-panel,.album-panel,.analytics-card,.experience-panel,.story-card,.daily-question,.bucket-card){border:1px solid var(--ui-line);border-radius:var(--ui-radius);background:var(--card);box-shadow:none}
+.app-shell :is(.shop-product,.pantry-card,.custom-group,.level-summary,.account-panel,.album-panel){padding:16px}
+.app-shell .shop-product{gap:10px}
+.app-shell .shop-product h2,.app-shell .pantry-card h4{font-size:15px;font-weight:650;letter-spacing:-.2px}
+.app-shell .shop-product p,.app-shell .pantry-card p{font-size:13px;line-height:1.6}
+.app-shell .shop-product small{font-size:12px;line-height:1.5}
+.app-shell .shop-icon{border-radius:18px}
+.app-shell .shop-heading .shop-pills{gap:6px}
+.app-shell .shop-pill{border-radius:999px;min-height:36px;padding:7px 11px;background:var(--soft);border-color:var(--ui-line);font-size:12px;box-shadow:none}
+.app-shell .shop-wallet.shop-wallet-help{padding:11px 14px;border-radius:16px}
+.app-shell .shop-wallet-help summary{font-size:12px;line-height:1.6}
+.app-shell .pantry-tabs{gap:7px}
+.app-shell .pantry-tabs button{border-radius:999px;min-height:44px;background:var(--card);border-color:var(--ui-line);font-size:12px}
+.app-shell .pantry-tabs button[aria-current=page]{background:var(--strong);color:var(--on-accent);border-color:transparent}
+.app-shell .pantry-sizes button{border-radius:15px}
+.app-shell .pantry-stock li{border-radius:18px;background:var(--card)}
+/* Rounded actions use each theme's existing ink/accent pairing for contrast. */
+.app-shell :is(.shop-product,.pantry-card,.account-panel,.custom-group,.story-card) button:not(.text-button):not([role=radio]),
+.app-shell .room-design-link{border-radius:999px;min-height:44px;font-size:13px;box-shadow:none}
+.app-shell .shop-product button:not(:disabled){background:var(--strong);color:var(--on-accent);border-color:transparent}
+.app-shell .pantry-buy{background:var(--strong);color:var(--on-accent);border-color:transparent}
+.app-shell .shop-confirm{border-radius:24px;padding:22px;border-color:var(--ui-line);box-shadow:0 0 0 100vmax #0008}
+.app-shell .shop-confirm button{min-height:44px;border-radius:999px;padding:10px 16px;font-size:13px}
+/* Home gets the same clean controls without changing the canvas or camera geometry. */
+.cozy-game-mode .care-overview{border-radius:18px;border-color:var(--ui-line);background:var(--card);box-shadow:none}
+.cozy-house .room-switcher{border-radius:999px;border-color:var(--ui-line);background:var(--card)}
+.cozy-house .room-switcher button{border-radius:999px}
+.cozy-house:not(.editing-house) .room-scene-tools button{border-radius:14px;box-shadow:none}
+.cozy-house .house-maintenance{border-radius:18px;border-color:var(--ui-line)}
+.app-shell .pet-home .care-card{border-radius:var(--ui-radius);border-color:var(--ui-line);background:var(--card);box-shadow:none}
+.app-shell .care-card .need-row{border-color:var(--ui-line)!important;border-radius:18px;background:var(--soft)}
+.app-shell .care-card .need-title{font-size:12px}
+.app-shell .care-card .care-action{min-height:44px;border-radius:999px;font-size:12px;box-shadow:none}
+/* Game catalogue and account rows echo conversation surfaces, retaining game artwork. */
+.app-shell .playroom .game-card{border-radius:var(--ui-radius);border-color:var(--ui-line);background:var(--card);box-shadow:none}
+.app-shell .playroom .game-card h3{font-size:15px;line-height:1.4;letter-spacing:-.2px}
+.app-shell .playroom .game-card>p{font-size:12px;line-height:1.6}
+.app-shell .playroom .game-card .primary-button{min-height:44px;border-radius:999px;font-size:12px;background:var(--strong);color:var(--on-accent)}
+.app-shell .playroom .game-personal-best{font-size:11px;line-height:1.5}
+.app-shell .difficulty button{min-height:44px;border-radius:999px;background:var(--card);font-size:12px}
+.app-shell .difficulty button[aria-pressed=true]{background:var(--strong);color:var(--on-accent);border-color:transparent}
+.app-shell .menu-tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.app-shell .more-menu .menu-row{display:flex;flex-direction:row;align-items:center;gap:14px;min-height:80px;padding:14px 16px;border:1px solid var(--ui-line);border-radius:20px;background:var(--card);box-shadow:none}
+.app-shell .menu-row>span:nth-child(2){flex:1;min-width:0;gap:5px}
+.app-shell .menu-row b{font-size:14px;font-weight:650;line-height:1.3}
+.app-shell .menu-row small{font-size:12px;line-height:1.5}
+.app-shell .menu-row-icon{flex:none;width:44px;height:44px;border-radius:50%}
+.app-shell .member-summary{gap:12px;padding:16px;margin-bottom:18px}
+.app-shell .member-initial{border-radius:50%}
+.app-shell .member-cats{border-radius:999px;min-height:44px}
+/* Retain the original dock footprint and each theme's signature colors. */
+.app-shell .mobile-dock{border-top-color:var(--ui-line);box-shadow:none}
+.app-shell .mobile-dock button>span{border-radius:999px;box-shadow:none}
+.app-shell .mobile-dock button[aria-current=page]>span{transform:none}
+.app-shell .mobile-dock button{font-size:11px;letter-spacing:0;font-weight:500}
+.app-shell .mobile-dock button[aria-current=page]{font-weight:700}
+@media(max-width:374px){
+ .app-shell .main-content .section-nav button{padding-inline:8px;font-size:11px}
+ .app-shell .main-content:not(.page-notlar) .screen-heading h1{font-size:22px}
+ .app-shell .shop-product{padding:12px}
+ .app-shell .member-summary{padding:12px;gap:8px}
+}
+/* Shared questions and dreams keep their familiar content in the same soft cards. */
+.app-shell :is(.daily-question-card,.my-answer-card){border:1px solid var(--ui-line);border-radius:var(--ui-radius);box-shadow:none;background:var(--card)}
+.app-shell :is(.daily-answer-form,.bucket-form,.account-panel) :is(input,textarea){border-radius:16px;font-size:14px;line-height:1.5;border-color:var(--ui-line);padding:12px 14px}
+.app-shell :is(.daily-question-card,.bucket-card,.account-panel,.album-panel,.experience-panel) .primary-button{border-radius:999px;min-height:44px;font-size:13px;background:var(--strong);color:var(--on-accent);box-shadow:none}
+.app-shell .bucket-item{border-radius:16px;border-color:var(--ui-line)}
+/* Legacy tactile buttons declare their shape with !important; limit the override to
+   app cards so the existing 3D game controls and room editor retain their shape. */
+.app-shell :is(.game-card,.daily-question-card,.bucket-card,.account-panel,.album-panel,.experience-panel) .primary-button,
+.app-shell .care-card .care-action{border-radius:999px!important;box-shadow:none!important}

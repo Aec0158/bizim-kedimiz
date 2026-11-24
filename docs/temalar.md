@@ -53,3 +53,9 @@ Eski varsayılan `#e8cbb0`, temaya uyma işareti olarak çözülür. Yeni teman�
 - Kontak: `~/Masaüstü/assets/temalar/kontak.png` (beş Evimiz ekranı yan yana); yeniden üretim kaynağı aynı klasörde `kontak.html`.
 
 Mobil görüntü incelemesinde eski `!important` bakım/menü renkleri, koyu temanın açık üst şeridi ve uzun menü düzeni ve Şeftali hap menünün eski ortalama dönüşümünden kaynaklanan kayması düzeltildi. Test çıktıları ve ekran görüntüleri repodaki mevcut ignore kuralları gereği commit'e dahil edilmez.
+
+## Ortak arayüz düzeni — 24 Kasım 2026
+
+`src/app-ui.css`, sohbetin sade kart ve yuvarlak kontrol dilini ana ekranlara taşır. Beş temanın renk değişkenleri, desenleri, kedi ve ev görselleri korunur. Üst çubuk, sekmeler, mağaza/kiler kartları, bakım, oyun kataloğu ve Diğer menüsü ortak yüzey ve boşluklarla düzenlenir. Simgeler varsayılan olarak çizgili gösterilir; özel dolu simgeler kendi seçimlerini korur. 3D sahne/kamera boyutları, oda düzenleyicisi ve tam ekran oyun panoları bu stil dosyasının kapsamına dahil değildir.
+
+Beş tema ve mağaza/sohbet senaryolarının toplam 9 uçtan uca kontrolü geçti. Açık ve gece ekranları görsel olarak incelendi; son oyun düğmesi ve Biz kartı düzenlemelerinden sonra Pamuk/Gece akışları tekrar geçti. Eski düğme gölgeleri sadeleştirildikten sonra Pamuk akışı bir kez daha geçti ve üretim derlemesi tamamlandı. Tema testleri artık Biz ve Mağaza ekranlarında da taşmayı ve ekran görüntülerini denetler.

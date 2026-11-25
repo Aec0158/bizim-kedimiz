@@ -45,7 +45,7 @@ export default function GameScreen() {
         bounces={false} overScrollMode="never" setDisplayZoomControls={false}
         originWhitelist={['*']}
         injectedJavaScriptBeforeContentLoaded={EXPO_WEB_SCRIPT+`document.documentElement.dataset.widgetSupport='${WIDGET_AVAILABLE?'native':'expo-go'}';true;`} injectedJavaScript={EXPO_WEB_SCRIPT}
-        onMessage={({nativeEvent})=>{syncWidget(nativeEvent.data,nativeEvent.url,GAME_URL);}}
+        onMessage={({nativeEvent})=>{void syncWidget(nativeEvent.data,nativeEvent.url,GAME_URL);}}
         onShouldStartLoadWithRequest={request => {
           const target = navigationTarget(request.url, GAME_URL);
           if (target === 'external' && request.isTopFrame !== false) openExternal(request.url);

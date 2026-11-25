@@ -8,7 +8,7 @@ export function parseWidgetMessage(raw:string,source:string,trusted:string):CatW
   if(data.clear)return {name:'Ortak evimiz',hunger:0,joy:0,energy:0,streak:0,streakStatus:'Başlamak için oyunu aç',updatedLabel:'Oturum kapalı',observedAt:0,feedReadyAt:0,ready:false};
   if(!data.summary||typeof data.summary.name!=='string'||!Number.isFinite(data.summary.observedAt))return null;
   const p=data.summary;
-  return {name:p.name.slice(0,24),hunger:score(p.hunger),joy:score(p.joy),energy:score(p.energy),streak:Math.max(0,Math.min(10000,Number(p.streak)||0)),streakStatus:typeof p.streakStatus==='string'?p.streakStatus.slice(0,80):'',updatedLabel:`Son bilgi: ${new Date(p.observedAt).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`,observedAt:p.observedAt,feedReadyAt:Number.isFinite(p.feedReadyAt)?p.feedReadyAt:0,ready:true};
+  return {name:p.name.slice(0,24),catId:typeof p.catId==='string'&&/^(misket|cat_[a-z_]{1,40})$/.test(p.catId)?p.catId:'misket',hunger:score(p.hunger),joy:score(p.joy),energy:score(p.energy),streak:Math.max(0,Math.min(10000,Number(p.streak)||0)),streakStatus:typeof p.streakStatus==='string'?p.streakStatus.slice(0,80):'',updatedLabel:`Son bilgi: ${new Date(p.observedAt).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`,observedAt:p.observedAt,feedReadyAt:Number.isFinite(p.feedReadyAt)?p.feedReadyAt:0,ready:true};
  }catch{return null;}
 }
 export function widgetTimeline(props:CatWidgetProps){

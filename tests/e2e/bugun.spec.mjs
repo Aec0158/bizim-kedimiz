@@ -1,16 +1,16 @@
 import {test,expect} from '@playwright/test'
 
-const seed=(room,{done=false}={})=>({room,done})
-async function open(page,{room,done},viewport={width:412,height:915}){
+const seed=(room,{done=false,joy=95}={})=>({room,done,joy})
+async function open(page,{room,done,joy},viewport={width:412,height:915}){
  await page.setViewportSize(viewport)
- await page.addInitScript(({room,done})=>{
+ await page.addInitScript(({room,done,joy})=>{
   if(window!==parent||sessionStorage.getItem('bugun-seeded'))return
   sessionStorage.setItem('bugun-seeded','1')
   const now=Date.now(),day=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul'}).format(new Date(now))
   localStorage.setItem('bizim-room',room);localStorage.setItem('bizim-person','Ahmet');localStorage.removeItem('bizim-bugun-open')
-  const pet={name:'Misket',hunger:done?95:22,joy:95,energy:95,updatedAt:now,actions:{},feedCooldownMs:900000}
+  const pet={name:'Misket',hunger:done?95:22,joy,energy:95,updatedAt:now,actions:{},feedCooldownMs:900000}
   localStorage.setItem(`bizim-data-${room}`,JSON.stringify({pet,houseCare:done?{water:{at:now},litter:{at:now}}:{litter:{at:now}},dailyAnswers:done?{[day]:{Ahmet:'Evet'}}:{}}))
- },{room,done})
+ },{room,done,joy})
  await page.goto('/')
  await expect(page.locator('.godot-scene')).toHaveAttribute('data-rendered-room','home',{timeout:60000})
 }
@@ -20,7 +20,7 @@ test('Bugün card lists prioritised daily tasks, runs care actions and remembers
  await open(page,seed('BUGUN00001'))
  const chip=page.getByRole('button',{name:'Bugün: 3 iş bekliyor'})
  await expect(chip).toHaveAttribute('aria-expanded','false')
- // Collapsed, the chip shares the streak row and the 3D house stays fully on screen.
+ // Collapsed, the chip floats inside the scene and the house stays fully on screen.
  const house=await page.locator('.godot-scene').boundingBox()
  expect(house.y+house.height).toBeLessThanOrEqual(915)
  expect(house.height).toBeGreaterThan(300)
@@ -66,4 +66,53 @@ test('Bugün card shows a calm all-done state on a small phone',async({page})=>{
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
  await page.getByRole('button',{name:'Bugün listesini kapat'}).click()
  await expect(chip).toHaveAttribute('aria-expanded','false')
+})
+
+test('tapping the cat pets it; feed, sleep and play run from the Bugün quick care row',async({page})=>{
+ test.setTimeout(150000)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.addInitScript(()=>localStorage.setItem('bizim-experience',JSON.stringify({lighting:'day',motion:false})))
+ await open(page,seed('BUGUN00003',{joy:25}),{width:390,height:844})
+ // The old Sev/Besle/Oyna/Uyut buttons under the house are gone.
+ await expect(page.locator('.care-dock')).toHaveCount(0)
+ const pet=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('bizim-data-BUGUN00003')).pet)
+ const canvas=page.frameLocator('.godot-scene iframe').locator('canvas')
+ const scene=await canvas.boundingBox()
+ // The stationary Misket in the default Salon is on the front half of the rug.
+ const tapCat=()=>canvas.click({position:{x:scene.width*.41,y:scene.height*.59}})
+ const before=(await pet()).careCount||0
+ // A tap on the cat is the real Sev care action: cooldown, saved care and a purr with a heart.
+ await tapCat()
+ await expect(page.locator('.app-toast')).toContainText('Kediyi okşadın')
+ await expect(page.locator('.cat-speech')).toContainText('Mırr…')
+ await expect.poll(async()=>(await pet()).careCount).toBe(before+1)
+ expect((await pet()).actions.pet).toBeGreaterThan(Date.now())
+ // While Sev cools down a tap only purrs: nothing is spent.
+ await tapCat()
+ await expect(page.locator('.cat-speech')).toContainText('sonra yine sevebilirsin')
+ await page.waitForTimeout(500)
+ expect((await pet()).careCount).toBe(before+1)
+ // Bugün: the quick care row is always there, with cooldowns and the Kiler stock line.
+ await page.getByRole('button',{name:/^Bugün:/}).click()
+ const care=page.getByRole('group',{name:'Hızlı kedi bakımı'})
+ await expect(care.getByRole('button')).toHaveCount(4)
+ // Sev stays in Bugün as the keyboard / screen-reader path; it shares the cat tap's cooldown.
+ await expect(care.getByRole('button',{name:/^Sev · .+ sonra$/})).toBeDisabled()
+ for(const button of await care.getByRole('button').all()){const box=await button.boundingBox();expect(box.height).toBeGreaterThanOrEqual(44);expect(box.width).toBeGreaterThanOrEqual(44)}
+ await care.getByRole('button',{name:'Besle',exact:true}).click()
+ // The sheet steps aside so the walk to the bowl stays visible; the cat feeds in the kitchen.
+ await expect(page.getByRole('region',{name:'Bugün yapılacaklar'})).toHaveCount(0)
+ await expect(page.locator('.godot-scene')).toHaveAttribute('data-rendered-room','feed',{timeout:30000})
+ await expect(page.locator('.app-toast')).toContainText('Kediyi besledin',{timeout:30000})
+ await expect.poll(async()=>(await pet()).careCount,{timeout:15000}).toBe(before+2)
+ await page.getByRole('button',{name:/^Bugün:/}).click()
+ await expect(care.getByRole('button',{name:/^Besle · .+ sonra$/})).toBeDisabled()
+ await care.getByRole('button',{name:'Uyut',exact:true}).click()
+ await expect(page.locator('.godot-scene')).toHaveAttribute('data-rendered-room','sleep',{timeout:30000})
+ await expect(page.locator('.app-toast')).toContainText('Kediyi dinlendirdin',{timeout:30000})
+ await expect.poll(async()=>(await pet()).careCount,{timeout:15000}).toBe(before+3)
+ // Oyna leads to the games, as the old button did.
+ await page.getByRole('button',{name:/^Bugün:/}).click()
+ await care.getByRole('button',{name:'Oyna',exact:true}).click()
+ await expect(page.locator('.mobile-dock button[aria-current=page]')).toContainText('Oyunlar')
 })

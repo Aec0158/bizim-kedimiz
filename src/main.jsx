@@ -16,6 +16,7 @@ import './cozy-game.css'
 import './themes.css'
 import './home-ui.css'
 import './app-ui.css'
+import './home-minimal.css'
 
 // Expo's SafeAreaView already excludes the system status/navigation bars.
 if(navigator.userAgent.includes('BizimKedimizExpo'))document.documentElement.dataset.nativeInsets='true'

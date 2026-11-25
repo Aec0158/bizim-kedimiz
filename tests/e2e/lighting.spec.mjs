@@ -1,5 +1,7 @@
 import {test,expect} from '@playwright/test'
 test.use({viewport:{width:390,height:844},launchOptions:{args:['--enable-unsafe-swiftshader']}})
+// Light and lamp toggles live in the room gear menu; it is closed again before each measurement.
+async function tool(page,name){const menu=page.locator('.room-scene-tools .experience-settings');if(!await menu.evaluate(d=>d.open))await page.getByLabel('Oda ayarlarını aç').click();await page.getByRole('button',{name,exact:true}).click();await page.keyboard.press('Escape');await expect(menu).toHaveJSProperty('open',false)}
 // Measure rendered surfaces, so changing only a setting label cannot pass this regression.
 async function roomBrightness(page){
  const room=page.locator('.house-webgl');await room.scrollIntoViewIfNeeded();await page.waitForTimeout(800)
@@ -13,7 +15,7 @@ async function roomBrightness(page){
  },image.toString('base64'))
 }
 test('gündüz, gün batımı ve lambalar oda yüzeylerini gerçekten aydınlatır',async({page})=>{
- test.setTimeout(90000)
+ test.setTimeout(120000)
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
  await page.addInitScript(()=>{if(!localStorage.getItem('bizim-experience'))localStorage.setItem('bizim-experience',JSON.stringify({motion:false,lighting:'day',lamps:'off',quality:'economy'}))})
  await page.goto('/');await page.waitForURL(/app-/)
@@ -25,11 +27,11 @@ test('gündüz, gün batımı ve lambalar oda yüzeylerini gerçekten aydınlat�
  await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click()
  const room=page.locator('.house-webgl');await expect(room).toHaveAttribute('data-renderer','godot-3d',{timeout:45000})
  const day=await roomBrightness(page)
- await page.getByRole('button',{name:'Oda ışığını değiştir',exact:true}).click()
+ await tool(page,'Oda ışığını değiştir')
  const sunset=await roomBrightness(page)
- await page.getByRole('button',{name:'Oda ışığını değiştir',exact:true}).click()
+ await tool(page,'Oda ışığını değiştir')
  const nightOff=await roomBrightness(page)
- await page.getByRole('button',{name:'Oda lambalarını aç veya kapat',exact:true}).click()
+ await tool(page,'Oda lambalarını aç veya kapat')
  const nightOn=await roomBrightness(page)
  await test.info().attach('oda-isik-olcumleri',{body:JSON.stringify({day,sunset,nightOff,nightOn}),contentType:'application/json'})
  expect(day).toBeGreaterThan(nightOff*1.3);expect(Math.abs(day-sunset)).toBeGreaterThan(5);expect(nightOn).toBeGreaterThan(nightOff+5)
@@ -39,7 +41,7 @@ test('gündüz, gün batımı ve lambalar oda yüzeylerini gerçekten aydınlat�
  await page.locator('.house-compass button').filter({hasText:'Mutfak'}).click()
  await expect(room).toHaveAttribute('data-room','feed',{timeout:20000});await expect(room).toHaveAttribute('data-journey','idle',{timeout:15000})
  const kitchenOn=await roomBrightness(page)
- await page.getByRole('button',{name:'Oda lambalarını aç veya kapat',exact:true}).click()
+ await tool(page,'Oda lambalarını aç veya kapat')
  const kitchenOff=await roomBrightness(page)
  expect(kitchenOn).toBeGreaterThan(kitchenOff+5);expect(errors).toEqual([])
 })

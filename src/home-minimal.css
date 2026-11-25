@@ -1,0 +1,113 @@
+/* Minimal home (Kedim → Evimiz): the 3D house fills the screen edge to edge, the room picker and three
+   round icon buttons float on its top edge, the Bugün chip floats in its lower-left corner and the old
+   care buttons are gone (feed / sleep / play live in Bugün, petting is a tap on the cat).
+   Loaded last; colours are theme tokens only so all five themes (incl. dark Gece) follow. */
+
+/* Header: a small floating heart beside the brand. */
+.cozy-game-mode .topbar .brand{position:relative}
+.cozy-game-mode .topbar .brand:after{content:'';position:absolute;right:-17px;top:-3px;width:13px;height:13px;background:var(--accent);opacity:.75;transform:rotate(12deg);pointer-events:none;-webkit-mask:var(--mini-heart) center/contain no-repeat;mask:var(--mini-heart) center/contain no-repeat}
+:root{--mini-heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' stroke-linejoin='round' d='M12 20s-7-4.4-9-8.6C1.6 8.4 3.5 5 6.8 5c2 0 3.4 1.1 4.2 2.4C11.8 6.1 13.2 5 15.2 5c3.3 0 5.2 3.4 3.8 6.4C17 15.6 12 20 12 20z'/%3E%3C/svg%3E")}
+
+/* Needs: three soft cards with an icon, value + word and a thin bar. The whole row still opens Bakım. */
+.cozy-game-mode .care-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;height:auto;min-height:0;padding:0;margin:2px 3px 6px;border:0;background:transparent;box-shadow:none;border-radius:0;cursor:pointer}
+.cozy-game-mode .care-overview>svg{display:none}
+.cozy-game-mode .care-overview>span{display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:5px;row-gap:1px;align-items:center;min-width:0;padding:8px 7px 9px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 3px 10px #4a2a1a0d}
+.cozy-game-mode .care-overview>span>svg{grid-row:1/3;grid-column:1;width:24px;height:24px;color:var(--care-feed);filter:drop-shadow(0 2px 1px color-mix(in srgb,currentColor 25%,transparent))}
+.cozy-game-mode .care-overview>span.need-joy>svg{color:var(--care-pet)}
+.cozy-game-mode .care-overview>span.need-energy>svg{color:var(--care-sleep)}
+.cozy-game-mode .care-overview small{grid-column:2;font-size:11px;line-height:1.2;color:var(--text)}
+.cozy-game-mode .care-overview b{grid-column:2;font-size:15px;line-height:1.2;gap:3px}
+.cozy-game-mode .care-overview em{font-size:9px;color:var(--muted)}
+.cozy-game-mode .care-overview i{grid-column:1/-1;grid-row:3;height:4px;margin-top:6px;background:color-mix(in srgb,var(--line) 70%,var(--card))}
+.cozy-game-mode .care-overview:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:16px}
+[data-theme=gece] .cozy-game-mode .care-overview>span>svg{filter:brightness(1.3)}
+@media(max-width:374px){
+ .cozy-game-mode .care-overview{gap:6px}
+ .cozy-game-mode .care-overview>span{grid-template-columns:20px minmax(0,1fr);column-gap:4px;padding:7px 5px 8px}
+ .cozy-game-mode .care-overview>span>svg{width:20px;height:20px}
+ .cozy-game-mode .care-overview b{font-size:14px}
+}
+
+/* House: the scene fills all remaining height; on phones it runs edge to edge without a frame. */
+.cozy-game-mode .cozy-house:not(.editing-house){position:relative}
+.cozy-house:not(.editing-house)>.house-view{position:relative;flex:1;min-height:0;border:0;border-radius:0;background:transparent}
+@media(max-width:899px){.cozy-game-mode .cozy-house:not(.editing-house)>.house-view{width:auto;margin:0 -10px}}
+.cozy-house:not(.editing-house)>.house-view>.house-webgl{height:100%;min-height:0;max-height:none;aspect-ratio:auto;border-radius:0}
+/* Soft paper fade on the top and bottom edges instead of a hard frame. */
+.cozy-house:not(.editing-house)>.house-view:before,.cozy-house:not(.editing-house)>.house-view:after{content:'';position:absolute;left:0;right:0;height:26px;z-index:3;pointer-events:none}
+.cozy-house:not(.editing-house)>.house-view:before{top:0;background:linear-gradient(var(--page),color-mix(in srgb,var(--page) 0%,transparent))}
+.cozy-house:not(.editing-house)>.house-view:after{bottom:0;background:linear-gradient(color-mix(in srgb,var(--page) 0%,transparent),var(--page))}
+
+/* Room header floats on the scene's top edge: room picker pill left, three round icons right. */
+.cozy-game-mode .cozy-house:not(.editing-house)>.house-heading{position:absolute;z-index:9;top:4px;left:0;right:0;height:auto;min-height:0;padding:0 2px;gap:8px;display:flex;align-items:center;justify-content:space-between;background:transparent;pointer-events:none}
+.cozy-house:not(.editing-house)>.house-heading>*{pointer-events:auto}
+.cozy-house .room-picker{position:relative;flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:7px;height:44px;padding:0 12px 0 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);box-shadow:0 3px 12px #3a20140f}
+.cozy-house .room-picker>svg{flex:none;color:var(--accent-ink)}
+.cozy-house .room-picker h2{margin:0;font-size:16px!important;font-weight:750;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cozy-house .room-picker>svg:last-of-type{color:var(--muted)}
+.cozy-house .room-picker select{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;border:0;font-size:16px}
+.cozy-house .room-picker:has(select:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.cozy-house .room-picker:has(select:disabled){opacity:.75}
+.cozy-game-mode .cozy-house:not(.editing-house) .room-scene-tools{flex:none;display:flex;align-items:center;gap:6px}
+/* Icon buttons: a 38px visual circle inside a 44px hit area. */
+.cozy-game-mode .cozy-house:not(.editing-house) .room-scene-tools>button,.cozy-house .room-scene-tools>.experience-settings>summary{position:relative;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:0;border:0;border-radius:50%;background:transparent;color:var(--text);cursor:pointer;list-style:none;font-size:0}
+.cozy-game-mode .cozy-house:not(.editing-house) .room-scene-tools>button:before,.cozy-house .room-scene-tools>.experience-settings>summary:before{content:'';position:absolute;inset:3px;border-radius:50%;border:1px solid var(--line);background:var(--card);box-shadow:0 3px 10px #3a20140f;z-index:-1;transform:none;font-size:0}
+.cozy-game-mode .cozy-house:not(.editing-house) .room-scene-tools>button,.cozy-house .room-scene-tools>.experience-settings>summary{isolation:isolate}
+.cozy-house .room-scene-tools>.experience-settings>summary::-webkit-details-marker{display:none}
+.cozy-house .room-scene-tools>.experience-settings>summary:after{content:none!important}
+.cozy-house .room-scene-tools>.experience-settings>summary>svg{width:20px;height:20px}
+.cozy-house .room-scene-tools .settings-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cozy-game-mode .cozy-house:not(.editing-house) .room-scene-tools>button:disabled{opacity:.6;cursor:progress}
+.cozy-house .room-scene-tools>button:focus-visible,.cozy-house .room-scene-tools>.experience-settings>summary:focus-visible{outline:3px solid var(--accent);outline-offset:0}
+@media(hover:hover){.cozy-game-mode .cozy-house:not(.editing-house) .room-scene-tools>button:hover:before,.cozy-house .room-scene-tools>.experience-settings>summary:hover:before{background:var(--soft)}}
+.cozy-house .room-scene-tools>.experience-settings[open]>summary:before{background:var(--strong);border-color:var(--strong)}
+.cozy-house .room-scene-tools>.experience-settings[open]>summary{color:var(--on-accent)}
+
+/* Gear menu: quick room controls on top, then the detailed settings. */
+.cozy-house .room-scene-tools>.experience-settings{position:static;padding:0;margin:0;border:0;background:transparent;font-size:12px}
+.cozy-house .room-scene-tools>.experience-settings>div{position:absolute;top:50px;right:8px;width:min(330px,calc(100vw - 28px));max-height:min(60dvh,max(120px,calc(100dvh - var(--cozy-top) - var(--cozy-bottom) - 200px)));overflow:auto;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--text);box-shadow:0 14px 34px #2a181224;display:grid;gap:6px}
+.cozy-house .room-scene-tools .experience-settings label{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:12px;color:var(--text)}
+.cozy-house .room-scene-tools .experience-settings select{min-height:44px;max-width:60%;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--text);padding:6px 8px;font-size:12px}
+.cozy-house .room-scene-tools .experience-settings input[type=checkbox]{width:20px;height:20px;accent-color:var(--strong)}
+.cozy-house .room-scene-tools .experience-settings p{margin:0;font-size:11px;line-height:1.45;color:var(--muted)}
+.cozy-house .room-scene-tools .experience-settings .camera-options{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cozy-house .room-scene-tools .experience-settings button{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--text);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.cozy-house .room-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.cozy-house .room-scene-tools .room-quick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;font-size:11px}
+.cozy-house .room-quick button[aria-pressed=true]{background:var(--strong);border-color:var(--strong);color:var(--on-accent)}
+.cozy-house .room-quick button>span{white-space:nowrap}
+.cozy-house .room-scene-tools .furniture-interactions{position:static;margin:0;padding:0 0 9px;max-width:none;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;display:flex;flex-wrap:wrap;gap:6px}
+.cozy-house .room-scene-tools .furniture-interactions>b{width:100%;font-size:12px}
+.cozy-house .room-scene-tools .furniture-interactions>p{width:100%}
+.cozy-house .room-scene-tools .furniture-interactions button{margin:0;padding:6px 10px}
+.cozy-house .room-scene-tools .furniture-interactions button[aria-pressed=true]{background:var(--strong);border-color:var(--strong);color:var(--on-accent)}
+.cozy-house .room-scene-tools .experience-settings button:focus-visible,.cozy-house .room-scene-tools .experience-settings select:focus-visible,.cozy-house .room-scene-tools .experience-settings input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Bugün chip floats in the scene's lower-left corner; its sheet opens upward inside the scene. */
+.house-view>.today-card{position:absolute;z-index:8;left:10px;right:10px;top:56px;bottom:12px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px;pointer-events:none}
+.house-view>.today-card>*{pointer-events:auto}
+.house-view>.today-card>.today-chip{flex:none;box-shadow:0 4px 14px #3a201418;border-radius:999px;padding:0 12px 0 12px}
+.house-view>.today-card>.today-sheet{position:static;flex:0 1 auto;min-height:0;width:min(400px,100%);max-height:100%;animation-name:today-up}
+@keyframes today-up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(min-width:900px){.house-view>.today-card{left:24px}}
+
+/* Cat speech sits just above the Bugün chip. */
+.cozy-house:not(.editing-house) .cat-speech{bottom:66px;z-index:7}
+
+/* Room switcher: one pill, a small icon per room where it fits. */
+.cozy-game-mode .cozy-house .room-switcher{margin:6px 3px 2px;box-shadow:0 3px 12px #3a20140d}
+.cozy-house .room-switcher button>svg{display:block}
+.cozy-house .room-switcher button{padding:4px 5px;gap:5px}
+@media(max-width:374px){.cozy-house .room-switcher button{padding-inline:3px;gap:3px;font-size:11px}.cozy-house .room-switcher button>svg{width:14px;height:14px}}
+
+@media(prefers-reduced-motion:reduce){.house-view>.today-card>.today-sheet{animation:none}}
+.cozy-house:not(.editing-house) .room-scene-tools .room-quick button>span{display:block;font-size:11px;font-weight:600;color:inherit}
+.cozy-game-mode .cozy-house:not(.editing-house)>.house-heading>.room-picker{flex:0 1 auto;margin:0}
+.cozy-house .room-scene-tools .experience-settings label:has(input[type=checkbox]){justify-content:flex-start}
+.cozy-house .room-scene-tools .experience-settings label input[type=range]{width:52%;min-height:44px;accent-color:var(--strong)}
+.cozy-game-mode .cozy-house .room-switcher{display:flex}
+.cozy-game-mode .cozy-house .room-switcher>button{flex:1 1 auto}
+.cozy-house .room-scene-tools .experience-settings label{margin:0;padding:0}
+.cozy-game-mode .cozy-house:not(.editing-house)>.house-heading>.room-scene-tools{margin-left:auto;margin-right:0}
+.cozy-house .room-scene-tools>.experience-settings>div{align-content:start;grid-auto-rows:auto;max-height:max(240px,calc(100dvh - 430px))}
+.cozy-house .room-scene-tools .experience-settings label input[type=checkbox]{margin:0}

@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test'
+import {openToday} from './house-helpers.mjs'
 test('partner streak stays compact at home and explains both daily contributions',async({page})=>{
  test.setTimeout(90000)
  await page.setViewportSize({width:390,height:844})
@@ -11,6 +12,8 @@ test('partner streak stays compact at home and explains both daily contributions
  await page.goto('/')
  const scene=page.locator('.godot-scene')
  await expect(scene).toHaveAttribute('data-rendered-room','home',{timeout:60000})
+ // The streak now lives inside the Bugün sheet (the home screen keeps only the Bugün chip).
+ await openToday(page)
  const streak=page.getByRole('region',{name:'Partnerle günlük seri'})
  await expect(streak).toContainText('2 günlük seri');await expect(streak).toContainText('Bugün tamam')
  await streak.getByRole('button').click()
@@ -33,7 +36,7 @@ test('opening screen uses the real game cat and keeps actual progress visible',a
  await page.screenshot({path:'test-results/opening-real-misket-mobile.png'})
 })
 
-test('old feeding saves show 15-minute eligibility in the quick care dock',async({page})=>{
+test('old feeding saves show 15-minute eligibility in the Bugün quick care row',async({page})=>{
  test.setTimeout(90000)
  await page.addInitScript(()=>{
   if(window!==parent)return
@@ -43,5 +46,5 @@ test('old feeding saves show 15-minute eligibility in the quick care dock',async
  })
  await page.goto('/')
  await expect(page.locator('.godot-scene')).toHaveAttribute('data-rendered-room','home',{timeout:60000})
- await expect(page.getByRole('navigation',{name:'Hızlı kedi bakımı'}).getByRole('button',{name:'Besle',exact:true})).toBeEnabled()
+ await expect((await openToday(page)).getByRole('button',{name:'Besle',exact:true})).toBeEnabled()
 })

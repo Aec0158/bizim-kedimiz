@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test'
 import {writeFileSync} from 'node:fs'
+import {openToday} from './house-helpers.mjs'
 // Run with playwright.games.config.mjs: real React app + Godot, local demo data.
 test.use({viewport:{width:412,height:915},deviceScaleFactor:2.6,hasTouch:true,headless:!(process.env.ROOM_PERF_OUTPUT||process.env.ROOM_PERF_MAX_MS),launchOptions:{...(process.env.PLAYWRIGHT_CHROMIUM_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_PATH}:{}),args:['--enable-gpu']}})
 test('mobile room transition phase timings',async({page,context})=>{
@@ -10,7 +11,7 @@ test('mobile room transition phase timings',async({page,context})=>{
   window.roomTimings=[]
   const stamp=()=>performance.timeOrigin+performance.now()
   if(window===parent){
-   document.addEventListener('click',e=>{if(e.target.closest('.house-compass button,.care-dock button'))window.roomTimings.push({phase:'click',at:stamp()})},true)
+   document.addEventListener('click',e=>{if(e.target.closest('.house-compass button,.today-care button'))window.roomTimings.push({phase:'click',at:stamp()})},true)
    new MutationObserver(()=>{const el=document.querySelector('.godot-scene');if(!el)return;const value=[document.querySelector('.house-heading h2')?.textContent,el.dataset.journey].join(':');if(value!==window.lastPhase){window.lastPhase=value;window.roomTimings.push({phase:'react/behavior',value,at:stamp()})}}).observe(document,{subtree:true,attributes:true,childList:true})
    window.addEventListener('message',e=>{if(e.data?.action==='sceneReady')window.roomTimings.push({phase:'drawn',at:stamp(),...e.data})})
   }else window.addEventListener('message',e=>{if(e.data?.type==='bizim-state'){const p=e.data.payload;if(window.lastRoom!==p.room){window.lastRoom=p.room;parent.roomTimings.push({phase:'iframe-receive',room:p.room,at:stamp()})}}})
@@ -23,7 +24,7 @@ test('mobile room transition phase timings',async({page,context})=>{
  for(const [label,target,care] of [['Yatak Odası','sleep'],['Salon','home'],['Mutfak','feed'],['Salon','home'],['Banyo','bath'],['Salon','home'],['Besle','feed',true],['Uyut','sleep',true]]){
   await expect(scene).toHaveAttribute('data-journey','idle',{timeout:15000})
   await page.evaluate(()=>{window.roomTimings=[]})
-  const button=care?page.locator('.care-dock button').filter({hasText:label}):page.locator('.house-compass button').filter({hasText:label})
+  const button=care?(await openToday(page)).locator('button').filter({hasText:label}):page.locator('.house-compass button').filter({hasText:label})
   await button.click()
   await expect(scene).toHaveAttribute('data-rendered-room',target,{timeout:20000})
   await expect(scene).toHaveAttribute('data-journey','idle',{timeout:20000})

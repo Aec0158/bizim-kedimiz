@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import {openToday} from './house-helpers.mjs'
 
 test.use({launchOptions:{args:['--enable-unsafe-swiftshader']}})
 const dock=async(page,label)=>{await page.bringToFront();await expect(page.locator('.startup-loader')).toHaveCount(0,{timeout:90000});await page.locator('.mobile-dock button').filter({hasText:label}).click()}
@@ -51,7 +52,9 @@ test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedili
 
     await register(partner, { email: uniqueEmail('partner'), name: 'Eda', url: inviteUrl })
     await partner.getByRole('button', { name: `Odaya katıl · ${roomCode}` }).click()
-    await owner.getByRole('button', { name: 'Onayla', exact: true }).click()
+    await owner.bringToFront()
+    await expect(owner.locator('.startup-loader')).toHaveCount(0,{timeout:90000})
+    await owner.getByRole('button', { name: 'Onayla', exact: true }).click({noWaitAfter:true})
     await expect(partner.getByRole('button',{name:'Evi düzenle',exact:true})).toBeVisible()
     await expect(owner.getByText('İkiniz de buradasınız')).toHaveCount(1)
 
@@ -68,7 +71,7 @@ test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedili
     await owner.locator('.house-compass button').filter({hasText:'Mutfak'}).click()
     await expect(owner.locator('.house-webgl')).toHaveAttribute('data-room','feed',{timeout:20000})
     await expect(owner.locator('.house-webgl')).toHaveAttribute('data-journey','idle',{timeout:15000})
-    await owner.getByRole('button',{name:'Besle',exact:true}).click()
+    await (await openToday(owner)).getByRole('button',{name:'Besle',exact:true}).click()
     await expect(partner.locator('.need-row').filter({hasText:'Yemek'}).locator('.need-title span')).toHaveText('%100')
 
     await dock(owner,'Oyunlar')

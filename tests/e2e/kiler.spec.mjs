@@ -1,5 +1,7 @@
 import {test,expect} from '@playwright/test'
 import {mkdirSync} from 'node:fs'
+import {openToday} from './house-helpers.mjs'
+const closeBugun=async p=>{const chip=p.locator('.today-chip');if(await chip.getAttribute('aria-expanded')==='true')await chip.click();await expect(chip).toHaveAttribute('aria-expanded','false')}
 // Two phones on the emulator: the shared Kiler (pantry). Starter kit, feed / water / litter consume
 // stock, buying a 3 kg Somonlu bag with Pati Parası, live partner updates, empty stock blocks
 // feeding with a shortcut, treats during the feed cooldown with a partner toast.
@@ -24,7 +26,7 @@ test('kiler: shared stock, buying with coins, care consumes portions, treats any
   await account(b,'Eda',url);await b.getByRole('button',{name:`Odaya katıl · ${room}`,exact:true}).click();await a.getByRole('button',{name:'Onayla',exact:true}).click();await b.getByRole('button',{name:'Evi düzenle',exact:true}).waitFor()
 
   // Starter kit: 1,5 kg Tavuklu (25) + 6 Tavuklu Pate (6) = 31 meals, 20 water and 4 litter changes, 5 treats.
-  await expect(a.locator('.care-dock .care-feed [data-pantry-count=food]')).toHaveText('Mama · 31 öğün')
+  await expect((await openToday(a)).locator('.care-feed [data-pantry-count=food]')).toHaveText('Mama · 31 öğün');await closeBugun(a)
   for(const p of [a,b])await section(p,'Bakım')
   for(const p of [a,b]){await expect(count(p,'food')).toHaveText('Mama · 31 öğün');await expect(count(p,'water')).toHaveText('Su · 20 değişim');await expect(count(p,'litter')).toHaveText('Kum · 4 değişim');await expect(count(p,'treat')).toHaveText('Ödül · 5 adet')}
   expect((await admin('GET',`rooms/${room}/pantry/starterGranted`)).by).toBeTruthy()
@@ -60,7 +62,7 @@ test('kiler: shared stock, buying with coins, care consumes portions, treats any
   await expect(fridge.getByRole('listitem',{name:'Buzdolabı: Tavuklu Pate'})).toContainText('Kullanımda')
   await a.getByRole('button',{name:'Buzdolabı kapağını kapat',exact:true}).click();await expect(fridge).toHaveCount(0)
   await admin('PUT',`rooms/${room}/pantry/inUse/food`,'dryTavuk')
-  await a.getByRole('button',{name:'Besle',exact:true}).click()
+  await (await openToday(a)).getByRole('button',{name:'Besle',exact:true}).click()
   await expect(count(b,'food')).toHaveText('Mama · 30 öğün');await section(a,'Bakım');await expect(count(a,'food')).toHaveText('Mama · 30 öğün')
   expect((await admin('GET',`rooms/${room}/pantry/stock/dryTavuk`))).toBe(1440)
 
@@ -73,7 +75,7 @@ test('kiler: shared stock, buying with coins, care consumes portions, treats any
   expect(await admin('GET',`rooms/${room}/houseCare/litter/uid`)).toBeTruthy()
 
   // A treat during the feed cooldown works; the partner gets a toast and the stock drops by one.
-  await expect(a.locator('.care-dock .care-feed')).toBeDisabled()
+  await section(a,'Evimiz');await expect((await openToday(a)).locator('.care-feed')).toBeDisabled();await closeBugun(a);await section(a,'Bakım')
   await b.locator('.pantry-strip').getByRole('button',{name:'Ödül ver · Ödül Çubuğu',exact:true}).click()
   await expect(a.locator('.app-toast')).toContainText("Eda Misket'e Ödül Çubuğu verdi 💕")
   await expect(count(a,'treat')).toHaveText('Ödül · 4 adet')
@@ -112,7 +114,7 @@ test('kiler: shared stock, buying with coins, care consumes portions, treats any
   await a.locator('.house').scrollIntoViewIfNeeded();await a.locator('.house-compass button').filter({hasText:'Mutfak'}).click()
   await expect(a.locator('.house-webgl')).toHaveAttribute('data-room','feed',{timeout:30000});await expect(a.locator('.house-webgl')).toHaveAttribute('data-journey','idle',{timeout:20000})
   const careCount=await admin('GET',`rooms/${room}/pet/careCount`)
-  await a.getByRole('button',{name:'Besle',exact:true}).click()
+  await (await openToday(a)).getByRole('button',{name:'Besle',exact:true}).click()
   const prompt=a.getByRole('alertdialog',{name:'Kilerde stok yok'});await expect(prompt).toContainText('Mama bitti!')
   await shot(a,'06-gece-empty-prompt')
   expect(await admin('GET',`rooms/${room}/pet/careCount`)).toBe(careCount)

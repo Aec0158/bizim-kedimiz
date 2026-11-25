@@ -17,21 +17,24 @@ for(const native of [true,false])test.describe(native?'Expo safe area':'Browser 
   if(native)await expect(page.locator('html')).toHaveAttribute('data-native-insets','true')
   const bounds=()=>page.evaluate(()=>{
    const box=s=>{const r=document.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}}
-   return {header:box('.topbar'),dock:box('.mobile-dock'),care:box('.care-dock'),rooms:box('.room-switcher'),scene:box('.house-view'),height:innerHeight,scroll:document.documentElement.scrollHeight,width:innerWidth,scrollWidth:document.documentElement.scrollWidth}
+   return {header:box('.topbar'),dock:box('.mobile-dock'),today:box('.today-chip'),rooms:box('.room-switcher'),scene:box('.house-view'),height:innerHeight,scroll:document.documentElement.scrollHeight,width:innerWidth,scrollWidth:document.documentElement.scrollWidth}
   })
   const layout=await bounds()
   expect(layout.header.height).toBe(native?56:90)
   expect(layout.dock.height).toBe(native?68:115)
   expect(layout.dock.bottom).toBe(layout.height)
-  expect(layout.care.bottom).toBeLessThanOrEqual(layout.dock.top+1)
-  expect(layout.rooms.bottom).toBeLessThanOrEqual(layout.care.top)
+  // No care buttons any more: the room switcher sits right above the dock and the Bugün chip inside the scene.
+  expect(layout.rooms.bottom).toBeLessThanOrEqual(layout.dock.top+1)
+  expect(layout.scene.bottom).toBeLessThanOrEqual(layout.rooms.top+1)
+  expect(layout.today.bottom).toBeLessThanOrEqual(layout.scene.bottom)
+  expect(layout.today.top).toBeGreaterThanOrEqual(layout.scene.top)
   expect(layout.scene.height).toBeGreaterThan(180)
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.width)
   expect(layout.scroll).toBeLessThanOrEqual(layout.height+1)
   if(native){
    await page.screenshot({path:'/tmp/eda-insets-expo.png'})
    await page.setViewportSize({width:360,height:640})
-   const compact=await bounds();expect(compact.care.bottom).toBeLessThanOrEqual(compact.dock.top+1);expect(compact.scene.height).toBeGreaterThan(120)
+   const compact=await bounds();expect(compact.rooms.bottom).toBeLessThanOrEqual(compact.dock.top+1);expect(compact.today.bottom).toBeLessThanOrEqual(compact.rooms.top);expect(compact.scene.height).toBeGreaterThan(120)
   }else await page.screenshot({path:'/tmp/eda-insets-browser.png'})
   await page.locator('.mobile-dock').getByRole('button',{name:'Notlar',exact:true}).click()
   await page.setViewportSize({width:360,height:500})

@@ -1,5 +1,6 @@
+import {chromiumArgs} from './chromium-options.mjs'
 import {test,expect} from '@playwright/test'
-test.use({viewport:{width:390,height:844},hasTouch:true,launchOptions:{args:['--enable-unsafe-swiftshader']}})
+test.use({viewport:{width:390,height:844},hasTouch:true,launchOptions:{args:chromiumArgs('--enable-unsafe-swiftshader')}})
 test('kısa mobil sayfalar alt menülerle açılır; form taslakları ve kedi korunur',async({page})=>{
  test.setTimeout(90000)
  const errors=[];page.on('pageerror',e=>errors.push(e.message))

@@ -1,5 +1,6 @@
+import {chromiumArgs} from './chromium-options.mjs'
 import {test,expect} from '@playwright/test'
-test.use({viewport:{width:390,height:844},launchOptions:{args:['--enable-unsafe-swiftshader']}})
+test.use({viewport:{width:390,height:844},launchOptions:{args:chromiumArgs('--enable-unsafe-swiftshader')}})
 test('çevrimdışı oyun rekoru doğru hesaba eşitlenir ve oda taslağı kurtarılır',async({page,context})=>{
  test.setTimeout(90000)
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept())

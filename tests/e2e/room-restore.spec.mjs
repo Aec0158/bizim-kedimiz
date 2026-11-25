@@ -1,6 +1,7 @@
+import {chromiumArgs} from './chromium-options.mjs'
 import { expect, test } from '@playwright/test'
 
-test.use({ launchOptions: { args: ['--enable-unsafe-swiftshader'] } })
+test.use({ launchOptions: { args: chromiumArgs('--enable-unsafe-swiftshader') } })
 const password = 'Test12345!'
 let sequence = 0
 const uniqueEmail = label => `restore-${label}-${Date.now()}-${sequence++}@example.com`

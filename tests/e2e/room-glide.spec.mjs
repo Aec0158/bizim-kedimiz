@@ -1,8 +1,9 @@
+import {chromiumArgs} from './chromium-options.mjs'
 import {test,expect} from '@playwright/test'
 // Run with playwright.games.config.mjs: real React app + Godot, local demo data.
 // A room switch is a visible eased camera glide across the one-piece house (never a cut), even on a
 // throttled CPU; the header changes while the camera is on its way; reduced motion fades instead.
-test.use({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true,launchOptions:{...(process.env.PLAYWRIGHT_CHROMIUM_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_PATH}:{}),args:['--enable-gpu']}})
+test.use({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true,launchOptions:{...(process.env.PLAYWRIGHT_CHROMIUM_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_PATH}:{}),args:chromiumArgs('--enable-gpu')}})
 
 async function open(page,motion){
  await page.addInitScript(motion=>{

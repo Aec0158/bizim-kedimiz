@@ -1,9 +1,10 @@
+import {chromiumArgs} from './chromium-options.mjs'
 import {test,expect} from '@playwright/test'
 import {mkdirSync} from 'node:fs'
 // Two phones on the emulator: the shared Kiler (pantry). Starter kit, feed / water / litter consume
 // stock, buying a 3 kg Somonlu bag with Pati Parası, live partner updates, empty stock blocks
 // feeding with a shortcut, treats during the feed cooldown with a partner toast.
-test.use({launchOptions:{args:['--enable-unsafe-swiftshader']}})
+test.use({launchOptions:{args:chromiumArgs('--enable-unsafe-swiftshader')}})
 async function account(page,name,url='/'){await page.addInitScript(()=>{if(!localStorage.getItem('bizim-experience'))localStorage.setItem('bizim-experience',JSON.stringify({motion:false,lighting:'day',lamps:'off',quality:'economy'}))});await page.goto(url);await page.waitForURL(/app-/);await page.getByRole('tab',{name:'Hesap oluştur',exact:true}).click();await page.getByLabel('E-posta adresin').fill(`kiler-${name}-${Date.now()}@example.com`);await page.getByLabel('Şifren').fill('Test12345!');await expect(page.getByLabel('E-posta adresin')).not.toHaveValue('');await expect(page.getByLabel('Şifren')).toHaveValue('Test12345!');await page.getByRole('button',{name:'Ücretsiz hesap oluştur',exact:true}).click();await page.getByLabel('Sana nasıl seslenelim?').fill(name)}
 const dbHost=()=>process.env.FIREBASE_DATABASE_EMULATOR_HOST||'127.0.0.1:9000'
 const admin=(method,path,body)=>fetch(`http://${dbHost()}/${path}.json?ns=bizim-kedimiz-default-rtdb`,{method,headers:{Authorization:'Bearer owner'},body:body===undefined?undefined:JSON.stringify(body)}).then(r=>r.json())

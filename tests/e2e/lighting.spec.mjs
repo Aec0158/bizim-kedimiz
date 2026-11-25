@@ -1,5 +1,6 @@
+import {chromiumArgs} from './chromium-options.mjs'
 import {test,expect} from '@playwright/test'
-test.use({viewport:{width:390,height:844},launchOptions:{args:['--enable-unsafe-swiftshader']}})
+test.use({viewport:{width:390,height:844},launchOptions:{args:chromiumArgs('--enable-unsafe-swiftshader')}})
 // Measure rendered surfaces, so changing only a setting label cannot pass this regression.
 async function roomBrightness(page){
  const room=page.locator('.house-webgl');await room.scrollIntoViewIfNeeded();await page.waitForTimeout(800)

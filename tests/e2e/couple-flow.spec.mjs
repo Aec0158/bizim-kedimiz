@@ -1,6 +1,7 @@
+import {chromiumArgs} from './chromium-options.mjs'
 import { expect, test } from '@playwright/test'
 
-test.use({launchOptions:{args:['--enable-unsafe-swiftshader']}})
+test.use({launchOptions:{args:chromiumArgs('--enable-unsafe-swiftshader')}})
 const dock=async(page,label)=>{await page.bringToFront();await expect(page.locator('.startup-loader')).toHaveCount(0,{timeout:90000});await page.locator('.mobile-dock button').filter({hasText:label}).click()}
 const password = 'Test12345!'
 let sequence = 0

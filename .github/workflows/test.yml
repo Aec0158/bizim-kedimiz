@@ -48,7 +48,7 @@ jobs:
 
   e2e-main:
     name: E2E / ${{ matrix.suite }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 14
     strategy:
       fail-fast: false
@@ -103,23 +103,29 @@ jobs:
 
   e2e-games:
     name: E2E / ${{ matrix.suite }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 14
     strategy:
       fail-fast: false
       matrix:
         include:
-          - suite: Games 1/4
-            args: --config=playwright.games.config.mjs --shard=1/4
+          - suite: Games 1/6
+            args: --config=playwright.games.config.mjs --shard=1/6
             fully-parallel: 'true'
-          - suite: Games 2/4
-            args: --config=playwright.games.config.mjs --shard=2/4
+          - suite: Games 2/6
+            args: --config=playwright.games.config.mjs --shard=2/6
             fully-parallel: 'true'
-          - suite: Games 3/4
-            args: --config=playwright.games.config.mjs --shard=3/4
+          - suite: Games 3/6
+            args: --config=playwright.games.config.mjs --shard=3/6
             fully-parallel: 'true'
-          - suite: Games 4/4
-            args: --config=playwright.games.config.mjs --shard=4/4
+          - suite: Games 4/6
+            args: --config=playwright.games.config.mjs --shard=4/6
+            fully-parallel: 'true'
+          - suite: Games 5/6
+            args: --config=playwright.games.config.mjs --shard=5/6
+            fully-parallel: 'true'
+          - suite: Games 6/6
+            args: --config=playwright.games.config.mjs --shard=6/6
             fully-parallel: 'true'
           - suite: Startup
             args: --config=playwright.startup.config.mjs

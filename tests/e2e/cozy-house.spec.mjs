@@ -81,8 +81,18 @@ test('güncelleme ekranı yeni sürümde görünür; açık düzenleme bitmeden 
  await createAccount(page,'Guncelleme');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();await page.getByRole('button',{name:'Evi düzenle',exact:true}).click();await page.locator('#app-update-screen').waitFor({state:'hidden'})
  await page.evaluate(()=>navigator.serviceWorker.dispatchEvent(new MessageEvent('message',{data:{type:'APP_UPDATE_READY',entry:'/app-update-fixture.html'}})))
  await page.waitForTimeout(550);await expect(page.getByRole('dialog',{name:'Oda düzenleme',exact:true})).toBeVisible();await expect(page.locator('#app-update-screen')).toHaveCount(0)
- await page.route('**/app-update-fixture.html*',route=>route.fulfill({contentType:'text/html',body:'<h1>Yeni sürüm</h1>'}))
- await page.getByRole('button',{name:'Düzenlemeyi iptal et',exact:true}).click();await expect(page.locator('#app-update-screen')).toContainText('Güncelleme yükleniyor');await page.waitForURL(/app-update-fixture/)
+ const fixture = Promise.withResolvers()
+ await page.route('**/app-update-fixture.html*', async route => {
+  await fixture.promise
+  await route.fulfill({contentType:'text/html',body:'<h1>Yeni sürüm</h1>'})
+ })
+ try {
+  await page.getByRole('button',{name:'Düzenlemeyi iptal et',exact:true}).click({noWaitAfter:true})
+  await expect(page.locator('#app-update-screen')).toContainText('Güncelleme yükleniyor')
+ } finally {
+  fixture.resolve()
+ }
+ await page.waitForURL(/app-update-fixture/)
 })
 test('telefon geri tuşu önceki sayfa ve alt menüye döner, ana ekranda uygulamadan çıkmaz',async({page})=>{
  await createAccount(page,'Geri');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();const back=async()=>{await page.evaluate(()=>history.back());await page.waitForTimeout(100)}

@@ -1,8 +1,9 @@
+import {chromiumArgs} from './chromium-options.mjs'
 import {test,expect} from '@playwright/test'
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {homedir} from 'node:os'
 import {themes} from '../../src/themes.js'
-test.use({viewport:{width:412,height:915},hasTouch:true,launchOptions:{args:['--enable-unsafe-swiftshader']}})
+test.use({viewport:{width:412,height:915},hasTouch:true,launchOptions:{args:chromiumArgs('--enable-unsafe-swiftshader')}})
 // A fresh context per theme also releases the Godot WASM heap between captures.
 for(const t of themes)test(`${t.id}: welcome, home, care, games and more`,async({page})=>{
  test.setTimeout(90000)

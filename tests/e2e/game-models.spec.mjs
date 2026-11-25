@@ -1,5 +1,6 @@
+import {chromiumArgs} from './chromium-options.mjs'
 import {test,expect} from '@playwright/test'
-test.use({viewport:{width:390,height:844},launchOptions:{args:['--enable-unsafe-swiftshader']}})
+test.use({viewport:{width:390,height:844},launchOptions:{args:chromiumArgs('--enable-unsafe-swiftshader')}})
 test('demo tower and catch load GLBs without console errors and reuse cached models',async({page})=>{
  const errors=[],requests=[]
  page.on('pageerror',e=>errors.push(e.message))

@@ -1,9 +1,10 @@
+import {chromiumArgs} from './chromium-options.mjs'
 import {test,expect} from '@playwright/test'
 // Regression: the hidden Godot warm-up iframe boots while the login form is on screen and Godot's web
 // shell focuses its canvas (focusCanvas). On a slow phone that happened mid-typing: focus jumped into
 // the invisible frame and the rest of the e-mail went there, so the field looked emptied. Typing
 // slowly on a throttled CPU across the engine boot must keep every character and the focus.
-test.use({launchOptions:{args:['--enable-unsafe-swiftshader']}})
+test.use({launchOptions:{args:chromiumArgs('--enable-unsafe-swiftshader')}})
 test('login e-mail keeps every typed character while Godot boots in the background',async({browser,baseURL})=>{
  test.setTimeout(120000)
  const context=await browser.newContext({viewport:{width:412,height:915}}),page=await context.newPage()

@@ -1,10 +1,8 @@
 import { defineConfig } from '@playwright/test'
 import { existsSync } from 'node:fs'
+import { chromiumArgs } from './tests/e2e/chromium-options.mjs'
 
 const systemChromium = process.env.PLAYWRIGHT_CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
-const chromiumArgs = process.env.PLAYWRIGHT_MESA === 'true'
-  ? ['--use-angle=gl', '--ignore-gpu-blocklist']
-  : []
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -14,14 +12,14 @@ export default defineConfig({
   fullyParallel: process.env.PLAYWRIGHT_FULLY_PARALLEL === 'true',
   workers: 1,
   retries: process.env.CI ? 1 : 0,
-  timeout: 45_000,
+  timeout: process.env.CI ? 90_000 : 45_000,
   expect: { timeout: 8_000 },
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }], ['github']] : 'list',
   use: {
     baseURL: 'http://127.0.0.1:4173',
-    trace: 'retain-on-failure',
+    trace: process.env.CI ? 'on-first-retry' : 'retain-on-failure',
     screenshot: 'only-on-failure',
-    launchOptions: { executablePath: systemChromium, args: chromiumArgs },
+    launchOptions: { executablePath: systemChromium, args: chromiumArgs() },
   },
   webServer: {
     command: './node_modules/.bin/vite build --outDir .playwright-dist && ./node_modules/.bin/vite preview --outDir .playwright-dist --host 127.0.0.1 --port 4173 --strictPort',

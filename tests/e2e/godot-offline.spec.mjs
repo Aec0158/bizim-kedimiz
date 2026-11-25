@@ -1,3 +1,4 @@
+import {chromiumArgs} from './chromium-options.mjs'
 import {test,expect} from '@playwright/test'
 import {readFileSync} from 'node:fs'
 const GODOT_ENTRY='/godot/'+JSON.parse(readFileSync('src/godotBundle.json','utf8')).entry
@@ -29,7 +30,7 @@ test('installed game reopens offline with the same cached 3D engine',async({page
 test('closing the entire browser preserves the installed home, preview and offline room changes',async()=>{
  test.setTimeout(120000)
  const profile=await mkdtemp(join(tmpdir(),'bizim-home-reopen-'))
- const options={headless:true,viewport:{width:390,height:844},baseURL:test.info().project.use.baseURL,...(existsSync('/usr/bin/chromium')?{executablePath:'/usr/bin/chromium'}:{})}
+ const options={headless:true,args:chromiumArgs(),viewport:{width:390,height:844},baseURL:test.info().project.use.baseURL,...(existsSync('/usr/bin/chromium')?{executablePath:'/usr/bin/chromium'}:{})}
  let context
  try{
   context=await chromium.launchPersistentContext(profile,options)

@@ -1,5 +1,6 @@
+import {chromiumArgs} from './chromium-options.mjs'
 import {test,expect} from '@playwright/test'
-test.use({viewport:{width:412,height:915},hasTouch:true,launchOptions:{args:['--enable-unsafe-swiftshader']}})
+test.use({viewport:{width:412,height:915},hasTouch:true,launchOptions:{args:chromiumArgs('--enable-unsafe-swiftshader')}})
 
 // Background music: nothing is fetched before the first gesture, the track follows the context,
 // the home toggle stops it, a hidden page pauses it and chat media ducks it.

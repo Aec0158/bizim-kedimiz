@@ -1,6 +1,7 @@
+import {chromiumArgs} from './chromium-options.mjs'
 import {test,expect} from '@playwright/test'
 
-test.use({viewport:{width:393,height:800},isMobile:true,hasTouch:true,deviceScaleFactor:2,launchOptions:{args:['--enable-unsafe-swiftshader']}})
+test.use({viewport:{width:393,height:800},isMobile:true,hasTouch:true,deviceScaleFactor:2,launchOptions:{args:chromiumArgs('--enable-unsafe-swiftshader')}})
 
 for(const native of [true,false])test.describe(native?'Expo safe area':'Browser safe area',()=>{
  test.use({userAgent:`Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36${native?' BizimKedimizExpo':''}`})

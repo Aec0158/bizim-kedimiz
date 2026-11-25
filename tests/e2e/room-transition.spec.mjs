@@ -1,7 +1,8 @@
+import {chromiumArgs} from './chromium-options.mjs'
 import {test,expect} from '@playwright/test'
 import {writeFileSync} from 'node:fs'
 // Run with playwright.games.config.mjs: real React app + Godot, local demo data.
-test.use({viewport:{width:412,height:915},deviceScaleFactor:2.6,hasTouch:true,headless:!(process.env.ROOM_PERF_OUTPUT||process.env.ROOM_PERF_MAX_MS),launchOptions:{...(process.env.PLAYWRIGHT_CHROMIUM_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_PATH}:{}),args:['--enable-gpu']}})
+test.use({viewport:{width:412,height:915},deviceScaleFactor:2.6,hasTouch:true,headless:!(process.env.ROOM_PERF_OUTPUT||process.env.ROOM_PERF_MAX_MS),launchOptions:{...(process.env.PLAYWRIGHT_CHROMIUM_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_PATH}:{}),args:chromiumArgs('--enable-gpu')}})
 test('mobile room transition phase timings',async({page,context})=>{
  test.setTimeout(180000)
  await page.addInitScript(()=>{

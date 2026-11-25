@@ -1,0 +1,69 @@
+name: Set up test dependencies
+description: Install pnpm dependencies and prepare optional browser and emulator tooling
+
+inputs:
+  chromium:
+    description: Install Playwright Chromium
+    default: 'false'
+  firebase:
+    description: Set up Java and cache the Firebase emulator downloads
+    default: 'false'
+  functions:
+    description: Install Firebase Functions dependencies
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Install pnpm
+      uses: pnpm/action-setup@v4
+
+    - name: Install Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+        cache: pnpm
+        cache-dependency-path: |
+          pnpm-lock.yaml
+          functions/pnpm-lock.yaml
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
+
+    - name: Install backend dependencies
+      if: inputs.functions == 'true'
+      shell: bash
+      run: pnpm --dir functions install --frozen-lockfile
+
+    - name: Install Java for Firebase emulators
+      if: inputs.firebase == 'true'
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '21'
+
+    - name: Cache Firebase emulators
+      if: inputs.firebase == 'true'
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/firebase/emulators
+        key: firebase-emulators-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+    - name: Get Playwright version
+      if: inputs.chromium == 'true'
+      id: playwright
+      shell: bash
+      run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Playwright Chromium
+      if: inputs.chromium == 'true'
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+
+    - name: Install Chromium and system dependencies
+      if: inputs.chromium == 'true'
+      shell: bash
+      run: pnpm exec playwright install --with-deps chromium

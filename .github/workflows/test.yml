@@ -2,45 +2,23 @@ name: Test and build
 
 on:
   push:
-    branches: [main]
+    branches: [main, ci-hizlandir]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  verify:
+  unit-build:
+    name: Unit tests, audits, and build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 8
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Install Java for Firebase emulators
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/test-setup
         with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10.23.0
-
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Install backend dependencies
-        run: pnpm --dir functions install --frozen-lockfile
-
-      - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
+          functions: 'true'
 
       - name: Audit dependencies
         run: pnpm audit --audit-level low
@@ -48,8 +26,116 @@ jobs:
       - name: Audit backend dependencies
         run: pnpm --dir functions audit --audit-level low
 
-      - name: Run unit, Firebase Rules, and browser tests
-        run: pnpm test:all
+      - name: Run unit tests
+        run: pnpm test:unit
 
       - name: Build production bundle
         run: pnpm build
+
+  rules:
+    name: Firebase Rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/test-setup
+        with:
+          firebase: 'true'
+
+      - name: Test Realtime Database rules
+        run: pnpm exec firebase emulators:exec --project bizim-kedimiz --only database "pnpm test:rules"
+
+  e2e-main:
+    name: E2E / ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: Main 1/5
+            args: --shard=1/5
+            fully-parallel: 'true'
+          - suite: Main 2/5
+            args: --shard=2/5
+            fully-parallel: 'true'
+          - suite: Main 3/5
+            args: --shard=3/5
+            fully-parallel: 'true'
+          - suite: Main 4/5
+            args: --shard=4/5
+            fully-parallel: 'true'
+          - suite: Main 5/5
+            args: --shard=5/5
+            fully-parallel: 'true'
+          - suite: Chat
+            args: --config=playwright.chat.config.mjs
+          - suite: Live games
+            args: --config=playwright.live.config.mjs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/test-setup
+        with:
+          chromium: 'true'
+          firebase: 'true'
+          functions: 'true'
+
+      - name: Run Playwright with Firebase emulators
+        env:
+          PLAYWRIGHT_ARGS: ${{ matrix.args }}
+          PLAYWRIGHT_FULLY_PARALLEL: ${{ matrix.fully-parallel }}
+        run: |
+          pnpm exec firebase emulators:exec --project bizim-kedimiz --only auth,database,functions \
+            "pnpm exec playwright test $PLAYWRIGHT_ARGS"
+
+      - name: Upload failed test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-main-${{ strategy.job-index }}
+          path: playwright-report/
+          if-no-files-found: ignore
+
+  e2e-games:
+    name: E2E / ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: Games 1/4
+            args: --config=playwright.games.config.mjs --shard=1/4
+            fully-parallel: 'true'
+          - suite: Games 2/4
+            args: --config=playwright.games.config.mjs --shard=2/4
+            fully-parallel: 'true'
+          - suite: Games 3/4
+            args: --config=playwright.games.config.mjs --shard=3/4
+            fully-parallel: 'true'
+          - suite: Games 4/4
+            args: --config=playwright.games.config.mjs --shard=4/4
+            fully-parallel: 'true'
+          - suite: Startup
+            args: --config=playwright.startup.config.mjs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/test-setup
+        with:
+          chromium: 'true'
+
+      - name: Run Playwright
+        env:
+          PLAYWRIGHT_ARGS: ${{ matrix.args }}
+          PLAYWRIGHT_FULLY_PARALLEL: ${{ matrix.fully-parallel }}
+        run: |
+          read -ra args <<< "$PLAYWRIGHT_ARGS"
+          pnpm exec playwright test "${args[@]}"
+
+      - name: Upload failed test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-demo-${{ strategy.job-index }}
+          path: playwright-report/
+          if-no-files-found: ignore

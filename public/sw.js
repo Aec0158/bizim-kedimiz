@@ -11,7 +11,7 @@ const htmlHelpers = new Map([
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE)
-    const shell = [ '/manifest.webmanifest', '/cat-icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png']
+    const shell = [ '/brand/misket.png', '/manifest.webmanifest', '/cat-icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png']
     await cache.addAll(shell)
     const response = await fetch(APP_ENTRY, { cache: 'no-store' })
     if (!response.ok) throw new Error('Uygulama güncellemesi indirilemedi')
@@ -80,7 +80,7 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(requestUrl, { credentials: 'same-origin', cache: 'no-store' }))
     return
   }
-  if ((requestUrl.search && request.mode !== 'navigate') || !(requestUrl.pathname === '/' || requestUrl.pathname === '/index.html' || requestUrl.pathname === APP_ENTRY || requestUrl.pathname.startsWith('/assets/') || requestUrl.pathname.startsWith('/fonts/') || requestUrl.pathname.startsWith('/catalog/') || requestUrl.pathname.startsWith('/catalog-illustrated/') || requestUrl.pathname.startsWith('/models/games/') || requestUrl.pathname.startsWith('/art/') || ['/manifest.webmanifest', '/cat-icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png'].includes(requestUrl.pathname))) return
+  if ((requestUrl.search && request.mode !== 'navigate') || !(requestUrl.pathname === '/' || requestUrl.pathname === '/index.html' || requestUrl.pathname === APP_ENTRY || requestUrl.pathname.startsWith('/assets/') || requestUrl.pathname.startsWith('/fonts/') || requestUrl.pathname.startsWith('/catalog/') || requestUrl.pathname.startsWith('/catalog-illustrated/') || requestUrl.pathname.startsWith('/models/games/') || requestUrl.pathname.startsWith('/art/') || ['/brand/misket.png', '/manifest.webmanifest', '/cat-icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png'].includes(requestUrl.pathname))) return
   const helperPath = htmlHelpers.get(requestUrl.pathname)
   if (helperPath) {
     requestUrl.pathname = helperPath

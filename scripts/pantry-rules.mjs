@@ -67,7 +67,7 @@ export function applyPantryRules(roomRules,{R,member}){
   $other:{'.validate':false},
  }
  // A feed needs one food portion in the same update.
- const feedBranch="(newData.child('action').val() == 'feed' && newData.parent().parent().child('pet/actions/feed').val() == newData.child('at').val() + 3600000"
+ const feedBranch="(newData.child('action').val() == 'feed' && newData.parent().parent().child('pet/actions/feed').val() == newData.child('at').val() + 900000"
  const feedNeed=" && newData.parent().parent().child('pantry/use/food/at').val() == now"
  const log=roomRules.careLog.$eventId
  if(!log['.write'].includes(feedBranch))throw new Error('careLog feed rule changed; update scripts/pantry-rules.mjs')

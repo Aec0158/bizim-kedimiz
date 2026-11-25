@@ -19,7 +19,7 @@ export function navigationTarget(target: string, source: string) {
   return 'blocked';
 }
 
-// Only adapts the top-level web UI. No credentials or Firebase data cross a bridge.
+// Only adapts the top-level UI. The widget bridge separately accepts an allowlisted display summary; no credentials or messages.
 export const EXPO_WEB_SCRIPT = `
 (function () {
   if (window.top !== window) return true;

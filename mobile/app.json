@@ -12,7 +12,11 @@
     },
     "android": {
       "package": "com.bizimkedimiz.expo",
-      "softwareKeyboardLayoutMode": "resize"
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundColor": "#f7f0e8"
+      }
     },
     "scheme": "bizimkedimiz",
     "platforms": [
@@ -20,7 +24,41 @@
       "android"
     ],
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/misket.png",
+          "imageWidth": 220,
+          "backgroundColor": "#f7f0e8"
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "BizimKedimizWidget",
+              "displayName": "Bizim Kedimiz",
+              "description": "Kedinin bakımı ve partnerle günlük seriniz.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ],
+                "initialLayout": "./src/widgets/CatWidget.ios.tsx"
+              },
+              "android": {
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "minWidth": 250,
+                "minHeight": 145,
+                "initialLayout": "./src/widgets/CatWidget.android.tsx"
+              }
+            }
+          ]
+        }
+      ]
     ]
   }
 }

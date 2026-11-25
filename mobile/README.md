@@ -1,6 +1,6 @@
 # Bizim Kedimiz — Expo Go (iOS / Android)
 
-Bu proje mevcut canlı oyunu Expo Go içindeki WebView ile çalıştırır. React/Godot web oyunu yeniden yazılmaz; kayıtlar ve partner eşleşmesi mevcut Firebase sisteminde kalır. Expo SDK 58 ve Expo Go içinde bulunan native modüller kullanılır.
+Bu proje mevcut canlı oyunu Expo Go içindeki WebView ile çalıştırır. React/Godot web oyunu yeniden yazılmaz; kayıtlar ve partner eşleşmesi mevcut Firebase sisteminde kalır. Ana oyun Expo SDK 58 ve Expo Go ile çalışır; widget ve özelleştirilmiş native açılış ekranı kurulabilir uygulama derlemesine eklenir.
 
 ## Başlat
 
@@ -51,3 +51,21 @@ npm run export:check
 İki platform için Metro çıktısı üretmek fiziksel cihaz testi yerine geçmez. Telefonda: giriş, oda değiştirme, iki parmakla yakınlaştırma, bakım, partner mesajı, fotoğraf seçme, klavye ve arka plandan dönüşü kontrol et.
 
 Kaynaklar: [Expo Go](https://expo.dev/go), [Expo WebView](https://docs.expo.dev/versions/v58.0.0/sdk/webview/).
+
+## Ana ekran widget’ı ve yeni açılış
+
+SDK 58 `expo-widgets` ile Android (4×2) ve iOS (orta boy) widget’ı tanımlıdır. Seçili kedinin adı, bakım değerleri, ortak günlük seri ve son eşitleme zamanı gösterilir. Oyun açıkken güncellenir; iOS ayrıca altı saatlik yerel bakım tahmini için zaman çizelgesi kullanır. Partnerden gelen yeni kayıtlar oyunun bir sonraki eşitlemesinde yansır. Çıkış yapılınca widget özeti temizlenir. Köprü yalnız izin verilen görsel özeti aktarır; kimlik bilgisi, oda kodu ve mesaj aktarmaz.
+
+Widget **Expo Go’da bulunmaz**. Expo Go ile oyun çalışmaya devam eder, native widget modülü bu ortamda yüklenmez. Kurulabilir sürüm için Expo hesabında oturum açıp şu profilleri kullan:
+
+```sh
+npx eas-cli@latest login
+npx eas-cli@latest build --platform android --profile preview
+npx eas-cli@latest build --platform ios --profile production
+```
+
+iOS dağıtımı Apple geliştirici hesabı ve imzalama gerektirir. EAS hesap oturumu olmadan cihaz kurulumu/mağaza dağıtımı yapılmış sayılmaz.
+
+Android’de ana ekrana basılı tut → Widget’lar → Bizim Kedimiz. iOS’ta ana ekrana basılı tut → Düzenle → Widget Ekle → Bizim Kedimiz. Uygulamada Tercihler bölümünde de yönergeler bulunur. Widget son eşitlenen bilgiyi gösterir; Android’de oyun kapalıyken canlı güncellendiği iddia edilmez.
+
+Uygulama ikonu ve açılış karakteri oyundaki gerçek Misket modelinden `scripts/render-brand.gd` ile üretilir. Native splash ayarları bağımsız uygulama derlemesine girer; Expo Go’nun kendi başlangıç ekranı değiştirilemez.

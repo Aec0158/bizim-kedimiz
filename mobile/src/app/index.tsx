@@ -1,5 +1,6 @@
+import {syncWidget,WIDGET_AVAILABLE} from '../lib/widgetBridge';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, BackHandler, KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, BackHandler, KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
@@ -34,7 +35,8 @@ export default function GameScreen() {
         contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}
         bounces={false} overScrollMode="never" setDisplayZoomControls={false}
         originWhitelist={['*']}
-        injectedJavaScriptBeforeContentLoaded={EXPO_WEB_SCRIPT} injectedJavaScript={EXPO_WEB_SCRIPT}
+        injectedJavaScriptBeforeContentLoaded={EXPO_WEB_SCRIPT+`document.documentElement.dataset.widgetSupport='${WIDGET_AVAILABLE?'native':'expo-go'}';true;`} injectedJavaScript={EXPO_WEB_SCRIPT}
+        onMessage={({nativeEvent})=>{void syncWidget(nativeEvent.data,nativeEvent.url,GAME_URL);}}
         onShouldStartLoadWithRequest={request => {
           const target = navigationTarget(request.url, GAME_URL);
           if (target === 'external' && request.isTopFrame !== false) openExternal(request.url);
@@ -48,17 +50,17 @@ export default function GameScreen() {
         onRenderProcessGone={() => {setLoading(false);setError('Oyun görünümü kapandı. Yeniden açabilirsin.');}}
       />
       {(loading || error) && <View style={styles.cover} accessibilityLiveRegion="polite">
-        <Text style={styles.cat}>🐈</Text><Text style={styles.title}>Bizim Kedimiz</Text>
+        <Image source={require('../../assets/misket.png')} style={styles.cat} accessibilityLabel="Misket"/><Text style={styles.title}>Bizim Kedimiz</Text>
         {error ? <><Text style={styles.description}>{error}</Text><Pressable accessibilityRole="button" style={styles.button} onPress={() => {setError('');setLoading(true);setRevision(n=>n+1);}}><Text style={styles.buttonText}>Yeniden dene</Text></Pressable></>
-          : <><ActivityIndicator size="large" color="#78568f"/><Text style={styles.description}>Ortak evimiz açılıyor…</Text></>}
+          : <><ActivityIndicator size="large" color="#934455"/><Text style={styles.description}>Ortak evimiz açılıyor…</Text></>}
       </View>}
     </KeyboardAvoidingView>
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
-  root:{flex:1,backgroundColor:'#f7f1eb'}, web:{flex:1,backgroundColor:'#f7f1eb'},
-  cover:{position:'absolute',top:0,bottom:0,left:0,right:0,backgroundColor:'#f7f1eb',alignItems:'center',justifyContent:'center',padding:28,gap:16},
-  cat:{fontSize:64},title:{fontSize:26,fontWeight:'700',color:'#493d53'},
-  description:{fontSize:15,lineHeight:23,textAlign:'center',color:'#63576c'},
-  button:{backgroundColor:'#78568f',paddingHorizontal:24,paddingVertical:14,borderRadius:16},buttonText:{color:'#fff',fontWeight:'600',fontSize:16},
+  root:{flex:1,backgroundColor:'#f7f0e8'}, web:{flex:1,backgroundColor:'#f7f0e8'},
+  cover:{position:'absolute',top:0,bottom:0,left:0,right:0,backgroundColor:'#f7f0e8',alignItems:'center',justifyContent:'center',padding:28,gap:16},
+  cat:{width:210,height:210,resizeMode:'contain'},title:{fontSize:26,fontWeight:'700',color:'#594536'},
+  description:{fontSize:15,lineHeight:23,textAlign:'center',color:'#806a55'},
+  button:{backgroundColor:'#934455',paddingHorizontal:24,paddingVertical:14,borderRadius:16},buttonText:{color:'#fff',fontWeight:'600',fontSize:16},
 });

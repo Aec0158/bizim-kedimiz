@@ -715,3 +715,14 @@ test('pantry: members only; rooms cannot be created with a pantry', async () => 
  await assertSucceeds(db(uid).ref().update({ [`userRooms/${uid}`]: room, [`rooms/${room}`]: value }))
  await assertSucceeds(db(uid).ref(`rooms/${room}`).update({ 'pantry/starterGranted': { by: uid, at: sv }, 'pantry/stock/dryTavuk': 1500 }))
 })
+
+test('feeding migrates legacy one-hour deadlines to 15 minutes, then rejects early repeat and cadence tampering',async()=>{
+ const at=Date.now(),old={...pet(),updatedAt:at-16*60000,actions:{feed:at-16*60000+3600000}}
+ await env.withSecurityRulesDisabled(c=>c.database().ref(`${path}/pet`).set(old))
+ const next={...careForPet(old,'feed',Date.now()),lastActor:owner},id=String(next.careCount)
+ await assertSucceeds(db(owner).ref(path).update({pet:next,[`careLog/${id}`]:{id,actor:'Ahmet',actorUid:owner,action:'feed',at:next.updatedAt},...feedUse()}))
+ await assertFails(db(owner).ref(`${path}/pet/feedCooldownMs`).set(1))
+ await assertFails(db(owner).ref(`${path}/pet/feedCooldownMs`).remove())
+ const forged={...careForPet({...next,actions:{feed:0}},'feed',Date.now()),lastActor:owner},second=String(forged.careCount)
+ await assertFails(db(owner).ref(path).update({pet:forged,[`careLog/${second}`]:{id:second,actor:'Ahmet',actorUid:owner,action:'feed',at:forged.updatedAt},...feedUse(1380)}))
+})

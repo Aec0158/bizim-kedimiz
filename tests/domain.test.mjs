@@ -22,9 +22,9 @@ test('each care action applies one cooldown and a capped stat boost', () => {
   const pet = { hunger: 95, joy: 50, energy: 50, actions: {}, updatedAt: 1000 }
   const fed = careForPet(pet, 'feed', 1000)
   assert.equal(fed.hunger, 100)
-  assert.equal(fed.actions.feed, 1000 + 3_600_000)
+  assert.equal(fed.actions.feed, 1000 + 900_000)
   assert.equal(careForPet(fed, 'feed', 1001), null)
-  assert.equal(careForPet(fed, 'feed', 1000 + 3_600_000).hunger, 100)
+  assert.equal(careForPet(fed, 'feed', 1000 + 900_000).hunger, 100)
   assert.equal(careActions.find(action => action.id === 'pet').cooldown, 1_800_000)
   assert.equal(careActions.find(action => action.id === 'play').cooldown, 2_700_000)
 })

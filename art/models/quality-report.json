@@ -245,7 +245,7 @@
     "id": "counter",
     "path": "godot/assets/generated/kitchen/counter.glb",
     "before": 1148,
-    "after": 11922,
+    "after": 11298,
     "boundsBefore": [
       -0.4300000071525574,
       -0.22499999403953552,
@@ -261,13 +261,15 @@
       0.43000006675720215,
       0.22499999403953552,
       0.4899999797344208
-    ]
+    ],
+    "detail_pipeline": "scripts/build-detailed-fixtures.py",
+    "authored_parts": 64
   },
   {
     "id": "cabinet",
     "path": "godot/assets/generated/kitchen/cabinet.glb",
     "before": 564,
-    "after": 9444,
+    "after": 6744,
     "boundsBefore": [
       -0.9000000357627869,
       -0.3109999895095825,
@@ -283,13 +285,15 @@
       0.8999999761581421,
       0.3109999895095825,
       0.44999998807907104
-    ]
+    ],
+    "detail_pipeline": "scripts/build-detailed-fixtures.py",
+    "authored_parts": 36
   },
   {
     "id": "bath",
     "path": "godot/assets/generated/bath/bath.glb",
     "before": 602,
-    "after": 2366,
+    "after": 3876,
     "boundsBefore": [
       -0.5950000286102295,
       -0.2800000011920929,
@@ -305,13 +309,15 @@
       0.5950000286102295,
       0.2800000011920929,
       0.41999998688697815
-    ]
+    ],
+    "detail_pipeline": "scripts/build-detailed-fixtures.py",
+    "authored_parts": 23
   },
   {
     "id": "vanity",
     "path": "godot/assets/generated/bath/vanity.glb",
     "before": 318,
-    "after": 2375,
+    "after": 6914,
     "boundsBefore": [
       -0.2150000035762787,
       -0.22499999403953552,
@@ -327,13 +333,15 @@
       0.2150000035762787,
       0.22499999403953552,
       0.4899999797344208
-    ]
+    ],
+    "detail_pipeline": "scripts/build-detailed-fixtures.py",
+    "authored_parts": 42
   },
   {
     "id": "mirror",
     "path": "godot/assets/generated/bath/mirror.glb",
     "before": 2008,
-    "after": 3244,
+    "after": 6896,
     "boundsBefore": [
       -0.3400000035762787,
       -0.3499997854232788,
@@ -349,6 +357,8 @@
       0.3400000035762787,
       0.3020000159740448,
       0.3499999940395355
-    ]
+    ],
+    "detail_pipeline": "scripts/build-detailed-fixtures.py",
+    "authored_parts": 36
   }
 ]

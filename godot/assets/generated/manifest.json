@@ -733,11 +733,11 @@
       "status": "exported"
     },
     {
-      "vertices": 12475,
-      "triangles": 11922,
+      "vertices": 7233,
+      "triangles": 11298,
       "parts": 1,
-      "materials": 8,
-      "bytes": 478636,
+      "materials": 5,
+      "bytes": 304368,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -751,25 +751,22 @@
         1.3
       ],
       "status": "exported",
-      "source": "Kenney Furniture Kit 2.0 / CC0",
-      "kenney_models": [
-        "kitchenSink",
-        "kitchenStove"
-      ],
+      "source": "Bizim Kedimiz original Blender fixture model",
       "natural_dimensions": [
         0.86,
         0.49,
         0.45
       ],
       "catalog_stretch": 1.27,
-      "detail_pipeline": "scripts/refine-furniture.py"
+      "detail_pipeline": "scripts/build-detailed-fixtures.py",
+      "authored_parts": 64
     },
     {
-      "vertices": 5172,
-      "triangles": 9444,
+      "vertices": 4123,
+      "triangles": 6744,
       "parts": 1,
-      "materials": 2,
-      "bytes": 224360,
+      "materials": 4,
+      "bytes": 176548,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -783,13 +780,14 @@
         0.55
       ],
       "status": "exported",
-      "source": "megakit/pack/LowPoly_Interiors_MegaKit/Models/GLB/Kitchen/Cabinet_Base.glb",
+      "source": "Bizim Kedimiz original Blender fixture model",
       "natural_dimensions": [
         1.8,
         0.9,
         0.622
       ],
-      "detail_pipeline": "scripts/refine-furniture.py"
+      "detail_pipeline": "scripts/build-detailed-fixtures.py",
+      "authored_parts": 36
     },
     {
       "vertices": 400,
@@ -822,11 +820,11 @@
       "catalog_stretch": 1.46
     },
     {
-      "vertices": 2546,
-      "triangles": 2375,
+      "vertices": 4431,
+      "triangles": 6914,
       "parts": 1,
-      "materials": 5,
-      "bytes": 100748,
+      "materials": 6,
+      "bytes": 189324,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -840,24 +838,22 @@
         1
       ],
       "status": "exported",
-      "source": "Kenney Furniture Kit 2.0 / CC0",
-      "kenney_models": [
-        "kitchenSink"
-      ],
+      "source": "Bizim Kedimiz original Blender fixture model",
       "natural_dimensions": [
         0.43,
         0.49,
         0.45
       ],
       "catalog_stretch": 2.09,
-      "detail_pipeline": "scripts/refine-furniture.py"
+      "detail_pipeline": "scripts/build-detailed-fixtures.py",
+      "authored_parts": 42
     },
     {
-      "vertices": 2479,
-      "triangles": 2366,
+      "vertices": 2609,
+      "triangles": 3876,
       "parts": 1,
-      "materials": 3,
-      "bytes": 96684,
+      "materials": 7,
+      "bytes": 113192,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -871,24 +867,22 @@
         1.5
       ],
       "status": "exported",
-      "source": "Kenney Furniture Kit 2.0 / CC0",
-      "kenney_models": [
-        "bathtub"
-      ],
+      "source": "Bizim Kedimiz original Blender fixture model",
       "natural_dimensions": [
         1.19,
         0.42,
         0.56
       ],
       "catalog_stretch": 1.28,
-      "detail_pipeline": "scripts/refine-furniture.py"
+      "detail_pipeline": "scripts/build-detailed-fixtures.py",
+      "authored_parts": 23
     },
     {
-      "vertices": 1709,
-      "triangles": 3244,
-      "parts": 1,
-      "materials": 3,
-      "bytes": 77356,
+      "vertices": 4443,
+      "triangles": 6896,
+      "parts": 2,
+      "materials": 4,
+      "bytes": 187104,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -902,13 +896,14 @@
         0.1
       ],
       "status": "exported",
-      "source": "Original project model restored from c4b7d60",
+      "source": "Bizim Kedimiz original Blender fixture model",
       "natural_dimensions": [
         0.68,
         0.7,
         0.652
       ],
-      "detail_pipeline": "scripts/refine-furniture.py"
+      "detail_pipeline": "scripts/build-detailed-fixtures.py",
+      "authored_parts": 36
     },
     {
       "vertices": 2258,
@@ -1273,9 +1268,9 @@
     "total_glb": 54,
     "animations": 9,
     "cat_bones": 23,
-    "static_triangles": 146654,
-    "static_bytes": 5267692,
-    "total_glb_bytes": 11185836,
+    "static_triangles": 153031,
+    "static_bytes": 5260444,
+    "total_glb_bytes": 11178588,
     "external_textures": 0
   },
   "validation": {
@@ -1304,7 +1299,14 @@
       "cat_albedo": 1024,
       "refined_furniture": 16,
       "shared_runtime_cat_mesh": true
-    }
+    },
+    "authored_fixtures": [
+      "mirror",
+      "vanity",
+      "bath",
+      "counter",
+      "cabinet"
+    ]
   },
   "files_sha256": {
     "models/accessories/bow.glb": "4835b3dbdd03ba236fa1c01ed2cce7392ce53b514221fb1bd8ce88e52027b696",

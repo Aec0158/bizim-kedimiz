@@ -39,6 +39,7 @@ var prewarm_built := 0
 var prewarm_memory := 0.0
 var prewarm_video := 0.0
 var prewarm_nodes := 0.0
+const MirrorReflection := preload("res://mirror_reflection.gd")
 const CameraView := preload("res://camera_view.gd")
 const Signatures := preload("res://cat_signatures.gd")
 ## Pinch / wheel zoom (camera_view.gd). `touches` holds the active fingers by
@@ -398,6 +399,7 @@ func build_eaves(paint: Material) -> void:
 		var node := MeshInstance3D.new()
 		node.name = "Eaves_"+id
 		node.mesh = st.commit()
+		node.layers = MirrorReflection.WALL_LAYER
 		node.material_override = paint
 		house_root.add_child(node)
 		eaves[id] = node
@@ -470,6 +472,7 @@ func build_wall(state: Dictionary, side: String, segments: Array, look: Dictiona
 		st.generate_normals()
 		var node := MeshInstance3D.new()
 		node.mesh = st.commit()
+		node.layers = MirrorReflection.WALL_LAYER
 		node.material_override = pair[1]
 		group.add_child(node)
 	# Taps on a wall stop there instead of reaching the room behind it.
@@ -791,6 +794,12 @@ func make_item(id: String, value: Dictionary) -> void:
 		for child in root.get_children():
 			if child is Node3D:
 				child.position.y -= size.y/2
+	if product == "mirror":
+		var glass := root.find_child("MirrorGlass",true,false) as MeshInstance3D
+		if glass:
+			var reflection := MirrorReflection.new()
+			root.add_child(reflection)
+			reflection.configure(glass,camera,self,building if building != "" else active_room)
 	var center := Vector3(0,size.y/2,0) if value.wall == "floor" else Vector3.ZERO
 	collider(root,size,center,"item",id)
 	if product in ["lamp","tableLamp","starLamp","stringLights"]:

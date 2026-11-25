@@ -7,7 +7,9 @@ func run():
  var light:=DirectionalLight3D.new();light.rotation_degrees=Vector3(-40,-25,0);light.light_energy=.45;world.add_child(light)
  var camera:=Camera3D.new();world.add_child(camera);camera.position=Vector3(1.4,1.1,1.5);camera.look_at(Vector3.ZERO);camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=1.35
  root.msaa_3d=Viewport.MSAA_4X
- var report=JSON.parse_string(FileAccess.get_file_as_string("../art/models/quality-report.json"))
+ var report_path:=OS.get_environment("DETAIL_CATALOG_REPORT")
+ if report_path=="":report_path="../art/models/quality-report.json"
+ var report=JSON.parse_string(FileAccess.get_file_as_string(report_path))
  for item in report:
   var node=load("res://"+item.path.trim_prefix("godot/")).instantiate()
   world.add_child(node)
@@ -19,4 +21,4 @@ func run():
   await RenderingServer.frame_post_draw
   root.get_texture().get_image().save_webp("../public/catalog-illustrated/"+item.id+".webp",true,.92)
   node.free()
- helper.free();print("DETAILED_CATALOG_OK 16 models");quit()
+ helper.free();print("DETAILED_CATALOG_OK ",report.size()," models");quit()

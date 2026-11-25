@@ -10,12 +10,16 @@ BASELINE=ROOT/'art/models/baseline'
 BASELINE.mkdir(parents=True,exist_ok=True)
 TARGETS={'furniture':['sofa','chair','bed','table','desk','nightstand','bench','pouf','dining','rug','tv'],'kitchen':['counter','cabinet'],'bath':['bath','vanity','mirror']}
 report=[]
+existing_report=json.loads((ROOT/'art/models/quality-report.json').read_text()) if (ROOT/'art/models/quality-report.json').exists() else []
+authored={row['id']:row for row in existing_report if row.get('detail_pipeline')=='scripts/build-detailed-fixtures.py'}
 def triangles(objs):return sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in objs)
 def bounds(objs):
  pts=[o.matrix_world@Vector(c) for o in objs for c in o.bound_box]
  return [min(p[i] for p in pts) for i in range(3)]+[max(p[i] for p in pts) for i in range(3)]
 for group,names in TARGETS.items():
  for name in names:
+  if name in authored:
+   report.append(authored[name]);continue
   path=ASSETS/group/(name+'.glb');baseline=BASELINE/group/(name+'.glb');baseline.parent.mkdir(parents=True,exist_ok=True)
   if not baseline.exists():shutil.copy2(path,baseline)
   bpy.ops.wm.read_factory_settings(use_empty=True)

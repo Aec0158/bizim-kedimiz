@@ -102,7 +102,7 @@ func step(delta: float, viewport: Vector2, base_size: float, immediate := false)
 		shown_pan = goal[1]
 
 ## Room-switch glide (integrated.gd update_glide). Neighbouring rooms are 6 m
-## apart: about 0.85 s, the diagonal (Salon ↔ Banyo) 1 s.
+## apart: about 0.85 s. Multi-hop journeys glide once per shared doorway.
 const GLIDE_MIN := .6
 const GLIDE_MAX := 1.0
 ## Largest clock step per frame: a slow (shader / layout) frame pauses the

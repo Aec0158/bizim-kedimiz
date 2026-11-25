@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {createCatBehavior} from '../src/catBehavior.js'
+import {ROOM_ORIGINS,ROOM_PORTALS,portalRoute} from '../src/houseNavigation.js'
 import {defaultRoomLayout,productById,bounds} from '../src/roomCatalog.js'
 
 function journey(target,dt){
@@ -28,32 +29,67 @@ test('explicit navigation opens immediately and enters through the destination d
  assert.equal(cat.state.journey,null);assert.equal(cat.state.id,id);assert.equal(cat.state.room,'feed')
 })
 
-// 3D house (GodotHouse): rooms are one building, so the cat walks through the shared doorway at a natural
-// pace while the camera glides; the Salon↔bedroom/kitchen doorways keep the cat continuous in world space.
-const OFFSET={home:[0,0],sleep:[-12,0],feed:[0,-12],bath:[-12,-12]}  // room origins in room units (6 m = 12 units)
-function walkThrough(from,target,dt=1/30){
- const now=Date.UTC(2026,10,16,12),cat=createCatBehavior(from,{walkThrough:true});let changed=0,elapsed=0,exitAt=null,last=null,biggest=0
- const props={room:from,layout:{items:defaultRoomLayout(from)},pet:{hunger:80,joy:80,energy:80,updatedAt:now},now,preferences:{motion:false},onRoomChange:room=>{changed++;exitAt=elapsed;props.room=room;props.layout={items:defaultRoomLayout(room)}}}
- cat.update(props,0);props.command={id:1,type:'navigate',room:target}
- do{cat.update(props,dt);elapsed+=dt
-  const world=[cat.state.x+OFFSET[cat.state.room][0],cat.state.z+OFFSET[cat.state.room][1]]
-  if(last)biggest=Math.max(biggest,Math.hypot(world[0]-last[0],world[1]-last[1]));last=world
- }while(cat.state.journey&&elapsed<5)
- return {cat,changed,elapsed,exitAt,biggest}
-}
-test('walk-through journeys cross the shared doorway without a jump and at a visible pace',()=>{
- for(const [from,target] of [['home','sleep'],['sleep','home'],['home','feed'],['feed','home']]){
-  const r=walkThrough(from,target)
-  assert.equal(r.changed,1);assert.equal(r.cat.state.room,target);assert.equal(r.cat.state.journey,null)
-  assert.ok(r.exitAt>=.25&&r.exitAt<=.9,`${from}->${target} exit ${r.exitAt}`)
-  assert.ok(r.elapsed>.5&&r.elapsed<=1.8,`${from}->${target} total ${r.elapsed}`)
-  // At most one frame of running (12 units/s at 30 fps) plus the doorway threshold gap.
-  assert.ok(r.biggest<.7,`${from}->${target} jump ${r.biggest}`)
+const ROOM_IDS=Object.keys(ROOM_ORIGINS)
+const layouts=Object.fromEntries(ROOM_IDS.map(room=>[room,{items:defaultRoomLayout(room)}]))
+
+function walkThrough(from,target,dt=1/30,motion=true){
+ const now=Date.UTC(2026,10,16,12),cat=createCatBehavior(from,{walkThrough:true})
+ const changes=[],busy=[],frames=[]
+ const props={
+  room:from,layout:layouts[from],preparedLayouts:layouts,
+  pet:{hunger:80,joy:80,energy:80,updatedAt:now},now,motion,preferences:{motion:false},
+  onTravel(value){busy.push(value)},
+  onRoomChange(room){changes.push(room);props.room=room;props.layout=layouts[room]}
  }
-})
-test('walk-through navigation without a shared doorway still switches (bathroom) and taps fall back',()=>{
- const r=walkThrough('home','bath');assert.equal(r.changed,1);assert.equal(r.cat.state.room,'bath');assert.equal(r.cat.state.journey,null)
- const cat=createCatBehavior('sleep',{walkThrough:true}),props={room:'sleep',layout:{items:defaultRoomLayout('sleep')},pet:{hunger:80,joy:80,energy:80,updatedAt:Date.now()},now:Date.now(),preferences:{motion:false},onRoomChange(){}}
- cat.update(props,0);assert.equal(cat.go('feed'),false);assert.equal(cat.state.journey,null)
- assert.equal(cat.go('home'),true);assert.equal(cat.state.journey.stage,'exit');assert.equal(cat.state.message,'')
+ cat.update(props,0)
+ props.command={id:1,type:'navigate',room:target}
+ let elapsed=0
+ do{
+  const {room,x,z,journey}=cat.update(props,dt)
+  elapsed+=dt
+  frames.push({room,x,z,journey,elapsed})
+ }while(cat.state.journey&&elapsed<5)
+ return {cat,changes,busy,frames,elapsed}
+}
+
+for(const from of ROOM_IDS)for(const target of ROOM_IDS.filter(r=>r!==from)){
+ test(`${from} → ${target} walks continuously across every shared doorway`,()=>{
+  const r=walkThrough(from,target)
+  assert.deepEqual(r.changes,[target])
+  assert.deepEqual(r.busy,[true,false])
+  assert.equal(r.cat.state.room,target)
+  assert.equal(r.cat.state.journey,null)
+  const planned=portalRoute(from,target)
+  assert.ok(r.elapsed>.5&&r.elapsed<=planned.length*1.8)
+  let previous={room:from,x:0,z:2.4},crossings=[]
+  const world=({room,x,z})=>[x+ROOM_ORIGINS[room][0],z+ROOM_ORIGINS[room][1]]
+  for(const frame of r.frames){
+   const [ax,az]=world(previous),[bx,bz]=world(frame)
+   assert.ok(Math.hypot(bx-ax,bz-az)<=12/30+.001,`world-space jump: ${ax},${az} to ${bx},${bz}`)
+   for(const item of Object.values(layouts[frame.room].items)){
+    if(!productById(item.product).solid)continue
+    const b=bounds(item)
+    assert.ok(Math.abs(frame.x-item.x)>=b.w/2+.28||Math.abs(frame.z-item.z)>=b.d/2+.28,`collision: ${frame.room}/${item.product}`)
+   }
+   if(frame.room!==previous.room){
+    const portal=ROOM_PORTALS[previous.room].find(portal=>portal.to===frame.room)
+    assert.ok(portal,`No shared wall: ${previous.room} → ${frame.room}`)
+    assert.equal(frame.journey.stage,'enter')
+    assert.equal(frame.journey.door,portal.key)
+    assert.deepEqual({x:frame.x,z:frame.z},portal.entry)
+    assert.deepEqual(world(frame),world({room:previous.room,...portal.exit}))
+    assert.ok(Math.hypot(previous.x-portal.exit.x,previous.z-portal.exit.z)<.41)
+    crossings.push(portal)
+   }
+   previous=frame
+  }
+  assert.deepEqual(crossings,planned)
+ })
+}
+
+test('reduced motion skips every hop and opens the destination without a walk',()=>{
+ const r=walkThrough('home','bath',1/30,false)
+ assert.deepEqual(r.changes,['bath'])
+ assert.deepEqual(r.frames.map(frame=>[frame.room,frame.journey]),[['bath',null]])
+ assert.deepEqual(r.cat.state.route,[])
 })

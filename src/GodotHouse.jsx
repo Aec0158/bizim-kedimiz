@@ -76,7 +76,7 @@ export default function GodotHouse(props){
    if(action==='storage'){const kind=e.data.storage||id;if(kind==='fridge'||kind==='pantry')p.onStorage?.(kind);return}
    if(cat.state.journey)return
    // A tap on another room of the house (or its floor) focuses it; the cat follows through its door.
-   if(action==='room'){if(id!==p.room&&p.preparedLayouts?.[id]&&!cat.go(id))p.onRoomChange?.(id);return}
+   if(action==='room'){if(id!==p.room&&p.preparedLayouts?.[id])cat.go(id);return}
    if(action==='cat')p.onCatMenu?.()
    if(action==='door')cat.travel(id)
    if(action==='walk'&&point&&Number.isFinite(point.x)&&Number.isFinite(point.z))cat.moveTo(point)
@@ -109,11 +109,11 @@ export default function GodotHouse(props){
    if(now<nextSend)return
    const dt=Math.min((now-last)/1000,1);last=now
    nextSend=now+1000/(latest.current.preferences?.quality==='economy'?20:30)
-   const p=latest.current;elapsed+=dt
+   const p=latest.current,motion=p.preferences?.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches;elapsed+=dt
    const toyRequest=pendingToyPlay()
    if(scenePainted&&toyRequest&&toyRequest.toy===(p.pet.toy||'yarn')&&cat.playToy(toyRequest.toy,toyRequest.token))acknowledgeToyPlay(toyRequest.token)
-   let remaining=dt,state=cat.state
-   while(remaining>0){const step=Math.min(remaining,.05);state=cat.update({...p,animationsReady:scenePainted},step);remaining-=step}
+   let remaining=Math.min(dt,.1),state=cat.state
+   while(remaining>0){const step=Math.min(remaining,.05);state=cat.update({...p,motion,animationsReady:scenePainted},step);remaining-=step}
    let layoutChanged=false
    if(layoutSource!==p.layout){layoutSource=p.layout;const signature=JSON.stringify([p.room,p.layout]);if(signature!==layoutSignature){layoutSignature=signature;layoutChanged=true;layout={...p.layout,items:Object.fromEntries(Object.entries(p.layout.items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))}}}
    // Kiler lives in the kitchen whichever room is focused (the whole house is drawn).
@@ -130,7 +130,7 @@ export default function GodotHouse(props){
    // Kiler summary rides next to pet/care but stays out of the scene key: stock changes, the storage
    // spots (derived from the layout) and the open door never rebuild the room.
    if(pantrySource!==p.pantry||pantry===undefined){pantrySource=p.pantry;pantry=p.pantryReady?godotPantrySummary(p.pantry):undefined}
-   const data={room:p.room,sceneRevision,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:p.furniture,catMotion:p.preferences?.motion!==false,motion:p.preferences?.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches,quality:p.preferences?.quality||'balanced',command:p.command}
+   const data={room:p.room,sceneRevision,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:p.furniture,catMotion:p.preferences?.motion!==false,motion,quality:p.preferences?.quality||'balanced',command:p.command}
    frame.current?.contentWindow?.postMessage({type:'bizim-state',payload:data},origin)
    const diagnostics={renderer:'godot-3d',storage:p.storageOpen||'',room:p.room,character:p.pet.character||'misket',catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,catId:state.id,emotion:state.emotion,toy:p.pet.toy||'yarn',toyPlaying:state.toyInteraction?.toy||'',accessory:p.pet.accessory||'none',performance:state.performance?.id||'',performanceToken:state.performance?.token||'',behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length),light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:String(lighting.lampsOn?Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product)).length):0)}
    if(!scenePainted)diagnostics.renderer='godot-loading'

@@ -16,14 +16,12 @@ var selected_id := ""
 var drag_id := ""
 var dragging := false
 var press_position := Vector2.ZERO
-var last_cat := Vector3.ZERO
 var last_command := -1
 var zoomed := false
 var bubble: Label3D
 var sun_light: DirectionalLight3D
 ## Aliases of the focused room's state (rooms[active_room]).
 var item_nodes: Dictionary = {}
-var door_leaves: Dictionary = {}
 var scene_description: Dictionary = {}
 var selection: MeshInstance3D
 var snapshot_callback: JavaScriptObject
@@ -51,20 +49,17 @@ var multi_touch := false
 var camera_home := Vector3.ZERO
 var reported_zoom := 1.0
 
-const ROOM_IDS := ["home","sleep","feed","bath"]
-## Room origins in the building (metres). Salon in front, Yatak odası to its
-## left, Mutfak behind it and Banyo in the back corner. Neighbours share walls:
-## the Salon's left door opens into the bedroom, its centre back door into the
-## kitchen.
-const ROOM_OFFSETS := {"home":Vector3(0,0,0),"sleep":Vector3(-6,0,0),"feed":Vector3(0,0,-6),"bath":Vector3(-6,0,-6)}
+const PLAN_PATH := "res://house_plan.json"
+var house_plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PLAN_PATH))
+var ROOM_IDS: Array = house_plan.rooms.keys()
+var ROOM_OFFSETS: Dictionary = {}
+var INTERIOR_WALLS: Dictionary = {}
 const HOUSE_CENTER := Vector3(-3,0,-3)
-## Interior walls ("owner:side") and the room that lies behind them.
-const INTERIOR_WALLS := {"home:left":"sleep","home:back":"feed","sleep:back":"bath","feed:left":"bath"}
 ## Cut-away wall height as a fraction of the full 2.3 m wall.
 const CUT := .17
 var house_root: Node3D
 var ground_material: StandardMaterial3D
-## id -> {root, items, lamps, doors (target -> leaf), door_nodes (target -> [node, side]), walls (side -> {mesh, body}), cut (side -> float), description}
+## id -> room geometry, interior door nodes/leaves keyed by side, layout and lights.
 var rooms: Dictionary = {}
 ## Latest layout of every room as sent by the page (the focused room uses payload.layout).
 var room_layouts: Dictionary = {}
@@ -72,10 +67,8 @@ var cat_look = null
 var building := ""
 var room_anchor := Vector3.INF
 var anchor_room := ""
-var anchor_until := 0.0
 var overview := 0.0
 var overview_center := Vector3.ZERO
-var cat_pop := 1.0
 var wall_shader: Shader
 var wall_materials: Dictionary = {}
 ## Room-switch glide (camera_view.gd glide_*): the camera eases from `glide_from`
@@ -87,10 +80,6 @@ var glide_to := Vector3.INF
 var glide_t := 1.0
 var glide_length := 0.0
 var glide_arc := 0.0
-## Room the camera is heading to before the page confirms it (a tap on another
-## room, or the cat walking out through a door).
-var pending_room := ""
-var pending_until := 0.0
 ## Reduced motion: a short dip to the background colour instead of a glide.
 var dip := 0.0
 var overlay: CanvasLayer
@@ -98,8 +87,6 @@ var veil: ColorRect
 var dip_rect: ColorRect
 ## Roof-edge eaves over each back/left room ("room" -> MeshInstance3D).
 var eaves: Dictionary = {}
-## Hidden after a long jump (no shared doorway) until the glide is well under way.
-var cat_waiting := false
 var shaders_warmed := false
 var warm_view: SubViewport
 var warm_frames := 0
@@ -137,7 +124,6 @@ func bind(id: String) -> void:
 	room_root = state.root
 	item_nodes = state.items
 	lamps = state.lamps
-	door_leaves = state.doors
 	scene_description = state.description
 
 func rebind_active() -> void:
@@ -200,18 +186,9 @@ func patch_room(id: String, layout: Dictionary) -> int:
 	visual_state = []
 	return changed
 
-const MODELS := {
-	"sofa":"sofa", "chair":"armchair", "bed":"bed", "table":"coffee_table",
-	"dining":"desk", "shelf":"bookshelf", "nightstand":"nightstand", "desk":"desk",
-	"plant":"snake_plant", "palm":"potted_monstera", "cactus":"cactus", "flowers":"vase_flowers",
-	"clock":"wall_clock", "lamp":"floor_lamp", "tableLamp":"table_lamp", "stringLights":"string_lights",
-	"rug":"rug_round", "cushion":"cat_bed", "bench":"desk", "pouf":"ottoman", "tv":"tv_stand",
-	"basket":"basket_storage", "starLamp":"table_lamp", "painting":"picture_frame", "mirror":"mirror_arch"
-}
-
 const GENERATED_MODELS := {
 	"sofa":"furniture/sofa", "chair":"furniture/chair", "bed":"furniture/bed", "table":"furniture/table",
-	"dining":"furniture/dining", "shelf":"furniture/shelf", "nightstand":"furniture/nightstand", "desk":"furniture/desk",
+	"dining":"furniture/dining", "nightstand":"furniture/nightstand", "desk":"furniture/desk",
 	"plant":"plants/plant", "palm":"plants/palm", "cactus":"plants/cactus", "flowers":"decor/flowers",
 	"clock":"decor/clock", "lamp":"furniture/lamp", "tableLamp":"furniture/tableLamp", "stringLights":"decor/stringLights",
 	"rug":"furniture/rug", "cushion":"care/cushion", "basket":"care/basket", "pouf":"furniture/pouf", "tv":"furniture/tv",
@@ -224,9 +201,14 @@ const GENERATED_MODELS := {
 const KENNEY_PRODUCTS := ["sofa", "chair", "bed", "table", "dining", "shelf", "nightstand", "desk", "plant", "palm", "cactus", "flowers", "lamp", "tableLamp", "rug", "bench", "pouf", "tv", "counter", "cabinet", "fridge", "vanity", "bath", "mirror"]
 
 func _ready() -> void:
+	for id in ROOM_IDS:
+		var origin: Array = house_plan.rooms[id]
+		ROOM_OFFSETS[id] = Vector3(origin[0],0,origin[1])*.5
+	for door in house_plan.doors:
+		INTERIOR_WALLS[door.owner+":"+door.side] = door.neighbor
 	Engine.max_fps = 30
 	setup_world()
-	if not OS.has_feature("web"):
+	if not OS.has_feature("web") and DisplayServer.get_name() != "headless":
 		build_room("Salon")
 	for child in get_children():
 		if child is CanvasLayer:
@@ -480,14 +462,36 @@ func build_wall(state: Dictionary, side: String, segments: Array, look: Dictiona
 	body.set_meta("kind","wall")
 	body.set_meta("id",side)
 	state.root.add_child(body)
-	var shape := CollisionShape3D.new()
-	var box_shape := BoxShape3D.new()
-	box_shape.size = Vector3(.12,2.3,6) if side == "left" else Vector3(6,2.3,.12)
-	shape.shape = box_shape
-	shape.position = Vector3(-3,1.15,0) if side == "left" else Vector3(0,1.15,-3)
-	body.add_child(shape)
+	for segment in segments:
+		var shape := CollisionShape3D.new()
+		var box_shape := BoxShape3D.new()
+		box_shape.size = segment[1]
+		shape.shape = box_shape
+		shape.position = segment[0]
+		body.add_child(shape)
 	state.walls[side] = {"group":group,"body":body}
 	state.cut[side] = 1.0
+
+func wall_segment(side: String, start: float, end: float, y: float, height: float) -> Array:
+	var along := (start+end)*.5
+	var span := end-start
+	if side == "left":
+		return [Vector3(-3,y,along),Vector3(.1,height,span)]
+	return [Vector3(along,y,-3),Vector3(span,height,.1)]
+
+func build_room_wall(state: Dictionary, side: String, look: Dictionary) -> void:
+	for door in house_plan.doors:
+		if door.owner != state.id or door.side != side:
+			continue
+		var center := float(door.center)*.5
+		build_wall(state,side,[
+			wall_segment(side,-3,center-.6,1.15,2.3),
+			wall_segment(side,center+.6,3,1.15,2.3),
+			wall_segment(side,center-.6,center+.6,2.17,.26)],look)
+		var position := Vector3(-3,0,center) if side == "left" else Vector3(center,0,-3)
+		make_door(door.neighbor,position,PI/2 if side == "left" else 0.0,side)
+		return
+	build_wall(state,side,[wall_segment(side,-3,3,1.15,2.3)],look)
 
 func build_room_state(id: String, layout: Dictionary) -> void:
 	if rooms.has(id) and is_instance_valid(rooms[id].root):
@@ -526,24 +530,18 @@ func build_room_state(id: String, layout: Dictionary) -> void:
 				color = color.darkened(.25)
 			batch.set_instance_transform(row*6+col,Transform3D(Basis.IDENTITY,Vector3(-2.5+col,0,-3+spacing/2+row*spacing)))
 			batch.set_instance_color(row*6+col,color)
-	# Actual openings, not door meshes painted onto an unbroken wall.
-	build_wall(state,"left",[[Vector3(-3,1.15,-1.8),Vector3(.1,2.3,2.4)],[Vector3(-3,1.15,1.8),Vector3(.1,2.3,2.4)],[Vector3(-3,2.12,0),Vector3(.1,.36,1.2)]],look)
-	if id == "home":
-		build_wall(state,"back",[[Vector3(-1.8,1.15,-3),Vector3(2.4,2.3,.1)],[Vector3(1,1.15,-3),Vector3(.8,2.3,.1)],[Vector3(2.8,1.15,-3),Vector3(.4,2.3,.1)],[Vector3(0,2.12,-3),Vector3(1.2,.36,.1)],[Vector3(2,2.12,-3),Vector3(1.2,.36,.1)]],look)
-	else:
-		build_wall(state,"back",[[Vector3(0,1.15,-3),Vector3(6,2.3,.1)]],look)
+	build_room_wall(state,"left",look)
+	build_room_wall(state,"back",look)
 	for item_id in layout.items:
 		make_item(item_id,layout.items[item_id])
 	var ceiling := OmniLight3D.new()
 	root.add_child(ceiling)
 	ceiling.position = Vector3(0,2.25,0)
-	ceiling.light_color = Color("ffe0bd")
-	ceiling.omni_range = 6
-	lamps.append(ceiling)
-	make_door("sleep" if id == "home" else "home",Vector3(-2.96,0,0),PI/2,"left")
-	if id == "home":
-		make_door("feed",Vector3(0,0,-2.96),0,"back")
-		make_door("bath",Vector3(2,0,-2.96),0,"back")
+	ceiling.light_color = Color("ffd4a4")
+	ceiling.omni_range = 5
+	state.ceiling = ceiling
+	state.floor_paint = floor_paint
+	lamps.push_front(ceiling)
 	state.lamps = lamps
 	state.description = describe(layout)
 	building = ""
@@ -557,14 +555,15 @@ func make_door(id: String, pos: Vector3, angle: float, side: String) -> void:
 	node.rotation.y = angle
 	var leaf := Node3D.new()
 	node.add_child(leaf)
-	leaf.position.x = -.575
-	door_leaves[id] = leaf
-	rooms[building].door_nodes[id] = [node,side]
-	box(leaf,Vector3(.575,1,0),Vector3(1.15,2,.08),Color("c89e73"))
+	var hinge := 1.0 if side == "left" else -1.0
+	leaf.position.x = .575*hinge
+	rooms[building].doors[side] = leaf
+	rooms[building].door_nodes[side] = node
+	box(leaf,Vector3(-.575*hinge,1,0),Vector3(1.15,2,.08),Color("c89e73"))
 	for x in [-.62,.62]:
 		box(node,Vector3(x,1,0),Vector3(.08,2.1,.12),Color("f9ebd5"))
 	box(node,Vector3(0,2.05,0),Vector3(1.3,.08,.12),Color("f9ebd5"))
-	sphere(leaf,Vector3(.98,1,.1),Vector3.ONE*.07,Color("b58b42"))
+	sphere(leaf,Vector3(-.98*hinge,1,.1),Vector3.ONE*.07,Color("b58b42"))
 	collider(node,Vector3(1.2,2,.2),Vector3(0,1,0),"door",id)
 	var label := Label3D.new()
 	node.add_child(label)
@@ -628,9 +627,7 @@ func model(id: String, parent: Node3D, size: Vector3) -> void:
 	var aabb: AABB
 	if not model_cache.has(id):
 		var generated_path := "res://assets/generated/" + id + ".glb"
-		var legacy_path := "res://assets/private/" + id + ".glb"
-		var path := generated_path if ResourceLoader.exists(generated_path) else legacy_path
-		var resource := load(path) as PackedScene if ResourceLoader.exists(path) else null
+		var resource := load(generated_path) as PackedScene if ResourceLoader.exists(generated_path) else null
 		if resource == null:
 			push_warning("Model bulunamadı: " + id)
 			var placeholder := MeshInstance3D.new()
@@ -771,12 +768,14 @@ func make_item(id: String, value: Dictionary) -> void:
 	if product == "fridge":
 		# Kiler: the kitchen fridge opens and holds the cold products (pantry.gd).
 		Pantry.attach_fridge(root,size,color)
+	elif product == "shelf":
+		bookshelf(root,size,color)
 	elif product == "cushion":
 		cat_bed(root,size,color)
 	elif product == "scratchingPost":
 		cat_tree(root,size,color,str(value.product) == "catCastle")
-	elif GENERATED_MODELS.has(product) or MODELS.has(product):
-		model(GENERATED_MODELS.get(product,MODELS.get(product,"")),root,size)
+	elif GENERATED_MODELS.has(product):
+		model(GENERATED_MODELS[product],root,size)
 		var palette := str({"sofa":"navy","chair":"mustard","bed":"blush","table":"oak","shelf":"oak","rug":"terracotta","cushion":"blush","basket":"linen","pouf":"linen","painting":"oak"}.get(product,""))
 		if palette == "":
 			palette = first_palette(root)
@@ -805,10 +804,12 @@ func make_item(id: String, value: Dictionary) -> void:
 	if product in ["lamp","tableLamp","starLamp","stringLights"]:
 		var light := OmniLight3D.new()
 		root.add_child(light)
-		light.position.y = size.y*0.8
+		light.position.y = size.y*.8 if value.wall == "floor" else 0.0
 		light.light_color = Color("ffd1a0")
 		light.omni_range = 3.0
 		light.light_energy = 0
+		light.hide()
+		light.set_meta("glow",lamp_shades(root,product))
 		lamps.append(light)
 	if product == "painting":
 		var art_id := str(value.get("art","prince-home"))
@@ -828,6 +829,27 @@ func make_item(id: String, value: Dictionary) -> void:
 	if product == "basket":
 		var detail := sphere(root,Vector3(0,size.y,0),Vector3.ONE*.15,Color("db9d8b"))
 		detail.name = "InteractiveDetail"
+
+## Copy only the bulb/shade surfaces so changing one room can never change a
+## shared PackedScene material in another room.
+func lamp_shades(root: Node3D, product: String) -> Array[StandardMaterial3D]:
+	var materials: Array[StandardMaterial3D] = []
+	var visible_surfaces: Array = {
+		"lamp":["mat_linen"],"tableLamp":["pastel_0"],
+		"starLamp":["mat_warm_glow"],"stringLights":["mat_warm_glow"]
+	}[product]
+	for mesh in root.find_children("*","MeshInstance3D",true,false):
+		for surface in mesh.mesh.get_surface_count():
+			var original := mesh.mesh.surface_get_material(surface) as StandardMaterial3D
+			if original == null or original.resource_name not in visible_surfaces:
+				continue
+			var shade := original.duplicate() as StandardMaterial3D
+			shade.emission_enabled = false
+			shade.emission = Color("ffd0a0")
+			shade.emission_energy_multiplier = .75
+			mesh.set_surface_override_material(surface,shade)
+			materials.append(shade)
+	return materials
 
 func cylinder(parent: Node3D, pos: Vector3, radius: float, height: float, paint: Material, top := -1.0, sides := 20) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
@@ -899,6 +921,34 @@ func cat_tree(root: Node3D, s: Vector3, color: Color, castle: bool) -> void:
 		cylinder(root,Vector3(0,top+.06+(s.y-top-.12)*.5,0),s.x*.5,s.y-top-.12,material(soft_color(color).darkened(.25)),0.0,10)
 		cylinder(root,Vector3(0,s.y-.02,0),.006,.12,cord,-1.0,4)
 		box(root,Vector3(.04,s.y+.02,0),Vector3(.08,.05,.01),Color("d9695f"))
+
+## Original geometry keeps the catalog footprint and colour without loading
+## the older third-party shelf model into the web pack.
+func bookshelf(root: Node3D, size: Vector3, color: Color) -> void:
+	var wood := soft_color(color)
+	var batch := SurfaceTool.new()
+	batch.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for x in [-.46,.46]:
+		add_box(batch,size*Vector3(x,.5,0),size*Vector3(.08,1,1),wood)
+	add_box(batch,size*Vector3(0,.5,-.46),size*Vector3(.84,1,.08),wood.darkened(.18))
+	for level in range(5):
+		var y := .024+level*.238
+		add_box(batch,size*Vector3(0,y,0),size*Vector3(1,.048,1),wood)
+		if level == 4:
+			break
+		for book in range(6):
+			var height := .11+.022*((level+book*2)%4)
+			var palette := [Color("a96255"),Color("64857c"),Color("d6a965"),Color("788eac")]
+			var x := -.34+book*.122
+			add_box(batch,size*Vector3(x,y+.024+height/2,-.07),
+				size*Vector3(.094,height,.7),palette[(book+level)%palette.size()])
+	batch.generate_normals()
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = batch.commit()
+	var paint := material(Color.WHITE)
+	paint.vertex_color_use_as_albedo = true
+	mesh.material_override = paint
+	root.add_child(mesh)
 
 func custom_product(root: Node3D, product: String, s: Vector3, color: Color) -> void:
 	if product in ["food","water","litter","bath"]:
@@ -1040,7 +1090,7 @@ func wall_target(owner: String, side: String) -> float:
 	# it towards the camera (+x/+z): for the back corner room that is every
 	# interior wall.
 	var behind := room_offset(INTERIOR_WALLS[key])
-	var focused := room_offset(active_room)
+	var focused := room_offset(anchor_room)
 	var focus := CUT if behind.x >= focused.x-.01 and behind.z >= focused.z-.01 else 1.0
 	return lerpf(focus,CUT,smoothstep(.1,.55,overview))
 
@@ -1066,11 +1116,9 @@ func update_walls(delta: float) -> void:
 					var node: Node3D = state.items[item_id]
 					node.visible = whole
 					set_collision(node,whole)
-			for door_id in state.door_nodes:
-				var entry: Array = state.door_nodes[door_id]
-				if entry[1] == side:
-					entry[0].visible = whole
-					set_collision(entry[0],whole)
+			if state.door_nodes.has(side):
+				var door: Node3D = state.door_nodes[side]
+				door.get_node("Label").visible = whole
 
 func set_collision(node: Node, enabled: bool) -> void:
 	for child in node.get_children():
@@ -1106,12 +1154,17 @@ func _process(delta: float) -> void:
 	# camera then eases back to the user's own view.
 	if not cat.signature_active:
 		view.focus = null
+	# Keep the cat and the destination in frame as each doorway comes up.
+	var journey = state.get("journey")
+	if journey is Dictionary and not was_traveling:
+		view.reset()
+		zoomed = false
+	was_traveling = journey is Dictionary
 	view.step(delta,visible_size,base_size,touches.size() >= 2 or not payload.motion)
 	overview = CameraView.overview_amount(view.shown_zoom,view.min_zoom)
 	if not is_equal_approx(view.zoom,reported_zoom):
 		reported_zoom = view.zoom
 		emit_event({"action":"camera","zoom":snappedf(view.zoom,.01),"overview":view.zoom < .999})
-	# The camera glides between rooms (and out to the whole house).
 	update_glide(delta,state)
 	camera.size = base_size/view.shown_zoom*(1.0+CameraView.glide_arc_amount(glide_arc,glide_t))
 	elapsed += delta
@@ -1121,24 +1174,18 @@ func _process(delta: float) -> void:
 		# Eaves over the room being looked at would hide its back walls on a phone.
 		eaves[id].visible = id != anchor_room or overview > .5
 	update_overlay(delta,visible_size)
-	var journey = state.get("journey")
 	for id in rooms:
-		for door_id in rooms[id].doors:
-			var angle := -1.3 if id == active_room and journey is Dictionary and journey.get("door") == door_id else 0.0
-			var leaf: Node3D = rooms[id].doors[door_id]
-			leaf.rotation.y = lerp_angle(leaf.rotation.y,angle,minf(delta*6,1)) if payload.motion else angle
-	var point := room_offset(active_room)+Vector3(state.x,0,state.z)*.5
+		for side in rooms[id].doors:
+			var key: String = id+":"+side
+			var angle := 0.0
+			if journey is Dictionary and journey.stage != "approach" and journey.get("door") == key:
+				var swing := -1.45 if side == "left" else 1.45
+				angle = swing if journey.to == INTERIOR_WALLS[key] else -swing
+			var leaf: Node3D = rooms[id].doors[side]
+			leaf.rotation.y = lerp_angle(leaf.rotation.y,angle,minf(delta*12,1)) if payload.motion else angle
+	var cat_room := str(state.get("room",active_room))
+	var point := room_offset(cat_room)+Vector3(state.x,0,state.z)*.5
 	var direction := point-cat.position
-	if direction.length() > 1.6:
-		# A door without a shared doorway (e.g. Salon → Banyo): the cat waits
-		# out of sight until the camera has mostly arrived, then steps in.
-		cat.position = point
-		direction = Vector3.ZERO
-		cat_waiting = payload.motion and glide_t < .6
-		cat_pop = .7 if payload.motion else 1.0
-	if cat_waiting and (glide_t >= .6 or not payload.motion):
-		cat_waiting = false
-	cat.visible = not cat_waiting
 	if direction.length() > .001 and not state.route.is_empty():
 		cat.rotation.y = lerp_angle(cat.rotation.y,atan2(direction.x,direction.z),minf(delta*10,1))
 	elif cat.signature_active or state.mode in ["idle","sit","pet","attention","play","excited","signature"]:
@@ -1147,9 +1194,6 @@ func _process(delta: float) -> void:
 	var sleeping: bool = state.mode == "sleep"
 	# Authored clips include their own posture and vertical motion.
 	cat.rotation.z = 0.0
-	if not cat_waiting:
-		cat_pop = minf(1.0,cat_pop+delta*2.5)
-	cat.scale = Vector3.ONE*(1.0-pow(1.0-cat_pop,3.0))
 	var pet: Dictionary = payload.get("pet",{})
 	if payload.editing:
 		cat.end_signature()
@@ -1215,7 +1259,8 @@ func update_pantry(delta: float) -> void:
 	node.refresh(data if data is Dictionary else {},items,kitchen.items,bool(payload.get("editing",false)),bool(payload.get("motion",false)),delta)
 
 func update_visuals() -> void:
-	var next := [payload.lighting,payload.get("furniture",{}),payload.get("quality","balanced"),last_revision,active_room,rooms.size()]
+	var whole_house := overview > .15
+	var next := [payload.lighting,payload.get("furniture",{}),payload.get("quality","balanced"),last_revision,anchor_room,rooms.size(),whole_house]
 	if next == visual_state:
 		return
 	visual_state = next.duplicate(true)
@@ -1228,11 +1273,21 @@ func update_visuals() -> void:
 	RenderingServer.directional_shadow_atlas_set_size(2048 if quality == "high" else 1024,false)
 	for id in rooms:
 		var state: Dictionary = rooms[id]
-		# Only the focused room's lamps run (lights are the costly part on phones).
-		for light in state.lamps:
-			if is_instance_valid(light):
-				light.visible = id == active_room
-				light.light_energy = .18 if lighting.lampsOn and id == active_room else 0
+		var lit: bool = lighting.lampsOn and (whole_house or id == anchor_room)
+		var budget := 1 if quality == "economy" else 4 if quality == "high" else 2
+		if whole_house:
+			budget = 0 if quality == "economy" else 1
+		for i in state.lamps.size():
+			var light: OmniLight3D = state.lamps[i]
+			light.visible = lit and i < budget
+			light.light_energy = (.43 if i == 0 else .22) if light.visible else 0.0
+			if light.has_meta("glow"):
+				for shade in light.get_meta("glow"):
+					shade.emission_enabled = lit
+		var floor_paint: StandardMaterial3D = state.floor_paint
+		floor_paint.emission_enabled = lit and lighting.mode != "day"
+		floor_paint.emission = Color("ffbb75")
+		floor_paint.emission_energy_multiplier = .055 if quality == "economy" else .025
 		var items: Dictionary = state.description.get("items",{})
 		for item_id in state.items:
 			var root: Node3D = state.items[item_id]
@@ -1254,7 +1309,8 @@ func update_visuals() -> void:
 	var environment := get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if environment:
 		environment.environment.background_color = exterior
-		environment.environment.ambient_light_energy = .32 if lighting.mode == "day" else .18 if lighting.mode == "sunset" else .055
+		var night_ambient := .1 if whole_house and lighting.lampsOn else .055
+		environment.environment.ambient_light_energy = .32 if lighting.mode == "day" else .18 if lighting.mode == "sunset" else night_ambient
 
 ## First collider under a screen point. With `only_active`, colliders of the
 ## other rooms are skipped (editing).
@@ -1322,21 +1378,16 @@ func update_fit(visible_size: Vector2) -> void:
 const FIT_MARGIN := 1.05
 const VEIL_STRENGTH := .42
 
-## Room the camera should show: the page's room, or where it is heading (the
-## cat walking out of a door, a tap on another room the page has not confirmed).
+## The current hop leads the camera while the cat approaches the threshold.
+var was_traveling := false
+
 func camera_room(state: Dictionary) -> String:
-	if payload.get("editing",false):
-		pending_room = ""
+	if payload.get("editing",false) or not payload.get("motion",false):
 		return active_room
 	var journey = state.get("journey")
-	if journey is Dictionary and str(journey.get("stage","")) in ["exit","waiting"] and rooms.has(str(journey.get("to",""))):
+	if journey is Dictionary and journey.stage != "approach" and rooms.has(str(journey.to)):
 		return str(journey.to)
-	if pending_room != "":
-		if pending_room == active_room or elapsed > pending_until:
-			pending_room = ""
-		else:
-			return pending_room
-	return active_room
+	return str(state.get("room",active_room))
 
 func update_glide(delta: float, state: Dictionary) -> void:
 	anchor_room = camera_room(state)
@@ -1450,9 +1501,8 @@ func update_overlay(delta: float, visible_size: Vector2) -> void:
 
 ## Compiles every room's materials before the first switch: on a phone the
 ## first look at a room otherwise stalls the glide for a second while WebGL
-## links shaders. A tiny off-screen view renders one room (with every lamp lit)
-## every WARM_GAP frames, so the page stays responsive between the steps; the
-## visible frame is untouched.
+## links shaders. A tiny off-screen view renders one room
+## every WARM_GAP frames, so the page stays responsive between the steps.
 const WARM_GAP := 12
 
 func warm_shaders() -> void:
@@ -1476,25 +1526,14 @@ func warm_shaders() -> void:
 		visual_state = []
 		return
 	if phase == 0:
-		for id in rooms:
-			for light in rooms[id].lamps:
-				if is_instance_valid(light):
-					light.visible = true
-					light.light_energy = maxf(light.light_energy,.002)
 		var eye := warm_view.get_child(0) as Camera3D
 		eye.transform = Transform3D(camera.basis,camera_home+room_offset(ROOM_IDS[step])+fit_shift)
 		warm_view.render_target_update_mode = SubViewport.UPDATE_ONCE
-	elif phase == 2:
-		# Back to the focused room's lamps only.
-		visual_state = []
 
-## Asks the page to focus another room (tap on it); the camera starts gliding at once.
+## Ask the page to start a journey after a tap on another room.
 func request_room(id: String) -> void:
 	if id == "" or id == active_room or payload.get("editing",false):
 		return
-	pending_room = id
-	pending_until = elapsed+2.5
-	view.reset()
 	emit_event({"action":"room","id":id})
 
 ## Touches are tracked before the GUI/unhandled pass so a pinch is known
@@ -1562,6 +1601,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not hit.is_empty():
 				var room := room_of(hit.collider)
 				var kind := str(hit.collider.get_meta("kind",""))
+				if kind == "door":
+					var neighbor := str(hit.collider.get_meta("id"))
+					if room == active_room or neighbor == active_room:
+						emit_event({"action":"door","id":neighbor if room == active_room else room})
+					else:
+						request_room(room)
+					return
 				if room != "" and room != active_room:
 					# A tap on another room (its furniture or its doors) focuses it.
 					if kind != "wall":

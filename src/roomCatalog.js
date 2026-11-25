@@ -1,5 +1,5 @@
 import {SHOP_ITEMS,SHOP_INDEX} from './shopCatalog.js'
-import {DOORS} from './houseNavigation.js'
+import {ROOM_PORTALS} from './houseNavigation.js'
 export const ARTWORKS=[
  ...[['home','Tilkiyle Dostluk'],['sleep','B-612 ve Yıldızlar'],['feed','Biricik Gül'],['bath','Gün Batımı'],['journey','Yıldızlara Yolculuk'],['garden','Güller Bahçesi'],['comet','Kayan Yıldız'],['baobab','Baobab ve Gezegen']].map(([scene,title])=>({id:`prince-${scene}`,scene,title,collection:'Küçük Prens',aspect:1.6,width:2560,height:1600,credit:'Bizim Kedimiz için özgün Küçük Prens esinli çizim'})),
  {id:'classic-mona',title:'Mona Lisa',artist:'Leonardo da Vinci',collection:'Klasikler',src:'/art/mona.webp',thumb:'/art/mona-thumb.webp',aspect:1692/2560,width:1692,height:2560,source:'https://commons.wikimedia.org/wiki/File:Mona_Lisa.jpg',credit:'Kamu malı · Wikimedia Commons / Louvre'},
@@ -32,28 +32,42 @@ export function defaultRoomLayout(room){
  // Leave a clear center in functional rooms instead of placing a carpet under bowls.
  if(room==='feed'){list[0].x=1.2;list[0].y=3.55}if(room==='bath'){list[0].x=2;list[0].y=3.3}
  const filtered=['feed','bath'].includes(room)?list.filter(i=>i.product!=='rug'):list
- return Object.fromEntries(filtered.map((value,index)=>[String(index),value]))
+ return accommodateDoors(Object.fromEntries(filtered.map((value,index)=>[String(index),value])),room)
 }
 export function defaultLook(room,interior={},pet={}){return {wallpaper:'panels',wall:{linen:'#f6efdb',sage:'#e1edc9',ink:'#c4d5e5'}[interior.palette||({garden:'sage',night:'ink'}[pet.roomStyle]||'linen')],floor:interior.floor||(['feed','bath'].includes(room)?'stone':'oak'),floorColor:interior.floor==='walnut'?'#76523e':room==='bath'?'#a9c8db':room==='feed'?'#e6d6b9':'#c69569',background:'#e8cbb0'}}
-export function resolveLayout(room,saved,interior,pet){return {items:saved?.revision?saved.items||{}:defaultRoomLayout(room),look:saved?.look||defaultLook(room,interior,pet),revision:saved?.revision||0}}
+export function resolveLayout(room,saved,interior,pet){return {items:saved?.revision?accommodateDoors(saved.items||{},room):defaultRoomLayout(room),look:saved?.look||defaultLook(room,interior,pet),revision:saved?.revision||0}}
 export function dimensions(value){const p=productById(value.product);if(p?.id!=='painting')return p;const art=artworkById(value.art),h=art.aspect<1?2.2:1.5;return {...p,h,w:h*art.aspect}}
 export function bounds(value){const p=dimensions(value),swap=value.rotation%180!==0;return {w:(swap?p.d:p.w)*value.scale,d:(swap?p.w:p.d)*value.scale,h:p.h*value.scale}}
 const overlap=(a,b,padding=0)=>Math.abs(a.x-b.x)<(a.w+b.w)/2+padding&&Math.abs(a.z-b.z)<(a.d+b.d)/2+padding
+function doorPlacementIssue(value,room,zones){
+ const p=dimensions(value),b=bounds(value)
+ const portals=ROOM_PORTALS[room]||[]
+ if(p.mount==='wall'){
+  const along=value.wall==='left'?value.z:value.x
+  if(value.y-b.h/2<4.2&&portals.some(portal=>portal.side===value.wall&&
+    Math.abs(along-(value.wall==='left'?portal.exit.z:portal.exit.x))<p.w*value.scale/2+1.28))return 'Kapı açıklığı boş kalmalı.'
+ }else if(p.solid||['food','water','litter'].includes(p.id)){
+  zones=zones||portals.map(({approach,side})=>['left','right'].includes(side)?
+   {...approach,w:1.6,d:3}:{...approach,w:3,d:1.6})
+  if(zones.some(zone=>overlap({...value,...b},zone)))return 'Kapıya giden yolu açık bırak.'
+ }
+ return ''
+}
 export function placementIssue(value,all,room,id){
  const p=dimensions(value);if(!p)return 'Bilinmeyen eşya.'
  const b=bounds(value)
  if(p.mount==='wall'){
   const along=value.wall==='left'?value.z:value.x,width=p.w*value.scale,height=p.h*value.scale
   if(!['back','left'].includes(value.wall)||Math.abs(along)+width/2>5.8||value.y-height/2<.45||value.y+height/2>4.35)return 'Eşyayı duvarın içinde tut.'
-  const doorCenters=value.wall==='left'?[0]:room==='home'?[0,4]:[]
-  if(value.y-height/2<3.5&&doorCenters.some(center=>Math.abs(along-center)<width/2+1.28))return 'Kapı açıklığı boş kalmalı.'
+  const doorIssue=doorPlacementIssue(value,room)
+  if(doorIssue)return doorIssue
   for(const [key,other] of Object.entries(all)){const op=dimensions(other);if(key===id||op?.mount!=='wall'||other.wall!==value.wall)continue;const oa=other.wall==='left'?other.z:other.x;if(Math.abs(along-oa)<(width+op.w*other.scale)/2+.04&&Math.abs(value.y-other.y)<(height+op.h*other.scale)/2+.04)return 'Burada başka bir duvar eşyası var.'}
   for(const other of Object.values(all)){const op=productById(other.product);if(!op?.solid||other.wall!=='floor')continue;const ob=bounds(other),near=value.wall==='back'?Math.abs(other.z+5.72)<ob.d/2+.28:Math.abs(other.x+5.72)<ob.w/2+.28,oa=value.wall==='back'?other.x:other.z,ow=value.wall==='back'?ob.w:ob.d;if(near&&Math.abs(along-oa)<(width+ow)/2&&value.y-height/2<other.y+ob.h+.02)return 'Bu duvarın önünde yüksek bir eşya var.'}
   return ''
  }
  if(value.wall!=='floor'||Math.abs(value.x)+b.w/2>5.8||Math.abs(value.z)+b.d/2>5.8)return 'Eşyayı zeminin içinde tut.'
- const doorZones=[{x:-5.4,z:0,w:1.6,d:3},...(room==='home'?[{x:0,z:-5.4,w:3,d:1.6},{x:4,z:-5.4,w:3,d:1.6}]:[])]
- if(p.solid&&doorZones.some(zone=>overlap({...value,...b},zone)))return 'Kapıya giden yolu açık bırak.'
+ const doorIssue=doorPlacementIssue(value,room)
+ if(doorIssue)return doorIssue
  if(p.solid)for(const other of Object.values(all)){const op=dimensions(other);if(op?.mount!=='wall')continue;const near=other.wall==='back'?Math.abs(value.z+5.72)<b.d/2+.28:Math.abs(value.x+5.72)<b.w/2+.28,along=other.wall==='back'?value.x:value.z,oa=other.wall==='back'?other.x:other.z,w=other.wall==='back'?b.w:b.d;if(near&&Math.abs(along-oa)<(w+op.w*other.scale)/2&&value.y+b.h>other.y-op.h*other.scale/2-.02)return 'Duvar eşyasının önünü açık bırak.'}
  if(p.solid||['food','water','litter'].includes(p.id))for(const [key,other] of Object.entries(all)){const op=productById(other.product);if(key===id||!(op?.solid||p.solid&&['food','water','litter'].includes(op?.id)))continue;if(overlap({...value,...b},{...other,...bounds(other)},.05))return 'Burada başka bir eşya var.'}
  return ''
@@ -66,7 +80,62 @@ export function layoutIssue(items,room,cat){
 }
 export function doorAccessIssue(items,room,cat={x:0,z:2.4}){
  cat=cat||{x:0,z:2.4}
- for(const target of room==='home'?['sleep','feed','bath']:['home']){const door=DOORS[target],goal={x:door.x*.97,z:door.z*.97},path=findWalkPath(cat,goal,items);if(!path.length||Math.hypot(path.at(-1).x-goal.x,path.at(-1).z-goal.z)>.4)return 'Kapılara ulaşmak için odada geçiş alanı bırak.'}return ''
+ for(const {approach} of ROOM_PORTALS[room]||[]){
+  const path=findWalkPath(cat,approach,items)
+  if(!path.length||Math.hypot(path.at(-1).x-approach.x,path.at(-1).z-approach.z)>.01)return 'Kapılara ulaşmak için odada geçiş alanı bırak.'
+ }
+ return ''
+}
+
+// Resolve old snapshots locally. Keep IDs and all other fields, and search the
+// closest valid position first. If a doorway is isolated, reserve a route to
+// the room's centre and retry with only the furnishings along that route moved.
+export function accommodateDoors(items,room){
+ const entries=Object.entries(items)
+ if(!entries.some(([,v])=>doorPlacementIssue(v,room))&&!doorAccessIssue(items,room))return items
+ function relocate(zones){
+  const adjusted={},moving=[]
+  for(const [id,value] of entries){
+   if(doorPlacementIssue(value,room)||zones&&doorPlacementIssue(value,room,zones))moving.push([id,value])
+   else adjusted[id]=value
+  }
+  for(const [id,value] of moving){
+   const p=dimensions(value)
+   const points=[]
+   if(p.mount==='wall'){
+    for(const wall of ['left','back'])for(let along=-5.5;along<=5.5;along+=.25){
+     for(const y of new Set([value.y,2.5,3.25,3.75]))points.push({wall,y,x:wall==='left'?-5.72:along,z:wall==='back'?-5.72:along})
+    }
+   }else{
+    for(let x=-5.5;x<=5.5;x+=.25)for(let z=-5.5;z<=5.5;z+=.25){
+     for(const rotation of [value.rotation,(value.rotation+90)%360])points.push({x,z,rotation})
+    }
+   }
+   const distance=point=>Math.hypot(point.x-value.x,point.z-value.z,(point.y??value.y)-value.y)
+   points.sort((a,b)=>distance(a)-distance(b))
+   let placed
+   for(const scale of new Set([value.scale,Math.min(value.scale,.75),.5])){
+    for(const point of points){
+     const candidate={...value,...point,scale}
+     if(placementIssue(candidate,adjusted,room,id)||zones&&doorPlacementIssue(candidate,room,zones))continue
+     placed=candidate
+     break
+    }
+    if(placed)break
+   }
+   if(!placed)return null
+   adjusted[id]=placed
+  }
+  return doorAccessIssue(adjusted,room)?null:adjusted
+ }
+ const zones=[]
+ const hub={x:0,z:2.4}
+ for(const {approach} of ROOM_PORTALS[room]||[]){
+  for(const [a,b] of [[approach,{x:approach.x,z:hub.z}],[{x:approach.x,z:hub.z},hub]]){
+   zones.push({x:(a.x+b.x)/2,z:(a.z+b.z)/2,w:Math.abs(a.x-b.x)+1.1,d:Math.abs(a.z-b.z)+1.1})
+  }
+ }
+ return relocate()||relocate(zones)||items
 }
 export function newPlacement(product,all,room,art,template={},constraints={}){
  if(constraints.cat===null)constraints={...constraints,cat:{x:0,z:2.4}}

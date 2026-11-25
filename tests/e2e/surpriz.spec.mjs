@@ -27,7 +27,7 @@ test('iki kullanıcı: gönder, Sonra, yeniden aç, okundu ve sarılma',async({c
 test('bölüm hatası menüleri korur ve güvenli hata kaydı gösterir',async({page})=>{
  await setup(page)
  await page.evaluate(room=>{const key=`bizim-data-${room}`,data=JSON.parse(localStorage.getItem(key));data.messages=[{sender:'Eda',text:{private:'GİZLİ NOT'},at:Date.now()}];localStorage.setItem(key,JSON.stringify(data));dispatchEvent(new StorageEvent('storage',{key}))},room)
- await dock(page,'Notlar');await expect(page.getByRole('heading',{name:'Bir şey ters gitti'})).toBeVisible();await expect(page.locator('.topbar')).toBeVisible();await expect(page.getByRole('button',{name:'Yeniden dene',exact:true})).toBeVisible();await page.screenshot({path:'test-results/surpriz-hata-karti.png'})
+ await dock(page,'Notlar');await expect(page.getByRole('heading',{name:'Bir şey ters gitti'})).toBeVisible();await expect(page.getByRole('navigation',{name:'Ana menü'})).toBeVisible();await expect(page.getByRole('button',{name:'Yeniden dene',exact:true})).toBeVisible();await page.screenshot({path:'test-results/surpriz-hata-karti.png'})
  await dock(page,'Diğer');await page.getByRole('button',{name:/Hesabım Hesap güvenliği/}).click();await page.getByText('Destek için teknik kayıtlar',{exact:true}).click();await expect(page.locator('.error-records')).toContainText('Render error');expect(await page.evaluate(()=>localStorage.getItem('bizim-error-log'))).not.toContain('GİZLİ');await dock(page,'Oyunlar');await expect(page.getByRole('heading',{name:'Oyun alanı'})).toBeVisible()
 })
 

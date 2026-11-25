@@ -28,7 +28,7 @@ Zemin eşyaları çeyrek birimlere, duvar eşyaları duvar düzlemine yerleşir.
 
 ## Veri bütünlüğü
 
-Kaydetme mevcut `runTransaction` içinde açılıştaki `baseRevision` ile karşılaştırılır. Partnerin kaydı değiştiğinde taslak sessizce üzerine yazılmaz; kullanıcıya iptal edip güncel düzeni açması söylenir. Başarısız kayıt düzenleyiciyi kapatmaz. RTDB aboneliği partnerin kaydını taşır. Kaydedilmemiş taslak cihazda 350 ms gecikmeyle, kullanıcı + ortak oda + oda kimliği kapsamıyla saklanır; sayfa yenileme/çıkış ve iptalde kayıp uyarısı vardır. Animasyon kareleri Firebase'e yazılmaz.
+Kaydetme mevcut `runTransaction` içinde açılıştaki `baseRevision` ile karşılaştırılır. Partnerin kaydı değiştiğinde taslak sessizce üzerine yazılmaz; kullanıcıya iptal edip güncel düzeni açması söylenir. Başarısız kayıt düzenleyiciyi kapatmaz. RTDB aboneliği partnerin kaydını taşır. Kaydedilmemiş taslak cihazda 350 ms gecikmeyle, kullanıcı + ortak oda + oda kimliği kapsamıyla saklanır; sayfa yenileme/çıkış ve iptalde kayıp uyarısı vardır. Animasyon kareleri Firebase'e yazılmaz. Ortak kapıların iki tarafındaki yaklaşma alanları `godot/house_plan.json` dosyasından üretilir. Önceki bir kayıt bu alanı kapatıyorsa eşya düzeni yüklemede yerel olarak uyarlanır; kayıt ve revizyon ancak kullanıcının normal kaydetme işlemiyle değişir.
 
 Bakım animasyonu gerçek bakım işlemi onayından veya ortak `pet.actions` değişiminden doğar. Besle/Uyut kısa yolu önce kapılardan ilgili odaya yürütür. Bakımın cooldown ve hata kuralları korunur. Kediye dokunma menüsü ve bakım/düzenleme DOM kontrolleri Canvas dışındadır. Odalar arasındaki geçişler aynı kedi denetleyicisini korur; mevcut oda kaydı korunur.
 

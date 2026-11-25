@@ -12,7 +12,9 @@ await mkdir('public/godot',{recursive:true})
 const hash=data=>createHash('sha256').update(data).digest('hex')
 const engineFiles=['index.js','index.wasm','index.audio.worklet.js','index.audio.position.worklet.js']
 const engineHash=hash(Buffer.concat(await Promise.all(engineFiles.map(file=>readFile('godot/build/'+file))))).slice(0,16)
-const executable='engine-'+engineHash,pack='home-'+hash(await readFile('godot/build/index.pck')).slice(0,16)+'.pck'
+const packData=await readFile('godot/build/index.pck')
+if(packData.length>5_500_000)throw Error(`Godot PCK exceeds 5.5 MB: ${packData.length} bytes.`)
+const executable='engine-'+engineHash,pack='home-'+hash(packData).slice(0,16)+'.pck'
 const aliases=Object.fromEntries([...engineFiles.map(file=>[file,file.replace('index',executable)]),['index.pck',pack]])
 let html=await readFile('godot/build/index.html','utf8')
 // The React shell supplies the actual app icon/loading UI. Do not request the
@@ -40,7 +42,7 @@ addEventListener('error',()=>parent.postMessage({type:'bizim-3d',action:'error'}
 for(const type of ['gesturestart','gesturechange','gestureend'])addEventListener(type,e=>e.preventDefault(),{passive:false});
 </script>`
 html=html.replace('</head>',bridge+`<style>body,#canvas{background:#e8cbb0!important}#status-splash{visibility:hidden}#status-progress{accent-color:#9d7954}#status::after{content:'Evimiz hazırlanıyor…';position:absolute;top:57%;width:100%;text-align:center;color:#5b4537;font:16px sans-serif}</style>\n</head>`).replace('function displayFailureNotice(err) {',"function displayFailureNotice(err) { parent.postMessage({type:'bizim-3d',action:'error'},location.origin);")
-const sources=['godot/room.gd','godot/integrated.gd','godot/pantry.gd','godot/animated_cat.gd','godot/assets/cat/quaternius-cat.glb','godot/assets/generated/README.md','godot/assets/generated/manifest.json','godot/assets/generated/KENNEY_MAPPING.md','godot/assets/generated/KENNEY_LICENSE.txt','godot/assets/generated/THIRD_PARTY.md','godot/main.tscn','godot/project.godot','godot/export_presets.cfg','scripts/export-godot.mjs']
+const sources=['godot/room.gd','godot/integrated.gd','godot/house_plan.json','godot/pantry.gd','godot/animated_cat.gd','godot/assets/cat/quaternius-cat.glb','godot/assets/generated/README.md','godot/assets/generated/manifest.json','godot/assets/generated/KENNEY_MAPPING.md','godot/assets/generated/KENNEY_LICENSE.txt','godot/assets/generated/THIRD_PARTY.md','godot/main.tscn','godot/project.godot','godot/export_presets.cfg','scripts/export-godot.mjs']
 sources.push(...JSON.parse(await readFile('art/models/quality-report.json','utf8')).map(item=>item.path))
 sources.push(...JSON.parse(await readFile('art/models/fixtures/report.json','utf8')).map(item=>item.path+'.import'))
 sources.push('scripts/build-detailed-fixtures.py','art/models/fixtures/report.json','godot/mirror_reflection.gd','scripts/refine-furniture.py','scripts/upgrade-cat-detail.py','art/models/quality-report.json','godot/cat_toys.gd','godot/compress_cat_animations.gd',...['misket','beyaz','kara','kiremit','sari'].map(name=>`godot/assets/generated/cat/${name}.glb.import`),'godot/cat_animation_sets.gd','src/catAnimationSets.json','scripts/generate-cat-animation-sets.mjs','godot/slim.gdbuild','scripts/build-godot-template.sh',template)

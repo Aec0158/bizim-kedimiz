@@ -54,3 +54,25 @@ test('every starter room includes one editable warm wall light',async()=>{
   assert.equal(assetDescriptor(id,value,room).interaction,'light')
  }
 })
+
+test('legacy floor and wall furniture is relocated locally around the shared doors',async()=>{
+ const {layoutIssue,doorAccessIssue}=await import('../src/roomCatalog.js')
+ const items=Object.freeze({
+  3:Object.freeze(item('chair',5,0,{color:'#7d9d92'})),
+  8:Object.freeze(item('painting',2,-5.72,{y:3.35,art:'prince-sleep'})),
+  9:Object.freeze(item('plant',-4,3))
+ })
+ const snapshot={revision:14,items}
+ const resolved=resolveLayout('sleep',snapshot)
+ assert.equal(resolved.revision,14)
+ assert.deepEqual(Object.keys(resolved.items),Object.keys(items))
+ assert.notEqual(resolved.items[3].x,items[3].x)
+ assert.notEqual(resolved.items[8].x,items[8].x)
+ assert.equal(resolved.items[3].scale,items[3].scale)
+ assert.equal(resolved.items[8].art,items[8].art)
+ assert.equal(resolved.items[9],items[9])
+ assert.equal(layoutIssue(resolved.items,'sleep'),'')
+ assert.equal(doorAccessIssue(resolved.items,'sleep'),'')
+ assert.equal(snapshot.items[3].x,5)
+ assert.equal(snapshot.items[8].x,2)
+})

@@ -27,6 +27,14 @@ func payload(room: String, revision: int, editing := false) -> Dictionary:
 		"cat":{"x":0,"z":2.4,"route":[],"mode":"idle","thought":"","emotion":"happy"},
 		"lighting":{"mode":"day","sunColor":"#fff1d6","lampsOn":true,"background":"#fff3dd"},"pet":{"name":"Misket"},"motion":true}
 
+func lamp_layout(room: String) -> Dictionary:
+	var furnished := layout(room)
+	var lamp := plant(-4,0)
+	var size := {"w":3.2,"h":.55,"d":.1}
+	lamp.merge({"product":"stringLights","wall":"left","x":-5.72,"z":2.8,"y":4,"dimensions":size,"bounds":size},true)
+	furnished.items["lamp"] = lamp
+	return furnished
+
 func send(data: Dictionary, frames := 3) -> void:
 	house.take_snapshot([JSON.stringify(data)])
 	for i in frames:
@@ -49,6 +57,17 @@ func run() -> void:
 	for id in house.rooms:
 		check(house.rooms[id].root.is_inside_tree(),"%s stays in the scene" % id)
 		check(house.rooms[id].root.position == house.ROOM_OFFSETS[id],"%s sits at its place in the building" % id)
+	for door in house.house_plan.doors:
+		var owner: Dictionary = house.rooms[door.owner]
+		var node: Node3D = owner.door_nodes[door.side]
+		var shapes: Array = owner.walls[door.side].body.get_children()
+		var center := float(door.center)*.5
+		var threshold := Vector3(-3,0,center) if door.side == "left" else Vector3(center,0,-3)
+		check(node.position.is_equal_approx(threshold),"Door is centered on the physical threshold")
+		check(shapes.size() == 3,"The wall has side segments and a lintel")
+		for shape in shapes:
+			var volume := AABB(shape.position-shape.shape.size*.5,shape.shape.size)
+			check(not volume.has_point(threshold+Vector3(0,.4,0)),"Door threshold clears the wall collision")
 	var built := roots()
 	var items_before: int = house.rooms.feed.items["0"].get_instance_id()
 
@@ -167,11 +186,38 @@ func run() -> void:
 	check(house.rooms.home.items.b.find_children("*","MeshInstance3D",true,false).any(func(m): return m.mesh is TorusMesh),"Cat bed has a round rim")
 	check(house.rooms.home.items.t.find_children("*","MeshInstance3D",true,false).size() >= 12,"Cat tree is built from posts, platforms and a lookout")
 
+	# Night and dusk illuminate all four rooms in overview, with one real
+	# light per room on balanced/high and emissive materials on every quality.
+	var evening := payload("home",31)
+	evening.layout = lamp_layout("home")
+	evening.rooms = {"sleep":lamp_layout("sleep"),"feed":lamp_layout("feed"),"bath":lamp_layout("bath")}
+	evening.motion = false
+	house.view.zoom = house.view.min_zoom
+	for mode in ["sunset","night"]:
+		evening.lighting.mode = mode
+		for quality in ["economy","balanced","high"]:
+			evening.quality = quality
+			await send(evening,5)
+			check(house.overview > .95,"Evening lights tested in overview")
+			for id in house.rooms:
+				var room: Dictionary = house.rooms[id]
+				var lamp: OmniLight3D = room.lamps[1]
+				var glows: Array = lamp.get_meta("glow")
+				check(not glows.is_empty() and glows.all(func(shade): return shade.emission_enabled),"%s bulbs glow at %s/%s" % [id,mode,quality])
+				check(room.floor_paint.emission_enabled,"%s has warm floor fill" % id)
+				check(room.ceiling.visible == (quality != "economy") and not lamp.visible,"%s respects the overview light budget" % id)
+	evening.lighting.lampsOn = false
+	await send(evening)
+	for id in house.rooms:
+		var room: Dictionary = house.rooms[id]
+		check(room.lamps.all(func(light): return not light.visible) and not room.floor_paint.emission_enabled,"Overview follows the lamp toggle")
+		check(room.lamps[1].get_meta("glow").all(func(shade): return not shade.emission_enabled),"The bulb emission switches off")
+
 	house.queue_free()
 	await process_frame
 	if failures:
 		print("FAIL house: %d check(s) failed" % failures)
 		quit(1)
 		return
-	print("PASS house: four rooms built once, room switches move the camera only, cutaway walls, per-room patches, whole-house zoom")
+	print("PASS house: four rooms built once, room switches move the camera only, cutaway walls, per-room patches, shared doorway openings, night overview lighting")
 	quit()

@@ -22,6 +22,6 @@ test('test modunda elmas alınır, Pati Parası\'na çevrilir; Cat Pass günlük
  await page.reload();await page.locator('.mobile-dock').getByRole('button',{name:'Mağaza',exact:true}).click();await expect(coins).toHaveText('580');await expect(gems).toHaveText('50')
  const stored=await page.evaluate(room=>JSON.parse(localStorage.getItem(`bizim-data-${room}`)).elmas,room)
  expect(stored.meta).toEqual({count:4,diamonds:50,coins:580});expect(stored.pass.Ahmet.tier).toBe('cat')
- await page.locator('.mobile-dock').getByRole('button',{name:'Oyunlar',exact:true}).click();await page.getByRole('button',{name:'Görünüm',exact:true}).click();await page.getByRole('button',{name:'✨ Altın Tekir',exact:true}).click()
+ await page.locator('.mobile-dock').getByRole('button',{name:'Oyunlar',exact:true}).click();await page.getByRole('button',{name:'Görünüm',exact:true}).click();await page.getByRole('button',{name:'Tüyler',exact:true}).click();await page.getByRole('article',{name:'Altın Tekir',exact:true}).getByRole('button',{name:'Rengi seç'}).click()
  expect(await page.evaluate(room=>JSON.parse(localStorage.getItem(`bizim-data-${room}`)).pet.coat,room)).toBe('golden')
 })

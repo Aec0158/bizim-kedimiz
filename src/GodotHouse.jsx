@@ -16,6 +16,7 @@ import {selectedCat} from './catModel.js'
 import {catEffectsEnabled} from './experiencePreferences.js'
 import {godotPantrySummary} from './pantryModel.js'
 import {storageSpots,STORAGE_ROOM} from './pantryStorage.js'
+import {holdFrames} from './godotFrameGate.js'
 
 // Firebase and domain rules stay in the authenticated parent. The iframe receives
 // only render data, never credentials, tokens, messages or write capabilities.
@@ -55,8 +56,8 @@ export default function GodotHouse(props){
   function receive(e){
    if(!alive||!host.current||e.origin!==origin||e.source!==frame.current?.contentWindow||e.data?.type!=='bizim-3d')return
    const p=latest.current,{action,id,point}=e.data
-   if(action==='boot'){startupEngineStart(true);setPaintedRoom(null);ready=false;scenePainted=false;warmComplete=false;layoutSource=null;layoutSignature='';roomsSource=null;roomsSignature='';armTimeout();return}
-   if(action==='ready'){if(ready){armTimeout();startupEngineStart(true);setPaintedRoom(null);scenePainted=false;warmComplete=false;}startupStage('engine',1);ready=true;layoutSource=null;layoutSignature='';roomsSource=null;roomsSignature='';host.current.dataset.ready='true';return}
+   if(action==='boot'){holdFrames(frame.current?.contentWindow,false);startupEngineStart(true);setPaintedRoom(null);ready=false;scenePainted=false;warmComplete=false;layoutSource=null;layoutSignature='';roomsSource=null;roomsSignature='';armTimeout();return}
+   if(action==='ready'){if(ready){armTimeout();startupEngineStart(true);setPaintedRoom(null);scenePainted=false;warmComplete=false;}startupStage('engine',1);ready=true;layoutSource=null;layoutSignature='';roomsSource=null;roomsSignature='';host.current.dataset.ready='true';syncVisibility();return}
    if(action==='prewarmProgress'){startupStage('rooms',e.data.done/(e.data.total+1));return}
    if(action==='prewarmReady'){warmComplete=true;startupStage('rooms',1);host.current.dataset.prewarm=JSON.stringify(e.data);return}
    if(action==='sceneReady'||action==='resumed'){if(e.data.room!==p.room)return;startupStage('scene',1);scenePainted=true;clearTimeout(timeout);setPaintedRoom(e.data.room);setCaptureVersion(value=>value+1);host.current.dataset.renderedRoom=e.data.room;host.current.dataset.cacheHit=String(e.data.cacheHit);host.current.dataset.buildMs=String(e.data.buildMs);return}
@@ -93,7 +94,11 @@ export default function GodotHouse(props){
   }
   window.addEventListener('message',receive)
   let visible=true
-  const syncVisibility=()=>frame.current?.contentWindow?.postMessage({type:'bizim-visibility',paused:document.hidden||!visible},origin)
+  // While the house is hidden (another tab, a full-screen game) Godot's tree and render loop are paused,
+  // but its main loop keeps iterating on every animation frame and on the web its frame limiter
+  // busy-waits on performance.now(). The same-origin frame shares our main thread, so that spin
+  // starved timers and the game screen. Hold the engine's frame callbacks until the house is visible.
+  const syncVisibility=()=>{const paused=document.hidden||!visible,win=frame.current?.contentWindow;if(ready)holdFrames(win,paused);win?.postMessage({type:'bizim-visibility',paused},origin)}
   const visibility=()=>{scenePainted=false;setPaintedRoom(null);startupSceneStart();if(!document.hidden)armTimeout();syncVisibility()}
   const pageshow=e=>{if(e.persisted){scenePainted=false;setPaintedRoom(null);startupSceneStart();armTimeout()}syncVisibility()}
   const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;syncVisibility()})

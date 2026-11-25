@@ -26,3 +26,6 @@ export function YarnMark({className='',color='#e5869a'}){return <svg className={
 const PIECES=['#f6a77f','#e5869a','#b59ae0','#8ec3a2','#f4c46a','#8fb7e4']
 // Deterministic confetti so re-renders never reshuffle the burst.
 export function Confetti({count=26,className=''}){return <span className={`confetti ${className}`} aria-hidden="true">{Array.from({length:count},(_,i)=><i key={i} style={{'--x':`${(i*37%100)-50}vw`,'--r':`${i*67%360}deg`,'--d':`${(i*13%9)*60}ms`,'--c':PIECES[i%PIECES.length],left:`${(i*53)%100}%`}}/>)}</span>}
+// A ring of paws for a new personal best. Deterministic, transform/opacity only.
+export function PawBurst({count=10,className=''}){return <span className={`paw-burst ${className}`} aria-hidden="true">{Array.from({length:count},(_,i)=>{const a=i*Math.PI*2/count-Math.PI/2,r=96+(i%3)*22;return <i key={i} style={{'--dx':`${Math.cos(a)*r}px`,'--dy':`${Math.sin(a)*r*.8}px`,'--turn':`${(i*53%60)-30}deg`,'--d':`${(i%4)*45}ms`}}><PawMark color={PIECES[i%PIECES.length]}/></i>})}</span>}
+export function Crown({className=''}){return <svg className={`crown-mark ${className}`} viewBox="0 0 24 18" aria-hidden="true" focusable="false"><path d="M2 15 1 4l6 5 5-8 5 8 6-5-1 11z" fill="#f4c46a" stroke={INK} strokeWidth="1.8" strokeLinejoin="round"/><circle cx="12" cy="11" r="1.6" fill="#e5869a"/></svg>}

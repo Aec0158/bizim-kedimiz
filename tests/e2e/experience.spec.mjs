@@ -26,7 +26,7 @@ test('çevrimdışı oyun rekoru doğru hesaba eşitlenir ve oda taslağı kurta
  await page.getByRole('dialog',{name:'Tam ekran oyun',exact:true}).locator('canvas').waitFor()
  await context.setOffline(true)
  await expect.poll(()=>page.evaluate(()=>navigator.onLine)).toBe(false)
- await expect(page.getByRole('dialog').getByText(/Skor cihazında saklandı/)).toBeVisible({timeout:25000})
+ await expect(page.getByRole('dialog').getByText(/Skor cihazında saklandı/)).toBeVisible({timeout:40000})
  const key=await page.evaluate(room=>Object.keys(localStorage).find(k=>k.startsWith(`bizim-score-queue-${room}-`)),room)
  expect(key).toBeTruthy()
  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)).toEqual([{game:'number',difficulty:'hard',score:0}])

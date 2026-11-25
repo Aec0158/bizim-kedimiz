@@ -1,7 +1,10 @@
 import Constants,{ExecutionEnvironment} from 'expo-constants';
 import {Platform} from 'react-native';
+import {requireOptionalNativeModule} from 'expo';
 import {parseWidgetMessage,widgetTimeline} from './widgetData';
-export const WIDGET_AVAILABLE=Constants.executionEnvironment!==ExecutionEnvironment.StoreClient;
+// Expo Go has no widget extension. Loading expo-widgets there throws during module init, and
+// Metro reports that as a fatal red-box even inside try/catch, so check the native module first.
+export const WIDGET_AVAILABLE=Constants.executionEnvironment!==ExecutionEnvironment.StoreClient&&requireOptionalNativeModule('ExpoWidgets')!=null;
 let lastSignature='',lastAt=0;
 export async function syncWidget(raw:string,source:string,trusted:string){
  if(!WIDGET_AVAILABLE)return;

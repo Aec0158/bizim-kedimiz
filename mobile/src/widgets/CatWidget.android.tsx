@@ -40,8 +40,8 @@ const layout = (props: CatWidgetProps) => {
   <Image source={{uri: 'wv2_sheen'}} contentScale="crop" modifiers={[fillMaxSize()]}/>
   {f.ov ? <Image source={{uri: f.ov}} contentScale="crop" modifiers={[fillMaxSize()]}/> : null}
   {f.ds ? <Image source={{uri: 'wv2_desat'}} contentScale="crop" modifiers={[fillMaxSize()]}/> : null}
-  {pr.sky ? <Image source={{uri: pr.sky}} contentScale="crop" modifiers={[fillMaxSize()]}/> : null}
   <Box modifiers={[fillMaxSize(), padding(64, 4, 112, 4)]} contentAlignment="center">
+   {pr.sky ? <Image source={{uri: pr.sky}} contentScale="crop" modifiers={[fillMaxSize()]}/> : null}
    <Button {...tap('cat')} modifiers={[fillMaxSize()]}>
     <Column horizontalAlignment="center">
      <Box modifiers={[size(124, 106)]} contentAlignment="bottomCenter">
@@ -50,7 +50,7 @@ const layout = (props: CatWidgetProps) => {
       {pr.br ? <Box modifiers={[fillMaxSize()]} contentAlignment="bottomEnd"><Image source={{uri: pr.br}} contentScale="fit" modifiers={[size(52, 36)]}/></Box> : null}
       {cat ? <Image source={{uri: cat}} contentScale="fit" contentDescription={props.name} modifiers={[size(104, 104)]}/> : null}
       {pr.bl ? <Box modifiers={[fillMaxSize()]} contentAlignment="bottomStart"><Image source={{uri: pr.bl}} contentScale="fit" modifiers={[size(46, 32)]}/></Box> : null}
-      {pr.over ? <Box modifiers={[fillMaxSize()]} contentAlignment="bottomCenter"><Image source={{uri: pr.over}} contentScale="fit" modifiers={[size(112, 48)]}/></Box> : null}
+      {pr.over ? <Box modifiers={[fillMaxSize()]} contentAlignment="bottomCenter"><Image source={{uri: pr.over}} contentScale="fit" modifiers={[size(104, 34)]}/></Box> : null}
      </Box>
      <Text color={f.ink} maxLines={2} style={{fontSize: 11, fontWeight: '700', textAlign: 'center'}}>{f.m}</Text>
     </Column>
@@ -72,11 +72,11 @@ const layout = (props: CatWidgetProps) => {
   <Box modifiers={[fillMaxSize(), padding(0, 8, 8, 8)]} contentAlignment="centerEnd">
    <Column modifiers={[width(108), background(f.pn), cornerRadius(16), padding(7, 6, 7, 6)]}>
     {f.s.map((row, i) => <Button key={targets[i]} {...tap(targets[i])} modifiers={[width(94), height(37)]}>
-     <Column modifiers={[width(94), height(37), background(row[6] === 1 ? '#FFE6DF' : f.pn), cornerRadius(9), padding(3, 3, 3, 2)]}>
+     <Column modifiers={[width(94), height(37), background(row[6] === 1 ? '#FFE6DF' : row[6] === 2 ? '#FFF5EA' : f.pn), cornerRadius(9), padding(3, 3, 3, 2)]}>
       <Row verticalAlignment="center" modifiers={[width(88), height(19)]}>
        <Image source={{uri: row[6] === 1 ? 'wv2_ic_alert' : row[0]}} contentScale="fit" modifiers={[size(14, 14)]}/>
-       <Text color={row[6] === 1 ? '#7A1F0E' : f.ink} maxLines={1} modifiers={[width(48), padding(3, 0, 0, 0)]} style={{fontSize: 9, fontWeight: '600'}}>{row[1]}</Text>
-       <Text color={row[6] === 1 ? '#C0290F' : f.ink} maxLines={1} style={{fontSize: 11, fontWeight: '800'}}>{row[2]}</Text>
+       <Text color={row[6] === 1 ? '#7A1F0E' : row[6] === 2 ? '#5B3B57' : f.ink} maxLines={1} modifiers={[width(48), padding(3, 0, 0, 0)]} style={{fontSize: 9, fontWeight: '600'}}>{row[1]}</Text>
+       <Text color={row[6] === 1 ? '#C0290F' : row[6] === 2 ? '#8A3F6E' : f.ink} maxLines={1} style={{fontSize: 11, fontWeight: '800'}}>{row[2]}</Text>
       </Row>
       <Box modifiers={[width(88), height(7), background(row[5]), cornerRadius(4)]} contentAlignment="centerStart">
        <Box modifiers={[width(Math.max(4, Math.round(88 * row[3]))), height(7), background(row[4]), cornerRadius(4)]}/>

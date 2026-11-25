@@ -216,7 +216,9 @@ export function resolveMood(input: WidgetInput, at: number, previous: Codes = {}
       }
     }
     // 5. Normal hunger / sleep need.
-    const needMessages = [[h, hs.message], [s, ss.message]].filter(([, m]) => m).sort((a, b) => Number(b[0]) - Number(a[0]));
+    // Only real needs (F03+/U03+) speak here; "Karnım doydu!" (F01) is a calm, low-priority line.
+    const needMessages = [[h, h >= 40 ? hs.message : ''], [s, s >= 40 ? ss.message : '']].filter(([, m]) => m).sort((a, b) => Number(b[0]) - Number(a[0]));
+    if (hunger!.id === 'F01') messages.full = hs.message;
     if (needMessages.length) messages.need = String(needMessages[0][1]);
     if (priority > 5) {
       if (h >= C.emphasizedNeed && s >= C.emphasizedNeed) { pose = 'hungrySleepy'; combo = 'K03'; priority = 5; reason = 'need'; }
@@ -228,7 +230,7 @@ export function resolveMood(input: WidgetInput, at: number, previous: Codes = {}
     if (h >= 40) props.push(...(hs.props || []));
     if (s >= C.emphasizedNeed && !asleep) props.push(...(ss.props || []));
     // 6. Happiness and normal behaviour.
-    messages.joy = js.message;
+    if (joy!.id === 'M01' || joy!.id === 'M04') messages.joyStrong = js.message; else messages.joy = js.message;
     if (priority > 5) {
       reason = 'joy';
       if (h < 20 && s < 20 && j >= C.highJoy) { pose = 'energetic'; combo = 'K06'; bg = 'mint'; props.push('stars'); }

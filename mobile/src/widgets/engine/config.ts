@@ -138,7 +138,7 @@ export const WIDGET_CONFIG = {
     U04: {message: 'Uyku vakti yaklaşıyor.', pose: 'yawning', props: ['zzz'], bg: 'sleepyNight'},
     U05: {message: 'Biraz dinlenmeliyim.', pose: 'verySleepy', props: ['pillow'], bg: 'sleepyNight'},
     U06: {message: 'Uykuya ihtiyacım var.', pose: 'dozing', props: ['pillow', 'zzz'], bg: 'sleepyNight'},
-    U07: {message: '{name} uyuyor.', pose: 'sleeping', props: ['pillow', 'blanket', 'zzz', 'moon'], bg: 'sleepNavy'},
+    U07: {message: '{name} uyuyor.', pose: 'sleeping', props: ['pillow', 'zzz', 'moon'], bg: 'sleepNavy'},
     U08: {message: 'Günaydın!', pose: 'stretching', props: ['sun_small'], bg: 'peachMorning'},
   } as Record<string, {message: string; pose: string; props?: string[]; bg?: string}>,
   streakScenarios: {
@@ -156,10 +156,10 @@ export const WIDGET_CONFIG = {
   /**
    * Message priority (first match wins; only ONE message is ever shown).
    * Ids: special, streakUrgent, critical, welcome, milestone, absence, lowJoy, need, streakBroken,
-   * streakPending, recentVisit, streakDone, joy, visit.
+   * streakPending, recentVisit, joyStrong (M01/M04), streakDone, joy (M02/M03), visit.
    */
   messagePriority: ['special', 'streakUrgent', 'critical', 'welcome', 'milestone', 'absence', 'lowJoy', 'need',
-    'streakBroken', 'streakNew', 'streakPending', 'recentVisit', 'streakDone', 'joy', 'visit'],
+    'streakBroken', 'streakNew', 'streakPending', 'recentVisit', 'joyStrong', 'streakDone', 'joy', 'full', 'visit'],
 
   /** Stat rows (right side). Colours: orange / pink / lavender; critical turns red-orange. */
   stats: {

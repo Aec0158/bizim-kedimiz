@@ -1,0 +1,41 @@
+/* "Bugün" kartı: seri satırının solunda kompakt çip, açılınca evin üstüne binen sayfa. */
+/* z-index 86: above the house overlays (84/85), below the topbar (90, holds the profile popover), dock, toasts and pantry sheets. */
+.today-row{position:relative;z-index:86;flex:none;display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;margin:3px 0 6px}
+.today-row>.partner-streak{flex:1 1 0;min-width:0;margin:0}
+.today-row>.partner-streak:has(.streak-details){flex-basis:100%}
+.today-row .streak-summary{min-height:42px}
+.today-card{--today-ok:#3f7255;flex:none}
+[data-theme=gece] .today-card{--today-ok:#9ad7b9}
+.today-chip{display:flex;align-items:center;gap:6px;height:44px;padding:0 10px 0 11px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+.today-chip>svg:first-child{color:var(--accent-ink);flex:none}
+.today-card.is-done .today-chip>svg:first-child{color:var(--today-ok)}
+.today-chip b{font-size:12px}
+.today-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent-ink);color:var(--on-accent);font-size:11px;font-weight:750;line-height:1}
+.today-caret{color:var(--muted);transition:transform .18s ease}
+.today-chip[aria-expanded=true] .today-caret{transform:rotate(180deg)}
+.today-chip:focus-visible,.today-sheet button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.today-sheet{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:min(360px,calc(100dvh - 250px));overflow:auto;padding:4px 10px 8px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);box-shadow:0 14px 34px #2a181221;animation:today-in .18s ease-out}
+.today-sheet>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0 2px 2px}
+.today-sheet>header b{display:block;font-size:15px}
+.today-sheet>header small{display:block;font-size:11px;color:var(--muted)}
+.today-close{display:grid;place-items:center;width:44px;height:44px;margin-right:-6px;border:0;border-radius:12px;background:transparent;color:var(--text);cursor:pointer}
+.today-sheet ul{list-style:none;margin:0;padding:0}
+.today-item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:56px;padding:6px 0;border-top:1px solid var(--line)}
+.today-icon{--tone:var(--accent-ink);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--tone) 15%,var(--card));color:var(--tone)}
+.today-feed .today-icon,.today-reward .today-icon{--tone:var(--care-feed)}
+.today-pet .today-icon,.today-notes .today-icon{--tone:var(--care-pet)}
+.today-sleep .today-icon,.today-question .today-icon{--tone:var(--care-sleep)}
+.today-water .today-icon{--tone:#3b7398}
+.today-litter .today-icon{--tone:var(--care-play)}
+[data-theme=gece] .today-icon{background:color-mix(in srgb,var(--tone) 34%,var(--card));color:var(--text)}
+.today-text{display:grid;gap:2px;min-width:0}
+.today-text b{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.today-text small{font-size:11px;line-height:1.3;color:var(--muted)}
+.today-item>button{min-width:64px;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--accent-ink);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.today-item>button:disabled{opacity:.6;cursor:progress}
+.today-done{display:flex;align-items:center;gap:10px;margin:0;padding:12px 2px 8px;border-top:1px solid var(--line)}
+.today-done>svg{flex:none;color:var(--today-ok)}
+.today-done b{display:block;font-size:14px}
+.today-done small{display:block;font-size:12px;color:var(--muted)}
+@keyframes today-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.today-sheet{animation:none}.today-caret{transition:none}}

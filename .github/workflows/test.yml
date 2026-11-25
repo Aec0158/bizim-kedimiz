@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # The Functions emulator uses this URL to select the same RTDB namespace as the browser.
+  DATABASE_URL: https://bizim-kedimiz-default-rtdb.europe-west1.firebasedatabase.app
+
 jobs:
   unit-build:
     name: Unit tests, audits, and build
@@ -103,7 +107,7 @@ jobs:
 
   e2e-games:
     name: E2E / ${{ matrix.suite }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.runner || 'ubuntu-24.04' }}
     timeout-minutes: 14
     strategy:
       fail-fast: false
@@ -129,6 +133,7 @@ jobs:
             fully-parallel: 'true'
           - suite: Startup
             args: --config=playwright.startup.config.mjs
+            runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/test-setup

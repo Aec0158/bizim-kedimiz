@@ -1,7 +1,11 @@
 import {execFileSync} from 'node:child_process'
 import {test,expect} from '@playwright/test'
 import {mkdir} from 'node:fs/promises'
-const dock=(p,label)=>p.locator('.mobile-dock button').filter({hasText:label}).click()
+async function dock(page, label) {
+ await page.bringToFront()
+ await page.locator('.startup-loader').waitFor({state:'hidden',timeout:90000})
+ await page.locator('.mobile-dock button').filter({hasText:label}).click()
+}
 async function register(p,name,url='/'){
  await p.addInitScript(()=>localStorage.setItem('bizim-experience',JSON.stringify({motion:false,quality:'economy'})))
  await p.goto(url);await p.waitForURL(/app-/);await p.getByRole('tab',{name:'Hesap oluştur'}).click();await p.getByLabel('E-posta adresin').fill(`${name}-${Date.now()}@example.com`);await p.getByLabel('Şifren').fill('Test12345!');await expect(p.getByLabel('E-posta adresin')).not.toHaveValue('');await expect(p.getByLabel('Şifren')).toHaveValue('Test12345!');await p.getByRole('button',{name:'Ücretsiz hesap oluştur'}).click();await p.getByLabel('Sana nasıl seslenelim?').fill(name)

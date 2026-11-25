@@ -33,7 +33,7 @@ jobs:
         run: pnpm build
 
   rules:
-    name: Firebase Rules
+    name: Firebase Rules and integration
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -41,9 +41,10 @@ jobs:
       - uses: ./.github/actions/test-setup
         with:
           firebase: 'true'
+          functions: 'true'
 
-      - name: Test Realtime Database rules
-        run: pnpm exec firebase emulators:exec --project bizim-kedimiz --only database "pnpm test:rules"
+      - name: Test Realtime Database rules and Functions callables
+        run: pnpm exec firebase emulators:exec --project bizim-kedimiz --only auth,database,functions "pnpm test:rules"
 
   e2e-main:
     name: E2E / ${{ matrix.suite }}

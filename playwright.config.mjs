@@ -2,6 +2,9 @@ import { defineConfig } from '@playwright/test'
 import { existsSync } from 'node:fs'
 
 const systemChromium = process.env.PLAYWRIGHT_CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
+const chromiumArgs = process.env.PLAYWRIGHT_MESA === 'true'
+  ? ['--use-angle=gl', '--ignore-gpu-blocklist']
+  : []
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -18,7 +21,7 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4173',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    launchOptions: systemChromium ? { executablePath: systemChromium } : {},
+    launchOptions: { executablePath: systemChromium, args: chromiumArgs },
   },
   webServer: {
     command: './node_modules/.bin/vite build --outDir .playwright-dist && ./node_modules/.bin/vite preview --outDir .playwright-dist --host 127.0.0.1 --port 4173 --strictPort',

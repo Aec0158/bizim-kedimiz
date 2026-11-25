@@ -1,2 +1,2 @@
-// TypeScript fallback; Metro selects .ios.tsx or .android.tsx for the actual platform.
-export {default} from './CatWidget.ios';
+// A platform-neutral resolution must never initialize native widgets.
+export default null;

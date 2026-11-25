@@ -52,14 +52,14 @@ export default function GodotHouse(props){
   if(failed||!installation.ready||!startup.dataReady)return
   startupEngineStart();setPaintedRoom(null)
   const cat=createCatBehavior(props.room,{walkThrough:true});let ready=false,alive=true,last=performance.now(),elapsed=0,layoutSource=null,layout=null,layoutSignature='',raf=0,nextSend=0,sceneKey='',sceneRevision=0,pantrySource=null,pantry,spots=null,spotsSource=null,roomsSource=null,roomsSignature=''
-  const origin=location.origin;let scenePainted=false,warmComplete=false
+  const origin=location.origin;let scenePainted=false
   function receive(e){
    if(!alive||!host.current||e.origin!==origin||e.source!==frame.current?.contentWindow||e.data?.type!=='bizim-3d')return
    const p=latest.current,{action,id,point}=e.data
-   if(action==='boot'){holdFrames(frame.current?.contentWindow,false);startupEngineStart(true);setPaintedRoom(null);ready=false;scenePainted=false;warmComplete=false;layoutSource=null;layoutSignature='';roomsSource=null;roomsSignature='';armTimeout();return}
-   if(action==='ready'){if(ready){armTimeout();startupEngineStart(true);setPaintedRoom(null);scenePainted=false;warmComplete=false;}startupStage('engine',1);ready=true;layoutSource=null;layoutSignature='';roomsSource=null;roomsSignature='';host.current.dataset.ready='true';syncVisibility();return}
+   if(action==='boot'){holdFrames(frame.current?.contentWindow,false);startupEngineStart(true);setPaintedRoom(null);ready=false;scenePainted=false;layoutSource=null;layoutSignature='';roomsSource=null;roomsSignature='';armTimeout();return}
+   if(action==='ready'){if(ready){armTimeout();startupEngineStart(true);setPaintedRoom(null);scenePainted=false;}startupStage('engine',1);ready=true;layoutSource=null;layoutSignature='';roomsSource=null;roomsSignature='';host.current.dataset.ready='true';syncVisibility();return}
    if(action==='prewarmProgress'){startupStage('rooms',e.data.done/(e.data.total+1));return}
-   if(action==='prewarmReady'){warmComplete=true;startupStage('rooms',1);host.current.dataset.prewarm=JSON.stringify(e.data);return}
+   if(action==='prewarmReady'){startupStage('rooms',1);host.current.dataset.prewarm=JSON.stringify(e.data);return}
    if(action==='sceneReady'||action==='resumed'){if(e.data.room!==p.room)return;startupStage('scene',1);scenePainted=true;clearTimeout(timeout);setPaintedRoom(e.data.room);setCaptureVersion(value=>value+1);host.current.dataset.renderedRoom=e.data.room;host.current.dataset.cacheHit=String(e.data.cacheHit);host.current.dataset.buildMs=String(e.data.buildMs);return}
    if(action==='preview'){if(!p.editing&&e.data.room===p.room&&e.data.revision===sceneRevision)saveHomePreview(localStorage,p.storageScope||'demo',p.room,previewSignature(p),e.data.image);return}
    if(action==='error'){startupStage('fallback',1);setFailed(true);return}
@@ -114,11 +114,11 @@ export default function GodotHouse(props){
    if(now<nextSend)return
    const dt=Math.min((now-last)/1000,1);last=now
    nextSend=now+1000/(latest.current.preferences?.quality==='economy'?20:30)
-   const p=latest.current,motion=p.preferences?.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches;elapsed+=dt
+   const p=latest.current,travelMotion=!matchMedia('(prefers-reduced-motion: reduce)').matches;elapsed+=dt
    const toyRequest=pendingToyPlay()
    if(scenePainted&&toyRequest&&toyRequest.toy===(p.pet.toy||'yarn')&&cat.playToy(toyRequest.toy,toyRequest.token))acknowledgeToyPlay(toyRequest.token)
    let remaining=Math.min(dt,.1),state=cat.state
-   while(remaining>0){const step=Math.min(remaining,.05);state=cat.update({...p,motion,animationsReady:scenePainted},step);remaining-=step}
+   while(remaining>0){const step=Math.min(remaining,.05);state=cat.update({...p,motion:travelMotion,animationsReady:scenePainted},step);remaining-=step}
    let layoutChanged=false
    if(layoutSource!==p.layout){layoutSource=p.layout;const signature=JSON.stringify([p.room,p.layout]);if(signature!==layoutSignature){layoutSignature=signature;layoutChanged=true;layout={...p.layout,items:Object.fromEntries(Object.entries(p.layout.items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))}}}
    // Kiler lives in the kitchen whichever room is focused (the whole house is drawn).
@@ -135,7 +135,7 @@ export default function GodotHouse(props){
    // Kiler summary rides next to pet/care but stays out of the scene key: stock changes, the storage
    // spots (derived from the layout) and the open door never rebuild the room.
    if(pantrySource!==p.pantry||pantry===undefined){pantrySource=p.pantry;pantry=p.pantryReady?godotPantrySummary(p.pantry):undefined}
-   const data={room:p.room,sceneRevision,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:p.furniture,catMotion:p.preferences?.motion!==false,motion,quality:p.preferences?.quality||'balanced',command:p.command}
+   const data={room:p.room,sceneRevision,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:p.furniture,catMotion:p.preferences?.motion!==false,travelMotion,motion:travelMotion&&p.preferences?.motion!==false,quality:p.preferences?.quality||'balanced',command:p.command}
    frame.current?.contentWindow?.postMessage({type:'bizim-state',payload:data},origin)
    const diagnostics={renderer:'godot-3d',storage:p.storageOpen||'',room:p.room,character:p.pet.character||'misket',catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,catId:state.id,emotion:state.emotion,toy:p.pet.toy||'yarn',toyPlaying:state.toyInteraction?.toy||'',accessory:p.pet.accessory||'none',performance:state.performance?.id||'',performanceToken:state.performance?.token||'',behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length),light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:String(lighting.lampsOn?Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product)).length):0)}
    if(!scenePainted)diagnostics.renderer='godot-loading'

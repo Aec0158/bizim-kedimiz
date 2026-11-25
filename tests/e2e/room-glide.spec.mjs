@@ -5,10 +5,11 @@ import {test,expect} from '@playwright/test'
 test.use({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true,launchOptions:{...(process.env.PLAYWRIGHT_CHROMIUM_PATH?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_PATH}:{}),args:['--enable-gpu']}})
 
 async function open(page,motion){
- await page.addInitScript(motion=>{
+ await page.emulateMedia({reducedMotion:motion?'no-preference':'reduce'})
+ await page.addInitScript(()=>{
   localStorage.setItem('bizim-person','Kayma');localStorage.setItem('bizim-room','GLIDETEST1')
-  localStorage.setItem('bizim-experience',JSON.stringify({motion,lighting:'day',lamps:'off',quality:'balanced'}))
- },motion)
+  localStorage.setItem('bizim-experience',JSON.stringify({motion:false,lighting:'day',lamps:'off',quality:'balanced'}))
+ })
  await page.goto('/')
  const scene=page.locator('.godot-scene');await scene.scrollIntoViewIfNeeded({timeout:30000})
  await expect(scene).toHaveAttribute('data-rendered-room','home',{timeout:90000})
@@ -19,9 +20,9 @@ async function open(page,motion){
 
 // Samples the glide progress, the header and the cat every animation frame until the journey ends.
 async function record(page,click){
- await page.evaluate(()=>{window.glideLog=[];const el=document.querySelector('.godot-scene'),t0=performance.now();const loop=()=>{window.glideLog.push({at:performance.now()-t0,glide:el.dataset.glide||'',room:el.dataset.glideRoom||'',header:document.querySelector('.house-heading h2')?.textContent||'',journey:el.dataset.journey});if(performance.now()-t0<6000)requestAnimationFrame(loop)};requestAnimationFrame(loop)})
+ await page.evaluate(()=>{window.glideLog=[];const el=document.querySelector('.godot-scene'),t0=performance.now();const loop=()=>{window.glideLog.push({at:performance.now()-t0,glide:el.dataset.glide||'',room:el.dataset.glideRoom||'',header:document.querySelector('.room-picker-trigger span')?.textContent||'',journey:el.dataset.journey});if(performance.now()-t0<12000)requestAnimationFrame(loop)};requestAnimationFrame(loop)})
  await click()
- await page.waitForFunction(()=>window.glideLog.at(-1)?.at>5900,null,{timeout:30000})
+ await page.waitForFunction(()=>window.glideLog.at(-1)?.at>11900,null,{timeout:30000})
  return page.evaluate(()=>window.glideLog)
 }
 
@@ -38,9 +39,9 @@ test('room switches glide with intermediate frames under CPU throttling',async({
   const steps=progress.slice(1).map((t,i)=>t-progress[i]).filter(d=>d>0)
   expect(Math.max(...steps),`${label}: no frame skips a large part of the glide`).toBeLessThan(.3)
   expect(progress.at(-1)).toBe(1)
-  // The header follows the picture: still the old room when the glide starts, the new one by its end.
+  // The camera starts its final glide when the cat crosses the final doorway.
   const start=log.find(e=>e.room===target&&Number(e.glide)>0&&Number(e.glide)<.5),end=log.find(e=>e.room===target&&e.glide==='1')
-  expect(start.header,`${label}: header at glide start`).not.toBe(header)
+  expect(start.header,`${label}: header at final doorway`).toBe(header)
   expect(end.header,`${label}: header at glide end`).toBe(header)
   await expect(scene).toHaveAttribute('data-rendered-room',target,{timeout:20000})
   expect(await page.locator('.house-3d-reaction').allTextContents()).not.toContainEqual(expect.stringMatching(/odaya geç|hoş geldik/))

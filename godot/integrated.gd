@@ -32,6 +32,7 @@ var active_room := ""
 var last_revision := ""
 var first_drawn := false
 var prewarm_done := false
+var next_background_at := 0
 var prewarm_total := -1
 var prewarm_built := 0
 var prewarm_memory := 0.0
@@ -1030,8 +1031,13 @@ func sync_active() -> void:
 
 ## After the first frame: build (then keep in step) the other rooms, one per frame.
 func sync_background() -> void:
+	var web := OS.has_feature("web")
+	var now := Time.get_ticks_msec()
+	if web and now < next_background_at:
+		return
 	if not decor_built:
 		build_decor()
+		next_background_at = now + 160
 		return
 	if prewarm_total < 0 and not room_layouts.is_empty():
 		prewarm_total = 0
@@ -1050,13 +1056,15 @@ func sync_background() -> void:
 			continue
 		var fresh := state == null
 		sync_room(id,layout)
+		if fresh:
+			next_background_at = now + 160
 		if fresh and not prewarm_done:
 			prewarm_built += 1
 			var done := prewarm_built
 			var total := maxi(prewarm_total,done)
 			RenderingServer.frame_post_draw.connect(func(): emit_event({"action":"prewarmProgress","done":done,"total":total}),CONNECT_ONE_SHOT)
 		return
-	if prewarm_done and not shaders_warmed and camera_home != Vector3.ZERO:
+	if prewarm_done and not shaders_warmed and camera_home != Vector3.ZERO and payload.get("quality","balanced") != "economy" and payload.cat.get("journey") == null:
 		warm_shaders()
 		return
 	if not prewarm_done and prewarm_total >= 0:
@@ -1190,7 +1198,7 @@ func _process(delta: float) -> void:
 		cat.rotation.y = lerp_angle(cat.rotation.y,atan2(direction.x,direction.z),minf(delta*10,1))
 	elif cat.signature_active or state.mode in ["idle","sit","pet","attention","play","excited","signature"]:
 		cat.rotation.y = lerp_angle(cat.rotation.y,.65,minf(delta*3,1))
-	cat.position = point
+	cat.position = cat.position.lerp(point, minf(delta * 18.0, 1.0)) if direction.length() < 1.5 else point
 	var sleeping: bool = state.mode == "sleep"
 	# Authored clips include their own posture and vertical motion.
 	cat.rotation.z = 0.0
@@ -1382,11 +1390,8 @@ const VEIL_STRENGTH := .42
 var was_traveling := false
 
 func camera_room(state: Dictionary) -> String:
-	if payload.get("editing",false) or not payload.get("motion",false):
+	if payload.get("editing",false) or not payload.get("travelMotion",payload.get("motion",false)):
 		return active_room
-	var journey = state.get("journey")
-	if journey is Dictionary and journey.stage != "approach" and rooms.has(str(journey.to)):
-		return str(journey.to)
 	return str(state.get("room",active_room))
 
 func update_glide(delta: float, state: Dictionary) -> void:
@@ -1398,7 +1403,7 @@ func update_glide(delta: float, state: Dictionary) -> void:
 		glide_t = 1.0
 	elif not goal.is_equal_approx(glide_to):
 		var distance := room_anchor.distance_to(goal)
-		if not payload.get("motion",false):
+		if not payload.get("travelMotion",payload.get("motion",false)):
 			# Reduced motion: no travel, a short fade in from the background.
 			room_anchor = goal
 			glide_t = 1.0

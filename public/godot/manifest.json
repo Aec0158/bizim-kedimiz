@@ -17,18 +17,18 @@
       "bytes": 2973,
       "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
     },
-    "home-86ce7c75c8d3c7b8.pck": {
-      "bytes": 4945228,
-      "sha256": "86ce7c75c8d3c7b8a644f68aa091ae8dae62aeaa83ae5a8656846e0531b5f9cc"
+    "home-10bb513d84cb078f.pck": {
+      "bytes": 4945388,
+      "sha256": "10bb513d84cb078f5a2a24e718ce1653ff6e3807a207445be7aeb77bdb81c5bc"
     },
-    "launcher-e59354117ee705d2.html": {
-      "bytes": 8420,
-      "sha256": "72c8650140e24217bc7d69438f571dcc96a32ee75b4c265358f919961a79d4c2"
+    "launcher-0320cf0c975a938d.html": {
+      "bytes": 8476,
+      "sha256": "21b5d054ae30786d347b50125123145b83bea065f11d725d8d90a5a58f3d395f"
     }
   },
   "sources": {
     "godot/room.gd": "a5f3952621e1c77352efc83b368212bed508f3a8b0e8eba23ab33f281f1fbb18",
-    "godot/integrated.gd": "b750b06273d34f333c7d5a5e2447a27ba3be3360c65f36bc35ced2bcbedf2c45",
+    "godot/integrated.gd": "e532a06634a13351d3b2f4ba21a302b1242ced19e1029793a19c4e34e94fc61b",
     "godot/house_plan.json": "d400a5ad10330c4b06a78775feb544a787bad030e1f421e863af9791d866ece3",
     "godot/pantry.gd": "c7f8d4843c9be5a4af69a56ce81a4bddae2825ef5dd616810fb22df92981ee68",
     "godot/animated_cat.gd": "f8b3f80c36fe7af3c70297a758f0e23d959d14b8a1f8e8fbb756e4c19915538e",
@@ -41,7 +41,7 @@
     "godot/main.tscn": "b2bc88c53ef870e019b1a4a15786d6996efe44159ba41623aa02b7a5846d7fb6",
     "godot/project.godot": "891a3c63aeec5376a78af52d02112a1172fc05540aa1d730bb6d68cd52e2396c",
     "godot/export_presets.cfg": "d146b43811e341b942d6fe7d9643c9582f9a6cacde69d2585be11ecbe49e8c57",
-    "scripts/export-godot.mjs": "096fe495070dcb48f1d93d659143566f923efff171f1ec9c73365ef7f97c5961",
+    "scripts/export-godot.mjs": "6de7cfc753e8d526bcebc7a2beabd431f5aa3a8c3652f698e549dc4fbadf3f19",
     "godot/assets/generated/furniture/sofa.glb": "5433f010c6c7cd387eea9dbe05cda59fb982b99da857bb93c88627dd7a75f792",
     "godot/assets/generated/furniture/chair.glb": "c2622b29be2e09ae9b1d1e633095392639865c9bca19cebbb83a8994fac77dba",
     "godot/assets/generated/furniture/bed.glb": "05ade427eb08351322af484d734aad46a6ddce39bbb24454b5a55f6712cd4389",
@@ -116,6 +116,6 @@
     "godot/assets/art/classic-wave.webp.import": "e8cfa0710fe4a1db5b32c54c747993425052ac21e54b2444e816a672f0f4c3c6"
   },
   "integration": {
-    "src/godotBundle.json": "08dd6e086ceb636019adedf346a12c17fb09f62f8a014645fffc8c49e98270af"
+    "src/godotBundle.json": "07ee3e4db07211e599a2caf90a528c48273e4d95120fa230c9223b42084098f8"
   }
 }

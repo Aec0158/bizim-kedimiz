@@ -14,17 +14,17 @@ for(const {owner,side,neighbor,center} of plan.doors){
  ROOM_PORTALS[neighbor].push({key,to:owner,side:side==='left'?'right':'front',exit:threshold(6),entry:threshold(-6),approach:approach(1),arrival:approach(-1)})
 }
 
-export function portalRoute(from,to){
- if(!ROOM_PORTALS[from]||!ROOM_PORTALS[to])return []
- const visited=new Set([from]),queue=[{room:from,path:[]}]
- for(const {room,path} of queue){
+export function portalRoutes(from,to){
+ if(!ROOM_PORTALS[from]||!ROOM_PORTALS[to]||from===to)return []
+ const routes=[],queue=[{room:from,path:[],visited:[from]}]
+ for(const {room,path,visited} of queue){
+  if(routes.length&&path.length>=routes[0].length)break
   for(const portal of ROOM_PORTALS[room]){
-   if(visited.has(portal.to))continue
+   if(visited.includes(portal.to))continue
    const next=[...path,portal]
-   if(portal.to===to)return next
-   visited.add(portal.to)
-   queue.push({room:portal.to,path:next})
+   if(portal.to===to)routes.push(next)
+   else queue.push({room:portal.to,path:next,visited:[...visited,portal.to]})
   }
  }
- return []
+ return routes
 }

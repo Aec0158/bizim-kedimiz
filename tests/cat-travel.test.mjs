@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {createCatBehavior} from '../src/catBehavior.js'
-import {ROOM_ORIGINS,ROOM_PORTALS,portalRoute} from '../src/houseNavigation.js'
+import {ROOM_ORIGINS,ROOM_PORTALS,portalRoutes} from '../src/houseNavigation.js'
 import {defaultRoomLayout,productById,bounds} from '../src/roomCatalog.js'
 
 function journey(target,dt){
@@ -48,7 +48,7 @@ function walkThrough(from,target,dt=1/30,motion=true){
   const {room,x,z,journey}=cat.update(props,dt)
   elapsed+=dt
   frames.push({room,x,z,journey,elapsed})
- }while(cat.state.journey&&elapsed<5)
+ }while(cat.state.journey&&elapsed<12)
  return {cat,changes,busy,frames,elapsed}
 }
 
@@ -59,13 +59,13 @@ for(const from of ROOM_IDS)for(const target of ROOM_IDS.filter(r=>r!==from)){
   assert.deepEqual(r.busy,[true,false])
   assert.equal(r.cat.state.room,target)
   assert.equal(r.cat.state.journey,null)
-  const planned=portalRoute(from,target)
-  assert.ok(r.elapsed>.5&&r.elapsed<=planned.length*1.8)
+  const candidates=portalRoutes(from,target)
+  assert.ok(r.elapsed>=1&&r.elapsed<=12)
   let previous={room:from,x:0,z:2.4},crossings=[]
   const world=({room,x,z})=>[x+ROOM_ORIGINS[room][0],z+ROOM_ORIGINS[room][1]]
   for(const frame of r.frames){
    const [ax,az]=world(previous),[bx,bz]=world(frame)
-   assert.ok(Math.hypot(bx-ax,bz-az)<=12/30+.001,`world-space jump: ${ax},${az} to ${bx},${bz}`)
+   assert.ok(Math.hypot(bx-ax,bz-az)<=4/30+.001,`world-space jump: ${ax},${az} to ${bx},${bz}`)
    for(const item of Object.values(layouts[frame.room].items)){
     if(!productById(item.product).solid)continue
     const b=bounds(item)
@@ -83,7 +83,7 @@ for(const from of ROOM_IDS)for(const target of ROOM_IDS.filter(r=>r!==from)){
    }
    previous=frame
   }
-  assert.deepEqual(crossings,planned)
+  assert.ok(candidates.some(candidate=>candidate.length===crossings.length&&candidate.every((portal,index)=>portal===crossings[index])))
  })
 }
 
@@ -92,4 +92,15 @@ test('reduced motion skips every hop and opens the destination without a walk',(
  assert.deepEqual(r.changes,['bath'])
  assert.deepEqual(r.frames.map(frame=>[frame.room,frame.journey]),[['bath',null]])
  assert.deepEqual(r.cat.state.route,[])
+})
+
+test('diagonal travel uses the shorter of the two doorway routes from the current position',()=>{
+ for(const [x,z,next] of [[0,-4,'feed'],[-4,0,'sleep']]){
+  const cat=createCatBehavior('home',{walkThrough:true})
+  const empty=Object.fromEntries(ROOM_IDS.map(id=>[id,{items:{}}]))
+  cat.update({room:'home',layout:empty.home,preparedLayouts:empty,pet:{},now:Date.now(),preferences:{motion:false}},0)
+  Object.assign(cat.state,{x,z})
+  assert.equal(cat.travel('bath'),true)
+  assert.equal(cat.state.journey.to,next)
+ }
 })

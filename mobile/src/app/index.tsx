@@ -1,5 +1,5 @@
 import {syncWidget,WIDGET_AVAILABLE} from '../lib/widgetBridge';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Image, BackHandler, KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,12 +7,21 @@ import { WebView } from 'react-native-webview';
 import { EXPO_WEB_SCRIPT, gameUrl, navigationTarget } from '../lib/game';
 
 const GAME_URL = gameUrl(process.env.EXPO_PUBLIC_GAME_URL, __DEV__);
+const GAME_SOURCE = {uri: GAME_URL};
 
 export default function GameScreen() {
   const web = useRef<WebView<object>>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    if (!loading || error) return;
+    const timeout = setTimeout(() => {
+      setLoading(false);
+      setError('Oyun zamanında açılmadı. Bağlantını kontrol edip tekrar dene.');
+    }, 25000);
+    return () => clearTimeout(timeout);
+  }, [loading, error, revision]);
   useFocusEffect(useCallback(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       // The game's own back stack closes dialogs and returns to the previous section.
@@ -28,7 +37,7 @@ export default function GameScreen() {
   };
   return <SafeAreaView style={styles.root} edges={['top','bottom','left','right']}>
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <WebView<object> key={revision} ref={web} source={{uri:GAME_URL}} style={styles.web}
+      <WebView<object> key={revision} ref={web} source={GAME_SOURCE} style={styles.web}
         applicationNameForUserAgent="BizimKedimizExpo"
         javaScriptEnabled domStorageEnabled cacheEnabled allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction allowsFullscreenVideo
@@ -36,14 +45,15 @@ export default function GameScreen() {
         bounces={false} overScrollMode="never" setDisplayZoomControls={false}
         originWhitelist={['*']}
         injectedJavaScriptBeforeContentLoaded={EXPO_WEB_SCRIPT+`document.documentElement.dataset.widgetSupport='${WIDGET_AVAILABLE?'native':'expo-go'}';true;`} injectedJavaScript={EXPO_WEB_SCRIPT}
-        onMessage={({nativeEvent})=>{void syncWidget(nativeEvent.data,nativeEvent.url,GAME_URL);}}
+        onMessage={({nativeEvent})=>{syncWidget(nativeEvent.data,nativeEvent.url,GAME_URL);}}
         onShouldStartLoadWithRequest={request => {
           const target = navigationTarget(request.url, GAME_URL);
           if (target === 'external' && request.isTopFrame !== false) openExternal(request.url);
           return target === 'internal';
         }}
         onOpenWindow={({nativeEvent}) => openExternal(nativeEvent.targetUrl)}
-        onLoadStart={() => setLoading(true)} onLoadEnd={() => setLoading(false)}
+        // Android also emits onLoadStart for history changes inside the running game.
+        onLoad={() => setLoading(false)}
         onError={() => {setLoading(false);setError('Oyuna bağlanamadık. İnternet bağlantını kontrol edip tekrar dene.');}}
         onHttpError={({nativeEvent}) => {if (navigationTarget(nativeEvent.url,GAME_URL)==='internal' && nativeEvent.url === GAME_URL) {setLoading(false);setError(`Sunucu şu anda yanıt veremiyor (${nativeEvent.statusCode}).`);}}}
         onContentProcessDidTerminate={() => {setLoading(false);setError('Oyun görünümü kapandı. Yeniden açabilirsin.');}}

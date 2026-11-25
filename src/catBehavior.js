@@ -1,12 +1,12 @@
 import {catAnimations} from './catAnimationSets.js'
 import {findWalkPath,bounds,productById} from './roomCatalog.js'
-import {DOORS,ROOM_ORIGINS,portalRoute} from './houseNavigation.js'
+import {DOORS,ROOM_ORIGINS,portalRoutes} from './houseNavigation.js'
 import {calculateNeed} from './domain.js'
 import {bowlHasFood} from './houseCare.js'
 import {catEmotion,thoughtFor} from './catEmotion.js'
 const EMPTY_ITEMS={}
-const EXIT_SECONDS=.6,ENTER_SECONDS=.38
-const pace=(distance,seconds)=>Math.min(12,Math.max(1.5,distance/seconds))
+const EXIT_SECONDS=.6
+const TRAVEL_SPEED=4
 const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<.001
 
 export function createCatBehavior(room='home',{walkThrough=false}={}){
@@ -36,7 +36,7 @@ export function createCatBehavior(room='home',{walkThrough=false}={}){
   hop.items=items
   hop.points=points
   state.route=points
-  const distance=routeDistance(),speed=pace(distance,EXIT_SECONDS)
+  const distance=routeDistance(),speed=TRAVEL_SPEED
   state.journey={to:portal.to,stage:distance>speed*(EXIT_SECONDS+.04)?'approach':'exit',door:portal.key,speed}
   return true
  }
@@ -59,17 +59,23 @@ export function createCatBehavior(room='home',{walkThrough=false}={}){
  function walkToRoom(target){
   if(!ROOM_ORIGINS[target]||target===state.room||p.editing)return false
   if(p.motion===false){switchWithoutWalk(target);return true}
-  let from=state.room,start=state
-  const planned=[]
-  for(const portal of portalRoute(from,target)){
-   const items=roomItems(from),points=exitPath(start,portal,items)
-   if(!points)return false
-   planned.push({portal,points,items})
-   from=portal.to
-   start=portal.arrival
+  let shortest=Infinity
+  let best=[]
+  for(const portals of portalRoutes(state.room,target)){
+   let from=state.room,start=state,distance=0
+   const planned=[]
+   for(const portal of portals){
+    const items=roomItems(from),points=exitPath(start,portal,items)
+    if(!points)break
+    distance+=routeDistance(points,start)+routeDistance([portal.arrival],portal.entry)
+    planned.push({portal,points,items})
+    from=portal.to
+    start=portal.arrival
+   }
+   if(planned.length===portals.length&&distance<shortest){shortest=distance;best=planned}
   }
-  if(!planned.length)return false
-  hops=planned
+  if(!best.length)return false
+  hops=best
   state.performance=null
   state.toyInteraction=null
   state.mode='walk'
@@ -91,7 +97,7 @@ export function createCatBehavior(room='home',{walkThrough=false}={}){
    state.route.push(...findWalkPath(portal.arrival,inner,roomItems(portal.to)))
    if(p.room!==portal.to)p.onRoomChange(portal.to)
   }
-  state.journey={...state.journey,stage:'enter',speed:pace(routeDistance(),ENTER_SECONDS)}
+  state.journey={...state.journey,stage:'enter',speed:TRAVEL_SPEED}
  }
  function travel(target){
   if(state.journey||target===state.room)return false

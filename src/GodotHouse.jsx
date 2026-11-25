@@ -38,7 +38,7 @@ export default function GodotHouse(props){
  useEffect(()=>{
   let alive=true
   setInstallation({ready:false,done:0,total:bundle.files.length,error:''})
-  prepareHomeFiles(bundle,{onProgress:progress=>{if(alive){setInstallation(previous=>({...previous,...progress}));startupStage('files',progress.totalBytes?progress.loadedBytes/progress.totalBytes:progress.done/progress.total)}}}).then(result=>{if(alive)setInstallation(previous=>({...previous,ready:true,persisted:result.persisted}))}).catch(()=>{if(alive)setInstallation(previous=>({...previous,error:'Ev dosyaları alınamadı. Bağlantını kontrol edip yeniden dene.'}))})
+  prepareHomeFiles(bundle,{onProgress:progress=>{if(alive){setInstallation(previous=>({...previous,...progress}));startupStage('files',progress.totalBytes?progress.loadedBytes/progress.totalBytes:progress.done/progress.total)}}}).then(result=>{if(alive){startupStage('files',1);setInstallation(previous=>({...previous,ready:true,persisted:result.persisted}))}}).catch(()=>{if(alive)setInstallation(previous=>({...previous,error:'Ev dosyaları alınamadı. Bağlantını kontrol edip yeniden dene.'}))})
   const persist=()=>{requestHomePersistence()}
   window.addEventListener('pointerdown',persist,{once:true})
   return()=>{alive=false;window.removeEventListener('pointerdown',persist)}

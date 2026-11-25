@@ -32,6 +32,26 @@ test('Google düğmesi Firebase Auth sağlayıcı akışını başlatır', async
   await popup.close()
 })
 
+test('davet ile açılan ikinci hesap, 3D ev hazır olmadan onaylanabilir', async ({page,browser}) => {
+  test.setTimeout(75000)
+  await page.route('**/godot/**', route => route.abort())
+  await register(page, {email: uniqueEmail('invite-owner'), name: 'Ahmet'})
+  await page.getByRole('button', {name:'Ortak oda oluştur'}).click()
+  await expect(page).toHaveURL(/room=[A-Z0-9]{10}$/)
+  const code = new URL(page.url()).searchParams.get('room')
+  const context = await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+  try {
+    const guest = await context.newPage()
+    await guest.route('**/godot/**', route => route.abort())
+    await register(guest, {email: uniqueEmail('invite-guest'), name:'Eda', url:`/?room=${code}`})
+    await guest.getByRole('button', {name:`Odaya katıl · ${code}`}).click()
+    await expect(guest.getByText('İsteğin gönderildi. Oda sahibi onayladığında ev otomatik açılacak.')).toBeVisible()
+    await page.bringToFront()
+    await page.getByRole('button',{name:'Onayla',exact:true}).click({timeout:18000})
+    await expect(guest.getByRole('button',{name:'Evi düzenle',exact:true})).toBeVisible({timeout:15000})
+  } finally { await context.close() }
+})
+
 test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedilir', async ({ browser }) => {
   test.setTimeout(150000)
   const ownerContext = await browser.newContext()

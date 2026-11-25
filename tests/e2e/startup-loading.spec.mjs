@@ -19,7 +19,7 @@ test('cold and warm startup prepares all rooms and warm engine never accesses ne
   await page.goto('/')
   if(mode==='cold'){
    await page.screenshot({path:'test-results/acilis-1-files.png'})
-   await expect(page.getByRole('progressbar',{name:'Açılış ilerlemesi'})).toHaveAttribute('aria-valuenow',/^(6[5-9]|[78]\d)$/,{timeout:60000})
+   await expect(page.locator('.home-loading [role=progressbar]')).toHaveAttribute('aria-valuenow',/^(6[5-9]|[78]\d)$/,{timeout:60000})
    await page.screenshot({path:'test-results/acilis-2-engine.png'})
   }
   await page.waitForFunction(()=>!!window.pendingWarm)
@@ -50,13 +50,15 @@ test('cold and warm startup prepares all rooms and warm engine never accesses ne
  mkdirSync('docs/performance',{recursive:true});writeFileSync('docs/performance/acilis-after.json',JSON.stringify(metrics,null,2));console.log(JSON.stringify(metrics))
 })
 
-test('onboarding is short while immutable engine is warmed; themes are preserved',async({page})=>{
+test('onboarding preserves the theme and does not download the 3D engine',async({page})=>{
+ const requests=[]
+ page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/godot/'))requests.push(request.url())})
  await page.addInitScript(()=>localStorage.setItem('bizim-theme','gece'))
  await page.goto('/')
  await expect(page.locator('.startup-loader')).toHaveCount(0,{timeout:3000})
  await expect(page.getByLabel('Sana nasıl seslenelim?')).toBeVisible()
  await expect(page.locator('html')).toHaveAttribute('data-theme','gece')
- await expect(page.getByTitle('Misket arka planda uyanıyor')).toHaveCount(1,{timeout:60000})
+ expect(requests).toEqual([])
 })
 
 test('stalled download offers escape and a retry',async({page})=>{
@@ -64,8 +66,8 @@ test('stalled download offers escape and a retry',async({page})=>{
  await page.route('**/godot/**',route=>route.abort())
  await page.addInitScript(()=>{localStorage.setItem('bizim-room','ABCDEF');localStorage.setItem('bizim-person','Deneme')})
  await page.goto('/')
- await page.clock.fastForward(21000)
- await page.getByRole('button',{name:'Bağlantı yavaş, yine de devam et'}).click()
+ await expect(page.locator('.startup-loader')).toBeVisible()
+ await page.clock.fastForward(11000)
  await expect(page.locator('.startup-loader')).toHaveCount(0)
  await expect(page.getByRole('button',{name:'Yeniden dene'})).toBeVisible()
 })

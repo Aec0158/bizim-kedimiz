@@ -20,7 +20,7 @@ test('authenticated Firebase startup and cached reload keep home progress until 
  await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toBeVisible()
  await page.reload()
  await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toHaveCount(1,{timeout:60000})
- await page.getByRole('button',{name:'Bağlantı yavaş, yine de devam et'}).click({timeout:40000})
+ await expect(page.locator('.startup-loader')).toBeHidden({timeout:20000})
  await loadingHome(page)
  await frameAction(page,'start');await frameAction(page,'draw')
  await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toBeVisible()

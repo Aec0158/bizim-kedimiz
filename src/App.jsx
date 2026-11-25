@@ -188,8 +188,20 @@ function CareAnalytics({ data, person, userId, now }) {
   </>
 }
 
-function AuthGate({ mode, setMode, email, setEmail, password, setPassword, busy, error, notice, onSubmit, onGoogleSignIn, onForgotPassword }) {
-  return <main className="welcome-page auth-page"><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="welcome-cat"><img src="/brand/misket.png" alt="Oyundaki Misket" width="260" height="260"/></div><span className="float-heart">♥</span><span className="float-star">✦</span><span className="art-caption">İki insan, bir pati.<br/>Birlikte kurulan bir ev.</span></div><section className="welcome-card auth-card"><div className="brand-mark"><PawPrint size={18}/></div><span className="eyebrow">UZAKLAR YAKIN OLSUN</span><h1>Bizim Kedimiz</h1><p>Ortak dünyanıza hesabınla giriş yap.</p><div className="auth-tabs" role="tablist" aria-label="Hesap işlemi"><button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'selected' : ''} onClick={() => setMode('login')}>Giriş yap</button><button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'selected' : ''} onClick={() => setMode('register')}>Hesap oluştur</button></div><form onSubmit={onSubmit} className="auth-form"><label htmlFor="account-email">E-posta adresin</label><input id="account-email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="ornek@eposta.com" required/><label htmlFor="account-password">Şifren</label><input id="account-password" type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} placeholder="En az 6 karakter" minLength={6} required/>{error && <div className="auth-error" role="alert">{error}</div>}{notice && <div className="auth-notice" role="status">{notice}</div>}<button className="primary-button full" disabled={busy}>{busy ? 'Bekle…' : mode === 'register' ? 'Ücretsiz hesap oluştur' : 'Giriş yap'}<LogIn size={16}/></button></form><div className="auth-divider"><span>veya</span></div><button type="button" className="google-button" disabled={busy} onClick={onGoogleSignIn}><span className="google-mark" aria-hidden="true">G</span>Google ile devam et</button>{mode === 'login' && <button type="button" className="text-button auth-reset" onClick={onForgotPassword}>Şifremi unuttum</button>}<div className="welcome-foot"><span className="online-dot"/> Ücretsiz hesap · Güvenli Google girişi</div></section></main>
+function AuthGate({ invite, mode, setMode, email, setEmail, password, setPassword, busy, error, notice, onSubmit, onGoogleSignIn, onForgotPassword }) {
+  return <main className="welcome-page auth-page"><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="welcome-cat"><img src="/brand/misket.png" alt="Oyundaki Misket" width="260" height="260"/></div><span className="float-heart">♥</span><span className="float-star">✦</span><span className="art-caption">İki insan, bir pati.<br/>Birlikte kurulan bir ev.</span></div><section className="welcome-card auth-card"><div className="brand-mark"><PawPrint size={18}/></div><span className="eyebrow">UZAKLAR YAKIN OLSUN</span><h1>Bizim Kedimiz</h1><p>{invite?'Oda davetini açtın. Katılmak için giriş yap veya hesap oluştur.':'Ortak dünyanıza hesabınla giriş yap.'}</p><div className="auth-tabs" role="tablist" aria-label="Hesap işlemi"><button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'selected' : ''} onClick={() => setMode('login')}>Giriş yap</button><button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'selected' : ''} onClick={() => setMode('register')}>Hesap oluştur</button></div><form onSubmit={onSubmit} className="auth-form"><label htmlFor="account-email">E-posta adresin</label><input id="account-email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="ornek@eposta.com" required/><label htmlFor="account-password">Şifren</label><input id="account-password" type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} placeholder="En az 6 karakter" minLength={6} required/>{error && <div className="auth-error" role="alert">{error}</div>}{notice && <div className="auth-notice" role="status">{notice}</div>}<button className="primary-button full" disabled={busy}>{busy ? 'Bekle…' : mode === 'register' ? 'Ücretsiz hesap oluştur' : 'Giriş yap'}<LogIn size={16}/></button></form><div className="auth-divider"><span>veya</span></div><button type="button" className="google-button" disabled={busy} onClick={onGoogleSignIn}><span className="google-mark" aria-hidden="true">G</span>Google ile devam et</button>{mode === 'login' && <button type="button" className="text-button auth-reset" onClick={onForgotPassword}>Şifremi unuttum</button>}<div className="welcome-foot"><span className="online-dot"/> Ücretsiz hesap · Güvenli Google girişi</div></section></main>
+}
+
+function AccountLoading({label}){
+ const [slow,setSlow]=useState(false)
+ useEffect(()=>{
+  const timer=setTimeout(()=>setSlow(true),8000)
+  return()=>clearTimeout(timer)
+ },[])
+ return <main className="auth-loading">
+  <p role="status">{label}</p>
+  {slow&&<button className="text-button" onClick={()=>location.reload()}>Bağlantıyı yeniden dene</button>}
+ </main>
 }
 
 const firebaseReady = [
@@ -200,10 +212,10 @@ const firebaseReady = [
 ].every(Boolean)
 
 export default function App() {
-  const params = new URLSearchParams(location.search)
+  const requestedRoom = normalizeRoomCode(new URLSearchParams(location.search).get('room'))
   const [startupRoomReady,setStartupRoomReady]=useState(false)
-  const [room, setRoom] = useState(() => normalizeRoomCode(params.get('room') || localStorage.getItem('bizim-room')))
-  const [person, setPerson] = useState(localStorage.getItem('bizim-person') || '')
+  const [room, setRoom] = useState(() => requestedRoom || normalizeRoomCode(localStorage.getItem('bizim-room')))
+  const [person, setPerson] = useState(() => requestedRoom && requestedRoom !== normalizeRoomCode(localStorage.getItem('bizim-room')) ? '' : localStorage.getItem('bizim-person') || '')
   const [name, setName] = useState('')
   const [inviteCode, setInviteCode] = useState('')
   const [theme, setTheme] = useState(readTheme)
@@ -272,13 +284,13 @@ export default function App() {
     throw new Error('APPROVAL_PENDING')
   }
 
-  const restoreRoomFromAccount = async (user, forceRegistryFallback = false) => {
+  const restoreRoomFromAccount = async (user) => {
     const generation = ++restoreGeneration.current
     setRoomRestorePending(true)
     try {
       const requestedRoom = normalizeRoomCode(new URLSearchParams(location.search).get('room'))
       const storedRoom = localStorage.getItem('bizim-room') || ''
-      const allowRegistryFallback = forceRegistryFallback || !requestedRoom || requestedRoom === normalizeRoomCode(storedRoom)
+      const allowRegistryFallback = !requestedRoom || requestedRoom === normalizeRoomCode(storedRoom)
       const [client, database] = await Promise.all([Promise.resolve(firebaseClient), import('firebase/database')])
       const restored = await resolveRoomRestore(database, client.db, user, requestedRoom || storedRoom, allowRegistryFallback)
       if (generation !== restoreGeneration.current || client.auth.currentUser?.uid !== user.uid) return false
@@ -328,14 +340,15 @@ export default function App() {
           setAuthUser(user)
           if (user) restoreRoomFromAccount(user)
           if (!user) {
+            setJoinWaiting(false)
             restoreGeneration.current++
             setRoomRestorePending(false)
             localStorage.removeItem('bizim-room')
             localStorage.removeItem('bizim-person')
-            setRoom(authInitialized.current ? '' : normalizeRoomCode(params.get('room')))
+            setRoom(authInitialized.current ? '' : requestedRoom)
             setPerson('')
             setData(initial)
-            if (authInitialized.current || !params.get('room')) history.replaceState({}, '', location.pathname)
+            if (authInitialized.current || !requestedRoom) history.replaceState({}, '', location.pathname)
           }
         }
         lastAuthUid.current = user?.uid || null
@@ -370,8 +383,6 @@ export default function App() {
     Promise.all([Promise.resolve(firebaseClient), import('firebase/database')]).then(async ([client, database]) => {
       if (!client.auth || !client.db) return
       if (cancelled) return
-      await claimRoomMembership(database, client.db, room, authUser, person)
-      if (cancelled) return
       const fields = ['pet', 'members', 'profiles', 'mood', 'reunion', 'activity', 'careLog', 'bucketList', 'memories', 'gameScores', 'houseCare', 'interior', 'roomLayouts', 'gifts', 'shop']
       const startupFields=new Set()
       const subscriptions = fields.map(key => database.onValue(database.ref(client.db, `${roomPath(room)}/${key}`), snap => {
@@ -390,22 +401,10 @@ export default function App() {
       subscriptions.push(database.onValue(database.ref(client.db, `rooms/${room}/presence`), snap => setOnlineCount(Object.values(snap.val() || {}).filter(v=>v.online).length)))
       off = () => subscriptions.forEach(unsubscribe => unsubscribe())
       if (cancelled) off()
-    }).catch(async error => {
+    }).catch(() => {
+      if (cancelled) return
       setOnlineCount(0)
-      if (error?.message === 'APPROVAL_PENDING') {
-        if (cancelled) return
-        localStorage.removeItem('bizim-person'); setName(person); setPerson(''); setJoinWaiting(true)
-        setToast('Bu eve girmek için partnerinin onayı gerekiyor. İsteğin gönderildi.')
-      } else if (String(error?.code || '').includes('PERMISSION_DENIED')) {
-        const restored = await restoreRoomFromAccount(authUser, true)
-        if (cancelled || restored) return
-        localStorage.removeItem('bizim-room')
-        localStorage.removeItem('bizim-person')
-        setRoom('')
-        setPerson('')
-        history.replaceState({}, '', location.pathname)
-        setToast('Bu oda için üyeliğin yok. Davet koduyla yeniden katılabilirsin.')
-      } else setToast('Oda bağlantısı kurulamadı. İnternetini kontrol edip yenile.')
+      setToast('Oda bağlantısı kurulamadı. İnternetini kontrol edip yenile.')
     })
     return () => { cancelled = true; off?.() }
   }, [room, person, authUser?.uid, messageLimit])
@@ -677,7 +676,7 @@ export default function App() {
       if (firebaseReady && authUser) {
         const [{ db }, database] = await Promise.all([Promise.resolve(firebaseClient), import('firebase/database')])
         await claimRoomMembership(database, db, room, authUser, name.trim())
-        await rememberUserRoom(database, db, room, authUser.uid)
+        rememberUserRoom(database, db, room, authUser.uid).catch(() => {})
       }
       finishJoin(name.trim())
     } catch (error) {
@@ -695,23 +694,25 @@ export default function App() {
         const [{ db }, database] = await Promise.all([Promise.resolve(firebaseClient), import('firebase/database')])
         await database.set(database.ref(db, `${roomPath(room)}/profiles/${authUser.uid}`), { name: name.trim().slice(0, 24) })
         if (stopped || !await isRoomMember(database, db, room, authUser.uid) || stopped) return
-        await rememberUserRoom(database, db, room, authUser.uid)
-        if (stopped) return
+        rememberUserRoom(database, db, room, authUser.uid).catch(() => {})
         finishJoin(name.trim()); setToast('Partnerin onayladı. Hoş geldin! 💛')
       } catch {}
     }
-    const timer = setInterval(tick, 2500)
-    return () => { stopped = true; clearInterval(timer) }
+    let timer
+    const poll = async () => { await tick(); if (!stopped) timer = setTimeout(poll, 2500) }
+    timer = setTimeout(poll, 2500)
+    return () => { stopped = true; clearTimeout(timer) }
   }, [joinWaiting, room, person, authUser?.uid, name])
   const copyLink = async () => {
-    const invite = `${location.origin}${location.pathname}?room=${room}`
+    const invite = new URL('/', location.origin)
+    invite.searchParams.set('room', room)
     try {
-      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(invite)
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(invite.href)
       else throw new Error('Clipboard API unavailable')
       setToast('Davet bağlantısı kopyalandı!')
     } catch {
       const field = document.createElement('textarea')
-      field.value = invite
+      field.value = invite.href
       field.setAttribute('readonly', '')
       field.style.position = 'fixed'
       field.style.opacity = '0'
@@ -902,11 +903,11 @@ export default function App() {
   const todayList=todayItems({data,now,uid:authUser?.uid||person,person,petName,needs:{hunger:needValue('hunger'),joy:needValue('joy'),energy:needValue('energy')},unread:chatState.unread})
   const runToday=async item=>{if(item.kind==='care')return requestCare(item.care);if(item.kind==='house'){try{await maintainHouse(item.care);setToast(item.care==='water'?'Su kabı tazelendi.':'Kum kabı temizlendi.')}catch(e){setToast(e.message||'Bakım kaydedilemedi.')}return}if(item.kind==='notes'||item.kind==='question'){setTab(item.kind==='notes'?'notlar':'biz');window.scrollTo({top:0});return}if(item.kind==='reward')return elmasAction('claim').catch(()=>{})}
   useStartupData({pending:firebaseReady&&!authReady,onboarding:roomRestorePending||!room||!person||(firebaseReady&&!authUser),ready:!firebaseReady||startupRoomReady})
-  if (firebaseReady && !authReady) return <main className="auth-loading">Hesabın yükleniyor…</main>
-  if (firebaseReady && roomRestorePending) return <main className="auth-loading" role="status">Odan aranıyor…</main>
-  if (firebaseReady && !authUser) return <AuthGate mode={authMode} setMode={value => { setAuthMode(value); setAuthError(''); setAuthNotice('') }} email={email} setEmail={setEmail} password={password} setPassword={setPassword} busy={busy} error={authError} notice={authNotice} onSubmit={submitAuth} onGoogleSignIn={signInWithGoogle} onForgotPassword={resetPassword}/>
+  if (firebaseReady && !authReady) return <AccountLoading key="auth" label="Hesabın yükleniyor…"/>
+  if (firebaseReady && roomRestorePending) return <AccountLoading key="room" label="Odan aranıyor…"/>
+  if (firebaseReady && !authUser) return <AuthGate invite={Boolean(room)} mode={authMode} setMode={value => { setAuthMode(value); setAuthError(''); setAuthNotice('') }} email={email} setEmail={setEmail} password={password} setPassword={setPassword} busy={busy} error={authError} notice={authNotice} onSubmit={submitAuth} onGoogleSignIn={signInWithGoogle} onForgotPassword={resetPassword}/>
 
-  if (!room || !person) return <><main className="welcome-page"><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="welcome-cat"><img src="/brand/misket.png" alt="Oyundaki Misket" width="260" height="260"/></div><span className="float-heart">♥</span><span className="float-star">✦</span><span className="art-caption">İki insan, bir pati.<br/>Birlikte kurulan bir ev.</span></div><section className="welcome-card"><div className="brand-mark"><PawPrint size={18}/></div><span className="eyebrow">UZAKLAR YAKIN OLSUN</span><h1>Bizim Kedimiz</h1><p>Birlikte büyüttüğünüz minicik bir dünya.<br/>İsmini seç, odanı kur ve sevginizi paylaş.</p><form onSubmit={room ? joinRoom : createRoom}><label htmlFor="name">Sana nasıl seslenelim?</label><input id="name" value={name} onChange={e => setName(e.target.value)} placeholder="İsmini yaz" required maxLength={24}/><label>Renk teman</label><ThemePicker value={theme} onChange={id=>{applyTheme(id);setTheme(id)}}/>{room ? <button className="primary-button full" disabled={busy}>{busy ? 'Bağlanıyor…' : joinWaiting ? 'Partnerinin onayı bekleniyor…' : `Odaya katıl · ${room}`}<Heart size={17}/></button> : <button className="primary-button full" disabled={busy}>{busy ? 'Odan hazırlanıyor…' : 'Ortak oda oluştur'}<Heart size={17}/></button>}</form>{!room && <form onSubmit={e => { e.preventDefault(); const code = normalizeRoomCode(inviteCode.trim()); if (!code) { setToast("Geçerli bir oda kodu yaz."); return }; setRoom(code) }}><label htmlFor="invite-code">Davet kodun var mı?</label><input id="invite-code" value={inviteCode} onChange={e => setInviteCode(e.target.value.toUpperCase())} maxLength={10} placeholder="Oda kodu"/><button className="text-button">Kodla katıl</button></form>}{room && <button className="text-button" onClick={() => { setRoom(''); history.replaceState({}, '', location.pathname) }}>Yeni oda oluştur</button>}{firebaseReady && <div className="account-note">Hesabınla giriş yaptın · {authUser.email}<button type="button" onClick={logout}><LogOut size={14}/> Çıkış yap</button></div>}{!firebaseReady && <div className="account-note">Hesap girişi Firebase ayarlandığında etkinleşir. Şimdilik ücretsiz demo olarak kullanabilirsin.</div>}<div className="welcome-foot"><span className="online-dot"/> Ücretsiz ve sadece size özel <span>·</span> {firebaseReady ? 'Canlı senkronizasyon hazır' : 'Demo modu'}</div></section></main>{toast && <div className="toast" role="status"><span className="toast-heart">♥</span>{toast}</div>}</>
+  if (!room || !person) return <><main className="welcome-page"><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="welcome-cat"><img src="/brand/misket.png" alt="Oyundaki Misket" width="260" height="260"/></div><span className="float-heart">♥</span><span className="float-star">✦</span><span className="art-caption">İki insan, bir pati.<br/>Birlikte kurulan bir ev.</span></div><section className="welcome-card"><div className="brand-mark"><PawPrint size={18}/></div><span className="eyebrow">UZAKLAR YAKIN OLSUN</span><h1>Bizim Kedimiz</h1><p>Birlikte büyüttüğünüz minicik bir dünya.<br/>İsmini seç, odanı kur ve sevginizi paylaş.</p><form onSubmit={room ? joinRoom : createRoom}><label htmlFor="name">Sana nasıl seslenelim?</label><input id="name" value={name} onChange={e => setName(e.target.value)} placeholder="İsmini yaz" required maxLength={24}/><label>Renk teman</label><ThemePicker value={theme} onChange={id=>{applyTheme(id);setTheme(id)}}/>{room ? <button className="primary-button full" disabled={busy}>{busy ? 'Bağlanıyor…' : joinWaiting ? 'Partnerinin onayı bekleniyor…' : `Odaya katıl · ${room}`}<Heart size={17}/></button> : <button className="primary-button full" disabled={busy}>{busy ? 'Odan hazırlanıyor…' : 'Ortak oda oluştur'}<Heart size={17}/></button>}</form>{joinWaiting && <p className="auth-notice" role="status">İsteğin gönderildi. Oda sahibi onayladığında ev otomatik açılacak.</p>}{!room && <form onSubmit={e => { e.preventDefault(); const code = normalizeRoomCode(inviteCode.trim()); if (!code) { setToast("Geçerli bir oda kodu yaz."); return }; setRoom(code) }}><label htmlFor="invite-code">Davet kodun var mı?</label><input id="invite-code" value={inviteCode} onChange={e => setInviteCode(e.target.value.toUpperCase())} maxLength={10} placeholder="Oda kodu"/><button className="text-button">Kodla katıl</button></form>}{room && <button className="text-button" onClick={() => { setJoinWaiting(false); setRoom(''); history.replaceState({}, '', location.pathname) }}>Yeni oda oluştur</button>}{firebaseReady && <div className="account-note">Hesabınla giriş yaptın · {authUser.email}<button type="button" onClick={logout}><LogOut size={14}/> Çıkış yap</button></div>}{!firebaseReady && <div className="account-note">Hesap girişi Firebase ayarlandığında etkinleşir. Şimdilik ücretsiz demo olarak kullanabilirsin.</div>}<div className="welcome-foot"><span className="online-dot"/> Ücretsiz ve sadece size özel <span>·</span> {firebaseReady ? 'Canlı senkronizasyon hazır' : 'Demo modu'}</div></section></main>{toast && <div className="toast" role="status"><span className="toast-heart">♥</span>{toast}</div>}</>
 
   if(tab==='notlar')chatVisited.current=true
   const dailyContent=<div className="daily-space"><section className="reunion-card"><div className="reunion-icon"><CalendarDays size={20}/></div><div className="reunion-copy"><span className="eyebrow">BİR SONRAKİ KAVUŞMA</span>{data.reunion ? <><h3>{new Date(data.reunion).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</h3><p>{Math.max(0, Math.ceil((new Date(data.reunion).getTime() - now) / 86400000))} gün kaldı. Her gün biraz daha yakın.</p></> : <><h3>O güzel günü belirleyin</h3><p>Birlikte olacak tarihe geri sayım başlatın.</p></>}</div><form className="date-form" onSubmit={saveReunion}><input aria-label="Kavuşma tarihi" type="date" value={reunion || data.reunion || ''} onChange={e => setReunion(e.target.value)}/><button aria-label="Tarihi kaydet"><Check size={16}/></button></form></section><section className="mood-card"><div className="mood-heading"><span className="eyebrow">KÜÇÜK BİR YOKLAMA</span><h3>Bugün nasıl hissediyorsun?</h3><p>Birbirinizin gününe minicik bir pencere açın.</p></div><div className="moods">{[['Mutlu','☀️'],['Yorgun','😮‍💨'],['Özlem dolu','💌'],['Huzurlu','☁️'],['Heyecanlı','🤩'],['Endişeli','😟'],['Şakacı','😜'],['Keyifsiz','🌧️']].map(([x,em]) => <button className={selectedMood === x ? 'mood-option chosen' : 'mood-option'} key={x} onClick={() => saveMood(x)}><span>{em}</span>{x}</button>)}</div>{Object.entries(data.mood || {}).filter(([k, v]) => k !== (authUser?.uid || person) && (v?.name || k) !== person && (!v?.at || sharedDayKey(v.at) === sharedDayKey(now))).map(([k, v]) => <div className="partner-mood" key={k}><span className="online-dot"/>{v?.name || k} bugün <b>{(v?.value || v).toLocaleLowerCase()}</b> hissediyor</div>)}</section><section className="activity-card"><span className="activity-icon"><Activity size={17}/></span><div><span className="eyebrow">SON HAREKET</span><p>{data.activity?.text || `İlk anınızı birlikte yaratın. ${petName} sizi bekliyor!`}</p></div>{data.activity && <span className="activity-time">{elapsedLabel(data.activity.at, now)}</span>}</section></div>

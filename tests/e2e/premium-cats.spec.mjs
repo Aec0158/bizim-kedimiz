@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test'
+import {tapHouseCat} from './house-helpers.mjs'
 // Two phones on the emulator: test-mode collection purchase, shared selection, rename, try-on and switching back.
 async function account(page,name,url='/'){await page.goto(url);await page.waitForURL(/app-/);await page.getByRole('tab',{name:'Hesap oluştur',exact:true}).click();await page.getByLabel('E-posta adresin').fill(`cats-${name}-${Date.now()}@example.com`);await page.getByLabel('Şifren').fill('Test12345!');await expect(page.getByLabel('E-posta adresin')).not.toHaveValue('');await expect(page.getByLabel('Şifren')).toHaveValue('Test12345!');await page.getByRole('button',{name:'Ücretsiz hesap oluştur',exact:true}).click();await page.getByLabel('Sana nasıl seslenelim?').fill(name)}
 const dbHost=()=>process.env.FIREBASE_DATABASE_EMULATOR_HOST||'127.0.0.1:9000'
@@ -17,7 +18,7 @@ test('premium cats: buy in test mode, partner sees Sakura live, locked Ottoman c
   await expect(a.locator('.house-webgl')).toHaveAttribute('data-renderer','godot-3d',{timeout:60000})
   await account(b,'Eda',url);await b.getByRole('button',{name:`Odaya katıl · ${room}`,exact:true}).click();await a.getByRole('button',{name:'Onayla',exact:true}).click();await b.getByRole('button',{name:'Evi düzenle',exact:true}).waitFor()
   // Some care first, so there are stats to keep.
-  await a.locator('.care-dock').getByRole('button',{name:'Sev',exact:true}).click();await expect.poll(async()=>(await readDb(`rooms/${room}/pet`))?.careCount,{timeout:15000}).toBe(1)
+  await tapHouseCat(a);await expect.poll(async()=>(await readDb(`rooms/${room}/pet`))?.careCount,{timeout:15000}).toBe(1)
   const before=stats(await readDb(`rooms/${room}/pet`))
 
   await premiumCats(a)

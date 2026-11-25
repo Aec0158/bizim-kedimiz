@@ -74,7 +74,7 @@ test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedili
     await dock(owner,'Oyunlar')
     await owner.getByRole('button',{name:'Zor',exact:true}).click()
     await owner.locator('.game-card').filter({hasText:'Pati sıralaması'}).getByRole('button',{name:'Oyna',exact:true}).click()
-    await expect(owner.locator('.round-result')).toContainText('En iyi skorun kaydedildi.',{timeout:25000})
+    await expect(owner.locator('.round-result')).toContainText('En iyi skorun kaydedildi.',{timeout:40000})
     await owner.getByRole('button',{name:'✕ Çık',exact:true}).click()
     await dock(owner,'Diğer')
     await owner.getByRole('button',{name:/Anı albümü/}).click()

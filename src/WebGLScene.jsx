@@ -2,17 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {attachGameModel} from './gameModels.js'
-import {CONFETTI,INK,TOY,drawCardBack,drawCardFront,drawFace,drawNumberTile,drawRug,drawStripes,drawYarnSkin} from './gameArt.js'
+import {CONFETTI,INK,TOY,drawCardBack,drawCardFront,drawFace,drawGlow,drawNumberTile,drawRug,drawStripes,drawYarnSkin} from './gameArt.js'
 // Per-theme table colours: a quilted rug on a soft rim, readable in light and night themes.
 const TABLE={pamuk:['#f9e7e1','#dba2a6','#c46a74'],bahce:['#ecf4e2','#a3c6a9','#5f9472'],gece:['#3b4573','#262d52','#f6d77a'],seftali:['#fde6d6','#eba791','#e0704f'],lavanta:['#efe8fb','#bfaee4','#8a6fd1']}
 const BRICK={sky:TOY.sky,rose:TOY.rose,gold:TOY.honey}
 const TOYS={ball:'ball',mouse:'mouse',paw:'fish',yarn:'yarn'}
-export default function WebGLScene({ items, onHit, stack=false, paused=false }) {
+// onReady fires once, after the first frame is painted (or when WebGL is unavailable).
+export default function WebGLScene({ items, onHit, stack=false, paused=false, onReady }) {
  const host=useRef(null),latest=useRef({items,onHit,paused}),[error,setError]=useState(false)
- latest.current={items,onHit,paused}
+ latest.current={items,onHit,paused,onReady}
  useEffect(()=>{
   const container=host.current;let renderer,alive=true
-  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})}catch{setError(true);return}
+  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})}catch{setError(true);latest.current.onReady?.();return}
   const calm=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,theme=document.documentElement.dataset.theme||'pamuk',[rugColor,rimColor,accent]=TABLE[theme]||TABLE.pamuk,night=theme==='gece'
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0x000000,0);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=night?1.05:1.15
@@ -63,7 +64,7 @@ export default function WebGLScene({ items, onHit, stack=false, paused=false }) 
   function click(event){if(latest.current.paused)return;const rect=renderer.domElement.getBoundingClientRect();pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects([...meshes.values()],true);let root;for(const h of hits){let o=h.object;while(o.parent&&o.parent!==scene)o=o.parent;if(o.userData.enabled){root=o;break}}if(root){spawnBurst(root.position,root.userData.kind==='ball'?16:5,root.userData.kind==='ball'?1:.6);latest.current.onHit?.(root.userData.id)}else if(stack)latest.current.onHit?.('drop')}
   renderer.domElement.addEventListener('pointerdown',click)
   function disposeObject(obj){scene.remove(obj);obj.traverse(child=>{const m=child.material;if(!child.userData.cachedGameModel&&m&&!m.userData.shared&&m!==floor.material){m.dispose();resources.delete(m)}})}
-  let frame,last=performance.now(),width=1,height=1
+  let frame,last=performance.now(),width=1,height=1,readySent=false
   function resize(){width=container.clientWidth;height=container.clientHeight;renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();const distance=Math.max(18,11.8/(2*Math.tan(THREE.MathUtils.degToRad(19))*camera.aspect));camera.position.set(stack?distance*.46:0,stack?distance*.55:distance*.85,stack?distance*.85:distance*.65);camera.lookAt(target)}
   const observer=new ResizeObserver(resize);observer.observe(container);resize()
   const elastic=t=>t<=0?0:t>=1?1:Math.pow(2,-10*t)*Math.sin((t*10-.75)*(2*Math.PI)/3)+1
@@ -88,7 +89,10 @@ export default function WebGLScene({ items, onHit, stack=false, paused=false }) 
     if(item.matched&&!u.matchAt){u.matchAt=time;spawnBurst(obj.position,12,.8)}
     if(u.matchAt&&!calm){const m=(time-u.matchAt)/1000;if(m<.6){lift+=Math.sin(m/.6*Math.PI)*.7;obj.rotation.y=Math.sin(m/.6*Math.PI)*.35}else obj.rotation.y=0}
     if(item.wrong&&!u.wrongAt)u.wrongAt=time;if(!item.wrong)u.wrongAt=0
-    if(u.wrongAt&&!calm){const m=(time-u.wrongAt)/1000;obj.rotation.z=m<.45?Math.sin(m*42)*.1*(1-m/.45):0}else obj.rotation.z=0
+    // Soft halo under the piece: gold glow for a match, a short red flash for a wrong pick.
+    if((u.matchAt||u.wrongAt)&&!u.glow){u.glow=deco(obj,plane,material('white',{map:tex('glow',drawGlow),transparent:true,depthWrite:false,opacity:0}),m=>{m.castShadow=false;m.receiveShadow=false;m.rotation.x=-Math.PI/2;m.renderOrder=-1})}
+    if(u.glow){const g=u.glow,w=(item.w||1),d=(item.d||1),h=(item.h||1);g.scale.set(w*1.9,d*1.8,1);g.position.y=Math.max(-h/2-.04,-.03-u.y);let o=0;if(u.wrongAt){const m=(time-u.wrongAt)/1000;o=Math.max(0,1-m/.6)*.95;g.material.color.set('#ff5d6c')}else if(u.matchAt){const m=(time-u.matchAt)/1000;o=calm?.5:m<.35?m/.35:Math.max(.5,1-(m-.35)/1.4);g.material.color.set(night?'#ffe38a':'#ffc94d')}g.material.opacity=o;g.visible=o>.01}
+    if(item.card&&u.wrongAt&&!calm){const m=(time-u.wrongAt)/1000;obj.rotation.z=m<.45?Math.sin(m*42)*.1*(1-m/.45):0}else obj.rotation.z=0
     // Landing squash for tower bricks: stretch on the way down, squash on contact, settle.
     if(key.startsWith('layer-')&&!calm){const a=age-.12;if(a>0&&a<.9){const q=Math.exp(-a*7)*Math.sin(a*26)*.28;u.squash=true;obj.scale.set(1+q*.5,1-q,1+q*.5)}else if(u.squash){u.squash=false;obj.scale.setScalar(1)}}
     if(key==='moving'&&!calm&&!data.paused)obj.rotation.z=Math.sin(time/420)*.025
@@ -98,7 +102,7 @@ export default function WebGLScene({ items, onHit, stack=false, paused=false }) 
     obj.position.y=u.y+lift
    }
    if(!data.paused)for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life+=dt;p.v.y-=dt*(p.confetti?7:12);if(p.confetti)p.v.multiplyScalar(1-dt*1.6);p.mesh.position.addScaledVector(p.v,dt);if(p.spin){p.mesh.rotation.z+=dt*(p.confetti?7:2);p.mesh.rotation.x+=dt*(p.confetti?5:1.3)}if(p.confetti&&p.life>p.max*.7)p.mesh.scale.setScalar(Math.max(.01,(p.max-p.life)/(p.max*.3)));if(p.life>p.max){disposeObject(p.mesh);particles.splice(i,1)}}
-   renderer.render(scene,camera);frame=requestAnimationFrame(animate)
+   renderer.render(scene,camera);if(!readySent){readySent=true;latest.current.onReady?.()}frame=requestAnimationFrame(animate)
   }
   frame=requestAnimationFrame(animate);const lost=e=>{e.preventDefault();setError(true)};renderer.domElement.addEventListener('webglcontextlost',lost)
   return()=>{alive=false;cancelAnimationFrame(frame);observer.disconnect();renderer.domElement.removeEventListener('pointerdown',click);renderer.domElement.removeEventListener('webglcontextlost',lost);for(const t of textures.values())t.dispose();for(const m of shared.values())m.dispose();for(const r of resources)r.dispose();renderer.dispose();renderer.domElement.remove()}

@@ -29,6 +29,7 @@ test('demo tower remains playable when GLB loading fails',async({page})=>{
  await page.locator('.mobile-dock button').filter({hasText:'Oyunlar'}).click()
  await page.locator('.game-card').filter({hasText:'Pati kulesi'}).getByRole('button',{name:'Oyna',exact:true}).click()
  await expect(page.locator('.webgl-game canvas')).toBeVisible()
+ await expect(page.locator('.arcade-countdown')).toHaveCount(0,{timeout:15000})
  await expect(page.getByRole('button',{name:'Tuğlayı bırak',exact:true})).toBeEnabled()
  await page.getByRole('button',{name:'Tuğlayı bırak',exact:true}).click()
  expect(errors).toEqual([])

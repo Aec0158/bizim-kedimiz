@@ -81,6 +81,10 @@ jobs:
           firebase: 'true'
           functions: 'true'
 
+      - name: Install FFmpeg for chat video fixtures
+        if: matrix.suite == 'Chat'
+        run: sudo apt-get install -y ffmpeg
+
       - name: Run Playwright with Firebase emulators
         env:
           PLAYWRIGHT_ARGS: ${{ matrix.args }}

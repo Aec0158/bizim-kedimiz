@@ -21,7 +21,7 @@ test('exported HTML references content-addressed engine and game files independe
  const config=JSON.parse(html.match(/const GODOT_CONFIG = (.+);/)[1])
  assert.match(config.executable,/^engine-[a-f0-9]{16}$/);assert.match(config.mainPack,/^home-[a-f0-9]{16}\.pck$/)
  for(const file of [config.executable+'.js',config.executable+'.wasm',config.mainPack])assert.ok(manifest.files[file])
- // 5.6 MB: 60 skeletal performances (was 20), shared animation library and ORM maps.
- // Compression keeps the new pack within ~65 KB of the previous 5,454,892-byte pack.
- assert.ok(manifest.files[config.mainPack].bytes<5_600_000,'room bundle exceeds mobile startup budget')
+ // 7 MB: original LOD0 cat, true 1024px coats and 16 bevelled furniture models.
+ // One shared body and animation library prevent geometry duplication across coats.
+ assert.ok(manifest.files[config.mainPack].bytes<7_000_000,'room bundle exceeds mobile startup budget')
 })

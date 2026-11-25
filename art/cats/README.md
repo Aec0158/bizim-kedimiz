@@ -12,7 +12,7 @@ Projede Blender ile eklenen iskelet klipleri:
 - `pet`: 3 sn; oturarak başını yana sürtme, kısık gözler ve yavaş kuyruk hareketi.
 - `groom`: 3 sn; sağ ön patiyi kaldırarak yüzünü temizleme, baş/çene hareketi.
 
-Klipler 24 fps'de üretilir; üç ortak bakım klibinin 0/son pozları döngü için eşleşir. İmzalar tek seferliktir. Oyun giriş/çıkışta 0,24 sn karıştırır. Eski yürüme, koşma, uyku vb. klipler ve imza hareketleri korunur. Deri ağırlıkları, 2.452 üçgenlik mobil mesh ve malzemeler değiştirilmez. Yeni bir ikinci iskelet eklenmez; mevcut bağlı rig kullanılır.
+Klipler 24 fps'de üretilir; üç ortak bakım klibinin 0/son pozları döngü için eşleşir. İmzalar tek seferliktir. Oyun giriş/çıkışta 0,24 sn karıştırır. Eski yürüme, koşma, uyku vb. klipler ve imza hareketleri korunur. Gövde kaynak sanatçının 7.188 üçgenlik LOD0 sürümüdür; kendi deri ağırlıkları ve UV’leri aynı 19 kemikli rig ile kullanılır. 72 klip korunur. Yeni bir ikinci iskelet eklenmez; mevcut bağlı rig kullanılır.
 
 Üretmek için depo kökünde:
 
@@ -62,8 +62,8 @@ AnimationMixer manuel saatle her karede ilerletilir. Kare başına seek yapılma
 
 ## Mobil paket
 
-72 klip yalnız Misket kaynağında saklanır. Dört klasik renk GLB’si yalnız aynı iskelet/deri/malzemeyi taşır; `animated_cat.gd` onlara ortak AnimationLibrary’yi bağlar. Böylece hareketler telefon paketinde beş kez çoğalmaz. Kaynak eski Quaternius modeli ve geliştirme/test araçları web paketine alınmaz; geçerli kedi modelleri paket manifestiyle zorunlu doğrulanır.
+72 klip yalnız Misket kaynağında saklanır. Dört klasik renk kaynak GLB’si düzenleme hattında korunur; çalışma paketi yalnız Misket’in tek yüksek ayrıntılı gövdesini taşır ve klasik renkler kendi 1024px albedo dokularını takar. Böylece hareketler telefon paketinde beş kez çoğalmaz. Kaynak eski Quaternius modeli ve geliştirme/test araçları web paketine alınmaz; geçerli kedi modelleri paket manifestiyle zorunlu doğrulanır.
 
 ## Doğrulama
 
-Otomatik davranış testi 20 kedinin tamamında beş ortak davranışı ve üçer özel hareketi doğrular. Godot canlı oynatma testi 60 hareketi kare kare ilerletir; gerçek Root yükselmesini/dönüşünü ve kullanıcı müdahalesiyle kesilmeyi kontrol eder. Varlık testi kaplamaları, kıyafetleri, aksesuarları, 72 klibi ve tekrar eden nonce isteklerini denetler. Mobil paket boyutu 5,6 MB sınırıyla birim testinde doğrulanır.
+Otomatik davranış testi 20 kedinin tamamında beş ortak davranışı ve üçer özel hareketi doğrular. Godot canlı oynatma testi 60 hareketi kare kare ilerletir; gerçek Root yükselmesini/dönüşünü ve kullanıcı müdahalesiyle kesilmeyi kontrol eder. Varlık testi kaplamaları, kıyafetleri, aksesuarları, 72 klibi ve tekrar eden nonce isteklerini denetler. Mobil paket boyutu yüksek ayrıntılı modeller için 7 MB sınırıyla birim testinde doğrulanır.

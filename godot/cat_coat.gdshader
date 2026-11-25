@@ -67,7 +67,7 @@ void fragment() {
 	colour = mix(colour, speck_colour, speck_amount * pattern.b);
 
 	ALBEDO = clamp(colour, 0.0, 1.0);
-	ROUGHNESS = .9;
-	SPECULAR = .3;
+	ROUGHNESS = mix(.88,.20,region.b);
+	SPECULAR = mix(.28,.5,region.b);
 	EMISSION = glow * (star_colour * star_amount * pattern.r + speck_colour * speck_amount * pattern.b + eye * region.b * .5);
 }

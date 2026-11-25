@@ -644,6 +644,7 @@ func model(id: String, parent: Node3D, size: Vector3) -> void:
 		node = scene.instantiate() as Node3D
 		aabb = model_cache[id].bounds
 	parent.add_child(node)
+	refine_surfaces(node)
 	var factor := Vector3(size.x/maxf(aabb.size.x,0.01),size.y/maxf(aabb.size.y,0.01),size.z/maxf(aabb.size.z,0.01))
 	if id.get_file() in KENNEY_PRODUCTS:
 		var uniform := minf(factor.x,factor.y) if id.get_file() in ["cabinet","mirror"] else minf(factor.x,minf(factor.y,factor.z))
@@ -653,6 +654,20 @@ func model(id: String, parent: Node3D, size: Vector3) -> void:
 	if id.get_file() in ["cabinet","mirror"]:
 		node.position.y += (size.y-aabb.size.y*factor.y)/2
 		node.position.z += (aabb.size.z*factor.z-size.z)/2
+
+## Shared geometry keeps the original palette; cloth and timber now respond to light.
+func refine_surfaces(node: Node) -> void:
+	if node is MeshInstance3D:
+		for surface in node.mesh.get_surface_count():
+			var original := node.get_active_material(surface) as StandardMaterial3D
+			if original == null:continue
+			var name := original.resource_name.to_lower()
+			var kind := 0 if "carpet" in name or "linen" in name else 1 if "wood" in name else -1
+			if kind >= 0:
+				var detailed := shaded_paint(original.albedo_color,kind)
+				detailed.resource_name = original.resource_name
+				node.set_surface_override_material(surface,detailed)
+	for child in node.get_children():refine_surfaces(child)
 
 func tint_model(node: Node, palette: String, color: Color) -> void:
 	if node is MeshInstance3D:
@@ -696,16 +711,20 @@ void fragment(){
  if(kind == 0){
   vec3 p = local_pos*170.0;
   float weave = sin(p.x+p.y)*sin(p.z-p.y)*.5+.5;
-  c *= .92+.08*weave;
+  float footprint = max(length(dFdx(p)),length(dFdy(p)));
+  float detail = 1.0-smoothstep(.8,2.0,footprint);
+  c *= mix(.995,.99+.01*weave,detail);
   float rim = 1.0-clamp(dot(NORMAL,VIEW),0.0,1.0);
-  c = mix(c,min(c*1.2+.05,vec3(1.0)),rim*rim*.55);
+  c = mix(c,min(c*1.2+.05,vec3(1.0)),rim*rim*.22);
   c *= mix(.8,1.0,smoothstep(.0,.06,local_pos.y));
   ROUGHNESS = .95;
  } else {
   float grain = sin(local_pos.x*70.0+sin(local_pos.z*11.0+local_pos.y*7.0)*2.4)*.5+.5;
-  c *= .9+.1*grain;
-  ROUGHNESS = .62;
+  float detail = 1.0-smoothstep(.7,2.0,length(fwidth(local_pos*70.0)));
+  c *= mix(.99,.98+.02*grain,detail);
+  ROUGHNESS = .60+.10*grain;
  }
+ SPECULAR = kind == 0 ? .22 : .36;
  ALBEDO = c;
 }"""
 	var shaded := ShaderMaterial.new()
@@ -1195,7 +1214,9 @@ func update_visuals() -> void:
 	sun_light.light_energy = .3 if lighting.mode == "day" else .18 if lighting.mode == "sunset" else .025
 	sun_light.light_color = Color(str(lighting.sunColor))
 	sun_light.shadow_enabled = payload.get("quality","balanced") != "economy"
-	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if payload.get("quality","balanced") == "economy" else Viewport.MSAA_2X
+	var quality: String = str(payload.get("quality","balanced"))
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if quality == "economy" else Viewport.MSAA_4X if quality == "high" else Viewport.MSAA_2X
+	RenderingServer.directional_shadow_atlas_set_size(2048 if quality == "high" else 1024,false)
 	for id in rooms:
 		var state: Dictionary = rooms[id]
 		# Only the focused room's lamps run (lights are the costly part on phones).

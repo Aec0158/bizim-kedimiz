@@ -22,3 +22,9 @@ ve dinamik kedi bakım çizimleri korunmuştur.
 
 Kedi artık CC0 Cute Pets modelidir; kaynak, LOD, renkler ve klip eşlemesi için
 [cat/README.md](cat/README.md) dosyasına bakın. Beş kedi rengi ve iki kafa aksesuarı WebGL paketine dahildir.
+
+## Model ayrıntısı güncellemesi
+
+Kedi orijinal LOD0 geometriye (7.188 üçgen) ve 1024px kaynak albedoya geçer; tüm renkler çalışma anında tek gövde/animasyon kütüphanesini paylaşır. 16 ana mobilyanın bağlantılı katı parçalarına boyuta göre üç segmentli kenar yuvarlatma ve ağırlıklı normaller uygulanır; parçalar tekrar birleştirilerek malzeme başına çizim sayısı korunur. Ahşap/kumaş malzemelerinde mesafeye göre süzülen ince yüzey ayrıntısı vardır. Yüksek ayarı 4× MSAA ve 2048px gölge haritası kullanır; pil dostu ayarda gölgeler ve MSAA kapalı kalır.
+
+Tekrar üretim: `scripts/upgrade-cat-detail.py`, `scripts/refine-furniture.py`. Mobilya başlangıçları `art/models/baseline` altında, ölçüm raporu `art/models/quality-report.json` içinde saklanır; Blender betiği tekrar çalıştırılınca kenarlar üst üste yuvarlatılmaz.

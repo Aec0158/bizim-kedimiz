@@ -8,13 +8,13 @@ bpy.ops.import_scene.gltf(filepath=str(SOURCE/'GLB/animal_cat.glb'))
 for obj in list(bpy.data.objects):
     if obj.type=='MESH':
         print('MESH',obj.name,sum(len(p.vertices)-2 for p in obj.data.polygons))
-        if obj.name=='cat_LOD0': bpy.data.objects.remove(obj,do_unlink=True)
+        if obj.name=='cat_LOD1': bpy.data.objects.remove(obj,do_unlink=True)
 for obj in bpy.data.objects:
     if obj.type=='ARMATURE': print('RIG',obj.name,[b.name for b in obj.data.bones])
 for image in bpy.data.images:
     print('IMAGE',image.name,tuple(image.size))
-    if image.size[0]>512 or image.size[1]>512:
-        image.scale(512,512)
+    if image.size[0]>1024 or image.size[1]>1024:
+        image.scale(1024,1024)
         image.pack()
 for action in list(bpy.data.actions):
     print('ACTION',action.name)

@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CAT = ROOT / 'godot/assets/generated/cat'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(CAT / 'misket.glb'))
-obj = bpy.data.objects['cat_LOD1']
+obj = bpy.data.objects.get('cat_LOD0') or bpy.data.objects['cat_LOD1']
 mesh = obj.data
 mesh.calc_loop_triangles()
 uv_layer = mesh.uv_layers.active.data
@@ -90,6 +90,7 @@ smooth = lambda e0, e1, v: np.clip((v - e0) / (e1 - e0), 0, 1) ** 2 * (3 - 2 * n
 
 # --- colour classes from the misket albedo (row 0 = top) ---
 image = bpy.data.images.load(str(CAT / 'misket_animal_cat_albedo.png'))
+image.scale(N,N)  # Region masks stay 512px; the source albedo can be 1024px.
 albedo = np.array(image.pixels[:], np.float32).reshape(N, N, 4)[::-1]
 r, g, b = albedo[..., 0], albedo[..., 1], albedo[..., 2]
 luma = .3 * r + .59 * g + .11 * b

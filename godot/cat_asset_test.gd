@@ -12,16 +12,16 @@ func _initialize() -> void:
 func check_meshes(node: Node) -> int:
 	var triangles := 0
 	if node is MeshInstance3D:
-		assert(node.name == "cat_LOD1", "Only the mobile LOD may ship")
+		assert(node.name == "cat_LOD0", "Only the shared high-detail body may ship")
 		for surface in range(node.mesh.get_surface_count()):
 			triangles += node.mesh.surface_get_array_index_len(surface)/3
 			var material: Material = node.get_active_material(surface)
 			if material is StandardMaterial3D:
 				for texture in [material.albedo_texture,material.roughness_texture,material.metallic_texture]:
 					if texture:
-						assert(texture.get_width()<=512 and texture.get_height()<=512)
+						assert(texture.get_width()<=1024 and texture.get_height()<=1024)
 	for child in node.get_children():
-		if child is BoneAttachment3D or (child is MeshInstance3D and child.name != "cat_LOD1"):
+		if child is BoneAttachment3D or (child is MeshInstance3D and child.name != "cat_LOD0"):
 			continue  # accessories and costume shells are checked separately
 		triangles += check_meshes(child)
 	return triangles
@@ -100,12 +100,12 @@ func run() -> void:
 		await process_frame
 		var triangles := check_meshes(cat.rig)
 		# Shop coats swap the fur texture; a tint over the orange albedo turns the cat black.
-		var fur := (cat.rig.find_child("cat_LOD1",true,false) as MeshInstance3D).get_active_material(0) as StandardMaterial3D
+		var fur := (cat.rig.find_child("cat_LOD0",true,false) as MeshInstance3D).get_active_material(0) as StandardMaterial3D
 		assert(fur.albedo_color == Color.WHITE,"Coat %s must not tint the fur texture" % coat)
 		var skin: String = {"silver":"beyaz","cocoa":"kiremit","peach":"misket","futureCoat":"misket"}.get(coat,coat)
 		var expected := "res://assets/generated/cat/%s_animal_cat_albedo.png" % skin
 		assert(fur.albedo_texture.resource_path == expected,"Coat %s uses %s" % [coat,fur.albedo_texture.resource_path])
-		assert(triangles==2452)
+		assert(triangles==7188)
 		assert(cat.head_bone>=0)
 		check_authored(cat)
 		if coat == "peach":
@@ -173,13 +173,13 @@ func run() -> void:
 			await process_frame
 			var resolved := Characters.resolve(id)
 			assert(cat.character == resolved)
-			var body := cat.rig.find_child("cat_LOD1",true,false) as MeshInstance3D
-			assert(body.mesh.get_faces().size()/3 == 2452,"Shared misket mesh")
+			var body := cat.rig.find_child("cat_LOD0",true,false) as MeshInstance3D
+			assert(body.mesh.get_faces().size()/3 == 7188,"Shared misket mesh")
 			assert(cat.clips.size() == 72)
 			check_authored(cat)
 			assert(cat.rig.get_parent() == cat.pivot and cat.pivot.get_parent() == cat)
 			var triangles: int = cat.triangle_count()
-			assert(triangles < 8000,"%s has %d triangles" % [id,triangles])
+			assert(triangles < 20000,"%s has %d triangles" % [id,triangles])
 			if resolved == "misket":
 				# Missing/unknown ids keep today's behaviour: coat and accessory still apply.
 				assert(body.get_active_material(0) is StandardMaterial3D)

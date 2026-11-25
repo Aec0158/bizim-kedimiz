@@ -7,8 +7,8 @@ Kaynağın LICENSE.txt dosyası değiştirilmeden bu klasöre kopyalandı.
 
 Üretim: `PATH="$HOME/.local/bin:$PATH" blender --background --python "$PWD/scripts/prepare-cute-cat.py"`
 Blender 5.3; kaynak model değiştirilmez. Betik çıktıları depo içindeki bu klasöre yazar.
-Yalnız cat_LOD1 (2.452 üçgen), 19 kemik, gömülü 512×512 albedo ve ORM dokuları.
-LOD0 (7.188 üçgen) ile attack/hit/death klipleri çıkarılmıştır.
+Kaynak sanatçının cat_LOD0 modeli (7.188 üçgen), 19 kemik, gerçek kaynak dokudan 1024×1024 albedo ve 512×512 ORM kullanılır.
+Düşük ayrıntılı LOD1 ve attack/hit/death klipleri çalışma sahnesine alınmaz. Klasik renkler ayrı geometri yüklemek yerine aynı yüksek ayrıntılı gövdeye kendi albedo dokusunu takar.
 
 animated_cat.gd anlamsal klipleri kaynak adlarına eşler:
 Idle→idle, Walk→walk, Run→run, Idle_Eating→eat, Sleep→sleep,

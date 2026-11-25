@@ -167,7 +167,7 @@ for variant in VARIANTS:
     meshes = [obj for obj in bpy.data.objects if obj.type == 'MESH' and any(mod.type == 'ARMATURE' and mod.object == rig for mod in obj.modifiers)]
     assert len(rig.data.bones) == 19
     print('MESH_REPORT',variant,[(o.name,len(o.data.vertices)) for o in meshes],flush=True)
-    assert len(meshes) == 1 and meshes[0].name.startswith('cat_LOD1')
+    assert len(meshes) == 1 and meshes[0].name.startswith(('cat_LOD0','cat_LOD1'))
     mesh = meshes[0]
     assert any(mod.type == 'ARMATURE' and mod.object == rig for mod in mesh.modifiers)
     assert all(abs(sum(g.weight for g in v.groups) - 1) < .001 for v in mesh.data.vertices)

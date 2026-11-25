@@ -5,11 +5,11 @@
   "units": "metre; room_dimensions: oda birimi",
   "assets": [
     {
-      "vertices": 216,
-      "triangles": 128,
+      "vertices": 1306,
+      "triangles": 1684,
       "parts": 1,
       "materials": 2,
-      "bytes": 9848,
+      "bytes": 54084,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -32,14 +32,15 @@
         0.46,
         0.41
       ],
-      "catalog_stretch": 1.14
+      "catalog_stretch": 1.14,
+      "detail_pipeline": "scripts/refine-furniture.py"
     },
     {
-      "vertices": 214,
-      "triangles": 128,
+      "vertices": 1291,
+      "triangles": 1644,
       "parts": 1,
       "materials": 2,
-      "bytes": 9784,
+      "bytes": 53368,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -62,14 +63,15 @@
         0.46,
         0.41
       ],
-      "catalog_stretch": 1.2
+      "catalog_stretch": 1.2,
+      "detail_pipeline": "scripts/refine-furniture.py"
     },
     {
-      "vertices": 465,
-      "triangles": 264,
+      "vertices": 1886,
+      "triangles": 2215,
       "parts": 1,
       "materials": 5,
-      "bytes": 21352,
+      "bytes": 78632,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -92,14 +94,15 @@
         0.375,
         1.125
       ],
-      "catalog_stretch": 1.35
+      "catalog_stretch": 1.35,
+      "detail_pipeline": "scripts/refine-furniture.py"
     },
     {
-      "vertices": 183,
-      "triangles": 124,
+      "vertices": 1282,
+      "triangles": 1756,
       "parts": 1,
       "materials": 1,
-      "bytes": 7840,
+      "bytes": 52836,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -122,14 +125,15 @@
         0.23,
         0.4
       ],
-      "catalog_stretch": 1.53
+      "catalog_stretch": 1.53,
+      "detail_pipeline": "scripts/refine-furniture.py"
     },
     {
-      "vertices": 222,
-      "triangles": 144,
+      "vertices": 1276,
+      "triangles": 1722,
       "parts": 1,
       "materials": 2,
-      "bytes": 10124,
+      "bytes": 53360,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -148,7 +152,8 @@
         0.8415,
         0.3267,
         0.4474
-      ]
+      ],
+      "detail_pipeline": "scripts/refine-furniture.py"
     },
     {
       "vertices": 3840,
@@ -177,11 +182,11 @@
       ]
     },
     {
-      "vertices": 294,
-      "triangles": 182,
+      "vertices": 1659,
+      "triangles": 2128,
       "parts": 1,
       "materials": 3,
-      "bytes": 13612,
+      "bytes": 69000,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -204,14 +209,15 @@
         0.2632,
         0.2173
       ],
-      "catalog_stretch": 1.26
+      "catalog_stretch": 1.26,
+      "detail_pipeline": "scripts/refine-furniture.py"
     },
     {
-      "vertices": 314,
-      "triangles": 198,
+      "vertices": 1911,
+      "triangles": 2216,
       "parts": 1,
       "materials": 2,
-      "bytes": 13396,
+      "bytes": 76644,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -234,7 +240,8 @@
         0.3844,
         0.3923
       ],
-      "catalog_stretch": 1.12
+      "catalog_stretch": 1.12,
+      "detail_pipeline": "scripts/refine-furniture.py"
     },
     {
       "vertices": 3688,
@@ -473,11 +480,11 @@
       "status": "exported"
     },
     {
-      "vertices": 40,
-      "triangles": 28,
+      "vertices": 153,
+      "triangles": 204,
       "parts": 1,
       "materials": 2,
-      "bytes": 3612,
+      "bytes": 8296,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -500,7 +507,8 @@
         0.01,
         0.92
       ],
-      "catalog_stretch": 1.96
+      "catalog_stretch": 1.96,
+      "detail_pipeline": "scripts/refine-furniture.py"
     },
     {
       "vertices": 663,
@@ -529,11 +537,11 @@
       ]
     },
     {
-      "vertices": 200,
-      "triangles": 138,
+      "vertices": 1292,
+      "triangles": 1702,
       "parts": 1,
       "materials": 3,
-      "bytes": 10336,
+      "bytes": 54700,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -556,14 +564,15 @@
         0.2,
         0.22
       ],
-      "catalog_stretch": 1.31
+      "catalog_stretch": 1.31,
+      "detail_pipeline": "scripts/refine-furniture.py"
     },
     {
-      "vertices": 640,
-      "triangles": 384,
+      "vertices": 354,
+      "triangles": 704,
       "parts": 1,
       "materials": 1,
-      "bytes": 18760,
+      "bytes": 13816,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -582,14 +591,15 @@
         0.47,
         0.325,
         0.47
-      ]
+      ],
+      "detail_pipeline": "scripts/refine-furniture.py"
     },
     {
-      "vertices": 669,
-      "triangles": 434,
+      "vertices": 2575,
+      "triangles": 3224,
       "parts": 1,
       "materials": 4,
-      "bytes": 28068,
+      "bytes": 105856,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -613,7 +623,8 @@
         0.58,
         0.27
       ],
-      "catalog_stretch": 1.26
+      "catalog_stretch": 1.26,
+      "detail_pipeline": "scripts/refine-furniture.py"
     },
     {
       "vertices": 3615,
@@ -722,11 +733,11 @@
       "status": "exported"
     },
     {
-      "vertices": 1757,
-      "triangles": 1148,
+      "vertices": 12475,
+      "triangles": 11922,
       "parts": 1,
       "materials": 8,
-      "bytes": 70912,
+      "bytes": 478636,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -750,14 +761,15 @@
         0.49,
         0.45
       ],
-      "catalog_stretch": 1.27
+      "catalog_stretch": 1.27,
+      "detail_pipeline": "scripts/refine-furniture.py"
     },
     {
-      "vertices": 1224,
-      "triangles": 564,
+      "vertices": 5172,
+      "triangles": 9444,
       "parts": 1,
       "materials": 2,
-      "bytes": 44724,
+      "bytes": 224360,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -776,7 +788,8 @@
         1.8,
         0.9,
         0.622
-      ]
+      ],
+      "detail_pipeline": "scripts/refine-furniture.py"
     },
     {
       "vertices": 400,
@@ -809,11 +822,11 @@
       "catalog_stretch": 1.46
     },
     {
-      "vertices": 480,
-      "triangles": 318,
+      "vertices": 2546,
+      "triangles": 2375,
       "parts": 1,
-      "materials": 6,
-      "bytes": 23168,
+      "materials": 5,
+      "bytes": 100748,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -836,14 +849,15 @@
         0.49,
         0.45
       ],
-      "catalog_stretch": 2.09
+      "catalog_stretch": 2.09,
+      "detail_pipeline": "scripts/refine-furniture.py"
     },
     {
-      "vertices": 971,
-      "triangles": 602,
+      "vertices": 2479,
+      "triangles": 2366,
       "parts": 1,
       "materials": 3,
-      "bytes": 37812,
+      "bytes": 96684,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -866,14 +880,15 @@
         0.42,
         0.56
       ],
-      "catalog_stretch": 1.28
+      "catalog_stretch": 1.28,
+      "detail_pipeline": "scripts/refine-furniture.py"
     },
     {
-      "vertices": 2163,
-      "triangles": 2008,
-      "parts": 3,
+      "vertices": 1709,
+      "triangles": 3244,
+      "parts": 1,
       "materials": 3,
-      "bytes": 72624,
+      "bytes": 77356,
       "textures": 0,
       "animations": [],
       "skins": 0,
@@ -892,7 +907,8 @@
         0.68,
         0.7,
         0.652
-      ]
+      ],
+      "detail_pipeline": "scripts/refine-furniture.py"
     },
     {
       "vertices": 2258,
@@ -1257,9 +1273,9 @@
     "total_glb": 54,
     "animations": 9,
     "cat_bones": 23,
-    "static_triangles": 104896,
-    "static_bytes": 4065288,
-    "total_glb_bytes": 10121024,
+    "static_triangles": 146654,
+    "static_bytes": 5267692,
+    "total_glb_bytes": 11185836,
     "external_textures": 0
   },
   "validation": {
@@ -1282,6 +1298,12 @@
       "new_model_textures": 0,
       "roughness": 0.72,
       "original_fallback_commit": "c4b7d60"
+    },
+    "model_quality": {
+      "cat_triangles": 7188,
+      "cat_albedo": 1024,
+      "refined_furniture": 16,
+      "shared_runtime_cat_mesh": true
     }
   },
   "files_sha256": {

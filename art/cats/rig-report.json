@@ -90,8 +90,8 @@
   "variants": {
     "misket": {
       "bones": 19,
-      "vertices": 1597,
-      "triangles": 2452,
+      "vertices": 4226,
+      "triangles": 7188,
       "clips": [
         "call",
         "drink",
@@ -170,31 +170,32 @@
     },
     "beyaz": {
       "bones": 19,
-      "vertices": 1597,
-      "triangles": 2452,
+      "vertices": 4226,
+      "triangles": 7188,
       "clips": [],
       "shared_animation_source": "misket.glb"
     },
     "kara": {
       "bones": 19,
-      "vertices": 1597,
-      "triangles": 2452,
+      "vertices": 4226,
+      "triangles": 7188,
       "clips": [],
       "shared_animation_source": "misket.glb"
     },
     "kiremit": {
       "bones": 19,
-      "vertices": 1597,
-      "triangles": 2452,
+      "vertices": 4226,
+      "triangles": 7188,
       "clips": [],
       "shared_animation_source": "misket.glb"
     },
     "sari": {
       "bones": 19,
-      "vertices": 1597,
-      "triangles": 2452,
+      "vertices": 4226,
+      "triangles": 7188,
       "clips": [],
       "shared_animation_source": "misket.glb"
     }
-  }
+  },
+  "quality": "Original CC0 LOD0, original 1024px albedo; all runtime coats share this mesh and its animation library."
 }

@@ -1,7 +1,7 @@
 """Shop coat textures for the Cute Pets cat.
 
 Run with: blender --background --python /absolute/path/to/this/file
-Reads the repo's misket (orange tabby) albedo and writes one 512x512 albedo per
+Reads the repo's misket (orange tabby) albedo and writes one source-resolution albedo per
 shop coat. Only orange fur pixels change; eyes, nose, pink ears/blush, cream
 patches and the mouth keep their original colours. The runtime swaps these
 textures onto misket's single fur material (albedo_color stays white), so no
@@ -43,14 +43,15 @@ for name, coat in COATS.items():
         # Small 3x3 specks, every fourth with plus-shaped twinkle arms. 2x2
         # specks vanished into the mipmaps at the phone camera distance.
         # Only placed fully inside fur, so the face and ears stay clean.
+        scale = max(1,w//512)
         count = 0
         for _ in range(5000):
             if count >= (110 if coat.get('glints') else 170):
                 break
-            y, x = int(rng.integers(3, h - 3)), int(rng.integers(3, w - 3))
-            cells = [(y + dy, x + dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
+            y, x = int(rng.integers(3*scale, h - 3*scale)), int(rng.integers(3*scale, w - 3*scale))
+            cells = [(y+dy*scale+sy,x+dx*scale+sx) for dy in (-1,0,1) for dx in (-1,0,1) for sy in range(scale) for sx in range(scale)]
             if count % 4 == 0:
-                cells += [(y - 2, x), (y + 2, x), (y, x - 2), (y, x + 2)]
+                cells += [(y+dy*scale+sy,x+dx*scale+sx) for dy,dx in [(-2,0),(2,0),(0,-2),(0,2)] for sy in range(scale) for sx in range(scale)]
             if not all(fur[cy, cx] for cy, cx in cells):
                 continue
             star = (1.0, .93, .62) if coat.get('glints') else (1.0, .96, .78) if count % 3 else (.86, .92, 1.0)

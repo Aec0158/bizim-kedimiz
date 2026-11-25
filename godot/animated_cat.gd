@@ -16,12 +16,12 @@ const FREE_SIGNATURE := "misket_stretch"
 const REGIONS_PATH := "res://assets/generated/cat/character_regions.png"
 const PATTERNS_PATH := "res://assets/generated/cat/character_patterns.png"
 const CLIP_MAP := {"Idle":"idle", "Walk":"walk", "Run":"run", "Idle_Eating":"eat", "Sleep":"sleep", "Sit":"sit", "Play":"jump", "Stretch":"idle_alt", "Call":"call", "Drink":"drink", "Pet":"pet", "Groom":"groom"}
-## Coats with their own GLB (recoloured by scripts/prepare-cute-cat.py).
+## Classic coat texture aliases. All runtime cats share the original high-detail mesh.
 const COAT_VARIANTS := {"beyaz":"beyaz","silver":"beyaz","kara":"kara","kiremit":"kiremit","cocoa":"kiremit","sari":"sari"}
 ## Shop coats reuse misket's mesh/rig and only swap its fur albedo
 ## (scripts/prepare-cat-coats.py). Never tint albedo_color over the texture:
 ## a dark tint multiplies the orange fur, eyes and ears into black.
-const COAT_TEXTURES := {"lavender":"res://assets/generated/cat/lavender_animal_cat_albedo.png", "galaxy":"res://assets/generated/cat/galaxy_animal_cat_albedo.png", "golden":"res://assets/generated/cat/golden_animal_cat_albedo.png"}
+const COAT_TEXTURES := {"beyaz":"res://assets/generated/cat/beyaz_animal_cat_albedo.png","silver":"res://assets/generated/cat/beyaz_animal_cat_albedo.png","kara":"res://assets/generated/cat/kara_animal_cat_albedo.png","kiremit":"res://assets/generated/cat/kiremit_animal_cat_albedo.png","cocoa":"res://assets/generated/cat/kiremit_animal_cat_albedo.png","sari":"res://assets/generated/cat/sari_animal_cat_albedo.png","lavender":"res://assets/generated/cat/lavender_animal_cat_albedo.png", "galaxy":"res://assets/generated/cat/galaxy_animal_cat_albedo.png", "golden":"res://assets/generated/cat/golden_animal_cat_albedo.png"}
 ## The 15 behaviours every cat supports, and their base clip.
 const BEHAVIOUR_CLIPS := {"Idle":"Idle", "Walk":"Walk", "Run":"Run", "Sit":"Sit", "Sleep":"Sleep", "Eat":"Idle_Eating", "Drink":"Drink",
 	"Play":"Play", "Happy":"Idle", "Sad":"Idle", "Angry":"Idle", "Attention":"Call", "Pet":"Pet", "Groom":"Groom", "Signature":"Idle", "Stretch":"Stretch"}
@@ -106,7 +106,7 @@ func find_rig(node: Node, fur: Texture2D = null) -> void:
 					node.set_surface_override_material(surface,premium_coat(source.albedo_texture))
 					continue
 				var paint := source.duplicate() as StandardMaterial3D
-				paint.roughness = .9
+				paint.roughness = .84
 				if fur:
 					paint.albedo_texture = fur
 					paint.albedo_color = Color.WHITE
@@ -179,8 +179,7 @@ func configure(pet: Dictionary) -> void:
 	signature_id = str(look.get("signature",FREE_SIGNATURE))
 	var coat := str(pet.get("coat","peach"))
 	# Unknown or future coats fall back to the untinted orange misket.
-	var variant: String = "misket" if not look.is_empty() else COAT_VARIANTS.get(coat,"misket")
-	var cat_path := "res://assets/generated/cat/%s.glb" % variant
+	var cat_path := "res://assets/generated/cat/misket.glb"
 	if not ResourceLoader.exists(cat_path):
 		cat_path = "res://assets/cat/quaternius-cat.glb"
 	pivot = Node3D.new()
@@ -279,7 +278,7 @@ func mount_accessory(id: String) -> void:
 	if made.is_empty():
 		return
 	if made.has("costume"):
-		var source := rig.find_child("cat_LOD1",true,false) as MeshInstance3D
+		var source := rig.find_child("cat_LOD0",true,false) as MeshInstance3D
 		var shell := MeshInstance3D.new()
 		shell.name = "Costume_"+id
 		shell.mesh = Accessories.costume_mesh(id,source.mesh,source.skin,cat_from(source))

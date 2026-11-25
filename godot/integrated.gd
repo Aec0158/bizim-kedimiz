@@ -1190,7 +1190,7 @@ func _process(delta: float) -> void:
 				var swing := -1.45 if side == "left" else 1.45
 				angle = swing if journey.to == INTERIOR_WALLS[key] else -swing
 			var leaf: Node3D = rooms[id].doors[side]
-			leaf.rotation.y = lerp_angle(leaf.rotation.y,angle,minf(delta*12,1)) if payload.motion else angle
+			leaf.rotation.y = lerp_angle(leaf.rotation.y,angle,minf(delta*12,1)) if (payload.motion or journey is Dictionary) else angle
 	var cat_room := str(state.get("room",active_room))
 	var point := room_offset(cat_room)+Vector3(state.x,0,state.z)*.5
 	var direction := point-cat.position
@@ -1213,7 +1213,7 @@ func _process(delta: float) -> void:
 		emit_event({"action":"signature","at":String.num_int64(int(float(pet.signatureAt))),"id":cat.active_signature_id,"character":cat.character,"played":cat.signature_active,"length":Signatures.length(cat.active_signature_id)})
 		if cat.signature_active and not payload.editing:
 			view.focus = camera_plane(cat.position+Vector3(0,.35,0))
-	cat.animate(state,bool(payload.get("catMotion",payload.motion)),delta)
+	cat.animate(state,journey is Dictionary or bool(payload.get("catMotion",payload.motion)),delta)
 	bubble.text = "Zzz" if sleeping else str(state.thought)
 	update_visuals()
 	update_pantry(delta)
@@ -1390,7 +1390,7 @@ const VEIL_STRENGTH := .42
 var was_traveling := false
 
 func camera_room(state: Dictionary) -> String:
-	if payload.get("editing",false) or not payload.get("travelMotion",payload.get("motion",false)):
+	if payload.get("editing",false):
 		return active_room
 	return str(state.get("room",active_room))
 

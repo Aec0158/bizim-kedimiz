@@ -17,18 +17,18 @@
       "bytes": 2973,
       "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
     },
-    "home-10bb513d84cb078f.pck": {
+    "home-37f11e8b797ee67d.pck": {
       "bytes": 4945388,
-      "sha256": "10bb513d84cb078f5a2a24e718ce1653ff6e3807a207445be7aeb77bdb81c5bc"
+      "sha256": "37f11e8b797ee67ddb197c632e718d7cd8bbf32136cca5306cdd7a2f25955c97"
     },
-    "launcher-0320cf0c975a938d.html": {
+    "launcher-dc4315006b543d89.html": {
       "bytes": 8476,
-      "sha256": "21b5d054ae30786d347b50125123145b83bea065f11d725d8d90a5a58f3d395f"
+      "sha256": "0f3a61cbde2ca95e84057d3e07eff7d968e389c645f76dd8a0cb05e0f8de1dcf"
     }
   },
   "sources": {
     "godot/room.gd": "a5f3952621e1c77352efc83b368212bed508f3a8b0e8eba23ab33f281f1fbb18",
-    "godot/integrated.gd": "e532a06634a13351d3b2f4ba21a302b1242ced19e1029793a19c4e34e94fc61b",
+    "godot/integrated.gd": "6a6c522466c268849b959855276dc1458ba9bf3c3eb33130fb5340ebc4378846",
     "godot/house_plan.json": "d400a5ad10330c4b06a78775feb544a787bad030e1f421e863af9791d866ece3",
     "godot/pantry.gd": "c7f8d4843c9be5a4af69a56ce81a4bddae2825ef5dd616810fb22df92981ee68",
     "godot/animated_cat.gd": "f8b3f80c36fe7af3c70297a758f0e23d959d14b8a1f8e8fbb756e4c19915538e",
@@ -116,6 +116,6 @@
     "godot/assets/art/classic-wave.webp.import": "e8cfa0710fe4a1db5b32c54c747993425052ac21e54b2444e816a672f0f4c3c6"
   },
   "integration": {
-    "src/godotBundle.json": "07ee3e4db07211e599a2caf90a528c48273e4d95120fa230c9223b42084098f8"
+    "src/godotBundle.json": "3b897e163e91429531ab8c87d537733f1897c07b63f409dfdee7fc8e6789d898"
   }
 }

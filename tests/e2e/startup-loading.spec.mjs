@@ -78,6 +78,11 @@ test('engine failure exposes the compatible room instead of trapping the splash'
  await page.goto('/')
  await expect(page.getByText('3D açılamadı; uyumlu görünüm etkin.')).toBeVisible({timeout:60000})
  await expect(page.locator('.startup-loader')).toHaveCount(0)
+ const scene=page.locator('[data-renderer="canvas-2d"]')
+ await expect(scene).toHaveAttribute('data-room','home')
+ await page.locator('.house-compass').getByRole('button',{name:'Banyo'}).click()
+ await expect(scene).toHaveAttribute('data-room',/^(sleep|feed)$/,{timeout:10000})
+ await expect(scene).toHaveAttribute('data-room','bath',{timeout:10000})
 })
 
 autoRecoveryTests()

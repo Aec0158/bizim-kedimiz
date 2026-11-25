@@ -49,11 +49,13 @@ test('room switches glide with intermediate frames under CPU throttling',async({
  await cdp.send('Emulation.setCPUThrottlingRate',{rate:1})
 })
 
-test('reduced motion switches rooms without a glide',async({page})=>{
+test('reduced motion keeps the walk through the intermediate room and skips the camera glide',async({page})=>{
  test.setTimeout(180000)
  const scene=await open(page,false)
- const log=await record(page,()=>page.locator('.house-compass button').filter({hasText:'Mutfak'}).click())
- await expect(scene).toHaveAttribute('data-rendered-room','feed',{timeout:20000})
- expect(log.filter(e=>e.room==='feed'&&e.glide!==''&&e.glide!=='1').length).toBe(0)
- expect(log.at(-1).header).toBe('Mutfak')
+ await page.locator('.house-compass button').filter({hasText:'Banyo'}).click()
+ await expect(scene).toHaveAttribute('data-journey',/approach|exit/)
+ await expect(scene).toHaveAttribute('data-cat-room',/^(sleep|feed)$/,{timeout:15000})
+ await expect(scene).toHaveAttribute('data-rendered-room','bath',{timeout:20000})
+ await expect(scene).toHaveAttribute('data-journey','idle',{timeout:10000})
+ await expect(scene).not.toHaveAttribute('data-glide',/.+/)
 })

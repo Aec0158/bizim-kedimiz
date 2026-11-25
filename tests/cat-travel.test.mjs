@@ -47,7 +47,7 @@ function walkThrough(from,target,dt=1/30,motion=true){
  do{
   const {room,x,z,journey}=cat.update(props,dt)
   elapsed+=dt
-  frames.push({room,x,z,journey,elapsed})
+  frames.push({room,x,z,journey:journey&&{...journey},elapsed})
  }while(cat.state.journey&&elapsed<12)
  return {cat,changes,busy,frames,elapsed}
 }
@@ -87,11 +87,16 @@ for(const from of ROOM_IDS)for(const target of ROOM_IDS.filter(r=>r!==from)){
  })
 }
 
-test('reduced motion skips every hop and opens the destination without a walk',()=>{
+test('reduced motion still walks through an intermediate room before reaching the destination',()=>{
  const r=walkThrough('home','bath',1/30,false)
  assert.deepEqual(r.changes,['bath'])
- assert.deepEqual(r.frames.map(frame=>[frame.room,frame.journey]),[['bath',null]])
- assert.deepEqual(r.cat.state.route,[])
+ const visited=[...new Set(r.frames.map(frame=>frame.room))]
+ assert.equal(visited.length,3)
+ assert.equal(visited[0],'home')
+ assert.match(visited[1],/^(feed|sleep)$/)
+ assert.equal(visited[2],'bath')
+ assert.equal(r.frames[0].journey.stage,'approach')
+ assert.equal(r.cat.state.journey,null)
 })
 
 test('diagonal travel uses the shorter of the two doorway routes from the current position',()=>{

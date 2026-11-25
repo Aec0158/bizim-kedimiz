@@ -47,18 +47,8 @@ export function createCatBehavior(room='home',{walkThrough=false}={}){
   p.onTravel?.(false)
   pose('sit',2,'')
  }
- function switchWithoutWalk(target){
-  state.room=target
-  state.x=0
-  state.z=2.4
-  state.performance=null
-  state.toyInteraction=null
-  finishJourney()
-  if(p.room!==target)p.onRoomChange(target)
- }
  function walkToRoom(target){
   if(!ROOM_ORIGINS[target]||target===state.room||p.editing)return false
-  if(p.motion===false){switchWithoutWalk(target);return true}
   let shortest=Infinity
   let best=[]
   for(const portals of portalRoutes(state.room,target)){
@@ -155,7 +145,6 @@ export function createCatBehavior(room='home',{walkThrough=false}={}){
      observedRoom=state.room
     }
    }
-   if(state.journey&&p.motion===false)switchWithoutWalk(hops.at(-1).portal.to)
    if(state.journey&&state.journey.stage!=='enter'&&hops[0].items!==roomItems(state.room))startHop()
   }else if(p.room!==state.room){
    const previous=state.room,door=p.room==='home'?DOORS[previous]:DOORS.home

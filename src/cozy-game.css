@@ -34,11 +34,6 @@
 .tower-perfect-stars{position:absolute;left:50%;top:48%;z-index:11;pointer-events:none}
 .tower-perfect-stars i{position:absolute;color:var(--muted);font-size:19px;font-style:normal;text-shadow:0 1px 2px #865c35;animation:perfect-star-burst .7s ease-out both}
 @keyframes perfect-star-burst{0%{opacity:0;transform:translate(0,0) scale(.25)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--turn)) scale(.55)}}
-.editor-side-actions{position:absolute;right:8px;top:10px;z-index:15;display:flex;flex-direction:column;gap:8px}
-.editor-side-actions button{width:58px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 3px;border:1px solid var(--line);border-radius:15px;background:var(--soft);color:var(--text);box-shadow:0 2px 5px #61432918}
-.editor-side-actions button.primary-button{background:var(--strong);color:var(--muted)}
-.editor-side-actions button span{font-size:11px;line-height:1.3}
-.editor-side-actions button:disabled{opacity:.55}
 .illustrated-drawer .drawer-grip{touch-action:none;cursor:ns-resize;user-select:none}
 .illustrated-drawer .drawer-footer{flex:none;padding:8px 12px max(8px,var(--app-safe-bottom));min-height:36px}
 .illustrated-drawer .drawer-footer p{margin:0;font-size:12px;line-height:1.4}

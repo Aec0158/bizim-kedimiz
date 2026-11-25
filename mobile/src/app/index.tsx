@@ -1,4 +1,5 @@
-import {syncWidget,WIDGET_AVAILABLE} from '../lib/widgetBridge';
+import {syncWidget,trackForeground,WIDGET_AVAILABLE} from '../lib/widgetBridge';
+import {onWidgetTarget,takeWidgetTarget,widgetOpenScript} from '../lib/widgetLinks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Image, BackHandler, KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -14,6 +15,15 @@ export default function GameScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
+  const loaded = useRef(false);
+  useEffect(() => { trackForeground(); }, []);
+  // Widget taps arrive as deep links; hand the screen to the game once it is loaded.
+  const deliverWidgetTarget = useCallback(() => {
+    if (!loaded.current) return;
+    const target = takeWidgetTarget();
+    if (target) web.current?.injectJavaScript(widgetOpenScript(target));
+  }, []);
+  useEffect(() => onWidgetTarget(deliverWidgetTarget), [deliverWidgetTarget]);
   useEffect(() => {
     if (!loading || error) return;
     const timeout = setTimeout(() => {
@@ -53,7 +63,7 @@ export default function GameScreen() {
         }}
         onOpenWindow={({nativeEvent}) => openExternal(nativeEvent.targetUrl)}
         // Android also emits onLoadStart for history changes inside the running game.
-        onLoad={() => setLoading(false)}
+        onLoad={() => {setLoading(false);loaded.current=true;setTimeout(deliverWidgetTarget,1500);}}
         onError={() => {setLoading(false);setError('Oyuna bağlanamadık. İnternet bağlantını kontrol edip tekrar dene.');}}
         onHttpError={({nativeEvent}) => {if (navigationTarget(nativeEvent.url,GAME_URL)==='internal' && nativeEvent.url === GAME_URL) {setLoading(false);setError(`Sunucu şu anda yanıt veremiyor (${nativeEvent.statusCode}).`);}}}
         onContentProcessDidTerminate={() => {setLoading(false);setError('Oyun görünümü kapandı. Yeniden açabilirsin.');}}

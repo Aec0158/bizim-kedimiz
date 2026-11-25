@@ -1,5 +1,6 @@
 import WidgetHelp from './WidgetHelp.jsx'
 import {widgetSummary} from './widgetSummary.js'
+import {listenWidgetOpen} from './widgetLinks.js'
 import PartnerStreak from './PartnerStreak.jsx'
 import TodayCard from './TodayCard.jsx'
 import {todayItems,writeTodayOpen} from './todayCard.js'
@@ -320,6 +321,7 @@ export default function App() {
   }
 
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i) }, [])
+  useEffect(() => listenWidgetOpen(screen => { setTab('ev'); setHomeSection(screen.section); setPetRoom(screen.room); if (screen.today) writeTodayOpen(true) }), [])
   useEffect(() => {
     if (!firebaseReady) return
     let unsubscribe

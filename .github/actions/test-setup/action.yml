@@ -70,5 +70,5 @@ runs:
         pnpm exec playwright install --with-deps chromium
         sudo apt-get install -y libegl-mesa0 libgl1-mesa-dri
         echo 'LIBGL_ALWAYS_SOFTWARE=1' >> "$GITHUB_ENV"
-        echo 'LP_NUM_THREADS=1' >> "$GITHUB_ENV"
+        echo 'LP_NUM_THREADS=2' >> "$GITHUB_ENV"
         echo 'PLAYWRIGHT_MESA=true' >> "$GITHUB_ENV"

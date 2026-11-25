@@ -51,32 +51,19 @@ jobs:
         run: pnpm exec firebase emulators:exec --project bizim-kedimiz --only auth,database,functions "pnpm test:rules"
 
   e2e-main:
-    name: E2E / ${{ matrix.suite }}
+    name: E2E / ${{ matrix.suite }}${{ matrix.shard && format(' {0}', matrix.shard) || '' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 14
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
+        suite: [Main]
+        shard: [1/7, 2/7, 3/7, 4/7, 5/7, 6/7, 7/7]
         include:
-          - suite: Main 1/5
-            args: --shard=1/5
-            fully-parallel: 'true'
-          - suite: Main 2/5
-            args: --shard=2/5
-            fully-parallel: 'true'
-          - suite: Main 3/5
-            args: --shard=3/5
-            fully-parallel: 'true'
-          - suite: Main 4/5
-            args: --shard=4/5
-            fully-parallel: 'true'
-          - suite: Main 5/5
-            args: --shard=5/5
-            fully-parallel: 'true'
           - suite: Chat
-            args: --config=playwright.chat.config.mjs
+            config: playwright.chat.config.mjs
           - suite: Live games
-            args: --config=playwright.live.config.mjs
+            config: playwright.live.config.mjs
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/test-setup
@@ -91,11 +78,12 @@ jobs:
 
       - name: Run Playwright with Firebase emulators
         env:
-          PLAYWRIGHT_ARGS: ${{ matrix.args }}
-          PLAYWRIGHT_FULLY_PARALLEL: ${{ matrix.fully-parallel }}
+          PLAYWRIGHT_CONFIG: ${{ matrix.config }}
+          PLAYWRIGHT_SHARD: ${{ matrix.shard }}
+          PLAYWRIGHT_FULLY_PARALLEL: ${{ matrix.shard && 'true' || 'false' }}
         run: |
           pnpm exec firebase emulators:exec --project bizim-kedimiz --only auth,database,functions \
-            "pnpm exec playwright test $PLAYWRIGHT_ARGS"
+            "pnpm exec playwright test ${PLAYWRIGHT_CONFIG:+--config=$PLAYWRIGHT_CONFIG} ${PLAYWRIGHT_SHARD:+--shard=$PLAYWRIGHT_SHARD}"
 
       - name: Upload failed test report
         if: failure()
@@ -106,34 +94,17 @@ jobs:
           if-no-files-found: ignore
 
   e2e-games:
-    name: E2E / ${{ matrix.suite }}
-    runs-on: ${{ matrix.runner || 'ubuntu-24.04' }}
-    timeout-minutes: 14
+    name: E2E / ${{ matrix.suite }}${{ matrix.shard && format(' {0}', matrix.shard) || '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
+        suite: [Games]
+        shard: [1/8, 2/8, 3/8, 4/8, 5/8, 6/8, 7/8, 8/8]
         include:
-          - suite: Games 1/6
-            args: --config=playwright.games.config.mjs --shard=1/6
-            fully-parallel: 'true'
-          - suite: Games 2/6
-            args: --config=playwright.games.config.mjs --shard=2/6
-            fully-parallel: 'true'
-          - suite: Games 3/6
-            args: --config=playwright.games.config.mjs --shard=3/6
-            fully-parallel: 'true'
-          - suite: Games 4/6
-            args: --config=playwright.games.config.mjs --shard=4/6
-            fully-parallel: 'true'
-          - suite: Games 5/6
-            args: --config=playwright.games.config.mjs --shard=5/6
-            fully-parallel: 'true'
-          - suite: Games 6/6
-            args: --config=playwright.games.config.mjs --shard=6/6
-            fully-parallel: 'true'
           - suite: Startup
-            args: --config=playwright.startup.config.mjs
-            runner: ubuntu-24.04-arm
+            config: playwright.startup.config.mjs
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/test-setup
@@ -142,11 +113,10 @@ jobs:
 
       - name: Run Playwright
         env:
-          PLAYWRIGHT_ARGS: ${{ matrix.args }}
-          PLAYWRIGHT_FULLY_PARALLEL: ${{ matrix.fully-parallel }}
-        run: |
-          read -ra args <<< "$PLAYWRIGHT_ARGS"
-          pnpm exec playwright test "${args[@]}"
+          PLAYWRIGHT_CONFIG: ${{ matrix.config || 'playwright.games.config.mjs' }}
+          PLAYWRIGHT_SHARD: ${{ matrix.shard }}
+          PLAYWRIGHT_FULLY_PARALLEL: ${{ matrix.shard && 'true' || 'false' }}
+        run: pnpm exec playwright test --config="$PLAYWRIGHT_CONFIG" ${PLAYWRIGHT_SHARD:+--shard="$PLAYWRIGHT_SHARD"}
 
       - name: Upload failed test report
         if: failure()

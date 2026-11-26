@@ -12,6 +12,13 @@ export const SOCIAL_ACTIONS = {
   photo:{label:'Birlikte fotoğraf çekil',pose:'photo',duration:28000},
 }
 
+export const GESTURES = {
+  wave:SOCIAL_ACTIONS.wave,
+  dance:{label:'Ritim tut',pose:'dance',duration:6400},
+  dance_step:{label:'Yan adım dansı',pose:'dance_step',duration:6400},
+  dance_spin:{label:'Dönerek dans et',pose:'dance_spin',duration:6400},
+}
+
 const OBJECT_ACTIONS = {
   // Contact points measured on the rendered cushions, as fractions of the catalog dimensions.
   sofa:{kind:'seat',pose:'sitting',count:2,surface:.542,depth:.30},

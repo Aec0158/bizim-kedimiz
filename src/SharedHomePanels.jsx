@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
-import {BowlFood as Utensils,Camera,CaretDown,Gift,Heart,Lightning,X} from '@phosphor-icons/react'
-import {SOCIAL_ACTIONS} from '../functions/world/interactions.js'
+import {BowlFood as Utensils,Camera,CaretDown,Gift,Heart,Lightning,MusicNotes,X} from '@phosphor-icons/react'
+import {GESTURES,SOCIAL_ACTIONS} from '../functions/world/interactions.js'
 import {GIFT_KINDS} from './sharedLife.js'
 import {useBackLayer} from './appBack.js'
 import deferredPanel from './deferredPanel.jsx'
@@ -47,7 +47,15 @@ export function AvatarWardrobe({look,onPreview,onSave,onClose}){
  return <CharacterEditor mode="edit" title="Karakterin" look={look} docked onPreview={onPreview} onSave={onSave} onClose={onClose}/>
 }
 
-export function PeerMenu({name,onAction,onGift,onClose}){
+export function GestureMenu({onAction,onClose}){
+ return <Sheet title="Karakter hareketleri" icon={MusicNotes} onClose={onClose}>
+  <div className="life-social-actions">
+   {Object.entries(GESTURES).map(([kind,{label}])=><button key={kind} type="button" onClick={()=>{onAction(kind);onClose()}}>{label}</button>)}
+  </div>
+ </Sheet>
+}
+
+export function PeerMenu({name,onAction,onGift,onClose,actions=SOCIAL_ACTIONS}){
  const [gifting,setGifting]=useState(false)
  const [notice,setNotice]=useState('')
  const [busy,setBusy]=useState(false)
@@ -63,7 +71,7 @@ export function PeerMenu({name,onAction,onGift,onClose}){
    {gifting?Object.entries(GIFT_KINDS).map(([kind,title])=>
     <button key={kind} type="button" disabled={busy} onClick={()=>selectGift(kind)}>{title}</button>):
     <>
-     {Object.entries(SOCIAL_ACTIONS).map(([kind,{label}])=>
+     {Object.entries(actions).map(([kind,{label}])=>
       <button key={kind} type="button" data-life-action={kind} onClick={()=>{onAction(kind);onClose()}}>
        {kind==='photo'&&<Camera size={18} aria-hidden="true"/>}{label}
       </button>)}

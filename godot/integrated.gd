@@ -1576,12 +1576,12 @@ func _process(delta: float) -> void:
 	var state: Dictionary = payload.cat
 	var journey = state.get("journey")
 	var life: Dictionary = payload.get("life",{}) if payload.get("life") is Dictionary else {}
-	# Without the shared world the members' characters stand still in the focused room; they reuse
-	# the same view (no player of its own, so the camera and taps keep their normal behaviour).
+	var avatar_data: Dictionary = payload.get("avatars",{}) if payload.get("avatars") is Dictionary else {}
+	# Spectators use the same actor view without a local player to control the camera or taps.
+	# The page still sends a partner's live pose and can frame a character being created.
 	var world := life
 	if life.is_empty():
-		var avatars: Dictionary = payload.get("avatars",{}) if payload.get("avatars") is Dictionary else {}
-		var standing: Dictionary = avatars.get("players",{}) if avatars.get("players") is Dictionary else {}
+		var standing: Dictionary = avatar_data.get("players",{}) if avatar_data.get("players") is Dictionary else {}
 		if not standing.is_empty():
 			world = {"uid":"","players":standing}
 	if not world.is_empty() and not is_instance_valid(shared_view):
@@ -1605,7 +1605,7 @@ func _process(delta: float) -> void:
 			if journey is Dictionary and journey.stage != "approach" and journey.get("door") == key:
 				var swing := -1.45 if side == "left" else 1.45
 				angle = swing if journey.to == INTERIOR_WALLS[key] else -swing
-			if key in life.get("doors",[]):
+			if key in life.get("doors",avatar_data.get("doors",[])):
 				angle = -1.45 if side == "left" else 1.45
 			var leaf: Node3D = rooms[id].doors[side]
 			leaf.rotation.y = lerp_angle(leaf.rotation.y,angle,minf(delta*12,1)) if (payload.motion or journey is Dictionary or not life.is_empty()) else angle

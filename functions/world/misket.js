@@ -1,7 +1,7 @@
 import { calculateNeed } from '../shared/domain.js'
 import { bowlHasFood, waterNeedsChanging } from '../shared/houseCare.js'
 import { catEmotion } from '../shared/catEmotion.js'
-import { approachPoints, closestRoute, distance, furnitureBase, freeFloor, HOME_ROOMS, poseAt, stationary, timedRoute } from './navigation.js'
+import { approachPoints, closestRoute, distance, facing, furnitureBase, freeFloor, HOME_ROOMS, poseAt, stationary, timedRoute } from './navigation.js'
 
 const CAT_SPEED = 2.12
 const SECOND = 1000
@@ -10,6 +10,7 @@ const hash = (seed,salt) => {
   for (const letter of salt) value = Math.imul(value ^ letter.charCodeAt(0),0x45d9f3b)
   return (value >>> 0) / 4294967296
 }
+const visitTime=(now,cycle)=>now+(24+hash(Math.floor(now/SECOND)+cycle,'visit-time')*36)*SECOND
 
 function byFurniture(layouts, products, orderedRooms = HOME_ROOMS) {
   return orderedRooms.flatMap(room => Object.values(layouts[room].items)
@@ -25,8 +26,8 @@ function chooseBehavior(cat, start, world, context, now) {
   const {layouts,pet,houseCare,personality,activeUsers} = context
   const hunger=calculateNeed(pet,'hunger',now),energy=calculateNeed(pet,'energy',now),joy=calculateNeed(pet,'joy',now)
   const fed=bowlHasFood(pet,now)
-  const nearby=Object.entries(world.players||{}).filter(([uid])=>activeUsers.has(uid))
-    .map(([,actor])=>poseAt(actor,now)).filter(person=>person?.room===start.room)
+  const players=Object.entries(world.players||{}).filter(([uid])=>activeUsers.has(uid))
+  const nearby=players.map(([,actor])=>poseAt(actor,now)).filter(person=>person?.room===start.room)
     .sort((a,b)=>distance(a,start)-distance(b,start))
   const person=nearby[0]
   const recentCare=Math.max(pet?.updatedAt||now,...Object.values(pet?.actions||{}).filter(Number.isFinite))
@@ -36,6 +37,15 @@ function chooseBehavior(cat, start, world, context, now) {
     Math.min(20,Math.max(0,now-recentCare)/(12*60*60*SECOND))
   const hour=Math.floor((now/3600000+3)%24)
   const seed=(cat.cycle||0)+Math.floor(now/SECOND)
+  if (cat.visitAt<=now && hunger>=27 && energy>=24) {
+    const idle=players.filter(([,actor])=>now-(actor.commandAt??actor.track[0].t)>=8000)
+      .map(([,actor])=>poseAt(actor,now)).filter(point=>point?.state==='idle'||point?.state==='sitting')
+    const person=idle[Math.floor(hash(seed,'visit-person')*idle.length)]
+    if (person) {
+      const visit=closestRoute(start,beside(person),layouts,{cat:true})
+      if (visit) return {kind:'visit',pose:'attention',duration:7,steps:visit.steps,face:person}
+    }
+  }
   const wanderRoom=HOME_ROOMS[Math.floor(hash(seed,'room')*HOME_ROOMS.length)]
   const wander=freeFloor({x:hash(seed,'x')*6-3,z:hash(seed,'z')*6-3},wanderRoom,layouts,{cat:true})
   const signatures=context.signatures||[]
@@ -72,7 +82,7 @@ function chooseBehavior(cat, start, world, context, now) {
 
 export function initialMisket(layouts, now) {
   const floor=freeFloor({x:.8,z:1.5},'sleep',layouts,{cat:true}) || {x:0,z:0}
-  return {track:stationary({...floor,room:'sleep'},now),nextAt:now,cycle:0}
+  return {track:stationary({...floor,room:'sleep'},now),nextAt:now,cycle:0,visitAt:visitTime(now,0)}
 }
 
 export function decideMisket(world, context, now) {
@@ -88,8 +98,11 @@ export function decideMisket(world, context, now) {
   let pose=choice.pose
   if (pose==='eat'&&!bowlHasFood(context.pet,arrived)) pose='attention'
   const until=arrived+linger*SECOND
-  return {track,action:{kind:choice.kind,pose,start:arrived,until,...(choice.signature?{signature:choice.signature.id}:{})},nextAt:until+3*SECOND,
-    cycle:(world.cat.cycle||0)+1,recent:{...world.cat.recent,[choice.kind]:arrived}}
+  const end=track.at(-1),cycle=(world.cat.cycle||0)+1
+  const anchor=choice.face?{x:end.x,z:end.z,rotation:facing(end,choice.face)}:null
+  return {track,action:{kind:choice.kind,pose,start:arrived,until,...(anchor?{anchor}:{}),...(choice.signature?{signature:choice.signature.id}:{})},nextAt:until+3*SECOND,
+    visitAt:choice.kind==='visit'||!world.cat.visitAt?visitTime(until,cycle):world.cat.visitAt,
+    cycle,recent:{...world.cat.recent,[choice.kind]:arrived}}
 }
 
 export function catForScene(actor, now, pet) {

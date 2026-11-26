@@ -140,6 +140,23 @@ test('two accounts create characters, see each other in the house and keep edits
   await owner.waitForTimeout(3200)
   await snap(owner,'4-iki-karakter-evde')
 
+  // Position and action travel with the online player, independently of the observer's room.
+  await owner.locator('.house-compass').getByRole('button',{name:'Yatak Odası',exact:true}).click()
+  await guest.locator('.house-compass').getByRole('button',{name:'Mutfak',exact:true}).click()
+  await expect(first).toHaveAttribute('data-life-player-room','sleep',{timeout:25000})
+  await expect(second).toHaveAttribute('data-life-player-room','feed',{timeout:25000})
+  await expect(first).toHaveAttribute('data-partner-room','feed')
+  await expect(second).toHaveAttribute('data-partner-room','sleep')
+  await expect(second).toHaveAttribute('data-life-player-state','idle',{timeout:12000})
+  const godot=guest.frameLocator('.godot-scene iframe')
+  await godot.locator('canvas').evaluate(()=>parent.postMessage({type:'bizim-3d',action:'walk',point:{x:.75,z:1.25}},location.origin))
+  await expect(second).toHaveAttribute('data-life-player-position','0.75,1.25',{timeout:12000})
+  await expect(first).toHaveAttribute('data-partner-position','0.75,1.25')
+  await guest.getByRole('button',{name:'Karakter hareketleri'}).click()
+  await guest.getByRole('button',{name:'Yan adım dansı',exact:true}).click()
+  await expect(first).toHaveAttribute('data-partner-action','dance_step',{timeout:6000})
+  await expect(first).toHaveAttribute('data-life-player-room','sleep')
+
   // Editing from the profile menu; the partner's house updates live.
   await owner.getByRole('button',{name:'Profil menüsünü aç'}).click()
   await owner.locator('#profile-popover').getByRole('button',{name:'Karakterim',exact:true}).click()
@@ -170,9 +187,10 @@ test('two accounts create characters, see each other in the house and keep edits
   // One renderer at a time keeps the software-GL run within time.
   await guestContext.close()
   await owner.bringToFront()
+  await expect(first).toHaveAttribute('data-avatars-dressed',`${ownerId}:2:buzz`,{timeout:20000})
   await owner.reload()
   await houseReady(owner)
-  await expect(first).toHaveAttribute('data-avatars-dressed',[`${ownerId}:2:buzz`,`${guestId}:1:bun`].sort().join(','),{timeout:30000})
+  await expect(first).toHaveAttribute('data-avatars-dressed',`${ownerId}:2:buzz`,{timeout:30000})
   await owner.getByRole('button',{name:'Profil menüsünü aç'}).click()
   await owner.locator('#profile-popover').getByRole('button',{name:'Karakterim',exact:true}).click()
   await expect(sheet(owner).getByRole('button',{name:'Erkek',exact:true})).toHaveAttribute('aria-pressed','true')

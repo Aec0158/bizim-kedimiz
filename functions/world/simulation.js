@@ -1,11 +1,11 @@
 import { defaultAvatar, validAvatar } from './appearance.js'
 import { activeDoors, distance, facing, floorPoint, freeFloor, poseAt, routeTo, stationary, timedRoute, validRoom } from './navigation.js'
-import { approachMisket, CARE_KINDS, objectInteraction, pairedInteraction, SOCIAL_ACTIONS, standingPoint } from './interactions.js'
+import { approachMisket, CARE_KINDS, GESTURES, objectInteraction, pairedInteraction, SOCIAL_ACTIONS, standingPoint } from './interactions.js'
 import { catForScene, decideMisket, initialMisket } from './misket.js'
 
 export const WORLD_VERSION = 2
 const INVITE_MS = 18000
-const COMMANDS = new Set(['join','tick','move','door','room','object','cat','toy','appearance','invite','reply','cancel'])
+const COMMANDS = new Set(['join','tick','move','door','room','object','cat','toy','appearance','invite','reply','cancel','gesture'])
 const IDENTIFIER = /^[A-Za-z0-9_-]{1,128}$/
 export const validIdentifier = value => typeof value==='string' && IDENTIFIER.test(value)
 export const validSession = value => typeof value==='string' && /^[a-f0-9-]{28,48}$/.test(value)
@@ -29,6 +29,10 @@ export function validateCommand(input) {
   if (['door','room'].includes(input.type) && !validRoom(input.room)) throw new WorldError('invalid-argument','Oda bulunamadı.')
   if (input.type==='object' && !validIdentifier(input.item)) throw new WorldError('invalid-argument','Eşya bulunamadı.')
   if (input.type==='appearance' && !validAvatar(input.look)) throw new WorldError('invalid-argument','Karakter seçimini kontrol et.')
+  if (input.type==='gesture' && (!Object.hasOwn(GESTURES,input.kind) ||
+      (input.rotation!==undefined&&(!Number.isFinite(input.rotation)||Math.abs(input.rotation)>Math.PI)))) {
+    throw new WorldError('invalid-argument','Hareket bulunamadı.')
+  }
   if (input.type==='invite' && (!validIdentifier(input.peer) || !Object.hasOwn(SOCIAL_ACTIONS,input.kind))) {
     throw new WorldError('invalid-argument','Etkileşim bulunamadı.')
   }
@@ -226,7 +230,7 @@ function arrive(world,uid,actor,context,now) {
       else noPath(world,uid,now,'Misket biraz uzaklaştı.')
       return
     }
-    world.cat={...world.cat,track:stationary(cat,now),nextAt:action.until+2000,
+    world.cat={...world.cat,track:stationary(cat,now,facing(cat,end)),nextAt:action.until+2000,
       action:{kind:'petting',pose:'pet',start:now,until:action.until}}
   }
   action.applied=true
@@ -258,7 +262,7 @@ export function evolveWorld(previous, uid, command, context) {
     if (actor.commandAt && now-actor.commandAt<65) throw new WorldError('resource-exhausted','Bir an bekleyip tekrar dokun.')
     actor.seq=command.seq
     actor.commandAt=now
-    const movement=['move','door','room','object','cat','cancel'].includes(command.type)
+    const movement=['move','door','room','object','cat','cancel','gesture'].includes(command.type)
     if (movement) {
       if (world.pair?.from===uid||world.pair?.to===uid) cancelPair(world,now,'Buluşma sona erdi.')
       if (world.invite?.from===uid||world.invite?.to===uid) delete world.invite
@@ -283,6 +287,12 @@ export function evolveWorld(previous, uid, command, context) {
     }
     if (command.type==='invite') invite(world,uid,command,context,now)
     if (command.type==='reply') reply(world,uid,command,context,now)
+    if (command.type==='gesture') {
+      const {pose,duration}=GESTURES[command.kind]
+      const point=standingPoint(actor,now)
+      setRoute(actor,{track:stationary(point,now,command.rotation??point.rotation),
+        action:{kind:command.kind,pose,start:now,until:now+duration}})
+    }
     if (command.type==='cancel') stop(actor,now)
     if (command.type==='appearance') {
       actor.look=command.look

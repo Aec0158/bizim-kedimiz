@@ -21,7 +21,7 @@
     "rooms": {
       "$roomId": {
         ".read": false,
-        ".write": "auth != null && !data.exists() && newData.child('members').child('ownerUid').val() == auth.uid && $roomId.matches(/^[A-Z0-9]{10}$/) && !newData.child('members/partnerUid').exists() && newData.child('profiles').child(auth.uid).child('name').isString() && !newData.child('dailyAnswers').exists() && !newData.child('careLog').exists() && !newData.child('messages').exists() && newData.parent().parent().child('userRooms').child(auth.uid).val() == $roomId && !newData.child('joinRequests').exists() && !newData.child('answerTimes').exists() && !newData.child('messageTimes').exists() && !newData.child('memories').exists() && !newData.child('live').exists() && !newData.child('presence').exists() && !newData.child('reads').exists() && !newData.child('media').exists() && !newData.child('mediaIndex').exists() && !newData.child('liveRecords').exists() && !newData.child('shop').exists() && !newData.child('elmas').exists() && !newData.child('catNames').exists() && !newData.child('pantry').exists() && !newData.child('lifeCareReceipts').exists() && !newData.child('avatars').exists()",
+        ".write": "auth != null && !data.exists() && newData.child('members').child('ownerUid').val() == auth.uid && $roomId.matches(/^[A-Z0-9]{10}$/) && !newData.child('members/partnerUid').exists() && newData.child('profiles').child(auth.uid).child('name').isString() && !newData.child('dailyAnswers').exists() && !newData.child('careLog').exists() && !newData.child('messages').exists() && newData.parent().parent().child('userRooms').child(auth.uid).val() == $roomId && !newData.child('joinRequests').exists() && !newData.child('answerTimes').exists() && !newData.child('messageTimes').exists() && !newData.child('memories').exists() && !newData.child('live').exists() && !newData.child('presence').exists() && !newData.child('reads').exists() && !newData.child('media').exists() && !newData.child('mediaIndex').exists() && !newData.child('liveRecords').exists() && !newData.child('shop').exists() && !newData.child('elmas').exists() && !newData.child('catNames').exists() && !newData.child('pantry').exists() && !newData.child('lifeCareReceipts').exists() && !newData.child('avatars').exists() && !newData.child('homeActors').exists()",
         ".validate": "newData.hasChildren(['members', 'pet']) && (data.exists() || (newData.child('pet/hunger').val() == 84 && newData.child('pet/joy').val() == 91 && newData.child('pet/energy').val() == 76 && !newData.child('pet/actions').exists() && !newData.child('pet/coat').exists() && !newData.child('pet/decor').exists())) && (data.exists() || (!newData.child('pet/careCount').exists() && !newData.child('mood').exists() && !newData.child('bucketList').exists() && !newData.child('activity').exists())) && (data.exists() || !newData.child('pet/accessory').exists()) && (data.exists() || !newData.child('pet/roomStyle').exists()) && (data.exists() || !newData.child('pet/toy').exists()) && (data.exists() || !newData.child('houseCare').exists()) && (data.exists() || !newData.child('interior').exists()) && (data.exists() || !newData.child('roomLayouts').exists()) && (data.exists() || !newData.child('gifts').exists()) && (data.exists() || !newData.child('pet/character').exists())",
         "members": {
           ".validate": "newData.hasChildren(['ownerUid']) && (!newData.child('partnerUid').exists() || newData.child('partnerUid').val() != newData.child('ownerUid').val())",
@@ -869,6 +869,90 @@
           },
           "$other": {
             ".validate": false
+          }
+        },
+        "homeActors": {
+          ".read": "(auth != null && (root.child('rooms').child($roomId).child('members').child('ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members').child('partnerUid').val() == auth.uid))",
+          "$uid": {
+            "$session": {
+              ".write": "(auth != null && (root.child('rooms').child($roomId).child('members').child('ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members').child('partnerUid').val() == auth.uid)) && auth.uid == $uid && $session.matches(/^[-_A-Za-z0-9]{20}$/)",
+              ".validate": "newData.hasChildren(['updatedAt','track'])",
+              "updatedAt": {
+                ".validate": "newData.val() == now"
+              },
+              "track": {
+                ".validate": "newData.child('0').exists()",
+                "$index": {
+                  ".validate": "newData.hasChildren(['room','x','z','t','rotation']) && $index.matches(/^([0-9]|[1-4][0-9])$/)",
+                  "room": {
+                    ".validate": "newData.isString() && newData.val().matches(/^(home|sleep|feed|bath)$/)"
+                  },
+                  "x": {
+                    ".validate": "newData.isNumber() && newData.val() >= -6.2 && newData.val() <= 6.2"
+                  },
+                  "z": {
+                    ".validate": "newData.isNumber() && newData.val() >= -6.2 && newData.val() <= 6.2"
+                  },
+                  "t": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 32503680000000"
+                  },
+                  "rotation": {
+                    ".validate": "newData.isNumber() && newData.val() >= -7 && newData.val() <= 7"
+                  },
+                  "turn": {
+                    ".validate": "newData.val() == true"
+                  },
+                  "door": {
+                    ".validate": "newData.isString() && newData.val().matches(/^(home:left|home:back|sleep:back|feed:left)$/)"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
+              },
+              "action": {
+                ".validate": "newData.hasChildren(['pose','start','until']) && newData.child('until').val() > newData.child('start').val() && newData.child('until').val() <= newData.child('start').val() + 120000",
+                "pose": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(sitting|sleeping|kneeling|petting|reach|wash|wave|dance|dance_step|dance_spin|hug|hands|photo)$/)"
+                },
+                "start": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 32503680000000"
+                },
+                "until": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 32503680000000"
+                },
+                "hand": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                },
+                "anchor": {
+                  ".validate": "newData.hasChildren(['x','y','z','rotation'])",
+                  "x": {
+                    ".validate": "newData.isNumber() && newData.val() >= -6.2 && newData.val() <= 6.2"
+                  },
+                  "z": {
+                    ".validate": "newData.isNumber() && newData.val() >= -6.2 && newData.val() <= 6.2"
+                  },
+                  "y": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4"
+                  },
+                  "rotation": {
+                    ".validate": "newData.isNumber() && newData.val() >= -7 && newData.val() <= 7"
+                  },
+                  "furniture": {
+                    ".validate": "newData.val() == true"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
           }
         },
         "avatars": {

@@ -36,10 +36,13 @@ export function drawRoomBase(ctx,view,layout,room,assets){const look=layout.look
 export function drawDoors(ctx,view,room,cat,doors=[]){const result=[];for(const {to:id,key,side,exit} of ROOM_PORTALS[room]){const alongX=side==='left'||side==='right',sign=side==='left'||side==='back'?1:-1,horizontal=(u,y,depth=.04)=>project(alongX?{x:exit.x+sign*depth,y,z:exit.z-sign*u}:{x:exit.x+sign*u,y,z:exit.z+sign*depth},view),corners=[horizontal(-1.18,0),horizontal(1.18,0),horizontal(1.18,3.55),horizontal(-1.18,3.55)];polygon(ctx,corners,'#78604a',INK,2.2);const open=doors.includes(key)||cat.journey?.door===key&&cat.journey.stage!=='approach',hinge=horizontal(-1.08,0),hingeTop=horizontal(-1.08,3.43),far=horizontal(open?-.23:1.08,0,open?1.85:.06),farTop=horizontal(open?-.23:1.08,3.43,open?1.85:.06);polygon(ctx,[hinge,far,farTop,hingeTop],'#d5b389',INK,1.4);for(const y of [.3,1.55,3.18]){const a=horizontal(-.91,y,.09),b=open?{x:far.x+(farTop.x-far.x)*(y/3.43),y:far.y+(farTop.y-far.y)*(y/3.43)}:horizontal(.9,y,.09);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle='#ae8d695e';ctx.lineWidth=1;ctx.stroke()}
  const knob=horizontal(open?-.45:.8,1.65,open?1.4:.12);ctx.fillStyle='#876847';ctx.beginPath();ctx.arc(knob.x,knob.y,2.2,0,Math.PI*2);ctx.fill();const tag=horizontal(0,3.93,.06);ctx.save();ctx.font=`600 ${Math.max(9,view.scale*.48)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const width=ctx.measureText(DOORS[id].label).width+14;ctx.fillStyle='#f6ecd7';ctx.fillRect(tag.x-width/2,tag.y-9,width,18);ctx.fillStyle='#735841';ctx.fillText(DOORS[id].label,tag.x,tag.y);ctx.restore();result.push({type:'door',id,polygon:corners})}return result}
 function drawPlayer(ctx,point,scale,actor,time){
- const look=actor.look||{},pace=actor.moving?Math.sin(time*8)*.16:0
+ const dancing=['dance','dance_step','dance_spin'].includes(actor.state)
+ const beat=(actor.poseTime||0)*Math.PI*1.25
+ const sway=dancing?Math.sin(beat):0
+ const look=actor.look||{},pace=actor.moving?Math.sin(time*8)*.16:sway*.10
  const oval=(x,y,w,h,color)=>{
   ctx.beginPath()
-  ctx.ellipse(point.x+x*scale,point.y+y*scale,w*scale,h*scale,0,0,Math.PI*2)
+  ctx.ellipse(point.x+(x+(y<-.3?sway*.12:0))*scale,point.y+y*scale,w*scale,h*scale,0,0,Math.PI*2)
   ctx.fillStyle=color
   ctx.fill()
  }
@@ -47,7 +50,8 @@ function drawPlayer(ctx,point,scale,actor,time){
  for(const side of [-1,1]){
   oval(side*.18,-.26+side*pace,.13,.27,look.bottomColorPaint||look.bottomPaint||'#62738a')
   oval(side*.18,-.06+side*pace,.17,.12,look.shoesPaint||'#ebe0cc')
-  oval(side*.39,-.64-side*pace,.12,.26,look.topColorPaint||'#af6976')
+  const raised=dancing?.32+side*sway*.16:actor.state==='wave'&&side===1?.45:0
+  oval(side*.39,-.64-side*pace-raised,.12,.26,look.topColorPaint||'#af6976')
  }
  oval(0,-.73,.36,.35,look.topColorPaint||'#af6976')
  oval(0,-1.30,.43,.39,look.skinPaint||'#f2c5a7')

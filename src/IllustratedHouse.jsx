@@ -32,7 +32,11 @@ export default function IllustratedHouse(props){
     if(lastTravel!==player.traveling){lastTravel=player.traveling;p.onTravel?.(lastTravel)}
     if(player.room!==p.room&&!p.editing)p.onRoomChange?.(player.room)
    }
-   const scene=life?{...p,activeDoors:life.doors,actors:{...p.avatars?.players,...life.players,[life.uid]:{...player,...p.avatars?.own}}}:state.room===p.room?p:{...p,room:state.room,layout:p.preparedLayouts[state.room]}
+   const online=p.onlineActor?.()
+   const actors={...p.avatars?.players,...(online?{[online.id]:online.player}:{}),...life?.players}
+   if(player)actors[life.uid]={...player,...p.avatars?.own}
+   const baseScene=life||state.room===p.room?p:{...p,room:state.room,layout:p.preparedLayouts[state.room]}
+   const scene={...baseScene,actors,activeDoors:[...(life?.doors||[]),...(online?.doors||[])]}
    view=makeView(width,height,zoom,zoom>1?(player||{x:state.x,z:state.z,y:0}):null)
    const sleeping=state.mode==='sleep'&&state.route.length===0
    if(p.onWidgetRest&&sleeping!==resting){

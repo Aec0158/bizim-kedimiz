@@ -78,7 +78,7 @@ export function useSharedHome({mode,home,uid,layouts,pet,houseCare,personality,v
   const data=latest.current
   const activeUsers=localMode?new Set([id]):new Set(Object.entries(state.world?.players||{}).filter(([key,actor])=>
    hasConnection(state.presence,key,actor.session)).map(([key])=>key))
-  return {now:at,owner:localMode?id:state.owner||id,members:new Set([id]),activeUsers,
+  return {now:at,owner:personal?(data.localRoom?.members?.ownerUid||id):localMode?id:state.owner||id,members:new Set([id]),activeUsers,
    layouts:data.layouts,layoutVersion:HOME_ROOMS.map(room=>data.layouts?.[room]?.revision||0).join(':'),
    personality:data.personality||{affection:50,sociability:50,curiosity:50,playfulness:50},
    pet:data.pet||{},houseCare:data.houseCare||{},
@@ -239,7 +239,7 @@ export function useSharedHome({mode,home,uid,layouts,pet,houseCare,personality,v
 
  const actor=world?.players?.[id]
  const ready=!!actor&&actor.session===live.current.session
- return {id,ready,world,look:actor?.look||defaultAvatar(),notice,send,sceneFrame,
+ return {id,ready,world,actor,look:actor?.look||defaultAvatar(),notice,send,sceneFrame,
   ownNotice:world?.notices?.[id],invite:id&&world?.invite?.to===id?world.invite:null,
   pair:world?.pair, local:actor?poseAt(actor,Date.now()+live.current.clock):null}
 }

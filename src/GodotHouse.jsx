@@ -216,22 +216,24 @@ export default function GodotHouse(props){
    // Kiler summary rides next to pet/care but stays out of the scene key: stock changes, the storage
    // spots (derived from the layout) and the open door never rebuild the room.
    if(pantrySource!==p.pantry||pantry===undefined){pantrySource=p.pantry;pantry=p.pantryReady?godotPantrySummary(p.pantry):undefined}
-   // Characters stand still in the focused room; while "Karakterim" is open the camera frames
-   // your own in the part of the house left visible above the sheet.
+   // A live remote pose is sampled on the same render tick as the local player.
+   const online=p.onlineActor?.()
+   if(life&&online){life.players[online.id]=online.player;life.doors.push(...online.doors)}
    let avatars=null
-   if(p.avatars&&(!life||p.life.personal)){
+   if((p.avatars||online)&&(!life||p.life.personal)){
     let focus=null
-    if(p.avatars.focus&&(life?.players?.[p.avatars.focus]||p.avatars.players?.[p.avatars.focus])){
+    if(p.avatars?.focus&&(life?.players?.[p.avatars.focus]||p.avatars.players?.[p.avatars.focus])){
      const box=host.current.getBoundingClientRect(),sheet=document.querySelector('.character-sheet[open]')
      const top=Math.max(box.top,document.querySelector('.topbar')?.getBoundingClientRect().bottom||0),bottom=Math.min(box.bottom,sheet?sheet.getBoundingClientRect().top:innerHeight)
      if(box.height>0&&bottom-top>box.height*.12)focus={id:p.avatars.focus,top:(top-box.top)/box.height,bottom:(bottom-box.top)/box.height}
     }
-    const posed=withWaves(p.avatars.players,p.avatars.waves)
+    const posed=withWaves(p.avatars?.players,p.avatars?.waves)
     if(life){
      const own=life.players[life.uid]
-     life.players={...posed,...life.players,[life.uid]:{...own,...p.avatars.own}}
+     life.players={...posed,...life.players,[life.uid]:{...own,...p.avatars?.own}}
     }
-    avatars={players:life?.players||posed,focus}
+    const players=life?.players||(online?{...posed,[online.id]:online.player}:posed)
+    avatars={players,focus,doors:online?.doors||[]}
    }
    const data={room:p.room,sceneRevision,avatars,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,cameraMode:p.cameraMode,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed:life?state.elapsed:elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:life?.objects||p.furniture,life:life?{uid:life.uid,players:life.players,doors:life.doors,marker:life.marker,photo:life.photo}:null,catMotion:p.preferences?.motion!==false,travelMotion,motion:travelMotion&&p.preferences?.motion!==false,quality:render.quality,renderScale:render.renderScale,perfLevel:render.perfLevel,firstPerson:!!p.firstPerson,command:p.command}
    frame.current?.contentWindow?.postMessage({type:'bizim-state',payload:data},origin)
@@ -250,6 +252,9 @@ export default function GodotHouse(props){
     diagnostics.avatars=Object.entries(avatars?.players||{}).map(([id,player])=>`${id}:${player.appearanceVersion}:${player.look.hair}`).sort().join(',')
     diagnostics.avatarFocus=avatars?.focus?'framed':''
    }
+   diagnostics.partnerRoom=online?.player.room||''
+   diagnostics.partnerPosition=online?`${online.player.x.toFixed(2)},${online.player.z.toFixed(2)}`:''
+   diagnostics.partnerAction=online?.player.state||''
    for(const [key,value] of Object.entries(diagnostics))if(host.current.dataset[key]!==value)host.current.dataset[key]=value
   }
   raf=requestAnimationFrame(tick)

@@ -3,8 +3,10 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {defaultAvatar,validAvatar} from '../functions/world/appearance.js'
 import {careEffect} from '../functions/world/effects.js'
-import {activeDoors,distance,poseAt,routeTo,timedRoute,WALK_SPEED,worldLayouts} from '../functions/world/navigation.js'
+import {activeDoors,distance,facing,poseAt,routeTo,timedRoute,WALK_SPEED,worldLayouts} from '../functions/world/navigation.js'
 import {disconnectActor,evolveWorld,validateCommand,worldFrame} from '../functions/world/simulation.js'
+import {decideMisket} from '../functions/world/misket.js'
+import {sampleHomeActor} from '../src/homeActors.js'
 import {ROOM_ORIGINS} from '../functions/shared/houseNavigation.js'
 
 const BASE=1700000000000
@@ -203,4 +205,53 @@ test('manual care is requested only when the player reaches each bowl or litter 
   assert.equal(arrived.effects[owner].kind,kind)
   assert.deepEqual(arrived.cat,planned.cat)
  }
+})
+
+test('online peers sample their own exact floor coordinates and active dance from the same clock',()=>{
+ const world=joined()
+ const start={room:'feed',x:1.25,z:2.3,rotation:0,t:BASE}
+ const end={...start,x:2.25,z:3.3,t:BASE+2000}
+ const appearance={look:defaultAvatar(),appearanceVersion:1}
+ const sessions=[{updatedAt:BASE,track:[start,end]}]
+ const middle=sampleHomeActor(sessions,appearance,BASE+1000).player
+ assert.equal(middle.room,'feed')
+ assert.equal(middle.x,1.75)
+ assert.equal(middle.z,2.8)
+ const dancing=run(world,owner,'gesture',1,{kind:'dance_step'},BASE+400).players[owner]
+ sessions[0]={...dancing,updatedAt:BASE+400}
+ assert.equal(sampleHomeActor(sessions,appearance,BASE+500).player.state,'dance_step')
+ assert.equal(sampleHomeActor(sessions,appearance,BASE+91000),null)
+ assert.equal(sampleHomeActor([],appearance,BASE+500),null)
+})
+
+test('Misket walks through rooms to visit an idle player and faces them',()=>{
+ const world=joined()
+ const at=BASE+40000
+ const spot={x:-.25,z:1.25,room:'sleep',rotation:0,t:BASE}
+ world.players[owner].track=[spot]
+ world.cat.track=[{x:0,z:2,room:'home',rotation:0,t:BASE}]
+ world.cat.nextAt=at
+ world.cat.visitAt=at
+ const happy={hunger:90,energy:90,joy:90,updatedAt:BASE}
+ const settings=context({now:at,active:[owner],pet:happy})
+ const cat=decideMisket(world,settings,at)
+ assert.equal(cat.action.kind,'visit')
+ const near=poseAt(cat,cat.action.start+500)
+ assert.equal(near.room,'sleep')
+ assert.ok(distance(near,spot)<1.5)
+ assert.equal(near.rotation,facing(near,spot))
+ assert.ok(cat.visitAt>cat.action.until)
+ world.players[owner].commandAt=at-200
+ assert.notEqual(decideMisket(world,settings,at).action.kind,'visit')
+})
+
+test('when petting starts, Misket turns to face the arriving character',()=>{
+ let world=joined()
+ world.cat={...world.cat,nextAt:BASE+100000,track:[{room:'sleep',x:0,z:2,rotation:0,t:BASE}]}
+ world=run(world,owner,'cat',1,{},BASE+400)
+ const player=world.players[owner],at=player.action.start+100
+ world=run(world,owner,'tick',0,{},at)
+ assert.equal(world.cat.action.kind,'petting')
+ const cat=poseAt(world.cat,at)
+ assert.equal(cat.rotation,facing(cat,player.track.at(-1)))
 })

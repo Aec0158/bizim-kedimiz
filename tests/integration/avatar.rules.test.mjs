@@ -139,3 +139,19 @@ test('a new room cannot be created with avatars inside it',async()=>{
   pet:{hunger:84,joy:91,energy:76,updatedAt:Date.now()}}}))
  await assertSucceeds(db(owner).ref(`rooms/${id}/avatars/${owner}`).set(record()))
 })
+
+test('only the signed-in avatar can publish or delete its live route',async()=>{
+ const entry=`${path}/homeActors/${owner}/-TestSession12345678`
+ const point={room:'sleep',x:1.25,z:-.75,t:Date.now(),rotation:0}
+ const state={updatedAt:stamp,track:[point],action:{pose:'dance_step',start:point.t,until:point.t+6400}}
+ await assertSucceeds(db(owner).ref(entry).set(state))
+ await assertSucceeds(db(partner).ref(`${path}/homeActors/${owner}`).once('value'))
+ await assertFails(db('outsider').ref(`${path}/homeActors/${owner}`).once('value'))
+ await assertFails(db(partner).ref(entry).set(state))
+ await assertFails(db(partner).ref(entry).remove())
+ await assertFails(db(owner).ref(entry).set({...state,track:[{...point,room:'yard'}]}))
+ await assertFails(db(owner).ref(entry).set({...state,track:[{...point,x:50}]}))
+ await assertFails(db(owner).ref(entry).set({...state,updatedAt:10}))
+ await assertFails(db(owner).ref(entry).set({...state,action:{...state.action,pose:'unknown'}}))
+ await assertSucceeds(db(owner).ref(entry).remove())
+})

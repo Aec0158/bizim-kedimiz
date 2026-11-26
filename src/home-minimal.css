@@ -444,3 +444,4 @@
 .house-view:has([data-look-moved=true]) .house-look-hint,
 .house-view:has(.today-sheet) .house-look-hint{display:none}
 @media(max-width:360px){.house-look-controls{right:8px;gap:4px}}
+@media(max-width:380px){.house-look-controls>.house-gesture-toggle{position:absolute;right:0;bottom:80px}}

@@ -73,3 +73,15 @@ button.gem-pill{min-height:36px;cursor:pointer;background:linear-gradient(135deg
 .shop-wallet-help summary{cursor:pointer;line-height:1.6}
 .shop-wallet-help p{line-height:1.6;margin:8px 0 0}
 .shop-wallet-help .pass-badge{margin-left:6px}
+
+.shop-heading{padding:14px 14px 14px 16px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(110deg,var(--card),var(--soft))}
+.shop-heading h1{margin:0}
+.shop-catalog-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap}
+.shop-catalog-heading h2{font-size:17px;margin:0 0 3px}
+.shop-catalog-heading small{color:var(--muted)}
+.shop-catalog-heading input{box-sizing:border-box;min-width:0;min-height:44px;max-width:100%;flex:0 1 180px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;color:var(--text);background:var(--card);font:inherit}
+.shop-empty{padding:20px;border:1px solid var(--line);border-radius:var(--radius);color:var(--muted);background:var(--card)}
+.shop-product{border-radius:calc(var(--radius) + 2px)}
+.shop-product button{min-height:44px;font-weight:700}
+.shop-product button:not(:disabled){background:var(--strong);color:var(--on-accent);border-color:transparent}
+.shop-product button[aria-pressed="true"]{background:var(--soft);color:var(--accent-ink);border-color:var(--line)}

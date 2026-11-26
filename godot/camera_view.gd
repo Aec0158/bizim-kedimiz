@@ -43,6 +43,76 @@ var shown_inside_look := Vector2.ZERO
 var inside_zoom := 1.0
 var shown_inside_zoom := 1.0
 
+## First person ("Göz hizası"): the camera sits at the character's eyes. The yaw is absolute (the
+## same convention as the avatar's rotation.y), so the body turning towards a tap never turns the
+## view twice; while the character walks or turns, the view eases to its heading. Drags and
+## pinches change the target, the shown view follows it with light damping (no jerks).
+const EYE_PITCH := -.17
+const EYE_PITCH_MIN := -.95
+const EYE_PITCH_MAX := .62
+## Asleep the view drifts up softly: over your feet to the top of the walls and the ceiling.
+const EYE_SLEEP_PITCH := .26
+const EYE_MIN_ZOOM := .82
+const EYE_MAX_ZOOM := 1.7
+const EYE_FOLLOW := 2.6
+const EYE_SMOOTHING := 9.0
+var eye_yaw := 0.0
+var eye_pitch := EYE_PITCH
+var eye_zoom := 1.0
+var shown_eye_yaw := 0.0
+var shown_eye_pitch := EYE_PITCH
+var shown_eye_zoom := 1.0
+var eye_ready := false
+## The user looked around (drag or keys) since the view was last reset.
+var eye_moved := false
+## Easing to the heading after a walk or a turn, until it has arrived (a drag stops it).
+var eye_following := false
+
+func reset_eye(heading: float) -> void:
+	eye_yaw = heading
+	shown_eye_yaw = heading
+	eye_pitch = EYE_PITCH
+	shown_eye_pitch = EYE_PITCH
+	eye_zoom = 1.0
+	shown_eye_zoom = 1.0
+	eye_ready = true
+	eye_moved = false
+	eye_following = false
+
+## Grab-the-world drag: the room moves with the finger.
+func drag_eye(distance: Vector2, viewport: Vector2) -> void:
+	turn_eye(distance/maxf(minf(viewport.x,viewport.y),1.0)*Vector2(2.1,1.6))
+
+func turn_eye(amount: Vector2) -> void:
+	eye_yaw = wrapf(eye_yaw+amount.x,-PI,PI)
+	eye_pitch = clampf(eye_pitch+amount.y,EYE_PITCH_MIN,EYE_PITCH_MAX)
+	eye_moved = true
+	eye_following = false
+
+func zoom_eye(factor: float) -> void:
+	if is_finite(factor) and factor > 0.0:
+		eye_zoom = clampf(eye_zoom*factor,EYE_MIN_ZOOM,EYE_MAX_ZOOM)
+
+## Walking or turning: ease the view to where the character faces (and back to the resting pitch).
+## `pitch` is the resting pitch for the pose (asleep: up to the ceiling).
+func follow_heading(heading: float, delta: float, pitch := EYE_PITCH, rate := EYE_FOLLOW) -> void:
+	var k := 1.0-exp(-maxf(delta,0.0)*rate)
+	eye_yaw = lerp_angle(eye_yaw,heading,k)
+	eye_pitch = lerpf(eye_pitch,pitch,k)
+
+func step_eye(delta: float, immediate: bool) -> void:
+	var k := 1.0 if immediate else 1.0-exp(-maxf(delta,0.0)*EYE_SMOOTHING)
+	shown_eye_yaw = lerp_angle(shown_eye_yaw,eye_yaw,k)
+	shown_eye_pitch = lerpf(shown_eye_pitch,eye_pitch,k)
+	shown_eye_zoom = lerpf(shown_eye_zoom,eye_zoom,k)
+
+## Vertical field of view at eye height: about 62 degrees across in landscape, and in a portrait
+## phone a taller (not wider) picture, capped so the edges do not stretch. Pinch narrows/widens it.
+static func eye_fov(viewport: Vector2, magnification: float) -> float:
+	var aspect := viewport.x/maxf(viewport.y,1.0)
+	var half := clampf(tan(deg_to_rad(31.0))/maxf(aspect,.25),tan(deg_to_rad(31.0)),tan(deg_to_rad(42.0)))
+	return clampf(rad_to_deg(2.0*atan(half/clampf(magnification,EYE_MIN_ZOOM,EYE_MAX_ZOOM))),34.0,92.0)
+
 ## Choose a clear spot at eye height even when a player has moved tall furniture.
 static func inside_eye(items: Dictionary) -> Vector3:
 	for eye: Vector3 in INSIDE_SEATS:

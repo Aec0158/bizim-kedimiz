@@ -109,6 +109,77 @@ func run() -> void:
 
 	house.queue_free()
 	await process_frame
+	await check_wardrobe()
 	if failures == 0:
-		print("PASS: members' characters stand, dress, wave, hide while editing and are framed by Karakterim")
+		print("PASS: members' characters stand, dress, wave, hide while editing and are framed by Karakterim; every wardrobe choice fits, hats cover hair and old looks draw as before")
+
+func styled(change: Dictionary) -> Dictionary:
+	var result := look("sweep","sage")
+	result.merge(change,true)
+	return result
+
+func top_of(node: Node3D, color: String) -> float:
+	var high := -INF
+	for mesh in node.find_children("*","MeshInstance3D",true,false):
+		var paint = mesh.material_override
+		if paint is StandardMaterial3D and paint.albedo_color.to_html(false) == color:
+			high = maxf(high,(mesh.global_transform*mesh.get_aabb()).end.y)
+	return high
+
+func signature(node: Node3D) -> String:
+	var parts: Array[String] = []
+	for mesh in node.find_children("*","MeshInstance3D",true,false):
+		var box: AABB = mesh.global_transform*mesh.get_aabb()
+		parts.append("%.3f,%.3f,%.3f" % [box.position.x,box.position.y,box.end.y])
+	parts.sort()
+	return ",".join(parts)
+
+## The richer wardrobe: every body, hair, outfit and accessory choice dresses within the chibi
+## bounds, a hat always covers the hair under it, and a look saved before these fields existed
+## draws exactly like the same look with the new fields at their defaults.
+func check_wardrobe() -> void:
+	var probe: Node3D = load("res://player_avatar.gd").new()
+	root.add_child(probe)
+	var revision := 10
+	var outfits := [
+		{"height":"tall","build":"sturdy","hair":"afro","hat":"sunhat","outer":"puffer","shoeStyle":"boots","back":"backpack"},
+		{"height":"short","build":"slim","hair":"pigtails","top":"dress","bottom":"leggings","shoeStyle":"flats","headband":"catears"},
+		{"hair":"long","outer":"coat","bottom":"longskirt","neck":"pearls","ears":"hoops","glasses":"cateye","makeup":"lashes","lips":"berry"},
+		{"gender":"male","beard":"handlebar","beardColor":"gray","hair":"mohawk","top":"overalls","bottom":"bermuda","wrist":"beads","back":"tote"},
+		{"gender":"male","beard":"goatee","hair":"spiky","top":"polo","outer":"apron","bottom":"joggers","shoeStyle":"sandals","headband":"headphones"},
+		{"hair":"wavy","hairAccent":"pink","hairAccentPaint":"#efa3bd","top":"blouse","topPattern":"dots","bottom":"skirt","pajamas":"catsuit","pajamasPaint":"#e9b67e"},
+		{"head":"wide","faceShape":"chubby","eyeShape":"sparkle","eyeSize":"large","nose":"snub","face":"grin","freckles":"many","mole":"cheek","hat":"crown"},
+		{"head":"oval","faceShape":"heart","eyeShape":"sleepy","eyeSize":"small","nose":"pointy","face":"cat","cheeks":"rosy","hair":"bald","glasses":"sun"},
+	]
+	for change in outfits:
+		revision += 1
+		probe.dress(styled(change),revision)
+		probe.update_pose({},.1,false)
+		var tall := height_of(probe)
+		check(tall > 1.15 and tall < 1.75,"%s fits the house (%.2f m)" % [change,tall])
+		check(tall < 2.0*.88,"%s fits under a door" % change)
+	var hair_paint := "985946"
+	for hat in ["beanie","cap","beret","bucket","sunhat","kitty"]:
+		for hair in ["afro","bun","twinbuns","manbun","mohawk","spiky","quiff","undercut","messy","curls","bangs","sweep","pixie","curtain","sidepart"]:
+			revision += 1
+			probe.dress(styled({"hair":hair,"hat":hat,"hatColor":"navy","hatColorPaint":"#4d5d7e","headband":"flowers"}),revision)
+			var hair_top := top_of(probe,hair_paint)
+			var hat_top := top_of(probe,"4d5d7e")
+			check(hair_top > -INF and hat_top > -INF,"Both %s hair and the %s are drawn" % [hair,hat])
+			check(hair_top < hat_top-.005,"%s hair stays under the %s (hair %.3f, hat %.3f)" % [hair,hat,hair_top,hat_top])
+			check(top_of(probe,"f4b5c4") == -INF,"The %s hides the flower crown" % hat)
+	# Old records carry none of the new fields; they must draw as the explicit defaults do.
+	var old := look("curls","sage")
+	var defaults := {"build":"average","height":"medium","head":"round","faceShape":"soft","eyeShape":"round","eyeSize":"medium",
+		"nose":"button","cheeks":"soft","freckles":"none","mole":"none","beard":"none","beardColor":"same","lips":"none","makeup":"none",
+		"hairAccent":"none","topPattern":"plain","outer":"none","bottomColor":"auto","shoeStyle":"sneakers","hatColor":"auto",
+		"headband":"none","ears":"none","neck":"none","wrist":"none","back":"none"}
+	probe.dress(old,90)
+	var before := signature(probe)
+	var current := old.duplicate()
+	current.merge(defaults,true)
+	probe.dress(current,91)
+	check(signature(probe) == before,"A first-version look draws exactly like its defaults")
+	probe.queue_free()
+	await process_frame
 	quit(1 if failures else 0)

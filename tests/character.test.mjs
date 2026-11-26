@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {AVATAR_OPTIONS,AVATAR_FIELDS,CHARACTER_TABS,FIELD_TITLES,avatarRecord,characterPlayers,characterSpots,defaultAvatar,lookOf,
- randomAvatar,readDraft,sameLook,avatarChoices,withAvatarGender,validAvatar,withWaves,WAVE_MS,writeDraft} from '../src/characterModel.js'
+import {AVATAR_OPTIONS,AVATAR_FIELDS,AVATAR_PRESETS,CHARACTER_TABS,FIELD_TITLES,SWATCH_FIELDS,applyPreset,avatarPalette,avatarRecord,characterPlayers,
+ characterSpots,chooseOption,defaultAvatar,lookOf,randomAvatar,readDraft,sameLook,avatarChoices,withAvatarGender,validAvatar,withWaves,WAVE_MS,writeDraft} from '../src/characterModel.js'
 import {HOME_ROOMS,isOpen,worldLayouts} from '../functions/world/navigation.js'
 
 test('every look field is offered once in the editor tabs with a Turkish title',()=>{
@@ -10,7 +10,79 @@ test('every look field is offered once in the editor tabs with a Turkish title',
  assert.equal(new Set(listed).size,listed.length)
  for(const field of listed)assert.ok(FIELD_TITLES[field],field)
  // The shared-home flow picks a hair style right after opening, so hair is the first tab.
- assert.deepEqual(CHARACTER_TABS[0][2],['hair','hairColor','beard'])
+ assert.deepEqual(CHARACTER_TABS[0][2],['hair','hairColor','hairAccent'])
+ assert.deepEqual(CHARACTER_TABS.map(([id])=>id),['hair','face','body','grooming','outfit','extras','presets'])
+})
+
+test('the catalog is rich for both genders and labels are unique inside each editor section',()=>{
+ const count=(field,gender)=>avatarChoices(field,gender).filter(([id])=>id!=='none').length
+ for(const gender of ['female','male']){
+  assert.ok(count('hair',gender)>=12,`${gender} hair ${count('hair',gender)}`)
+  assert.ok(count('top',gender)>=9,`${gender} tops`)
+  assert.ok(count('bottom',gender)>=8,`${gender} bottoms`)
+  assert.ok(count('hat',gender)>=6&&count('glasses',gender)>=4,`${gender} hats and glasses`)
+  assert.ok(AVATAR_PRESETS[gender].length>=4,`${gender} presets`)
+  for(const [, ,fields] of CHARACTER_TABS){
+   const chips=fields.filter(field=>!SWATCH_FIELDS.includes(field)).flatMap(field=>avatarChoices(field,gender).map(([,label])=>label))
+   assert.equal(new Set(chips).size,chips.length,`${gender}: ${chips.filter((label,i)=>chips.indexOf(label)!==i)}`)
+  }
+ }
+ assert.ok(count('beard','male')>=6)
+ assert.equal(count('beard','female'),0)
+ assert.ok(AVATAR_OPTIONS.hairColor.length>=14&&AVATAR_OPTIONS.eyes.length>=8&&AVATAR_OPTIONS.skin.length>=8)
+ for(const [field,choices] of Object.entries(AVATAR_OPTIONS))for(const [,label,color] of choices){
+  assert.ok(label,field)
+  if(SWATCH_FIELDS.includes(field)&&color)assert.match(color,/^#[0-9a-f]{6}$/,field)
+ }
+})
+
+test('presets dress the member but keep their body, face and gender',()=>{
+ for(const gender of ['female','male']){
+  const base={...withAvatarGender(defaultAvatar(),gender),skin:'deep',eyes:'violet',face:'grin',build:'sturdy',height:'tall'}
+  for(const [id,label,preset] of AVATAR_PRESETS[gender]){
+   const look=applyPreset(base,preset)
+   assert.ok(validAvatar(look),`${gender} ${id}`)
+   assert.ok(label)
+   for(const field of ['gender','skin','eyes','face','build','height'])assert.equal(look[field],base[field],`${id} keeps ${field}`)
+   for(const [field,value] of Object.entries(preset))assert.equal(look[field],value,`${id} sets ${field}`)
+  }
+ }
+ const dressed=applyPreset({...defaultAvatar(),glasses:'sun',back:'tote'},AVATAR_PRESETS.female[4][2])
+ assert.equal(dressed.glasses,'none','a preset replaces the earlier accessories')
+ assert.equal(dressed.back,'none')
+})
+
+test('a hat and a headband never share the head',()=>{
+ const look={...defaultAvatar(),headband:'catears'}
+ assert.deepEqual(chooseOption(look,'hat','beret'),{...look,hat:'beret',headband:'none'})
+ assert.deepEqual(chooseOption({...look,hat:'cap',headband:'none'},'headband','flowers'),{...look,hat:'none',headband:'flowers'})
+ assert.equal(chooseOption(look,'hat','none').headband,'catears')
+ assert.equal(chooseOption(look,'glasses','sun').headband,'catears')
+})
+
+test('first-version records load with the new defaults and keep their single accessory',()=>{
+ const first={gender:'male',beard:'full',skin:'umber',eyes:'blue',hair:'quiff',hairColor:'black',brows:'arched',face:'calm',top:'jacket',topColor:'sky',
+  bottom:'cargo',shoes:'moss',pajamas:'none',glasses:'oval',hat:'none',accessory:'watch',version:3,updatedAt:5}
+ const look=lookOf(first)
+ assert.ok(look&&!('accessory' in look))
+ assert.equal(look.wrist,'watch')
+ for(const field of ['build','height','head','faceShape','eyeShape','eyeSize','nose','cheeks','freckles','mole','beardColor','lips','makeup',
+  'hairAccent','topPattern','outer','bottomColor','shoeStyle','hatColor','headband','ears','neck','back'])assert.equal(look[field],defaultAvatar()[field],field)
+ assert.ok(validAvatar(look))
+ for(const [accessory,field,id] of [['scarf','neck','scarf'],['pendant','neck','pendant'],['earrings','ears','studs'],['ribbon','headband','ribbon'],['none','neck','none']]){
+  const {gender,beard,...legacy}=defaultAvatar()
+  for(const extra of Object.keys(legacy))if(!['skin','eyes','hair','hairColor','brows','face','top','topColor','bottom','shoes','pajamas','glasses','hat'].includes(extra))delete legacy[extra]
+  assert.equal(lookOf({...legacy,accessory})[field],id,accessory)
+ }
+ // A newer slot wins over the old accessory; unknown or out-of-catalog values are rejected.
+ assert.equal(lookOf({...first,accessory:'scarf',neck:'bowtie'}).neck,'bowtie')
+ assert.equal(lookOf({...first,accessory:'crown'}),null)
+ assert.equal(lookOf({...first,build:'giant'}),null)
+ const {skin,...noSkin}=first
+ assert.equal(lookOf(noSkin),null,'the original fields stay required')
+ assert.equal(avatarPalette({...first,accessory:'scarf'}).neck,'scarf','the shared world draws old looks too')
+ assert.equal(avatarPalette({...defaultAvatar(),bottomColor:'navy'}).bottomColorPaint,'#4d5d7e')
+ assert.ok(!('bottomColorPaint' in avatarPalette(defaultAvatar())),'auto colours leave the rig its own')
 })
 
 test('records hold the whole look, a growing version and the save time',()=>{
@@ -21,15 +93,17 @@ test('records hold the whole look, a growing version and the save time',()=>{
  assert.deepEqual(lookOf(first),look)
  assert.equal(avatarRecord(look,first.version).version,2)
  assert.throws(()=>avatarRecord({...look,hair:'mohawk'}))
- assert.equal(lookOf({...first,hat:'crown'}),null)
+ assert.equal(lookOf({...first,hat:'tiara'}),null)
  assert.equal(lookOf(null),null)
  assert.ok(!('extra' in avatarRecord({...look,extra:1},0)))
 })
 
 test('gender filters styles and keeps shared choices while reading older looks',()=>{
- const female={...defaultAvatar(),hair:'braid',top:'cardigan',bottom:'skirt',skin:'bronze',accessory:'ribbon'}
+ const female={...defaultAvatar(),hair:'ponytail',top:'dress',bottom:'longskirt',shoeStyle:'flats',skin:'bronze',headband:'ribbon',lips:'rose'}
  const male=withAvatarGender(female,'male')
- assert.deepEqual(male,{...female,gender:'male',hair:'quiff',top:'jacket',bottom:'cargo',accessory:'watch'})
+ assert.deepEqual(male,{...female,gender:'male',hair:'quiff',top:'jacket',bottom:'cargo',shoeStyle:'sneakers'})
+ assert.equal(withAvatarGender({...male,beard:'goatee',beardColor:'gray'},'female').beard,'none')
+ assert.equal(withAvatarGender({...male,beard:'goatee',beardColor:'gray'},'female').beardColor,'same')
  assert.equal(avatarChoices('beard','female').length,1)
  assert.ok(validAvatar({...male,beard:'full'}))
  assert.ok(!validAvatar({...female,beard:'full'}))
@@ -58,6 +132,7 @@ test('random looks are always valid and mostly everyday clothes',()=>{
   const random=()=>((state=(state*16807)%2147483647)/2147483647)
   const look=randomAvatar(random)
   assert.ok(validAvatar(look),JSON.stringify(look))
+  assert.ok(look.hat==='none'||look.headband==='none','one thing on the head')
   if(look.pajamas!=='none')pajamas++
  }
  assert.ok(pajamas<120,'pajamas stay occasional: '+pajamas)
@@ -117,4 +192,24 @@ test('rules generator lists exactly the editor ids',async()=>{
  }
  assert.match(node['.write'],/auth\.uid == \$uid/)
  assert.match(rules.rules.rooms.$roomId['.write'],/!newData\.child\('avatars'\)\.exists\(\)/)
+ assert.ok(node.accessory['.validate'].includes(`'earrings'`),'first-version records keep their accessory')
+ assert.ok(!node['.validate'].includes(`'build'`),'fields added later are optional')
+})
+
+test('both renderers draw every style choice',async()=>{
+ const {readFile}=await import('node:fs/promises')
+ const rig=await readFile(new URL('../godot/player_avatar.gd',import.meta.url),'utf8')
+ const portrait=await readFile(new URL('../src/CharacterPortrait.jsx',import.meta.url),'utf8')
+ // The first choice is each field's default drawing; trousers that differ only by their colour
+ // need no code of their own.
+ const plain={bottom:['linen','chinos']},missing=[]
+ for(const [field,choices] of Object.entries(AVATAR_OPTIONS)){
+  if(field==='gender'||SWATCH_FIELDS.includes(field))continue
+  for(const [id] of choices.slice(1)){
+   if(plain[field]?.includes(id))continue
+   if(!rig.includes(`"${id}"`))missing.push(`player_avatar.gd ${field}=${id}`)
+   if(!portrait.includes(`'${id}'`)&&!portrait.includes(`${id}:`))missing.push(`CharacterPortrait ${field}=${id}`)
+  }
+ }
+ assert.deepEqual(missing,[])
 })

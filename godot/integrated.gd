@@ -63,6 +63,9 @@ var inside := false
 var inside_room := ""
 var inside_layout_revision := ""
 var inside_eye := Vector3.ZERO
+## First person at your character's eyes ("Göz hizası", payload.firstPerson, inside view only).
+var eye_view := false
+var reported_view := ""
 
 const PLAN_PATH := "res://house_plan.json"
 var house_plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PLAN_PATH))
@@ -168,7 +171,9 @@ func sync_room(id: String, layout: Dictionary) -> Dictionary:
 	if not rooms.has(id) or rooms[id].description.is_empty() or rooms[id].description.look != layout.look:
 		build_room_state(id,layout)
 		return {"rebuilt":true,"changed":layout.items.size()}
-	return {"rebuilt":false,"changed":patch_room(id,layout)}
+	var changed := patch_room(id,layout)
+	rooms[id].erase("shown_applied")
+	return {"rebuilt":false,"changed":changed}
 
 func patch_room(id: String, layout: Dictionary) -> int:
 	var state: Dictionary = rooms[id]
@@ -244,6 +249,9 @@ func _ready() -> void:
 	for door in house_plan.doors:
 		INTERIOR_WALLS[door.owner+":"+door.side] = door.neighbor
 	Engine.max_fps = 30
+	# Nothing simulates physics here (static colliders for taps, ray queries for cameras): one
+	# physics step per 30 fps frame instead of two, and fewer catch-up steps after a slow frame.
+	Engine.physics_ticks_per_second = 30
 	contact_plane.size = Vector2.ONE
 	setup_world()
 	plan_basis = camera.basis
@@ -402,6 +410,9 @@ func ensure_house() -> void:
 	house_root = Node3D.new()
 	house_root.name = "House"
 	add_child(house_root)
+	garden = Node3D.new()
+	garden.name = "Garden"
+	house_root.add_child(garden)
 	# Garden lawn (fixed natural palette per time of day, see update_visuals).
 	var lawn := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
@@ -412,10 +423,12 @@ func ensure_house() -> void:
 	lawn.material_override = ground_material
 	lawn.position = Vector3(-3,-.62,-3)
 	lawn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	house_root.add_child(lawn)
+	garden.add_child(lawn)
 	build_house_cat()
 
 var decor_built := false
+## Lawn, plinth and garden plants: nothing of them is visible from inside a room.
+var garden: Node3D
 
 ## The plinth, eaves, hedges and garden plants: built after the focused room's
 ## first frame (background step) so they never delay the first paint.
@@ -441,12 +454,12 @@ func build_decor() -> void:
 	node.name = "Plinth"
 	node.mesh = mesh
 	node.material_override = paint
-	house_root.add_child(node)
+	garden.add_child(node)
 	build_eaves(paint)
 	# A few potted plants in the garden (the same CC0 catalogue models).
 	for entry in [["home/palm",Vector3(4.6,-.6,1.8),Vector3(1.1,2.4,1.1)],["home/plant",Vector3(1.7,-.6,4.7),Vector3(.8,1.3,.8)],["plants/cactus",Vector3(-2.2,-.6,4.6),Vector3(.5,.9,.5)],["home/plant",Vector3(4.7,-.6,-4.3),Vector3(.8,1.4,.8)],["home/palm",Vector3(-10.4,-.6,3.2),Vector3(1.0,2.2,1.0)],["home/plant",Vector3(3.6,-.6,-10.2),Vector3(.8,1.3,.8)]]:
 		var pot := Node3D.new()
-		house_root.add_child(pot)
+		garden.add_child(pot)
 		pot.position = entry[1]
 		model(entry[0],pot,entry[2])
 
@@ -629,6 +642,7 @@ func build_room_state(id: String, layout: Dictionary) -> void:
 	floor_paint.set_shader_parameter("base_color",floor_color.lightened(.11 if look.floor == "walnut" else .04))
 	floor_paint.set_shader_parameter("stone",look.floor == "stone")
 	boards.material_override = floor_paint
+	state.floor_nodes = [slab,boards]
 	build_room_wall(state,"left",look)
 	build_room_wall(state,"back",look)
 	state.enclosure = build_room_enclosure(root,look)
@@ -1358,12 +1372,47 @@ func wall_target(owner: String, side: String) -> float:
 	var focus := CUT if behind.x >= focused.x-.01 and behind.z >= focused.z-.01 else 1.0
 	return lerpf(focus,CUT,smoothstep(.1,.55,overview))
 
+## Inside a room nothing of the other rooms is visible but what an open door shows, and
+## gl_compatibility has no occlusion culling: a room behind a wall would still cost all its
+## draw calls and vertices. Their furniture, floors and ceilings are skipped (walls stay: they
+## are shared), and so is the garden. A door that opens (a journey, a member walking through)
+## brings the room behind it back before it is seen.
+func update_room_content() -> void:
+	var indoors := inside and not framing and not inside_room.is_empty()
+	for id in rooms:
+		var state: Dictionary = rooms[id]
+		var shown: bool = not indoors or id == inside_room or door_open_between(id,inside_room)
+		state.shown = shown
+		if state.get("shown_applied") == shown:
+			continue
+		state.shown_applied = shown
+		var items: Dictionary = state.description.get("items",{})
+		for item_id in state.items:
+			var side := str(items[item_id].get("wall","floor")) if items.has(item_id) else "floor"
+			var whole: bool = side == "floor" or float(state.cut.get(side,1.0)) > .9
+			(state.items[item_id] as Node3D).visible = shown and whole
+		for node in state.get("floor_nodes",[]):
+			node.visible = shown
+		state.enclosure.visible = (inside or framing) and shown
+	garden.visible = not indoors
+
+func door_open_between(a: String, b: String) -> bool:
+	for door in house_plan.doors:
+		if not ((door.owner == a and door.neighbor == b) or (door.owner == b and door.neighbor == a)):
+			continue
+		var owner: Dictionary = rooms.get(str(door.owner),{})
+		var leaf = owner.get("doors",{}).get(str(door.side))
+		if leaf is Node3D and absf(leaf.rotation.y) > .02:
+			return true
+	return false
+
 func update_walls(delta: float) -> void:
 	var k := minf(delta*7,1.0) if payload.get("motion",false) else 1.0
 	for id in rooms:
 		var state: Dictionary = rooms[id]
-		if state.enclosure.visible != (inside or framing):
-			state.enclosure.visible = inside or framing
+		var enclosed: bool = (inside or framing) and state.get("shown",true)
+		if state.enclosure.visible != enclosed:
+			state.enclosure.visible = enclosed
 		for side in state.walls:
 			var goal := wall_target(id,side)
 			var now: float = state.cut[side]
@@ -1380,7 +1429,7 @@ func update_walls(delta: float) -> void:
 			for item_id in state.items:
 				if items.has(item_id) and str(items[item_id].get("wall","floor")) == side:
 					var node: Node3D = state.items[item_id]
-					node.visible = whole
+					node.visible = whole and state.get("shown",true)
 					set_collision(node,whole)
 			if state.door_nodes.has(side):
 				var door: Node3D = state.door_nodes[side]
@@ -1407,6 +1456,8 @@ func update_camera(delta: float, state: Dictionary, journey) -> void:
 	# the editor sheet leaves visible. Leaving it restores the chosen view with a short fade.
 	var focus := avatar_focus()
 	if not focus.is_empty():
+		eye_view = false
+		shared_view.set_eye_view(false,editing)
 		if not framing:
 			framing = true
 			if payload.get("motion",false):
@@ -1449,7 +1500,17 @@ func update_camera(delta: float, state: Dictionary, journey) -> void:
 			inside_eye = CameraView.inside_eye(room_state.get("description",{}).get("items",{}))
 		overview = 0.0
 		view.step_inside(delta,immediate)
-		if is_instance_valid(shared_view) and shared_view.has_player():
+		var eye := eye_requested()
+		if eye != eye_view:
+			eye_view = eye
+			view.eye_ready = false
+			if is_instance_valid(shared_view):
+				shared_view.reset_follow()
+			if payload.get("motion",false):
+				dip = 1.0
+		if eye:
+			shared_view.eye_camera(camera,inside_room,view,delta,not payload.motion)
+		elif is_instance_valid(shared_view) and shared_view.has_player():
 			shared_view.follow_camera(camera,inside_room,view.shown_inside_look,view.shown_inside_zoom,delta,immediate)
 		else:
 			var angles := CameraView.inside_angles(CameraView.INSIDE_TARGET-inside_eye)+view.shown_inside_look
@@ -1469,16 +1530,29 @@ func update_camera(delta: float, state: Dictionary, journey) -> void:
 		update_glide(delta,state)
 		camera.size = base_size/view.shown_zoom*(1.0+CameraView.glide_arc_amount(glide_arc,glide_t))
 		camera.position = camera_home+room_anchor.lerp(overview_center,overview)+plan_basis.x*view.shown_pan.x+plan_basis.y*view.shown_pan.y
+	if not inside and eye_view:
+		eye_view = false
+	if is_instance_valid(shared_view):
+		shared_view.set_eye_view(eye_view,editing)
 	was_traveling = journey is Dictionary
 	var mode := "inside" if inside else "plan"
 	var zoom := view.inside_zoom if inside else view.zoom
 	var look := view.inside_look if inside else Vector2.ZERO
-	if mode != reported_mode or not is_equal_approx(zoom,reported_zoom) or not look.is_equal_approx(reported_look):
+	if eye_view:
+		zoom = snappedf(view.eye_zoom,.01)
+		look = Vector2(1.0 if view.eye_moved else 0.0,0.0)
+	var lens := "eye" if eye_view else "follow" if inside and is_instance_valid(shared_view) and shared_view.has_player() else "room" if inside else "plan"
+	if mode != reported_mode or lens != reported_view or not is_equal_approx(zoom,reported_zoom) or not look.is_equal_approx(reported_look):
 		reported_mode = mode
+		reported_view = lens
 		reported_zoom = zoom
 		reported_look = look
-		emit_event({"action":"camera","zoom":snappedf(zoom,.01),"overview":not inside and zoom < .999,"mode":mode,"yaw":snappedf(look.x,.01),"pitch":snappedf(look.y,.01)})
+		emit_event({"action":"camera","zoom":snappedf(zoom,.01),"overview":not inside and zoom < .999,"mode":mode,"view":lens,"yaw":snappedf(look.x,.01),"pitch":snappedf(look.y,.01)})
 	update_overlay(delta,viewport)
+
+## First person needs the inside view and a character of your own in this house.
+func eye_requested() -> bool:
+	return inside and not framing and bool(payload.get("firstPerson",false)) and is_instance_valid(shared_view) and shared_view.has_player()
 
 func _exit_tree() -> void:
 	rooms.clear()
@@ -1535,6 +1609,7 @@ func _process(delta: float) -> void:
 				angle = -1.45 if side == "left" else 1.45
 			var leaf: Node3D = rooms[id].doors[side]
 			leaf.rotation.y = lerp_angle(leaf.rotation.y,angle,minf(delta*12,1)) if (payload.motion or journey is Dictionary or not life.is_empty()) else angle
+	update_room_content()
 	var cat_room := str(state.get("room",active_room))
 	var point := room_offset(cat_room)+Vector3(state.x,float(state.get("y",0)),state.z)*.5
 	var direction := point-cat.position
@@ -1595,6 +1670,7 @@ func _process(delta: float) -> void:
 			zoomed = false
 			view.reset()
 			view.reset_inside()
+			view.eye_ready = false
 		if cmd.type in ["house","whole-house"]:
 			# Toggle between the focused room and the whole house.
 			if view.zoom < .999 and cmd.type == "house":
@@ -1615,6 +1691,9 @@ func update_pantry(delta: float) -> void:
 		return
 	var kitchen: Dictionary = rooms.feed
 	var node = kitchen.root.get_node_or_null("Pantry")
+	if node and not kitchen.get("shown",true):
+		node.visible = false
+		return
 	var items: Dictionary = kitchen.description.get("items",{})
 	if not payload.has("pantry"):
 		if node:
@@ -1629,7 +1708,7 @@ func update_pantry(delta: float) -> void:
 
 func update_visuals() -> void:
 	var whole_house := overview > .15
-	var next := [payload.lighting,payload.get("furniture",{}),payload.get("quality","balanced"),last_revision,anchor_room,rooms.size(),whole_house,inside]
+	var next := [payload.lighting,payload.get("furniture",{}),payload.get("quality","balanced"),last_revision,anchor_room,rooms.size(),whole_house,inside,int(payload.get("perfLevel",0))]
 	if next == visual_state:
 		return
 	visual_state = next.duplicate(true)
@@ -1697,7 +1776,7 @@ func update_visuals() -> void:
 					primary_window = root
 					open_curtains = active
 		var window_fill: SpotLight3D = state.window_fill
-		window_fill.visible = indoors and is_instance_valid(primary_window)
+		window_fill.visible = indoors and is_instance_valid(primary_window) and int(payload.get("perfLevel",0)) < 2
 		window_fill.shadow_enabled = window_fill.visible and quality == "high" and (daylight or dusk)
 		if window_fill.visible:
 			var inward := primary_window.basis.z
@@ -1973,7 +2052,14 @@ func _input(event: InputEvent) -> void:
 			var viewport := get_viewport().get_visible_rect().size
 			var first: Vector2 = touches[keys[0]]
 			var second: Vector2 = touches[keys[1]]
-			if inside:
+			if eye_view:
+				var distance: float = before[0].distance_to(before[1])
+				var next_distance := first.distance_to(second)
+				if distance >= 8.0 and next_distance >= 8.0:
+					# Spreading the fingers narrows the lens (closer look); the pair also turns the view.
+					view.zoom_eye(next_distance/distance)
+					view.drag_eye((first+second-before[0]-before[1])*.5,viewport)
+			elif inside:
 				var distance: float = before[0].distance_to(before[1])
 				var next_distance := first.distance_to(second)
 				if distance >= 8.0 and next_distance >= 8.0:
@@ -1985,7 +2071,9 @@ func _input(event: InputEvent) -> void:
 		else:
 			touches[event.index] = event.position
 	elif event is InputEventMagnifyGesture and not payload.is_empty():
-		if inside:
+		if eye_view:
+			view.zoom_eye(event.factor)
+		elif inside:
 			view.zoom_inside(event.factor)
 		else:
 			view.zoom_about(event.factor,event.position,event.position,get_viewport().get_visible_rect().size,base_camera_size())
@@ -2002,14 +2090,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_UP: turn.y = .08
 			KEY_DOWN: turn.y = -.08
 		if not turn.is_zero_approx():
-			view.turn_inside(turn)
+			if eye_view:
+				view.turn_eye(turn)
+			else:
+				view.turn_inside(turn)
 			get_viewport().set_input_as_handled()
 			return
 	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		# Mouse wheel and Chrome's trackpad pinch (ctrl+wheel) zoom at the cursor.
 		var steps: float = event.factor if event.factor > 0.0 else 1.0
 		var factor := pow(1.12,steps if event.button_index == MOUSE_BUTTON_WHEEL_UP else -steps)
-		if inside:
+		if eye_view:
+			view.zoom_eye(factor)
+		elif inside:
 			view.zoom_inside(factor)
 		else:
 			view.zoom_about(factor,event.position,event.position,get_viewport().get_visible_rect().size,base_camera_size())
@@ -2079,7 +2172,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		var distance: Vector2 = event.position-press_position
 		if inside and (dragging or distance.length()>5):
-			view.drag_inside(event.relative if dragging else distance,get_viewport().get_visible_rect().size)
+			if eye_view:
+				view.drag_eye(event.relative if dragging else distance,get_viewport().get_visible_rect().size)
+			else:
+				view.drag_inside(event.relative if dragging else distance,get_viewport().get_visible_rect().size)
 			dragging = true
 		elif drag_id != "" and distance.length()>5:
 			dragging = true

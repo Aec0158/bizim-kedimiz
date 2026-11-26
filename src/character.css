@@ -18,8 +18,8 @@
 .is-docked .character-titles .eyebrow { display: none; }
 .is-docked .character-titles h2 { font-size: 19px; margin: 0 0 2px; }
 .is-docked .character-close { width: 42px; height: 42px; }
-.is-docked .character-toolbar { padding-bottom: 6px; }
-.is-docked .character-tabs button, .is-docked .character-random { min-height: 44px; }
+.is-docked .character-tabs { margin-bottom: 6px; }
+.is-docked .character-tabs button { min-height: 44px; }
 /* While the docked editor is open the house is the preview: its own toolbar steps aside. */
 body:has(.character-sheet.is-docked[open]) .cozy-house .house-heading,
 body:has(.character-sheet.is-docked[open]) .cozy-house .character-prompt { visibility: hidden; }
@@ -63,45 +63,53 @@ body:has(.character-sheet.is-docked[open]) .cozy-house .character-prompt { visib
   background: var(--card);
   color: var(--text);
 }
-.character-toolbar { display: flex; gap: 8px; align-items: stretch; padding: 4px 14px 8px; }
+/* Seven sections: a scrolling strip, so every label stays readable at phone width. */
 .character-tabs {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  flex: none;
+  display: flex;
   gap: 3px;
+  margin: 2px 14px 8px;
   padding: 4px;
   border-radius: 18px;
   background: var(--soft);
   border: 1px solid var(--line);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
 }
+.character-tabs::-webkit-scrollbar { display: none; }
 .character-tabs button {
+  flex: 1 0 auto;
+  min-width: 58px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1px;
   min-height: 48px;
-  padding: 4px 2px;
+  padding: 4px 8px;
   border: 0;
   border-radius: 14px;
   background: transparent;
   color: var(--muted);
   font-size: 11.5px;
   font-weight: 650;
+  white-space: nowrap;
+  scroll-snap-align: center;
 }
 .character-tabs button[aria-selected=true] {
   background: var(--card);
   color: var(--accent-ink, var(--accent));
   box-shadow: 0 3px 10px #2a1d2314;
 }
-.character-random {
+.character-gender .character-random {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
-  min-width: 70px;
-  padding: 4px 8px;
+  gap: 5px;
+  min-height: 42px;
+  padding: 4px 10px;
   border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--line));
   border-radius: 18px;
   background: color-mix(in srgb, var(--accent) 8%, var(--card));
@@ -175,6 +183,41 @@ body:has(.character-sheet.is-docked[open]) .cozy-house .character-prompt { visib
 }
 .character-chips i { width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1px #2a1d2326; }
 .character-chips button[aria-pressed=true] {
+  border-color: var(--accent);
+  color: var(--accent-ink, var(--accent));
+  background: color-mix(in srgb, var(--accent) 11%, var(--card));
+}
+.character-swatches i.is-plain {
+  background: repeating-linear-gradient(135deg, var(--card) 0 5px, var(--soft) 5px 10px);
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+.character-hint { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); }
+/* Hazır stiller: a portrait card per curated outfit. */
+.character-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 9px; }
+.character-presets button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 6px 4px 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.character-preset-figure {
+  display: grid;
+  place-items: end center;
+  width: 70px;
+  height: 72px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--soft), color-mix(in srgb, var(--accent) 9%, var(--card)));
+  overflow: hidden;
+}
+.character-presets button[aria-pressed=true] {
   border-color: var(--accent);
   color: var(--accent-ink, var(--accent));
   background: color-mix(in srgb, var(--accent) 11%, var(--card));
@@ -291,21 +334,23 @@ body:has(.character-sheet.is-docked[open]) .cozy-house .character-prompt { visib
 @media (max-width: 360px) {
   .character-head { gap: 9px; padding-inline: 10px; }
   .character-figure { width: 86px; height: 100px; }
-  .character-toolbar, .character-options, .character-foot { padding-inline: 10px; }
-  .character-random { min-width: 58px; }
+  .character-options, .character-foot { padding-inline: 10px; }
+  .character-tabs { margin-inline: 10px; }
+  .character-gender { padding-inline: 10px; }
+  .character-gender .character-random span { display: none; }
   .character-prompt .primary-button span { display: none; }
 }
 
 .character-gender {
   display: grid;
-  grid-template-columns: auto 1fr 1fr;
+  grid-template-columns: auto 1fr 1fr auto;
   gap: 6px;
   align-items: center;
   padding: 2px 14px 7px;
   font-size: 12px;
   font-weight: 750;
 }
-.character-gender span { margin-inline-end: 6px; }
+.character-gender > span { margin-inline-end: 6px; }
 .character-gender button {
   min-height: 42px;
   border: 1px solid var(--line);

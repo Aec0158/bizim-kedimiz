@@ -3,6 +3,7 @@ extends Node3D
 ## the parent application. The engine receives only sampled poses and visuals.
 
 const Avatar := preload("res://player_avatar.gd")
+const CameraView := preload("res://camera_view.gd")
 const FRONT_DISTANCE := 2.86
 # Half the visible height at the character: the whole body plus the floor and furniture around it.
 const FRAME_HALF_HEIGHT := 1.78
@@ -21,7 +22,14 @@ var projection_time := 0.0
 var peer_point := Vector2.INF
 var peer_camera := ""
 var dressed := ""
+var dressed_stamp := 0
 var frame_position := Vector3.INF
+## First person ("Göz hizası"): set by the house each frame. Your own body is not drawn then.
+var eye_view := false
+var eye_position := Vector3.INF
+var eye_heading := INF
+var eye_asleep := false
+var eye_moving := false
 
 func setup(owner: Node3D) -> void:
 	house = owner
@@ -74,8 +82,9 @@ func update_world(frame: Dictionary, delta: float, motion: bool, inside: bool, e
 			stride = Vector2(avatar.position.x-previous_position.x,avatar.position.z-previous_position.z).length()
 		if not inside or str(id)!=uid:
 			avatar.face_camera_yaw = 0.0
-		avatar.visible = not editing
-		house.set_collision(avatar,not editing)
+		# At eye level your own head and body would fill the lens: only the others are drawn.
+		avatar.visible = not editing and not (eye_view and str(id) == uid)
+		house.set_collision(avatar,avatar.visible)
 		var contact := avatar.get_node("FloorContact") as MeshInstance3D
 		contact.visible = inside and avatar.position.y < .2
 		contact.position.y = .032-avatar.position.y
@@ -85,6 +94,12 @@ func update_world(frame: Dictionary, delta: float, motion: bool, inside: bool, e
 
 ## Which looks are built (id:version:hair), for the page's diagnostics and end-to-end tests.
 func report_dressed() -> void:
+	var stamp := 0
+	for id in actors:
+		stamp = hash([stamp,id,actors[id].version,str(actors[id].appearance.get("hair",""))])
+	if stamp == dressed_stamp:
+		return
+	dressed_stamp = stamp
 	var parts: Array[String] = []
 	for id in actors:
 		var avatar: Node3D = actors[id]
@@ -146,6 +161,96 @@ func has_player() -> bool:
 func reset_follow() -> void:
 	follow_angle = INF
 	looking_at_cat = false
+
+func set_eye_view(active: bool, editing: bool) -> void:
+	if active == eye_view:
+		return
+	eye_view = active
+	if has_player():
+		var avatar: Node3D = actors[uid]
+		avatar.visible = not editing and not active
+		house.set_collision(avatar,avatar.visible)
+
+## First person: the lens at your character's eyes (chibi scale) looking where they face. The
+## position and heading are damped (the walk bob is filtered out of the height) so walking never
+## jerks the view. Seated, the view stays at the seat; asleep it drifts softly up to the ceiling.
+## The eye stays inside the room box (except in a doorway) and never inside walls or furniture.
+func eye_camera(camera: Camera3D, room: String, view, delta: float, immediate: bool) -> void:
+	if not has_player():
+		return
+	var avatar: Node3D = actors[uid]
+	var heading: float = avatar.rotation.y
+	if not view.eye_ready or not is_finite(eye_heading):
+		view.reset_eye(heading)
+		eye_heading = heading
+		eye_position = Vector3.INF
+		eye_asleep = false
+		eye_moving = false
+	var turning := absf(wrapf(heading-eye_heading,-PI,PI)) > .002
+	eye_heading = heading
+	var asleep: float = avatar.posed if avatar.pose_kind == "sleeping" else 0.0
+	# Falling asleep lifts the view once; a look around after that is kept.
+	if (asleep > .5) != eye_asleep:
+		eye_asleep = asleep > .5
+		if eye_asleep:
+			view.eye_moved = false
+		else:
+			view.eye_following = true
+	# Walking or turning (to sit, to lie down): ease to the heading and keep easing until the view
+	# has arrived, so a seated character looks out from the seat.
+	var moving: bool = avatar.walk > .08 or turning
+	if moving and not eye_moving:
+		view.eye_following = true
+	eye_moving = moving
+	if view.eye_following:
+		view.follow_heading(heading,delta)
+		if not moving and absf(wrapf(view.eye_yaw-heading,-PI,PI)) < .01 and absf(view.eye_pitch-CameraView.EYE_PITCH) < .01:
+			view.eye_following = false
+	elif asleep > .5 and not view.eye_moved:
+		view.follow_heading(heading,delta,CameraView.EYE_SLEEP_PITCH,1.1)
+	view.step_eye(delta,immediate or eye_position == Vector3.INF)
+	var yaw: float = view.shown_eye_yaw
+	var forward := Vector3(sin(yaw),0,cos(yaw))
+	var head: Vector3 = avatar.head.global_position if is_instance_valid(avatar.head) else avatar.position+Vector3.UP*1.2
+	# The eyes sit at the front of the head; lying down they look up off the pillow.
+	var target := head+forward*.12*(1.0-asleep)+Vector3.UP*(.02+.1*asleep)
+	target = clear_eye(avatar,head,target,room)
+	if eye_position == Vector3.INF or eye_position.distance_squared_to(target) > 1.4 or immediate:
+		eye_position = target
+	else:
+		var across := 1.0-exp(-delta*15.0)
+		var up := 1.0-exp(-delta*6.0)
+		eye_position = Vector3(lerpf(eye_position.x,target.x,across),lerpf(eye_position.y,target.y,up),lerpf(eye_position.z,target.z,across))
+	if camera.projection != Camera3D.PROJECTION_PERSPECTIVE:
+		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+	camera.position = eye_position
+	camera.rotation = Vector3(view.shown_eye_pitch,yaw+PI,0)
+	camera.fov = CameraView.eye_fov(get_viewport().get_visible_rect().size,view.shown_eye_zoom)
+	avatar.face_camera_yaw = 0.0
+
+func clear_eye(avatar: Node3D, head: Vector3, target: Vector3, room: String) -> Vector3:
+	var center: Vector3 = house.room_offset(room)
+	var local := avatar.position-center
+	if absf(local.x) < 2.86 and absf(local.z) < 2.86:
+		target = target.clamp(center+Vector3(-2.76,.25,-2.76),center+Vector3(2.76,2.2,2.76))
+	else:
+		target.y = clampf(target.y,.25,2.2)
+	var from := Vector3(avatar.position.x,head.y,avatar.position.z)
+	var delta := target-from
+	if delta.length_squared() < .0001:
+		return target
+	var query := PhysicsRayQueryParameters3D.create(from,target)
+	var excluded: Array[RID] = []
+	for i in 4:
+		query.exclude = excluded
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty():
+			return target
+		if hit.collider.get_meta("kind","") in ["cat","player"]:
+			excluded.append(hit.rid)
+			continue
+		return from+delta.normalized()*maxf(0.0,from.distance_to(hit.position)-.09)
+	return target
 
 func report_peer(camera: Camera3D, room: String, delta: float) -> void:
 	projection_time -= delta

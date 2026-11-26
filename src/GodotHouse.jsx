@@ -16,7 +16,8 @@ import {selectedCat} from './catModel.js'
 import {catEffectsEnabled} from './experiencePreferences.js'
 import {godotPantrySummary} from './pantryModel.js'
 import {storageSpots,STORAGE_ROOM} from './pantryStorage.js'
-import {holdFrames} from './godotFrameGate.js'
+import {holdFrames,watchFrames} from './godotFrameGate.js'
+import {createAutoQuality,effectiveRendering,readRenderLevel,saveRenderLevel} from './autoQuality.js'
 import {hasObjectAction} from '../functions/world/interactions.js'
 import {withWaves} from './characterModel.js'
 
@@ -61,13 +62,23 @@ export default function GodotHouse(props){
   startupEngineStart();setPaintedRoom(null)
   const cat=createCatBehavior(props.room,{walkThrough:true});let ready=false,alive=true,last=performance.now(),elapsed=0,layoutSource=null,layout=null,layoutSignature='',raf=0,nextSend=0,sceneKey='',sceneRevision=0,pantrySource=null,pantry,spots=null,spotsSource=null,roomsSource=null,roomsSignature=''
   const origin=location.origin;let scenePainted=false,resting=false,lastTravel=false,lastLifeToy=''
+  // Automatic quality steps (autoQuality.js): judged from the engine's own frame pacing once the
+  // whole house is built and visible; while it is not, the controller keeps settling.
+  let auto=null,autoKey='',autoQuality='',renderLevel=0,prewarmed=false,framePaused=true,stopFrames=()=>{}
+  const engineFrame=(ms,at)=>{
+   if(!auto)return
+   if(!scenePainted||!prewarmed||!visible||document.hidden){framePaused=true;return}
+   if(framePaused){auto.settle(at);framePaused=false;return}
+   const step=auto.sample(at,ms)
+   if(step!==null){renderLevel=step;saveRenderLevel(localStorage,autoQuality,step)}
+  }
   function receive(e){
    if(!alive||!host.current||e.origin!==origin||e.source!==frame.current?.contentWindow||e.data?.type!=='bizim-3d')return
    const p=latest.current,{action,id,point}=e.data
-   if(action==='boot'){holdFrames(frame.current?.contentWindow,false);startupEngineStart(true);setPaintedRoom(null);ready=false;scenePainted=false;layoutSource=null;layoutSignature='';roomsSource=null;roomsSignature='';armTimeout();return}
-   if(action==='ready'){if(ready){armTimeout();startupEngineStart(true);setPaintedRoom(null);scenePainted=false;}startupStage('engine',1);ready=true;layoutSource=null;layoutSignature='';roomsSource=null;roomsSignature='';host.current.dataset.ready='true';syncVisibility();return}
+   if(action==='boot'){stopFrames();holdFrames(frame.current?.contentWindow,false);startupEngineStart(true);setPaintedRoom(null);ready=false;scenePainted=false;prewarmed=false;framePaused=true;layoutSource=null;layoutSignature='';roomsSource=null;roomsSignature='';armTimeout();return}
+   if(action==='ready'){if(ready){armTimeout();startupEngineStart(true);setPaintedRoom(null);scenePainted=false;}startupStage('engine',1);ready=true;stopFrames();stopFrames=watchFrames(frame.current?.contentWindow,engineFrame);layoutSource=null;layoutSignature='';roomsSource=null;roomsSignature='';host.current.dataset.ready='true';syncVisibility();return}
    if(action==='prewarmProgress'){startupStage('rooms',e.data.done/(e.data.total+1));return}
-   if(action==='prewarmReady'){startupStage('rooms',1);host.current.dataset.prewarm=JSON.stringify(e.data);return}
+   if(action==='prewarmReady'){startupStage('rooms',1);prewarmed=true;host.current.dataset.prewarm=JSON.stringify(e.data);return}
    if(action==='sceneReady'||action==='resumed'){if(e.data.room!==p.room)return;startupStage('scene',1);scenePainted=true;clearTimeout(timeout);setPaintedRoom(e.data.room);setCaptureVersion(value=>value+1);host.current.dataset.renderedRoom=e.data.room;host.current.dataset.cacheHit=String(e.data.cacheHit);host.current.dataset.buildMs=String(e.data.buildMs);return}
    if(action==='preview'){
     if(e.data.captureId&&p.photoRequest===e.data.captureId){p.onPhoto?.(e.data.captureId,e.data.image);return}
@@ -84,6 +95,7 @@ export default function GodotHouse(props){
     data.cameraZoom=String(e.data.zoom)
     data.cameraYaw=String(e.data.yaw||0)
     data.overview=String(!!e.data.overview)
+    data.cameraView=e.data.view||''
     if(e.data.mode==='inside'&&(e.data.yaw||e.data.pitch))data.lookMoved='true'
     return
    }
@@ -139,7 +151,7 @@ export default function GodotHouse(props){
   // but its main loop keeps iterating on every animation frame and on the web its frame limiter
   // busy-waits on performance.now(). The same-origin frame shares our main thread, so that spin
   // starved timers and the game screen. Hold the engine's frame callbacks until the house is visible.
-  const syncVisibility=()=>{const paused=document.hidden||!visible,win=frame.current?.contentWindow;if(ready)holdFrames(win,paused);win?.postMessage({type:'bizim-visibility',paused},origin)}
+  const syncVisibility=()=>{const paused=document.hidden||!visible,win=frame.current?.contentWindow;if(paused)framePaused=true;if(ready)holdFrames(win,paused);win?.postMessage({type:'bizim-visibility',paused},origin)}
   const visibility=()=>{scenePainted=false;setPaintedRoom(null);startupSceneStart();if(!document.hidden)armTimeout();syncVisibility()}
   const pageshow=e=>{if(e.persisted){scenePainted=false;setPaintedRoom(null);startupSceneStart();armTimeout()}syncVisibility()}
   const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;syncVisibility()})
@@ -154,8 +166,18 @@ export default function GodotHouse(props){
    if(document.hidden||!visible||!ready){last=now;return}
    if(now<nextSend)return
    const dt=Math.min((now-last)/1000,1);last=now
-   nextSend=now+1000/(latest.current.preferences?.quality==='economy'?20:30)
-   const p=latest.current,travelMotion=!matchMedia('(prefers-reduced-motion: reduce)').matches;elapsed+=dt
+   const p=latest.current,chosen=p.preferences?.quality||'balanced',autoOn=p.preferences?.autoQuality!==false
+   const renderKey=`${chosen}:${autoOn}`
+   if(autoKey!==renderKey){
+    // A quality picked in the settings starts over at full detail; the first launch reads this device's level.
+    if(autoKey&&autoOn)saveRenderLevel(localStorage,chosen,0)
+    autoKey=renderKey;autoQuality=chosen;renderLevel=autoOn?readRenderLevel(localStorage,chosen,navigator):0
+    auto=autoOn?createAutoQuality({quality:chosen,level:renderLevel}):null
+    framePaused=true
+   }
+   const render=effectiveRendering(chosen,renderLevel)
+   nextSend=now+1000/(render.quality==='economy'?20:30)
+   const travelMotion=!matchMedia('(prefers-reduced-motion: reduce)').matches;elapsed+=dt
    const life=p.life?.frame()
    const toyRequest=pendingToyPlay()
    let state
@@ -211,9 +233,9 @@ export default function GodotHouse(props){
     }
     avatars={players:life?.players||posed,focus}
    }
-   const data={room:p.room,sceneRevision,avatars,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,cameraMode:p.cameraMode,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed:life?state.elapsed:elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:life?.objects||p.furniture,life:life?{uid:life.uid,players:life.players,doors:life.doors,marker:life.marker,photo:life.photo}:null,catMotion:p.preferences?.motion!==false,travelMotion,motion:travelMotion&&p.preferences?.motion!==false,quality:p.preferences?.quality||'balanced',command:p.command}
+   const data={room:p.room,sceneRevision,avatars,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,cameraMode:p.cameraMode,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed:life?state.elapsed:elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:life?.objects||p.furniture,life:life?{uid:life.uid,players:life.players,doors:life.doors,marker:life.marker,photo:life.photo}:null,catMotion:p.preferences?.motion!==false,travelMotion,motion:travelMotion&&p.preferences?.motion!==false,quality:render.quality,renderScale:render.renderScale,perfLevel:render.perfLevel,firstPerson:!!p.firstPerson,command:p.command}
    frame.current?.contentWindow?.postMessage({type:'bizim-state',payload:data},origin)
-   const diagnostics={renderer:'godot-3d',storage:p.storageOpen||'',room:p.room,catRoom:state.room,character:p.pet.character||'misket',catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,catId:state.id,emotion:state.emotion,toy:p.pet.toy||'yarn',toyPlaying:state.toyInteraction?.toy||'',accessory:p.pet.accessory||'none',performance:state.performance?.id||'',performanceToken:state.performance?.token||'',behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length),light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:String(lighting.lampsOn?Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product)).length):0)}
+   const diagnostics={renderer:'godot-3d',storage:p.storageOpen||'',room:p.room,catRoom:state.room,character:p.pet.character||'misket',catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,catId:state.id,emotion:state.emotion,toy:p.pet.toy||'yarn',toyPlaying:state.toyInteraction?.toy||'',accessory:p.pet.accessory||'none',performance:state.performance?.id||'',performanceToken:state.performance?.token||'',behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length),light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:String(lighting.lampsOn?Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product)).length):0),quality:render.quality,renderScale:String(render.renderScale),autoQuality:String(renderLevel)}
    if(!scenePainted)diagnostics.renderer='godot-loading'
    if(life){
     const player=life.players[life.uid]
@@ -231,7 +253,7 @@ export default function GodotHouse(props){
    for(const [key,value] of Object.entries(diagnostics))if(host.current.dataset[key]!==value)host.current.dataset[key]=value
   }
   raf=requestAnimationFrame(tick)
-  return()=>{alive=false;cancelAnimationFrame(raf);clearTimeout(timeout);observer.disconnect();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pageshow',pageshow);window.removeEventListener('message',receive)}
+  return()=>{alive=false;stopFrames();cancelAnimationFrame(raf);clearTimeout(timeout);observer.disconnect();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pageshow',pageshow);window.removeEventListener('message',receive)}
  },[failed,installation.ready,startup.dataReady])
  if(failed)return <><IllustratedHouse {...props}/><span role="status" style={{position:'absolute',bottom:4,left:8,fontSize:11,background:'var(--card)',padding:4,borderRadius:6}}>3D açılamadı; uyumlu görünüm etkin.</span></>
  return <div ref={host} className="house-webgl illustrated-scene godot-scene" style={{background:exterior}} data-renderer="godot-loading" role="group" aria-busy={!painted} aria-label="Düzenlenebilir gerçek 3D oda">

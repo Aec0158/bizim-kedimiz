@@ -52,6 +52,7 @@ export default function ExperienceSettings({value,onChange,onOverview,onFollow,i
      <label>Oda ışığı<select aria-label="Oda ışığı" value={value.lighting} onChange={e=>onChange({lighting:e.target.value})}><option value="auto">Saatle değişsin</option><option value="day">Gündüz</option><option value="sunset">Gün batımı</option><option value="night">Gece</option></select></label>
      <label>Oda lambaları<select aria-label="Oda lambaları" value={value.lamps||'auto'} onChange={e=>onChange({lamps:e.target.value})}><option value="auto">Akşam otomatik</option><option value="on">Açık</option><option value="off">Kapalı</option></select></label>
      <label>Görüntü kalitesi<select aria-label="Görüntü kalitesi" value={value.quality} onChange={e=>onChange({quality:e.target.value})}><option value="economy">Pil dostu</option><option value="balanced">Dengeli</option><option value="high">Yüksek ayrıntı</option></select></label>
+     <label>Akıcılığı otomatik koru<input type="checkbox" checked={value.autoQuality!==false} onChange={e=>onChange({autoQuality:e.target.checked})}/></label>
     </section>
     <section className="room-settings-section">
      <h4><SpeakerHigh size={17} aria-hidden="true"/> Ses</h4>

@@ -1,7 +1,7 @@
 import {after,before,beforeEach,test} from 'node:test'
 import {readFile} from 'node:fs/promises'
 import {assertFails,assertSucceeds,initializeTestEnvironment} from '@firebase/rules-unit-testing'
-import {AVATAR_OPTIONS,avatarChoices,defaultAvatar,withAvatarGender} from '../../functions/world/appearance.js'
+import {AVATAR_OPTIONS,REQUIRED_FIELDS,avatarChoices,defaultAvatar,withAvatarGender} from '../../functions/world/appearance.js'
 import {avatarRecord} from '../../src/characterModel.js'
 
 let env
@@ -63,7 +63,13 @@ test('every field must be one of the allowed ids and the whole look is required'
   await assertFails(own.set(record({[field]:'neon'})))
   await assertFails(own.set(record({[field]:42})))
   const missing=record();delete missing[field]
-  await assertFails(own.set(missing))
+  // The first version's fields are required; everything added since is optional.
+  // (gender and beard come as a pair; a record has both or, from the very first version, neither.)
+  if([...REQUIRED_FIELDS,'gender','beard'].includes(field))await assertFails(own.set(missing))
+  else{
+   await assertSucceeds(own.set(missing))
+   await env.withSecurityRulesDisabled(c=>c.database().ref(`${path}/avatars/${owner}`).remove())
+  }
  }
  await assertFails(own.set({...record(),script:'<b>'}))
  await assertFails(own.set(look()))
@@ -80,6 +86,33 @@ test('existing records remain writable and the gender-specific catalog is enforc
  await assertSucceeds(own.set(avatarRecord({...male,beard:'mustache',hair:'buzz',accessory:'watch'},1,stamp)))
  const saved=(await db(partner).ref(`${path}/avatars/${owner}`).once('value')).val()
  if(saved.gender!=='male'||saved.beard!=='mustache')throw new Error('The partner did not receive the selected appearance.')
+})
+
+test('the richer wardrobe: optional new fields, gender-only choices and first-version records',async()=>{
+ const own=db(owner).ref(`${path}/avatars/${owner}`)
+ // A record saved by the first version (single accessory, none of the new fields) is still accepted.
+ const first={gender:'female',beard:'none',skin:'peach',eyes:'hazel',hair:'bob',hairColor:'golden',brows:'soft',face:'smile',top:'cardigan',
+  topColor:'lilac',bottom:'skirt',shoes:'berry',pajamas:'none',glasses:'round',hat:'beanie',accessory:'earrings',version:1,updatedAt:stamp}
+ await assertSucceeds(own.set(first))
+ await assertFails(own.set({...first,accessory:'crown',version:2}))
+ await assertSucceeds(own.set({...first,accessory:'watch',version:2}))
+ // New choices for both genders.
+ const female=look({hair:'pigtails',top:'dress',topPattern:'dots',bottom:'leggings',shoeStyle:'flats',hat:'none',headband:'catears',
+  lips:'berry',makeup:'lashes',build:'slim',height:'tall',head:'oval',eyeShape:'sparkle',freckles:'many',ears:'stars',back:'catpack'})
+ await assertSucceeds(own.set(avatarRecord(female,2,stamp)))
+ const male=withAvatarGender(defaultAvatar(),'male')
+ await assertSucceeds(own.set(avatarRecord({...male,beard:'handlebar',beardColor:'gray',hair:'mohawk',top:'polo',bottom:'bermuda',outer:'apron'},3,stamp)))
+ const saved=(await db(partner).ref(`${path}/avatars/${owner}`).once('value')).val()
+ if(saved.beard!=='handlebar'||saved.outer!=='apron'||saved.hair!=='mohawk')throw new Error('The partner did not receive the new look: '+JSON.stringify(saved))
+ // Each gender keeps its own catalogue, also for the fields added later.
+ await assertFails(own.set(record({...female,beardColor:'gray'},5)))
+ await assertFails(own.set(record({...female,hair:'mohawk'},5)))
+ await assertFails(own.set(record({...male,top:'dress'},5)))
+ await assertFails(own.set(record({...male,shoeStyle:'flats'},5)))
+ await assertFails(own.set(record({...male,bottom:'leggings'},5)))
+ await assertFails(own.set(record({...female,ears:'gold'},5)))
+ await assertFails(own.set(record({...female,mood:'happy'},5)))
+ await assertSucceeds(own.set(record({...female,beardColor:'same'},5)))
 })
 
 test('the version only grows, is a whole number and updatedAt is the server time',async()=>{

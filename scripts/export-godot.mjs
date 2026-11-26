@@ -28,13 +28,14 @@ html=html.replace('src="index.js"',`src="${executable}.js"`).replace(/const GODO
 })
 const bridge=`<script>
 parent.postMessage({type:'bizim-3d',action:'boot'},location.origin);
-// Bound actual GPU pixels, independently of high-DPI phone screens.
-let quality='balanced';
+// Bound actual GPU pixels, independently of high-DPI phone screens. A slow phone's automatic
+// quality step (src/autoQuality.js) lowers renderScale: fewer pixels to shade, same layout.
+let quality='balanced',renderScale=1;
 const resize=()=>{
  const canvas=document.getElementById('canvas');
  const mobile=matchMedia('(pointer: coarse)').matches,high=quality==='high';
- const limit=mobile?(high?1024:840):(high?1280:1080);
- const w=innerWidth,h=innerHeight,scale=Math.min(window.devicePixelRatio||1,high?2.5:2,limit/Math.max(w,h));
+ const limit=(mobile?(high?1024:840):(high?1280:1080))*renderScale;
+ const w=innerWidth,h=innerHeight,scale=Math.min((window.devicePixelRatio||1)*renderScale,high?2.5:2,limit/Math.max(w,h));
  const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale));
  if(canvas.width!==width)canvas.width=width;
  if(canvas.height!==height)canvas.height=height;
@@ -50,8 +51,8 @@ addEventListener('message',e=>{
  if(e.source!==parent||e.origin!==location.origin)return;
  if(e.data?.type==='bizim-state'&&window.bizimReceive){
   const payload=e.data.payload;
-  const next=payload?.quality||'balanced';
-  if(next!==quality){quality=next;resize();}
+  const next=payload?.quality||'balanced',nextScale=Math.min(1,Math.max(.5,Number(payload?.renderScale)||1));
+  if(next!==quality||nextScale!==renderScale){quality=next;renderScale=nextScale;resize();}
   window.bizimReceive(JSON.stringify(payload));
  }
  if(e.data?.type==='bizim-capture'&&window.bizimCapture){

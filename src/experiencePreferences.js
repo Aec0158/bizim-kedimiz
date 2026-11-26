@@ -1,6 +1,8 @@
+// firstPerson: oda içinde karakterinin göz hizasından bakış ("Göz hizası"). autoQuality: 30 fps tutamayan
+// telefonda 3B ayrıntıyı kademeli düşürür, kendiliğinden geri yükseltmez (autoQuality.js).
 // effects: premium kedilerin küçük efektleri (yaprak, yıldız, parıltı). Azaltılmış hareket tercihinde kapalı başlar.
 // music/musicVolume: arka plan müziği; etkileşim seslerinden (sound/volume) bağımsızdır ve ilk dokunuştan sonra yumuşakça başlar.
-export const DEFAULT_PREFERENCES={sound:false,volume:.35,music:true,musicVolume:.3,lighting:'auto',lamps:'auto',quality:'balanced',motion:true,effects:true,cameraMode:'inside'}
+export const DEFAULT_PREFERENCES={sound:false,volume:.35,music:true,musicVolume:.3,lighting:'auto',lamps:'auto',quality:'balanced',motion:true,effects:true,cameraMode:'inside',firstPerson:false,autoQuality:true}
 const reducedMotion=()=>{try{return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}catch{return false}}
 export function readPreferences(){try{const reduce=reducedMotion();const quality=globalThis.matchMedia?.('(pointer: coarse)').matches?'economy':DEFAULT_PREFERENCES.quality;return {...DEFAULT_PREFERENCES,quality,motion:!reduce,effects:!reduce,...JSON.parse(localStorage.getItem('bizim-experience'))}}catch{return {...DEFAULT_PREFERENCES}}}
 export const PREFERENCES_EVENT='bizim-experience-change'

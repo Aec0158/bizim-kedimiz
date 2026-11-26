@@ -1,0 +1,156 @@
+extends SceneTree
+## Headless: godot --headless --path godot --script res://first_person_test.gd
+## "Göz hizası" (first person) at your own character's eyes in the inside view: eye height at
+## chibi scale, looking where the character faces, your own body hidden (the partner and Misket
+## stay), damped turns while walking, the seat's view when seated, a soft look up when asleep, the
+## lens kept inside the room, and the other rooms' contents skipped while you are inside one.
+
+var failures := 0
+var house
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(condition: bool, message := "") -> void:
+	if not condition:
+		failures += 1
+		push_error("FAIL first person: "+message)
+		print("FAIL first person: ",message)
+
+func layout(room: String, items := {}) -> Dictionary:
+	return {"items":items,"look":{"wallpaper":"panels","wall":"#f6efdb","floor":"stone" if room in ["feed","bath"] else "oak","floorColor":"#e6d6b9","background":"#e8cbb0"}}
+
+func look(hair: String) -> Dictionary:
+	return {"skin":"peach","skinPaint":"#f2c5a7","eyes":"hazel","eyesPaint":"#7b5443","hair":hair,"hairColor":"auburn","hairColorPaint":"#985946",
+		"brows":"soft","face":"smile","top":"hoodie","topColor":"sage","topColorPaint":"#7d9b80","bottom":"denim","bottomPaint":"#62738a",
+		"shoes":"cream","shoesPaint":"#ebe0cc","pajamas":"none","glasses":"none","hat":"none","accessory":"none"}
+
+func player(x: float, z: float, rotation: float, state := "idle", moving := false, room := "home") -> Dictionary:
+	return {"look":look("curls"),"appearanceVersion":1,"room":room,"x":x,"z":z,"y":0,"rotation":rotation,"moving":moving,"state":state,"poseTime":.4}
+
+var me := {}
+var you := {}
+func payload(mode := "inside", eye := true, quality := "balanced") -> Dictionary:
+	var room := str(me.get("room","home"))
+	var items := {"plant":{"product":"plant","x":3.5,"y":0,"z":-3.5,"rotation":0,"color":"#7d9b80","scale":1,"wall":"floor","dimensions":{"w":.6,"h":1.0,"d":.6},"bounds":{"w":.6,"h":1.0,"d":.6}}}
+	return {"room":room,"sceneRevision":1,"layout":layout(room,items),"care":{},"quality":quality,"editing":false,"selected":null,"issue":"",
+		"cat":{"x":2.0,"z":2.4,"route":[],"mode":"idle","thought":"","emotion":"happy","room":room},"cameraMode":mode,"firstPerson":eye,
+		"lighting":{"mode":"day","sunColor":"#fff1d6","lampsOn":false,"background":"#fff3dd"},"pet":{"name":"Misket"},"motion":true,
+		"life":{"uid":"me","players":{"me":me,"you":you},"doors":[],"marker":{},"photo":false}}
+
+func send(data: Dictionary, frames := 3) -> void:
+	house.take_snapshot([JSON.stringify(data)])
+	for i in frames:
+		await process_frame
+
+func forward_yaw() -> float:
+	var f: Vector3 = -house.camera.global_basis.z
+	return atan2(f.x,f.z)
+
+func run() -> void:
+	house = load("res://integrated.gd").new()
+	root.add_child(house)
+	await process_frame
+	me = player(0,1.0,PI)
+	you = player(2.2,-1.6,0)
+	var first := payload()
+	first["rooms"] = {"home":layout("home",first.layout.items),"sleep":layout("sleep",{"bed":{"product":"plant","x":0,"y":0,"z":0,"rotation":0,"color":"#7d9b80","scale":1,"wall":"floor","dimensions":{"w":.6,"h":1.0,"d":.6},"bounds":{"w":.6,"h":1.0,"d":.6}}}),"feed":layout("feed"),"bath":layout("bath")}
+	await send(first,24)
+	var view = house.shared_view
+	check(is_instance_valid(view) and view.has_player(),"Your character is in the house")
+	check(house.eye_view,"First person is on in the inside view")
+	var avatar: Node3D = view.actors.me
+	var partner: Node3D = view.actors.you
+	check(not avatar.visible,"Your own head and body are not drawn at eye level")
+	var tap_collider := avatar.find_children("*","StaticBody3D",false,false)[0] as StaticBody3D
+	check(tap_collider.collision_layer == 0,"Taps at eye height pass through your own character")
+	check(partner.visible and house.cat.visible,"The partner and Misket stay visible")
+	var eye: Vector3 = house.camera.global_position
+	var floor_y: float = house.room_offset("home").y
+	check(eye.y-floor_y > 1.0 and eye.y-floor_y < 1.4,"Eye height suits the chibi (got %.2f)" % (eye.y-floor_y))
+	check(Vector2(eye.x-avatar.position.x,eye.z-avatar.position.z).length() < .3,"The lens is at the character, not behind it")
+	check(absf(wrapf(forward_yaw()-avatar.rotation.y,-PI,PI)) < .08,"It looks where the character faces (yaw %.2f vs %.2f)" % [forward_yaw(),avatar.rotation.y])
+	check(house.camera.rotation.x < 0 and house.camera.rotation.x > -.4,"A slight downward look shows the floor ahead")
+	var fov: float = house.camera.fov
+	check(fov > 50 and fov < 92,"A comfortable field of view (got %.1f)" % fov)
+
+	# Other rooms' furniture, floors and ceilings are skipped inside; the room you are in is drawn.
+	check(house.rooms.home.items.plant.visible,"The room you are in keeps its furniture")
+	check(not house.rooms.sleep.items.bed.visible and not house.rooms.sleep.enclosure.visible,"A room behind a closed door is not drawn")
+	check(not house.garden.visible,"The garden is skipped indoors")
+
+	var wardrobe := payload()
+	wardrobe["avatars"] = {"focus":{"id":"me","top":.08,"bottom":.46}}
+	await send(wardrobe,4)
+	check(house.framing and avatar.visible,"The changing room shows your own character while editing the look")
+	await send(payload(),4)
+	check(house.eye_view and not avatar.visible,"The eye camera returns after the wardrobe closes")
+
+	# Drag to look around; pinch narrows the lens within limits.
+	var before := forward_yaw()
+	house.view.drag_eye(Vector2(120,0),Vector2(390,844))
+	await send(payload(),12)
+	check(absf(wrapf(forward_yaw()-before,-PI,PI)) > .3,"A drag turns the view")
+	house.view.zoom_eye(10.0)
+	await send(payload(),20)
+	check(house.camera.fov < fov and house.camera.fov >= 34.0,"Pinch narrows the lens, within limits")
+	house.view.zoom_eye(.01)
+	await send(payload(),20)
+	check(house.camera.fov > fov and house.camera.fov <= 92.0,"Pinch widens the lens, within limits")
+	house.view.zoom_eye(1.0/house.view.eye_zoom)
+
+	# Walking: the view eases to the walking direction without a jerk in any frame.
+	var largest := 0.0
+	var last := forward_yaw()
+	var last_position: Vector3 = house.camera.global_position
+	var largest_step := 0.0
+	for i in 40:
+		me = player(-1.0+i*.05,1.0,PI*.5,"walking",true)
+		await send(payload(),1)
+		var yaw := forward_yaw()
+		largest = maxf(largest,absf(wrapf(yaw-last,-PI,PI)))
+		largest_step = maxf(largest_step,house.camera.global_position.distance_to(last_position))
+		last = yaw
+		last_position = house.camera.global_position
+	check(absf(wrapf(forward_yaw()-PI*.5,-PI,PI)) < .35,"After walking the view faces the way you walked (%.2f)" % forward_yaw())
+	check(largest < .2,"No turn jerks between frames (largest %.3f rad)" % largest)
+	check(largest_step < .2,"No position jumps between frames (largest %.3f)" % largest_step)
+
+	# A character facing a wall: the lens stays in the room, never in the wall.
+	me = player(-5.4,0,-PI*.5)
+	await send(payload(),40)
+	var local: Vector3 = house.camera.global_position-(house.room_offset("home") as Vector3)
+	check(local.x > -2.9 and absf(local.z) < 2.9,"The lens stays inside the room (%.2f, %.2f)" % [local.x,local.z])
+
+	# Seated: the view stays at the seat, lower than standing.
+	me = player(0,1.0,0,"idle")
+	await send(payload(),30)
+	var standing: float = house.camera.global_position.y
+	me = player(0,1.0,0,"sitting")
+	me["support"] = .8
+	await send(payload(),40)
+	check(house.camera.global_position.y < standing-.08,"Seated, the view is at the seat (%.2f < %.2f)" % [house.camera.global_position.y,standing])
+	check(not avatar.visible,"Seated, your own body still does not fill the view")
+	check(absf(wrapf(forward_yaw()-avatar.rotation.y,-PI,PI)) < .1,"Seated, the view looks out from the seat (yaw %.2f vs %.2f)" % [forward_yaw(),avatar.rotation.y])
+
+	# Asleep: a soft look up towards the ceiling.
+	me = player(0,1.0,0,"sleeping")
+	me["support"] = .9
+	await send(payload(),90)
+	check(house.camera.rotation.x > .18,"Asleep the view drifts up towards the ceiling (pitch %.2f)" % house.camera.rotation.x)
+	check(house.camera.global_position.y < 2.2,"Below the ceiling")
+
+	# Off again: the follow camera returns and your character is drawn.
+	me = player(0,1.0,0)
+	await send(payload("inside",false),8)
+	check(not house.eye_view and avatar.visible,"The follow view shows your character again")
+	# Plan view: every room is drawn again, with the garden.
+	await send(payload("plan",true),8)
+	check(not house.eye_view,"First person is only for the inside view")
+	check(house.rooms.sleep.items.bed.visible and house.garden.visible,"The plan view draws the whole house")
+
+	house.queue_free()
+	await process_frame
+	if failures == 0:
+		print("PASS first person: eye height, own body hidden, damped walk, seat and sleep views, room bounds, unseen rooms skipped")
+	quit(1 if failures else 0)

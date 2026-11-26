@@ -2,19 +2,20 @@
 // normal house and the shared world's wardrobe. Docked, it leaves the house visible above the
 // sheet so the Godot camera can show the live 3D preview.
 import {useEffect,useRef,useState} from 'react'
-import {Check,DiceFive,Eyeglasses,Scissors,Smiley,TShirt,X} from '@phosphor-icons/react'
-import {AVATAR_OPTIONS,CHARACTER_TABS,FIELD_TITLES,randomAvatar,sameLook,avatarChoices,lookOf,defaultAvatar,withAvatarGender} from './characterModel.js'
+import {Check,DiceFive,Eyeglasses,MagicWand,PersonSimple,Scissors,Smiley,Sparkle,TShirt,X} from '@phosphor-icons/react'
+import {AVATAR_OPTIONS,AVATAR_PRESETS,CHARACTER_TABS,FIELD_TITLES,GENDER_FIELDS,SWATCH_FIELDS,applyPreset,avatarChoices,chooseOption,
+ defaultAvatar,lookOf,randomAvatar,sameLook,withAvatarGender} from './characterModel.js'
 import CharacterPortrait from './CharacterPortrait.jsx'
 import CharacterPreview from './CharacterPreview.jsx'
 import {useBackLayer} from './appBack.js'
 import './character.css'
 
-const TAB_ICONS={hair:Scissors,face:Smiley,outfit:TShirt,extras:Eyeglasses}
-// Pure colour choices are round swatches; styles (and coloured styles such as Şort) are labelled chips.
-const SWATCHES=new Set(['skin','eyes','hairColor','topColor','shoes'])
+const TAB_ICONS={hair:Scissors,face:Smiley,body:PersonSimple,grooming:Sparkle,outfit:TShirt,extras:Eyeglasses,presets:MagicWand}
+const SWATCHES=new Set(SWATCH_FIELDS)
+const tabLabel=(id,label,gender)=>id==='grooming'&&gender==='male'?'Sakal':label
 
 export default function CharacterEditor({mode='edit',title,name,look,docked=false,onPreview,onSave,onClose,onSkip}){
- const ref=useRef(null),options=useRef(null)
+ const ref=useRef(null),options=useRef(null),strip=useRef(null)
  const [draft,setDraft]=useState(()=>lookOf(look)||defaultAvatar())
  const [busy,setBusy]=useState(false)
  const [tab,setTab]=useState(0)
@@ -28,7 +29,10 @@ export default function CharacterEditor({mode='edit',title,name,look,docked=fals
   if(!dialog.open)dialog.showModal()
   return()=>{if(dialog.open)dialog.close()}
  },[])
- useEffect(()=>{options.current?.scrollTo?.({top:0})},[tab])
+ useEffect(()=>{
+  options.current?.scrollTo?.({top:0})
+  strip.current?.querySelector('[aria-selected=true]')?.scrollIntoView?.({block:'nearest',inline:'nearest'})
+ },[tab])
  function update(next){
   setDraft(next)
   setNotice('')
@@ -48,7 +52,16 @@ export default function CharacterEditor({mode='edit',title,name,look,docked=fals
   catch(error){setNotice(error?.message||'Karakterin kaydedilemedi.')}
   finally{setBusy(false)}
  }
- const fields=CHARACTER_TABS[tab][2]
+ function keyTabs(event){
+  const step={ArrowRight:1,ArrowLeft:-1}[event.key]
+  if(!step)return
+  event.preventDefault()
+  const next=(tab+step+CHARACTER_TABS.length)%CHARACTER_TABS.length
+  setTab(next)
+  strip.current?.querySelectorAll('[role=tab]')[next]?.focus()
+ }
+ const [tabId,,fields]=CHARACTER_TABS[tab]
+ const presets=AVATAR_PRESETS[draft.gender]||[]
  return <dialog ref={ref} className={`character-sheet ${docked?'is-docked':''}`} aria-label={heading}
   onCancel={event=>{event.preventDefault();onClose()}} onClick={event=>{if(event.target===event.currentTarget)onClose()}}>
   <section>
@@ -65,29 +78,40 @@ export default function CharacterEditor({mode='edit',title,name,look,docked=fals
     <span>Cinsiyet</span>
     {AVATAR_OPTIONS.gender.map(([id,label])=><button key={id} type="button" aria-pressed={draft.gender===id}
       onClick={()=>update(withAvatarGender(draft,id))}>{label}</button>)}
-   </div>
-   <div className="character-toolbar">
-    <div className="character-tabs" role="tablist" aria-label="Karakter bölümleri">
-     {CHARACTER_TABS.map(([id,label],index)=>{
-      const Icon=TAB_ICONS[id]
-      return <button key={id} type="button" role="tab" id={`character-tab-${id}`} aria-selected={tab===index} aria-controls="character-options"
-       onClick={()=>setTab(index)}><Icon size={18} weight={tab===index?'fill':'duotone'} aria-hidden="true"/><span>{label}</span></button>
-     })}
-    </div>
     <button type="button" className="character-random" onClick={shuffle} aria-label="Rastgele karakter"><DiceFive size={19} weight="duotone" aria-hidden="true"/><span>Rastgele</span></button>
    </div>
-   <div className="character-options" id="character-options" role="tabpanel" aria-labelledby={`character-tab-${CHARACTER_TABS[tab][0]}`} ref={options}>
-    {fields.filter(field=>field!=='beard'||draft.gender==='male').map(field=>{
+   <div className="character-tabs" role="tablist" aria-label="Karakter bölümleri" ref={strip} onKeyDown={keyTabs}>
+    {CHARACTER_TABS.map(([id,label],index)=>{
+     const Icon=TAB_ICONS[id]
+     return <button key={id} type="button" role="tab" id={`character-tab-${id}`} aria-selected={tab===index} aria-controls="character-options"
+      tabIndex={tab===index?0:-1} onClick={()=>setTab(index)}><Icon size={18} weight={tab===index?'fill':'duotone'} aria-hidden="true"/><span>{tabLabel(id,label,draft.gender)}</span></button>
+    })}
+   </div>
+   <div className="character-options" id="character-options" role="tabpanel" aria-labelledby={`character-tab-${tabId}`} ref={options}>
+    {tabId==='presets'&&<fieldset>
+     <legend>Hazır stiller<small>Saç, kıyafet ve aksesuar birlikte</small></legend>
+     <div className="character-presets">
+      {presets.map(([id,label,preset])=>{
+       const styled=applyPreset(draft,preset)
+       return <button type="button" key={id} aria-label={label} aria-pressed={sameLook(styled,draft)} onClick={()=>update(styled)}>
+        <span className="character-preset-figure" aria-hidden="true"><CharacterPortrait look={styled} size={62} bust/></span>
+        <span>{label}</span>
+       </button>
+      })}
+     </div>
+    </fieldset>}
+    {fields.filter(field=>!GENDER_FIELDS[field]||GENDER_FIELDS[field]===draft.gender).map(field=>{
      const choices=avatarChoices(field,draft.gender),colored=SWATCHES.has(field)
      return <fieldset key={field}>
       <legend>{FIELD_TITLES[field]}<small>{choices.find(([id])=>id===draft[field])?.[1]}</small></legend>
       <div className={colored?'character-swatches':'character-chips'}>
        {choices.map(([id,label,color])=><button type="button" key={id} aria-label={label} title={label} aria-pressed={draft[field]===id}
-        onClick={()=>update({...draft,[field]:id})}>
-        {colored?<i style={{background:color}}/>:<>{color&&<i style={{background:color}}/>}<span>{label}</span></>}
+        onClick={()=>update(chooseOption(draft,field,id))}>
+        {colored?<i className={color?undefined:'is-plain'} style={color?{background:color}:undefined}/>:<>{color&&<i style={{background:color}}/>}<span>{label}</span></>}
         {colored&&draft[field]===id&&<Check className="character-tick" size={14} weight="bold" aria-hidden="true"/>}
        </button>)}
       </div>
+      {field==='headband'&&draft.hat!=='none'&&<p className="character-hint">Bir taç ya da toka seçersen şapka çıkarılır.</p>}
      </fieldset>
     })}
    </div>

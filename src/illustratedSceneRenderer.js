@@ -45,14 +45,14 @@ function drawPlayer(ctx,point,scale,actor,time){
  }
  oval(0,0,.52,.14,'#69453133')
  for(const side of [-1,1]){
-  oval(side*.18,-.26+side*pace,.13,.27,look.bottomPaint||'#62738a')
+  oval(side*.18,-.26+side*pace,.13,.27,look.bottomColorPaint||look.bottomPaint||'#62738a')
   oval(side*.18,-.06+side*pace,.17,.12,look.shoesPaint||'#ebe0cc')
   oval(side*.39,-.64-side*pace,.12,.26,look.topColorPaint||'#af6976')
  }
  oval(0,-.73,.36,.35,look.topColorPaint||'#af6976')
  oval(0,-1.30,.43,.39,look.skinPaint||'#f2c5a7')
- oval(0,-1.56,.42,.20,look.hairColorPaint||'#5b3d37')
- if(look.beard&&look.beard!=='none')oval(0,-1.10,.19,.11,look.hairColorPaint||'#5b3d37')
+ if(look.hair!=='bald')oval(0,-1.56,.42,.20,look.hairColorPaint||'#5b3d37')
+ if(look.beard&&look.beard!=='none')oval(0,-1.10,.19,.11,look.beardColorPaint||look.hairColorPaint||'#5b3d37')
  for(const side of [-1,1])oval(side*.13,-1.28,.037,.054,look.eyesPaint||'#5b3d37')
 }
 

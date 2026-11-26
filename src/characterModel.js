@@ -6,14 +6,59 @@ import {freeFloor,facing} from '../functions/world/navigation.js'
 export {AVATAR_OPTIONS,defaultAvatar,validAvatar,avatarPalette,lookOf,avatarChoices,withAvatarGender}
 
 export const AVATAR_FIELDS=Object.freeze(Object.keys(AVATAR_OPTIONS))
+// Saç comes first: the shared-home flow picks a hair style right after opening the editor.
 export const CHARACTER_TABS=Object.freeze([
- ['hair','Saç',['hair','hairColor','beard']],
- ['face','Yüz',['skin','eyes','brows','face']],
- ['outfit','Kıyafet',['top','topColor','bottom','shoes','pajamas']],
- ['extras','Aksesuar',['glasses','hat','accessory']],
+ ['hair','Saç',['hair','hairColor','hairAccent']],
+ ['face','Yüz',['faceShape','eyes','eyeShape','eyeSize','brows','nose','face','cheeks','freckles','mole']],
+ ['body','Vücut',['skin','build','height','head']],
+ ['grooming','Makyaj',['beard','beardColor','lips','makeup']],
+ ['outfit','Kıyafet',['top','topColor','topPattern','outer','bottom','bottomColor','shoeStyle','shoes','pajamas']],
+ ['extras','Aksesuar',['hat','hatColor','headband','glasses','ears','neck','wrist','back']],
+ ['presets','Hazır',[]],
 ])
-export const FIELD_TITLES=Object.freeze({skin:'Ten rengi',eyes:'Göz rengi',brows:'Kaş',face:'İfade',hair:'Saç modeli',hairColor:'Saç rengi',beard:'Sakal',
- top:'Üst',topColor:'Üst rengi',bottom:'Alt',shoes:'Ayakkabı',pajamas:'Pijama',glasses:'Gözlük',hat:'Şapka',accessory:'Takı ve aksesuar'})
+export const FIELD_TITLES=Object.freeze({skin:'Ten rengi',build:'Vücut yapısı',height:'Boy',head:'Kafa şekli',
+ faceShape:'Yüz hattı',eyes:'Göz rengi',eyeShape:'Göz şekli',eyeSize:'Göz boyu',brows:'Kaş',nose:'Burun',face:'İfade',cheeks:'Yanaklar',freckles:'Çiller',mole:'Ben',
+ beard:'Sakal ve bıyık',beardColor:'Sakal rengi',lips:'Dudak rengi',makeup:'Göz makyajı',
+ hair:'Saç modeli',hairColor:'Saç rengi',hairAccent:'Uç rengi',
+ top:'Üst',topColor:'Üst rengi',topPattern:'Desen',outer:'Dış giyim',bottom:'Alt',bottomColor:'Alt rengi',shoeStyle:'Ayakkabı modeli',shoes:'Ayakkabı rengi',pajamas:'Pijama',
+ hat:'Şapka',hatColor:'Şapka rengi',headband:'Taç ve toka',glasses:'Gözlük',ears:'Küpe',neck:'Boyun',wrist:'Bilek',back:'Çanta'})
+// Pure colour choices are round swatches; styles (and coloured styles such as Şort) are labelled chips.
+export const SWATCH_FIELDS=Object.freeze(['skin','eyes','hairColor','hairAccent','beardColor','lips','topColor','bottomColor','shoes','hatColor'])
+// Fields that only mean something for one gender, hidden from the other one's editor.
+export const GENDER_FIELDS=Object.freeze({beard:'male',beardColor:'male'})
+// A hat covers the headband slot, so choosing one clears the other.
+const HEAD_CONFLICTS={hat:'headband',headband:'hat'}
+export function chooseOption(look,field,id){
+ const next={...look,[field]:id}
+ const other=HEAD_CONFLICTS[field]
+ if(other&&id!=='none')next[other]='none'
+ return next
+}
+
+// Hazır stiller: a whole outfit with matching hair and accessories. The member's body and face stay.
+const OUTFIT_RESET={hairAccent:'none',topPattern:'plain',outer:'none',bottomColor:'auto',shoeStyle:'sneakers',pajamas:'none',
+ hat:'none',hatColor:'auto',headband:'none',glasses:'none',ears:'none',neck:'none',wrist:'none',back:'none'}
+export const AVATAR_PRESETS=Object.freeze({
+ female:[
+  ['bookworm','Kitap kurdu',{hair:'bun',hairColor:'chestnut',top:'cardigan',topColor:'sage',bottom:'longskirt',bottomColor:'milk',shoeStyle:'loafers',shoes:'berry',glasses:'round',neck:'pendant'}],
+  ['picnic','Bahar pikniği',{hair:'wavy',hairColor:'golden',top:'dress',topColor:'butter',topPattern:'dots',shoeStyle:'flats',shoes:'pink',hat:'sunhat',hatColor:'coral',ears:'pearls'}],
+  ['winter','Kış sabahı',{hair:'long',hairColor:'darkbrown',top:'turtleneck',topColor:'milk',outer:'puffer',bottom:'denim',shoeStyle:'boots',shoes:'black',hat:'beanie',hatColor:'rose',neck:'scarf'}],
+  ['catlady','Kedi annesi',{hair:'pigtails',hairColor:'pink',hairAccent:'platinum',top:'hoodie',topColor:'lilac',bottom:'leggings',shoes:'cream',headband:'catears',ears:'stars',back:'catpack'}],
+  ['sleepy','Pijama partisi',{hair:'messy',pajamas:'catsuit',shoeStyle:'slippers',shoes:'pink'}],
+ ],
+ male:[
+  ['barista','Kahve sever',{hair:'sidepart',hairColor:'darkbrown',top:'shirt',topColor:'sky',topPattern:'check',outer:'apron',bottom:'chinos',shoeStyle:'loafers',shoes:'berry',wrist:'watch'}],
+  ['gamer','Oyun gecesi',{hair:'messy',hairColor:'black',top:'hoodie',topColor:'navy',bottom:'joggers',bottomColor:'charcoal',shoes:'cream',headband:'headphones'}],
+  ['hiker','Doğa yürüyüşü',{hair:'manbun',hairColor:'chestnut',top:'tee',topColor:'mustard',outer:'raincoat',bottom:'cargo',shoeStyle:'boots',shoes:'moss',back:'backpack',wrist:'bracelet'}],
+  ['scholar','Kütüphane',{hair:'curtain',hairColor:'auburn',top:'vest',topColor:'mustard',bottom:'chinos',shoeStyle:'loafers',shoes:'black',glasses:'square',neck:'bowtie'}],
+  ['catdad','Kedi babası',{hair:'curls',top:'knit',topColor:'peach',topPattern:'stripes',bottom:'denim',shoeStyle:'slippers',shoes:'mustard',headband:'catears'}],
+ ],
+})
+/** The preset applied to a look: outfit, hair and accessories change; body, face and gender stay. */
+export function applyPreset(look,preset){
+ const base=lookOf(look)||defaultAvatar()
+ return withAvatarGender({...base,...OUTFIT_RESET,...preset},base.gender)
+}
 export const WAVE_MS=2600
 
 export function optionColor(field,id){
@@ -28,15 +73,22 @@ export function avatarRecord(look,previousVersion=0,updatedAt=Date.now()){
  return {...clean,version,updatedAt}
 }
 
-/** A random but tidy look: everyday clothes most of the time, accessories now and then. */
+/** A random but tidy look: everyday clothes most of the time, extras and makeup now and then. */
+const RARE=[['pajamas',.16],['glasses',.4],['hat',.35],['headband',.3],['outer',.3],['ears',.4],['neck',.35],['wrist',.35],['back',.2],
+ ['freckles',.35],['mole',.2],['hairAccent',.22],['makeup',.3],['lips',.4]]
 export function randomAvatar(random=Math.random,gender){
  const pick=list=>list[Math.min(list.length-1,Math.floor(random()*list.length))][0]
  const selectedGender=gender||pick(AVATAR_OPTIONS.gender)
  const look=Object.fromEntries(AVATAR_FIELDS.map(field=>[field,pick(avatarChoices(field,selectedGender))]))
  look.gender=selectedGender
- for(const [field,keep] of [['pajamas',.18],['glasses',.45],['hat',.4],['accessory',.55]]){
-  if(random()>keep)look[field]='none'
+ const male=selectedGender==='male'
+ for(const [field,keep] of RARE){
+  if(random()>(male&&['makeup','lips'].includes(field)?keep*.15:keep))look[field]='none'
  }
+ if(male&&random()>.65)look.beard='none'
+ for(const [field,keep] of [['beardColor',.35],['topPattern',.35],['bottomColor',.4],['hatColor',.4]])if(random()>keep)look[field]=AVATAR_OPTIONS[field][0][0]
+ if(look.hat!=='none')look.headband='none'
+ if(look.pajamas!=='none')look.outer='none'
  return look
 }
 

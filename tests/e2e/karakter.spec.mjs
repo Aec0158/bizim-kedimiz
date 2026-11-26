@@ -56,7 +56,9 @@ test('two accounts create characters, see each other in the house and keep edits
   await sheet(owner).getByRole('button',{name:'Erkek',exact:true}).click()
   await expect(sheet(owner).getByRole('button',{name:'Topuz',exact:true})).toHaveCount(0)
   await sheet(owner).getByRole('button',{name:'Hacimli kısa saç',exact:true}).click()
+  await sheet(owner).getByRole('tab',{name:'Sakal'}).click()
   await sheet(owner).getByRole('button',{name:'Tam sakal',exact:true}).click()
+  await sheet(owner).getByRole('group',{name:/Sakal rengi/}).getByRole('button',{name:'Bakır',exact:true}).click()
   await sheet(owner).getByRole('button',{name:'3B önizleme',exact:true}).click()
   await expect(sheet(owner).getByTitle('Karakterin 3B önizlemesi')).toHaveAttribute('data-painted','true',{timeout:60000})
   await sheet(owner).getByRole('button',{name:'Karakteri sağa döndür'}).click()
@@ -102,6 +104,25 @@ test('two accounts create characters, see each other in the house and keep edits
   await expect(sheet(guest).getByRole('button',{name:'Tam sakal',exact:true})).toHaveCount(0)
   await sheet(guest).getByRole('button',{name:'Topuz',exact:true}).click()
   await expect(second).toHaveAttribute('data-avatars-dressed',/:0:bun/)
+  await sheet(guest).getByRole('tab',{name:'Makyaj'}).click()
+  await expect(sheet(guest).getByRole('button',{name:'Tam sakal',exact:true})).toHaveCount(0)
+  await sheet(guest).getByRole('group',{name:/Dudak rengi/}).getByRole('button',{name:'Gül',exact:true}).click()
+  // Hazır stiller: one tap dresses hair, outfit and accessories; the live preview follows.
+  await sheet(guest).getByRole('tab',{name:'Hazır'}).click()
+  await sheet(guest).getByRole('button',{name:'Kedi annesi',exact:true}).click()
+  await expect(sheet(guest).getByRole('button',{name:'Kedi annesi',exact:true})).toHaveAttribute('aria-pressed','true')
+  await expect(second).toHaveAttribute('data-avatars-dressed',/:0:pigtails/)
+  await guest.waitForTimeout(1200)
+  await snap(guest,'3b-hazir-stil-gece')
+  await sheet(guest).getByRole('tab',{name:'Saç'}).click()
+  await sheet(guest).getByRole('button',{name:'Topuz',exact:true}).click()
+  await sheet(guest).getByRole('tab',{name:'Vücut'}).click()
+  await sheet(guest).getByRole('button',{name:'Uzun',exact:true}).click()
+  await sheet(guest).getByRole('tab',{name:'Aksesuar'}).click()
+  await expect(sheet(guest).getByRole('button',{name:'Kedi kulağı taç',exact:true})).toHaveAttribute('aria-pressed','true')
+  await sheet(guest).getByRole('button',{name:'Fransız beresi',exact:true}).click()
+  await expect(sheet(guest).getByRole('button',{name:'Kedi kulağı taç',exact:true})).toHaveAttribute('aria-pressed','false')
+  await expect(sheet(guest).getByRole('button',{name:'Taçsız',exact:true})).toHaveAttribute('aria-pressed','true')
   await sheet(guest).getByRole('tab',{name:'Kıyafet'}).click()
   await sheet(guest).getByRole('button',{name:'Yaprak pijaması',exact:true}).click()
   await guest.waitForTimeout(1200)
@@ -242,5 +263,48 @@ test('touch walks the avatar, autonomous Misket remains separate and care still 
   await expect(scene).toHaveAttribute('data-life-player-state','idle',{timeout:15000})
   await maintenance.getByRole('button',{name:'Kumu temizle'}).click()
   await expect(maintenance).toContainText('Kum kabı temiz',{timeout:18000})
+ }finally{await context.close()}
+})
+
+// Every theme at phone width, in dark mode with reduced motion: all seven sections are reachable,
+// long sections scroll inside the sheet, touch targets stay large and nothing overflows sideways.
+test('the editor fits a phone in all five themes, dark mode and reduced motion',async({browser})=>{
+ test.setTimeout(150000)
+ const context=await browser.newContext({...mobile,colorScheme:'dark',reducedMotion:'reduce'})
+ await context.route('**/godot/**',route=>route.abort())
+ const page=await context.newPage()
+ try{
+  await register(page,'Tema')
+  const {themes}=await import('../../src/themes.js')
+  for(const theme of themes){
+   await page.getByRole('button',{name:theme.name,exact:true}).click()
+   await expect(page.locator('html')).toHaveAttribute('data-theme',theme.id)
+   await page.locator('.character-card').getByRole('button',{name:/Tasarla|Düzenle/}).click()
+   const editor=sheet(page)
+   await expect(editor).toBeVisible()
+   await expect(editor).toHaveCSS('animation-name','none')
+   await expect(editor.getByRole('tab')).toHaveCount(7)
+   for(const name of ['Saç','Yüz','Vücut','Makyaj','Kıyafet','Aksesuar','Hazır']){
+    await editor.getByRole('tab',{name}).click()
+    await expect(editor.getByRole('tab',{name})).toHaveAttribute('aria-selected','true')
+    await expect(editor.getByRole('tab',{name})).toBeInViewport()
+   }
+   const layout=await editor.evaluate(node=>{
+    const panel=node.querySelector('.character-options'),box=node.getBoundingClientRect()
+    const targets=[...node.querySelectorAll('.character-options button,.character-tabs button,.character-gender button')].map(b=>b.getBoundingClientRect())
+    return {sheet:node.scrollWidth<=node.clientWidth+1&&box.right<=innerWidth&&box.left>=0,page:document.documentElement.scrollWidth<=innerWidth,
+     small:targets.filter(r=>r.height<40||r.width<40).length,panelScrolls:getComputedStyle(panel).overflowY}
+   })
+   expect(layout,theme.id).toEqual({sheet:true,page:true,small:0,panelScrolls:'auto'})
+   await editor.getByRole('tab',{name:'Yüz'}).click()
+   const panel=editor.locator('.character-options')
+   expect(await panel.evaluate(node=>node.scrollHeight>node.clientHeight)).toBe(true)
+   await panel.evaluate(node=>node.scrollTo({top:node.scrollHeight}))
+   await expect(editor.getByRole('button',{name:'Göz altı ben',exact:true})).toBeInViewport()
+   await editor.getByRole('tab',{name:'Kıyafet'}).click()
+   await snap(page,`6-editor-${theme.id}-koyu`)
+   await editor.getByRole('button',{name:'Kapat'}).click()
+   await expect(editor).toHaveCount(0)
+  }
  }finally{await context.close()}
 })

@@ -875,51 +875,123 @@
           "$uid": {
             ".read": "auth != null && (root.child('rooms').child($roomId).child('members/ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members/partnerUid').val() == auth.uid) && (root.child('rooms').child($roomId).child('members/ownerUid').val() == $uid || root.child('rooms').child($roomId).child('members/partnerUid').val() == $uid)",
             ".write": "auth != null && (root.child('rooms').child($roomId).child('members/ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members/partnerUid').val() == auth.uid) && auth.uid == $uid",
-            ".validate": "newData.hasChildren(['skin', 'eyes', 'hair', 'hairColor', 'brows', 'face', 'top', 'topColor', 'bottom', 'shoes', 'pajamas', 'glasses', 'hat', 'accessory', 'version', 'updatedAt']) && ((!newData.child('gender').exists() && !newData.child('beard').exists() || newData.child('gender').val() == 'female' && newData.child('beard').exists()) && (!newData.child('beard').exists() || newData.child('beard').val() == 'none') && (newData.child('hair').val() == 'sweep' || newData.child('hair').val() == 'bob' || newData.child('hair').val() == 'curls' || newData.child('hair').val() == 'bun' || newData.child('hair').val() == 'braid') && (newData.child('top').val() == 'knit' || newData.child('top').val() == 'tee' || newData.child('top').val() == 'hoodie' || newData.child('top').val() == 'cardigan') && (newData.child('bottom').val() == 'denim' || newData.child('bottom').val() == 'linen' || newData.child('bottom').val() == 'shorts' || newData.child('bottom').val() == 'skirt') && (newData.child('accessory').val() == 'none' || newData.child('accessory').val() == 'scarf' || newData.child('accessory').val() == 'pendant' || newData.child('accessory').val() == 'earrings' || newData.child('accessory').val() == 'ribbon') || newData.child('gender').val() == 'male' && newData.child('beard').exists() && (newData.child('beard').val() == 'none' || newData.child('beard').val() == 'stubble' || newData.child('beard').val() == 'mustache' || newData.child('beard').val() == 'full') && (newData.child('hair').val() == 'sweep' || newData.child('hair').val() == 'curls' || newData.child('hair').val() == 'buzz' || newData.child('hair').val() == 'quiff') && (newData.child('top').val() == 'knit' || newData.child('top').val() == 'tee' || newData.child('top').val() == 'hoodie' || newData.child('top').val() == 'jacket') && (newData.child('bottom').val() == 'denim' || newData.child('bottom').val() == 'linen' || newData.child('bottom').val() == 'shorts' || newData.child('bottom').val() == 'cargo') && (newData.child('accessory').val() == 'none' || newData.child('accessory').val() == 'scarf' || newData.child('accessory').val() == 'pendant' || newData.child('accessory').val() == 'watch')) && newData.child('version').isNumber() && newData.child('version').val() % 1 == 0 && newData.child('version').val() >= 1 && newData.child('version').val() <= 1000000000 && (!data.exists() || newData.child('version').val() > data.child('version').val()) && newData.child('updatedAt').val() == now",
+            ".validate": "newData.hasChildren(['skin', 'eyes', 'hair', 'hairColor', 'brows', 'face', 'top', 'topColor', 'bottom', 'shoes', 'pajamas', 'glasses', 'hat', 'version', 'updatedAt']) && ((!newData.child('gender').exists() && !newData.child('beard').exists() || newData.child('gender').val() == 'female' && newData.child('beard').exists()) && (!newData.child('beard').exists() || newData.child('beard').val() == 'none') && (!newData.child('beardColor').exists() || newData.child('beardColor').val() == 'same') && (newData.child('hair').val() == 'sweep' || newData.child('hair').val() == 'bob' || newData.child('hair').val() == 'curls' || newData.child('hair').val() == 'bun' || newData.child('hair').val() == 'braid' || newData.child('hair').val() == 'ponytail' || newData.child('hair').val() == 'long' || newData.child('hair').val() == 'wavy' || newData.child('hair').val() == 'afro' || newData.child('hair').val() == 'pigtails' || newData.child('hair').val() == 'bangs' || newData.child('hair').val() == 'messy' || newData.child('hair').val() == 'pixie' || newData.child('hair').val() == 'twinbuns') && (newData.child('top').val() == 'knit' || newData.child('top').val() == 'tee' || newData.child('top').val() == 'hoodie' || newData.child('top').val() == 'cardigan' || newData.child('top').val() == 'shirt' || newData.child('top').val() == 'dress' || newData.child('top').val() == 'overalls' || newData.child('top').val() == 'turtleneck' || newData.child('top').val() == 'blouse') && (newData.child('bottom').val() == 'denim' || newData.child('bottom').val() == 'linen' || newData.child('bottom').val() == 'shorts' || newData.child('bottom').val() == 'skirt' || newData.child('bottom').val() == 'longskirt' || newData.child('bottom').val() == 'leggings' || newData.child('bottom').val() == 'wide' || newData.child('bottom').val() == 'joggers') && (!newData.child('shoeStyle').exists() || newData.child('shoeStyle').val() == 'sneakers' || newData.child('shoeStyle').val() == 'boots' || newData.child('shoeStyle').val() == 'slippers' || newData.child('shoeStyle').val() == 'sandals' || newData.child('shoeStyle').val() == 'loafers' || newData.child('shoeStyle').val() == 'flats') || newData.child('gender').val() == 'male' && newData.child('beard').exists() && (!newData.child('beard').exists() || newData.child('beard').val() == 'none' || newData.child('beard').val() == 'stubble' || newData.child('beard').val() == 'mustache' || newData.child('beard').val() == 'full' || newData.child('beard').val() == 'goatee' || newData.child('beard').val() == 'short' || newData.child('beard').val() == 'handlebar') && (!newData.child('beardColor').exists() || newData.child('beardColor').val() == 'same' || newData.child('beardColor').val() == 'black' || newData.child('beardColor').val() == 'darkbrown' || newData.child('beardColor').val() == 'chestnut' || newData.child('beardColor').val() == 'ginger' || newData.child('beardColor').val() == 'blond' || newData.child('beardColor').val() == 'gray') && (newData.child('hair').val() == 'sweep' || newData.child('hair').val() == 'curls' || newData.child('hair').val() == 'buzz' || newData.child('hair').val() == 'quiff' || newData.child('hair').val() == 'afro' || newData.child('hair').val() == 'messy' || newData.child('hair').val() == 'sidepart' || newData.child('hair').val() == 'undercut' || newData.child('hair').val() == 'manbun' || newData.child('hair').val() == 'mohawk' || newData.child('hair').val() == 'spiky' || newData.child('hair').val() == 'curtain' || newData.child('hair').val() == 'bald') && (newData.child('top').val() == 'knit' || newData.child('top').val() == 'tee' || newData.child('top').val() == 'hoodie' || newData.child('top').val() == 'jacket' || newData.child('top').val() == 'shirt' || newData.child('top').val() == 'overalls' || newData.child('top').val() == 'turtleneck' || newData.child('top').val() == 'polo' || newData.child('top').val() == 'vest') && (newData.child('bottom').val() == 'denim' || newData.child('bottom').val() == 'linen' || newData.child('bottom').val() == 'shorts' || newData.child('bottom').val() == 'cargo' || newData.child('bottom').val() == 'wide' || newData.child('bottom').val() == 'joggers' || newData.child('bottom').val() == 'chinos' || newData.child('bottom').val() == 'bermuda') && (!newData.child('shoeStyle').exists() || newData.child('shoeStyle').val() == 'sneakers' || newData.child('shoeStyle').val() == 'boots' || newData.child('shoeStyle').val() == 'slippers' || newData.child('shoeStyle').val() == 'sandals' || newData.child('shoeStyle').val() == 'loafers')) && newData.child('version').isNumber() && newData.child('version').val() % 1 == 0 && newData.child('version').val() >= 1 && newData.child('version').val() <= 1000000000 && (!data.exists() || newData.child('version').val() > data.child('version').val()) && newData.child('updatedAt').val() == now",
             "gender": {
               ".validate": "newData.val() == 'female' || newData.val() == 'male'"
             },
-            "beard": {
-              ".validate": "newData.val() == 'none' || newData.val() == 'stubble' || newData.val() == 'mustache' || newData.val() == 'full'"
-            },
             "skin": {
-              ".validate": "newData.val() == 'peach' || newData.val() == 'gold' || newData.val() == 'bronze' || newData.val() == 'umber'"
+              ".validate": "newData.val() == 'peach' || newData.val() == 'gold' || newData.val() == 'bronze' || newData.val() == 'umber' || newData.val() == 'porcelain' || newData.val() == 'olive' || newData.val() == 'caramel' || newData.val() == 'deep'"
+            },
+            "build": {
+              ".validate": "newData.val() == 'average' || newData.val() == 'slim' || newData.val() == 'sturdy'"
+            },
+            "height": {
+              ".validate": "newData.val() == 'medium' || newData.val() == 'short' || newData.val() == 'tall'"
+            },
+            "head": {
+              ".validate": "newData.val() == 'round' || newData.val() == 'oval' || newData.val() == 'wide'"
+            },
+            "faceShape": {
+              ".validate": "newData.val() == 'soft' || newData.val() == 'heart' || newData.val() == 'square' || newData.val() == 'chubby'"
             },
             "eyes": {
-              ".validate": "newData.val() == 'hazel' || newData.val() == 'green' || newData.val() == 'blue' || newData.val() == 'brown'"
+              ".validate": "newData.val() == 'hazel' || newData.val() == 'green' || newData.val() == 'blue' || newData.val() == 'brown' || newData.val() == 'gray' || newData.val() == 'amber' || newData.val() == 'black' || newData.val() == 'teal' || newData.val() == 'violet' || newData.val() == 'pink'"
             },
-            "hair": {
-              ".validate": "newData.val() == 'sweep' || newData.val() == 'bob' || newData.val() == 'curls' || newData.val() == 'bun' || newData.val() == 'buzz' || newData.val() == 'quiff' || newData.val() == 'braid'"
+            "eyeShape": {
+              ".validate": "newData.val() == 'round' || newData.val() == 'almond' || newData.val() == 'sleepy' || newData.val() == 'sparkle'"
             },
-            "hairColor": {
-              ".validate": "newData.val() == 'chestnut' || newData.val() == 'black' || newData.val() == 'auburn' || newData.val() == 'golden' || newData.val() == 'lavender'"
+            "eyeSize": {
+              ".validate": "newData.val() == 'medium' || newData.val() == 'small' || newData.val() == 'large'"
             },
             "brows": {
-              ".validate": "newData.val() == 'soft' || newData.val() == 'straight' || newData.val() == 'arched'"
+              ".validate": "newData.val() == 'soft' || newData.val() == 'straight' || newData.val() == 'arched' || newData.val() == 'thick' || newData.val() == 'thin' || newData.val() == 'raised'"
+            },
+            "nose": {
+              ".validate": "newData.val() == 'button' || newData.val() == 'tiny' || newData.val() == 'pointy' || newData.val() == 'snub'"
             },
             "face": {
-              ".validate": "newData.val() == 'smile' || newData.val() == 'calm' || newData.val() == 'curious'"
+              ".validate": "newData.val() == 'smile' || newData.val() == 'calm' || newData.val() == 'curious' || newData.val() == 'grin' || newData.val() == 'cat' || newData.val() == 'tongue' || newData.val() == 'shy'"
+            },
+            "cheeks": {
+              ".validate": "newData.val() == 'soft' || newData.val() == 'none' || newData.val() == 'rosy'"
+            },
+            "freckles": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'light' || newData.val() == 'many'"
+            },
+            "mole": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'cheek' || newData.val() == 'lip' || newData.val() == 'eye'"
+            },
+            "beard": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'stubble' || newData.val() == 'mustache' || newData.val() == 'full' || newData.val() == 'goatee' || newData.val() == 'short' || newData.val() == 'handlebar'"
+            },
+            "beardColor": {
+              ".validate": "newData.val() == 'same' || newData.val() == 'black' || newData.val() == 'darkbrown' || newData.val() == 'chestnut' || newData.val() == 'ginger' || newData.val() == 'blond' || newData.val() == 'gray'"
+            },
+            "lips": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'rose' || newData.val() == 'coral' || newData.val() == 'berry' || newData.val() == 'plum' || newData.val() == 'nude'"
+            },
+            "makeup": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'liner' || newData.val() == 'shadow' || newData.val() == 'glitter' || newData.val() == 'lashes'"
+            },
+            "hair": {
+              ".validate": "newData.val() == 'sweep' || newData.val() == 'bob' || newData.val() == 'curls' || newData.val() == 'bun' || newData.val() == 'buzz' || newData.val() == 'quiff' || newData.val() == 'braid' || newData.val() == 'ponytail' || newData.val() == 'long' || newData.val() == 'wavy' || newData.val() == 'afro' || newData.val() == 'pigtails' || newData.val() == 'bangs' || newData.val() == 'messy' || newData.val() == 'pixie' || newData.val() == 'twinbuns' || newData.val() == 'sidepart' || newData.val() == 'undercut' || newData.val() == 'manbun' || newData.val() == 'mohawk' || newData.val() == 'spiky' || newData.val() == 'curtain' || newData.val() == 'bald'"
+            },
+            "hairColor": {
+              ".validate": "newData.val() == 'chestnut' || newData.val() == 'black' || newData.val() == 'auburn' || newData.val() == 'golden' || newData.val() == 'lavender' || newData.val() == 'darkbrown' || newData.val() == 'blonde' || newData.val() == 'platinum' || newData.val() == 'ginger' || newData.val() == 'silver' || newData.val() == 'pink' || newData.val() == 'mint' || newData.val() == 'sky' || newData.val() == 'navy' || newData.val() == 'cherry'"
+            },
+            "hairAccent": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'platinum' || newData.val() == 'golden' || newData.val() == 'pink' || newData.val() == 'mint' || newData.val() == 'sky' || newData.val() == 'lavender' || newData.val() == 'cherry'"
             },
             "top": {
-              ".validate": "newData.val() == 'knit' || newData.val() == 'tee' || newData.val() == 'hoodie' || newData.val() == 'jacket' || newData.val() == 'cardigan'"
+              ".validate": "newData.val() == 'knit' || newData.val() == 'tee' || newData.val() == 'hoodie' || newData.val() == 'jacket' || newData.val() == 'cardigan' || newData.val() == 'shirt' || newData.val() == 'dress' || newData.val() == 'overalls' || newData.val() == 'turtleneck' || newData.val() == 'blouse' || newData.val() == 'polo' || newData.val() == 'vest'"
             },
             "topColor": {
-              ".validate": "newData.val() == 'rose' || newData.val() == 'sage' || newData.val() == 'milk' || newData.val() == 'sky' || newData.val() == 'lilac'"
+              ".validate": "newData.val() == 'rose' || newData.val() == 'sage' || newData.val() == 'milk' || newData.val() == 'sky' || newData.val() == 'lilac' || newData.val() == 'mustard' || newData.val() == 'coral' || newData.val() == 'navy' || newData.val() == 'charcoal' || newData.val() == 'peach' || newData.val() == 'mint' || newData.val() == 'berry' || newData.val() == 'butter' || newData.val() == 'white'"
+            },
+            "topPattern": {
+              ".validate": "newData.val() == 'plain' || newData.val() == 'stripes' || newData.val() == 'dots' || newData.val() == 'check'"
+            },
+            "outer": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'coat' || newData.val() == 'puffer' || newData.val() == 'raincoat' || newData.val() == 'denim' || newData.val() == 'apron'"
             },
             "bottom": {
-              ".validate": "newData.val() == 'denim' || newData.val() == 'linen' || newData.val() == 'shorts' || newData.val() == 'cargo' || newData.val() == 'skirt'"
+              ".validate": "newData.val() == 'denim' || newData.val() == 'linen' || newData.val() == 'shorts' || newData.val() == 'cargo' || newData.val() == 'skirt' || newData.val() == 'longskirt' || newData.val() == 'leggings' || newData.val() == 'wide' || newData.val() == 'joggers' || newData.val() == 'chinos' || newData.val() == 'bermuda'"
+            },
+            "bottomColor": {
+              ".validate": "newData.val() == 'auto' || newData.val() == 'rose' || newData.val() == 'sage' || newData.val() == 'milk' || newData.val() == 'sky' || newData.val() == 'lilac' || newData.val() == 'mustard' || newData.val() == 'coral' || newData.val() == 'navy' || newData.val() == 'charcoal' || newData.val() == 'peach' || newData.val() == 'mint' || newData.val() == 'berry' || newData.val() == 'butter' || newData.val() == 'white'"
+            },
+            "shoeStyle": {
+              ".validate": "newData.val() == 'sneakers' || newData.val() == 'boots' || newData.val() == 'slippers' || newData.val() == 'sandals' || newData.val() == 'loafers' || newData.val() == 'flats'"
             },
             "shoes": {
-              ".validate": "newData.val() == 'cream' || newData.val() == 'berry' || newData.val() == 'moss'"
+              ".validate": "newData.val() == 'cream' || newData.val() == 'berry' || newData.val() == 'moss' || newData.val() == 'black' || newData.val() == 'sky' || newData.val() == 'mustard' || newData.val() == 'pink'"
             },
             "pajamas": {
-              ".validate": "newData.val() == 'none' || newData.val() == 'moon' || newData.val() == 'leaf'"
-            },
-            "glasses": {
-              ".validate": "newData.val() == 'none' || newData.val() == 'round' || newData.val() == 'oval'"
+              ".validate": "newData.val() == 'none' || newData.val() == 'moon' || newData.val() == 'leaf' || newData.val() == 'stars' || newData.val() == 'hearts' || newData.val() == 'catsuit'"
             },
             "hat": {
-              ".validate": "newData.val() == 'none' || newData.val() == 'beanie' || newData.val() == 'cap'"
+              ".validate": "newData.val() == 'none' || newData.val() == 'beanie' || newData.val() == 'cap' || newData.val() == 'beret' || newData.val() == 'bucket' || newData.val() == 'sunhat' || newData.val() == 'kitty' || newData.val() == 'crown'"
+            },
+            "hatColor": {
+              ".validate": "newData.val() == 'auto' || newData.val() == 'rose' || newData.val() == 'sage' || newData.val() == 'milk' || newData.val() == 'sky' || newData.val() == 'lilac' || newData.val() == 'mustard' || newData.val() == 'coral' || newData.val() == 'navy' || newData.val() == 'charcoal' || newData.val() == 'peach' || newData.val() == 'mint' || newData.val() == 'berry' || newData.val() == 'butter' || newData.val() == 'white'"
+            },
+            "headband": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'ribbon' || newData.val() == 'catears' || newData.val() == 'flowers' || newData.val() == 'headphones' || newData.val() == 'clip'"
+            },
+            "glasses": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'round' || newData.val() == 'oval' || newData.val() == 'square' || newData.val() == 'cateye' || newData.val() == 'sun' || newData.val() == 'heart'"
+            },
+            "ears": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'studs' || newData.val() == 'hoops' || newData.val() == 'pearls' || newData.val() == 'stars'"
+            },
+            "neck": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'scarf' || newData.val() == 'pendant' || newData.val() == 'pearls' || newData.val() == 'bandana' || newData.val() == 'bowtie'"
+            },
+            "wrist": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'watch' || newData.val() == 'bracelet' || newData.val() == 'beads'"
+            },
+            "back": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'backpack' || newData.val() == 'catpack' || newData.val() == 'tote'"
             },
             "accessory": {
               ".validate": "newData.val() == 'none' || newData.val() == 'scarf' || newData.val() == 'pendant' || newData.val() == 'earrings' || newData.val() == 'watch' || newData.val() == 'ribbon'"

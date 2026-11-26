@@ -30,9 +30,10 @@ export function lookOf(record){
 
 /** The next stored record: the whole look, a version one above the previous and the save time. */
 export function avatarRecord(look,previousVersion=0,updatedAt=Date.now()){
- if(!validAvatar(look))throw new Error('Karakter seçimleri geçersiz.')
+ const clean=lookOf(look)
+ if(!clean)throw new Error('Karakter seçimleri geçersiz.')
  const version=Math.max(0,Math.floor(Number(previousVersion)||0))+1
- return {...Object.fromEntries(AVATAR_FIELDS.map(field=>[field,look[field]])),version,updatedAt}
+ return {...clean,version,updatedAt}
 }
 
 /** A random but tidy look: everyday clothes most of the time, accessories now and then. */

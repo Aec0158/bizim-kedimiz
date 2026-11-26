@@ -43,7 +43,8 @@ test('kısa mobil sayfalar alt menülerle açılır; form taslakları ve kedi ko
  await page.getByRole('button',{name:'Günlük',exact:true}).tap();await expect(page.getByText('Bugün nasıl hissediyorsun?',{exact:true})).toBeVisible();await compact()
  await page.getByRole('button',{name:'Planlarımız',exact:true}).tap();await expect(page.getByLabel('Birlikte yapılacak yeni etkinlik')).toHaveValue('Birlikte piknik')
  await page.getByRole('button',{name:'Günün sorusu',exact:true}).tap();await expect(page.getByLabel('Günün sorusuna cevabın')).toHaveValue('Kaybolmayan cevap taslağı')
- await dock('Diğer');await compact();await page.locator('.menu-row').filter({hasText:'Anı albümü'}).tap();await expect(page.locator('.album-panel input[type=file]')).toBeHidden()
+ // Diğer starts with the Karakterim row, one row taller than the other short pages.
+ await dock('Diğer');await compact(1000);await page.locator('.menu-row').filter({hasText:'Anı albümü'}).tap();await expect(page.locator('.album-panel input[type=file]')).toBeHidden()
  await page.getByRole('button',{name:'Anı ekle',exact:true}).tap();await expect(page.locator('.album-panel input[type=file]')).toBeVisible()
  await page.getByRole('button',{name:'Diğer menüsüne dön',exact:true}).tap();await page.locator('.menu-row').filter({hasText:'Hesabım'}).tap();await expect(page.getByLabel('Hesap silme onayı')).toBeHidden()
  await page.getByRole('button',{name:'Diğer menüsüne dön',exact:true}).tap();await page.getByRole('button',{name:'Profil menüsünü aç',exact:true}).tap();await page.locator('.profile-popover').getByRole('button',{name:'Hesabım',exact:true}).tap();await expect(page.getByRole('heading',{name:'Hesap güvenliği',exact:true})).toBeVisible()

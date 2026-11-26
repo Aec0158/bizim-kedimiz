@@ -1,0 +1,145 @@
+import {expect,test} from '@playwright/test'
+
+// Karakterim in the normal (non-shared) app: no Cloud Functions, looks live in
+// rooms/{room}/avatars. Two accounts create characters, each sees the other's character
+// standing in the 3D house after saving, and edits survive a reload.
+test.use({launchOptions:{args:['--enable-unsafe-swiftshader']}})
+const mobile={viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:process.env.KARAKTER_SHOTS?2:1}
+const password='Karakter831!'
+const shots=process.env.KARAKTER_SHOTS||''
+let sequence=0
+
+async function snap(page,name){if(shots)await page.screenshot({path:`${shots}/${name}.png`})}
+async function register(page,name,{url='/',theme='pamuk'}={}){
+ const email=`karakter-${name.toLowerCase()}-${Date.now()}-${sequence++}@example.com`
+ await page.addInitScript(theme=>{
+  if(!localStorage.getItem('bizim-experience'))localStorage.setItem('bizim-experience',JSON.stringify({motion:true,lighting:'day',lamps:'off',quality:'economy',cameraMode:'inside'}))
+  if(!localStorage.getItem('bizim-theme'))localStorage.setItem('bizim-theme',theme)
+ },theme)
+ await page.goto(url)
+ await page.getByRole('tab',{name:'Hesap oluştur'}).click()
+ await page.getByLabel('E-posta adresin').fill(email)
+ await page.getByLabel('Şifren').fill(password)
+ await expect(page.getByLabel('Şifren')).toHaveValue(password)
+ await page.getByRole('button',{name:'Ücretsiz hesap oluştur'}).click()
+ await expect(page.getByText(`Hesabınla giriş yaptın · ${email}`)).toBeVisible()
+ await page.getByLabel('Sana nasıl seslenelim?').fill(name)
+}
+const sheet=page=>page.locator('.character-sheet[open]')
+async function houseReady(page){
+ await expect(page.locator('.godot-scene')).toHaveAttribute('data-rendered-room',/.+/,{timeout:90000})
+ await expect(page.locator('.startup-loader')).toHaveCount(0,{timeout:30000})
+}
+
+test('two accounts create characters, see each other in the house and keep edits after reload',async({browser})=>{
+ test.setTimeout(600000)
+ const ownerContext=await browser.newContext(mobile),guestContext=await browser.newContext(mobile)
+ const owner=await ownerContext.newPage(),guest=await guestContext.newPage()
+ const first=owner.locator('.godot-scene'),second=guest.locator('.godot-scene')
+ const engineErrors=[]
+ for(const page of [owner,guest]){
+  page.setDefaultTimeout(20000)
+  page.on('console',message=>{if(message.type()==='error'&&/SCRIPT ERROR|Error compiling/i.test(message.text()))engineErrors.push(message.text())})
+  page.on('pageerror',error=>engineErrors.push(error.message))
+ }
+ try{
+  // Onboarding: the "Karakterini oluştur" step sits next to the name and theme choices.
+  await register(owner,'Deniz')
+  const card=owner.locator('.character-card')
+  await expect(card.getByText('Karakterini oluştur')).toBeVisible()
+  await card.scrollIntoViewIfNeeded()
+  await snap(owner,'1-onboarding-karakter-adimi')
+  await card.getByRole('button',{name:'Tasarla'}).click()
+  await expect(sheet(owner)).toBeVisible()
+  await expect(sheet(owner).getByRole('heading',{name:'Karakterini oluştur'})).toBeVisible()
+  await sheet(owner).getByRole('button',{name:'Kıvırcık',exact:true}).click()
+  await sheet(owner).getByRole('button',{name:'Lavanta',exact:true}).click()
+  await sheet(owner).getByRole('tab',{name:'Aksesuar'}).click()
+  await sheet(owner).getByRole('button',{name:'Yuvarlak',exact:true}).click()
+  await snap(owner,'2-onboarding-editor-pamuk')
+  await sheet(owner).getByRole('button',{name:'Karakterimi kaydet'}).click()
+  await expect(sheet(owner)).toHaveCount(0)
+  await expect(card.getByText('Karakterin hazır')).toBeVisible()
+  await owner.getByRole('button',{name:'Ortak oda oluştur'}).click()
+  await expect(owner).toHaveURL(/room=[A-Z0-9]{10}$/)
+  const invite=new URL(owner.url()).searchParams.get('room')
+  await houseReady(owner)
+  // The onboarding look is saved to the room once it exists and Godot dresses it.
+  await expect(first).toHaveAttribute('data-avatars',/^[^,]+:1:curls$/,{timeout:30000})
+  await expect(first).toHaveAttribute('data-avatars-dressed',/^[^,]+:1:curls$/,{timeout:30000})
+  const ownerId=(await first.getAttribute('data-avatars')).split(':')[0]
+  await expect(owner.locator('.character-prompt')).toHaveCount(0)
+
+  // The partner joins without a character: a gentle prompt card, not a modal.
+  await register(guest,'Ada',{url:'/?room='+invite,theme:'gece'})
+  await guest.getByRole('button',{name:'Odaya katıl · '+invite}).click()
+  await owner.bringToFront()
+  await owner.getByRole('button',{name:'Onayla',exact:true}).click()
+  await guest.bringToFront()
+  await houseReady(guest)
+  await expect(second).toHaveAttribute('data-avatars-dressed',new RegExp(`^${ownerId}:1:curls$`),{timeout:30000})
+  const prompt=guest.locator('.character-prompt')
+  await expect(prompt).toBeVisible()
+  await expect(guest.locator('dialog[open]')).toHaveCount(0)
+  await prompt.getByRole('button',{name:'Oluştur'}).click()
+  await expect(sheet(guest)).toBeVisible()
+  // Live 3D preview: the house camera frames the guest's own character above the sheet.
+  await expect(second).toHaveAttribute('data-avatar-focus','framed')
+  await expect(second).toHaveAttribute('data-avatars-dressed',/:0:sweep/)
+  await sheet(guest).getByRole('button',{name:'Topuz',exact:true}).click()
+  await expect(second).toHaveAttribute('data-avatars-dressed',/:0:bun/)
+  await sheet(guest).getByRole('tab',{name:'Kıyafet'}).click()
+  await sheet(guest).getByRole('button',{name:'Yaprak pijaması',exact:true}).click()
+  await guest.waitForTimeout(1200)
+  await snap(guest,'3-editor-3d-onizleme-gece')
+  await sheet(guest).getByRole('button',{name:'Karakterimi kaydet'}).click()
+  await expect(sheet(guest)).toHaveCount(0)
+  await expect(second).toHaveAttribute('data-avatar-focus','')
+  await expect(prompt).toHaveCount(0)
+  const guestId=(await second.getAttribute('data-avatars-dressed')).split(',').find(part=>!part.startsWith(ownerId)).split(':')[0]
+  await expect(second).toHaveAttribute('data-avatars-dressed',[`${ownerId}:1:curls`,`${guestId}:1:bun`].sort().join(','))
+
+  // The owner sees the partner's character appear live, without reloading.
+  await owner.bringToFront()
+  await expect(first).toHaveAttribute('data-avatars-dressed',[`${ownerId}:1:curls`,`${guestId}:1:bun`].sort().join(','),{timeout:20000})
+  await owner.waitForTimeout(3200)
+  await snap(owner,'4-iki-karakter-evde')
+
+  // Editing from the profile menu; the partner's house updates live.
+  await owner.getByRole('button',{name:'Profil menüsünü aç'}).click()
+  await owner.locator('#profile-popover').getByRole('button',{name:'Karakterim',exact:true}).click()
+  await expect(sheet(owner)).toBeVisible()
+  await expect(sheet(owner).getByRole('heading',{name:'Karakterim'})).toBeVisible()
+  await sheet(owner).getByRole('button',{name:'Rastgele karakter'}).click()
+  await sheet(owner).getByRole('tab',{name:'Saç'}).click()
+  await sheet(owner).getByRole('button',{name:'Küt',exact:true}).click()
+  await owner.waitForTimeout(1000)
+  await snap(owner,'5-editor-3d-onizleme-pamuk')
+  await sheet(owner).getByRole('button',{name:'Görünümü kaydet'}).click()
+  await expect(first).toHaveAttribute('data-avatars-dressed',new RegExp(`${ownerId}:2:bob`))
+  await guest.bringToFront()
+  await expect(second).toHaveAttribute('data-avatars-dressed',new RegExp(`${ownerId}:2:bob`),{timeout:20000})
+
+  // Edits persist across a reload, and the Diğer menu also opens the editor.
+  await guest.reload()
+  await houseReady(guest)
+  await expect(second).toHaveAttribute('data-avatars-dressed',[`${ownerId}:2:bob`,`${guestId}:1:bun`].sort().join(','),{timeout:30000})
+  await expect(guest.locator('.character-prompt')).toHaveCount(0)
+  await guest.locator('.mobile-dock button').filter({hasText:'Diğer'}).click()
+  await guest.locator('.menu-row').filter({hasText:'Karakterim'}).click()
+  await expect(sheet(guest)).toBeVisible()
+  await expect(sheet(guest).getByRole('button',{name:'Topuz',exact:true})).toHaveAttribute('aria-pressed','true')
+  await sheet(guest).getByRole('button',{name:'Vazgeç'}).click()
+  await expect(sheet(guest)).toHaveCount(0)
+  await expect(second).toHaveAttribute('data-avatars-dressed',[`${ownerId}:2:bob`,`${guestId}:1:bun`].sort().join(','))
+  // One renderer at a time keeps the software-GL run within time.
+  await guestContext.close()
+  await owner.bringToFront()
+  await owner.reload()
+  await houseReady(owner)
+  await expect(first).toHaveAttribute('data-avatars-dressed',[`${ownerId}:2:bob`,`${guestId}:1:bun`].sort().join(','),{timeout:30000})
+  expect(engineErrors).toEqual([])
+ }finally{
+  await Promise.allSettled([ownerContext.close(),guestContext.close()])
+ }
+})

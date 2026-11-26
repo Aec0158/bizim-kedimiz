@@ -124,7 +124,7 @@ export default function useCharacters({firebaseReady,room,uid,person,members,mem
 
  const prompt=promptVisible?<aside className="character-prompt" aria-label="Karakter önerisi">
   <span className="character-prompt-figure" aria-hidden="true"><CharacterPortrait look={defaultAvatar()} size={44}/></span>
-  <span><b>Karakterini oluştur</b><span>Evde seni temsil etsin</span></span>
+  <span className="character-prompt-copy"><b>Karakterini oluştur</b><span>Evde seni temsil etsin</span></span>
   <button type="button" className="primary-button" onClick={open}><MagicWand size={15} aria-hidden="true"/><span>Oluştur</span></button>
   <button type="button" className="character-prompt-close" aria-label="Karakter önerisini kapat" onClick={dismiss}><X size={17}/></button>
  </aside>:null

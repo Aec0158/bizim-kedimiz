@@ -19,14 +19,14 @@ Firebase Authentication hesapları, Realtime Database ise eşleşmeyi ve ortak e
 
 ## Karakterim (Cloud Functions olmadan)
 
-Ortak dünya kapalıyken de her üye kendi chibi karakterini oluşturup düzenleyebiliyor. Görünüm `rooms/{oda}/avatars/{uid}` altında, `AVATAR_OPTIONS` kimlikleri, artan `version` ve sunucu saati `updatedAt` ile tutuluyor. Kuralları `node scripts/avatar-rules.mjs` üretiyor: yalnız oda üyeleri okuyabiliyor, her üye yalnız kendi kaydını yazabiliyor ve her alan izinli değerlerden biri olmak zorunda. Oda oluşturma yazısı avatar içeremiyor. Kurallar yayımlanmadan önce görünüm yalnız o cihazda saklanıyor ve okuma yeniden açıldığında eşitleniyor.
+Ortak dünya kapalıyken de her üye kendi chibi karakterini oluşturup düzenleyebiliyor. Görünüm `rooms/{oda}/avatars/{uid}` altında `AVATAR_OPTIONS` kimlikleri, artan `version` ve sunucu saati `updatedAt` ile tutuluyor. `node scripts/avatar-rules.mjs` komutunun ürettiği kurallar, mevcut oda üyelerine birbirinin görünümünü okuma ve kendi görünümünü yazma izni veriyor. Çevrimdışı düzenlemeler önce cihazda saklanıyor ve bağlantı döndüğünde Firebase işlemiyle eşitleniyor.
 
-- Karşılama ekranında ad ve temanın yanında "Karakterini oluştur" kartı var. "Tasarla" düzenleyiciyi açıyor, "Rastgele" hızlı bir görünüm seçiyor. Adım atlanabiliyor. Seçilen görünüm odaya üye olunduğunda kaydediliyor.
-- Karakteri olmayan üyeye evde bir kez kapatılabilir bir öneri kartı gösteriliyor. Kart engelleyici bir pencere değil.
-- Düzenleyiciye profil menüsündeki "Karakterim", Diğer menüsündeki "Karakterim", ev araç çubuğundaki tişört düğmesi, evdeki kendi karakterine dokunmak ve mutfaktaki Asma Dolap açıyor. Yatak odasında dolap eşyası bulunmuyor.
+- Karşılama ekranındaki "Karakterini oluştur" kartında "Tasarla" düzenleyiciyi açıyor ve "Rastgele" hızlı bir görünüm seçiyor. Düzenleyicide "Şimdilik atla" hazır görünümü seçiyor. Seçim odaya üye olunduğunda kaydediliyor.
+- Karakteri olmayan üye evde kapatılabilir bir öneri kartı görüyor.
+- Düzenleyici profil menüsünden, Diğer menüsünden, ev araç çubuğundaki tişört düğmesinden ve 3B evdeki kendi karakterinden veya mutfaktaki Asma Dolap'tan açılıyor.
 - Karakterler odakta olan odada, mobilyadan uzak iki ayrı boş noktada duruyor (`characterSpots`). Kaydedilen yeni sürüm iki cihazda da kısa bir el sallama oynatıyor. Ev düzenlenirken karakterler gizleniyor.
 - Düzenleyici açıkken Godot kamerası sayfanın üst kısmında kalan bantta kendi karakterini çerçeveliyor ve seçimler canlı önizleniyor. Kaydırılmış perspektif (frustum) kullanıldığı için mercek doğal kalıyor.
-- Ortak dünya açıkken aynı düzenleyici "Karakterin" adıyla dünyanın gardırobu olarak çalışıyor.
+- Ortak dünya açıkken aynı düzenleyici "Karakterin" adıyla çalışıyor. İlk ortak oturum evde kaydedilmiş görünümü kullanıyor.
 
 ## Görsel varlıklar
 

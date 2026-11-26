@@ -54,13 +54,16 @@ test('davet ile açılan ikinci hesap, 3D ev hazır olmadan onaylanabilir', asyn
 
 test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedilir', async ({ browser }) => {
   test.setTimeout(150000)
-  const ownerContext = await browser.newContext()
-  const partnerContext = await browser.newContext()
+  const phone = {viewport:{width:390,height:844},isMobile:true,hasTouch:true}
+  const ownerContext = await browser.newContext(phone)
+  const partnerContext = await browser.newContext(phone)
   const outsiderContext = await browser.newContext()
   const owner = await ownerContext.newPage()
   const partner = await partnerContext.newPage()
   const outsider = await outsiderContext.newPage()
   for(const page of [owner,partner,outsider])page.setDefaultTimeout(15000)
+  // Only the owner navigates the 3D house in this flow. The partner verifies the shared state.
+  await partner.route('**/godot/**',route=>route.abort())
 
   try {
     await register(owner, { email: uniqueEmail('owner'), name: 'Ahmet' })
@@ -88,6 +91,7 @@ test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedili
 
     await dock(owner,'Kedim')
     await dock(partner,'Kedim')
+    await owner.bringToFront()
     await owner.locator('.house-compass button').filter({hasText:'Mutfak'}).click()
     await expect(owner.locator('.house-webgl')).toHaveAttribute('data-room','feed',{timeout:20000})
     await expect(owner.locator('.house-webgl')).toHaveAttribute('data-journey','idle',{timeout:15000})

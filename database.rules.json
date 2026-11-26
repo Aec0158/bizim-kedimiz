@@ -872,8 +872,8 @@
           }
         },
         "avatars": {
-          ".read": "auth != null && (root.child('rooms').child($roomId).child('members/ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members/partnerUid').val() == auth.uid)",
           "$uid": {
+            ".read": "auth != null && (root.child('rooms').child($roomId).child('members/ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members/partnerUid').val() == auth.uid) && (root.child('rooms').child($roomId).child('members/ownerUid').val() == $uid || root.child('rooms').child($roomId).child('members/partnerUid').val() == $uid)",
             ".write": "auth != null && (root.child('rooms').child($roomId).child('members/ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members/partnerUid').val() == auth.uid) && auth.uid == $uid",
             ".validate": "newData.hasChildren(['skin', 'eyes', 'hair', 'hairColor', 'brows', 'face', 'top', 'topColor', 'bottom', 'shoes', 'pajamas', 'glasses', 'hat', 'accessory', 'version', 'updatedAt']) && newData.child('version').isNumber() && newData.child('version').val() % 1 == 0 && newData.child('version').val() >= 1 && newData.child('version').val() <= 1000000000 && (!data.exists() || newData.child('version').val() > data.child('version').val()) && newData.child('updatedAt').val() == now",
             "skin": {

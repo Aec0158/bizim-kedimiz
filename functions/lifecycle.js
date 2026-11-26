@@ -7,6 +7,7 @@ export function removePersonalData(room, uid, deletePersonal = false) {
  for(const day of Object.values(next.dailyAnswers || {})) delete day[uid]
  if(next.joinRequests?.pending?.uid===uid) delete next.joinRequests.pending
  if(deletePersonal) {
+  if(next.avatars) delete next.avatars[uid]
   for(const layout of Object.values(next.roomLayouts || {})) if(layout.uid===uid) delete layout.uid
   if(next.interior?.uid===uid) delete next.interior.uid
   for(const entry of Object.values(next.houseCare || {})) if(entry.uid===uid) delete entry.uid

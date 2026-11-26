@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {AVATAR_OPTIONS,AVATAR_FIELDS,CHARACTER_TABS,FIELD_TITLES,avatarRecord,characterPlayers,characterSpots,defaultAvatar,lookOf,
- randomAvatar,sameLook,validAvatar,withWaves,WAVE_MS} from '../src/characterModel.js'
+ randomAvatar,readDraft,sameLook,validAvatar,withWaves,WAVE_MS,writeDraft} from '../src/characterModel.js'
 import {HOME_ROOMS,isOpen,worldLayouts} from '../functions/world/navigation.js'
 
 test('every look field is offered once in the editor tabs with a Turkish title',()=>{
@@ -24,6 +24,17 @@ test('records hold the whole look, a growing version and the save time',()=>{
  assert.equal(lookOf({...first,hat:'crown'}),null)
  assert.equal(lookOf(null),null)
  assert.ok(!('extra' in avatarRecord({...look,extra:1},0)))
+})
+
+test('welcome screen drafts are kept for the account that chose them',()=>{
+ const values=new Map(),storage={getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)}
+ const look={...defaultAvatar(),hair:'curls'}
+ writeDraft('deniz',look,storage)
+ assert.deepEqual(readDraft('deniz',storage),look)
+ assert.equal(readDraft('ada',storage),null)
+ assert.equal(readDraft('demo',storage),null)
+ writeDraft('deniz',null,storage)
+ assert.equal(readDraft('deniz',storage),null)
 })
 
 test('random looks are always valid and mostly everyday clothes',()=>{

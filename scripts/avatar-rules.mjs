@@ -8,11 +8,12 @@ const file=new URL('../database.rules.json',import.meta.url),rules=JSON.parse(re
 const room=rules.rules.rooms.$roomId
 const R="root.child('rooms').child($roomId)"
 const member=`auth != null && (${R}.child('members/ownerUid').val() == auth.uid || ${R}.child('members/partnerUid').val() == auth.uid)`
+const currentAvatar=`(${R}.child('members/ownerUid').val() == $uid || ${R}.child('members/partnerUid').val() == $uid)`
 const fields=Object.keys(AVATAR_OPTIONS)
 const version="newData.child('version').val()"
 room.avatars={
- '.read':member,
  '$uid':{
+  '.read':`${member} && ${currentAvatar}`,
   '.write':`${member} && auth.uid == $uid`,
   '.validate':`newData.hasChildren([${[...fields,'version','updatedAt'].map(f=>`'${f}'`).join(', ')}]) && newData.child('version').isNumber() && ${version} % 1 == 0 && ${version} >= 1 && ${version} <= 1000000000 && (!data.exists() || ${version} > data.child('version').val()) && newData.child('updatedAt').val() == now`,
   ...Object.fromEntries(fields.map(field=>[field,{'.validate':AVATAR_OPTIONS[field].map(([id])=>`newData.val() == '${id}'`).join(' || ')}])),

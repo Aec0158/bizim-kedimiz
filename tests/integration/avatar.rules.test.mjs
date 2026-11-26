@@ -25,7 +25,8 @@ test('a member saves their own character and the partner reads it',async()=>{
  await assertSucceeds(db(owner).ref(`${path}/avatars/${owner}`).set(record({hair:'curls',glasses:'round'})))
  const seen=(await assertSucceeds(db(partner).ref(`${path}/avatars/${owner}`).once('value'))).val()
  if(seen.hair!=='curls'||seen.glasses!=='round'||seen.version!==1||typeof seen.updatedAt!=='number')throw new Error('Partner did not read the saved look: '+JSON.stringify(seen))
- await assertSucceeds(db(owner).ref(`${path}/avatars`).once('value'))
+ await assertSucceeds(db(owner).ref(`${path}/avatars/${owner}`).once('value'))
+ await assertFails(db(owner).ref(`${path}/avatars`).once('value'))
  await assertFails(db('outsider').ref(`${path}/avatars`).once('value'))
  await assertFails(db('outsider').ref(`${path}/avatars/${owner}`).once('value'))
  await assertFails(env.unauthenticatedContext().database().ref(`${path}/avatars`).once('value'))
@@ -39,6 +40,14 @@ test('only the owner of an entry writes it; outsiders and partners cannot',async
  await assertSucceeds(db(owner).ref(`${path}/avatars/${owner}`).set(record({},1)))
  await assertFails(db(partner).ref(`${path}/avatars/${owner}`).remove())
  await assertSucceeds(db(owner).ref(`${path}/avatars/${owner}`).remove())
+})
+
+test('an avatar is shared only while its owner remains a member of the home',async()=>{
+ await assertSucceeds(db(partner).ref(`${path}/avatars/${partner}`).set(record()))
+ await assertSucceeds(db(owner).ref(`${path}/avatars/${partner}`).once('value'))
+ await assertSucceeds(db(owner).ref(`${path}/members/partnerUid`).remove())
+ await assertFails(db(owner).ref(`${path}/avatars/${partner}`).once('value'))
+ await assertFails(db(partner).ref(`${path}/avatars/${partner}`).once('value'))
 })
 
 test('every field must be one of the allowed ids and the whole look is required',async()=>{

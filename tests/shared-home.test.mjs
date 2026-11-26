@@ -42,6 +42,13 @@ test('both avatars spawn separately and a partner joining does not move the firs
  assert.ok(distance(poseAt(siblings.players[owner],BASE+100),poseAt(siblings.players[peer],BASE+100))>=1.6)
 })
 
+test('a character saved in the normal home is available on the first shared session',()=>{
+ const startingAppearance={look:{...defaultAvatar(),hair:'curls'},version:4}
+ const world=evolveWorld(null,owner,command(owner,'join',0),{...context(),startingAppearance})
+ assert.deepEqual(world.players[owner].look,startingAppearance.look)
+ assert.equal(world.players[owner].appearanceVersion,4)
+})
+
 test('navigation sweeps around furniture, opens door thresholds and keeps the same speed at any sampling rate',()=>{
  const layouts=worldLayouts(),start={room:'home',x:0,z:2.6},goal={room:'bath',x:.4,z:1.4}
  const route=routeTo(start,goal,layouts)

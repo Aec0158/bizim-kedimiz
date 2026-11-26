@@ -39,11 +39,11 @@ export default function CharacterEditor({mode='edit',title,name,look,docked=fals
   setSpin(value=>value+1)
   update(next)
  }
- async function save(){
+ async function save(action){
   if(busy)return
   setBusy(true)
   setNotice('')
-  try{if(await onSave(draft))onClose()}
+  try{if(await action())onClose()}
   catch(error){setNotice(error?.message||'Karakterin kaydedilemedi.')}
   finally{setBusy(false)}
  }
@@ -87,9 +87,9 @@ export default function CharacterEditor({mode='edit',title,name,look,docked=fals
    </div>
    {notice&&<p className="character-notice" role="alert">{notice}</p>}
    <footer className="character-foot">
-    {creating&&onSkip?<button type="button" className="character-secondary" onClick={onSkip}>Şimdilik atla</button>:
+    {creating&&onSkip?<button type="button" className="character-secondary" disabled={busy} onClick={()=>save(onSkip)}>Şimdilik atla</button>:
      <button type="button" className="character-secondary" onClick={onClose}>Vazgeç</button>}
-    <button type="button" className="primary-button" disabled={busy} onClick={save}>
+    <button type="button" className="primary-button" disabled={busy} onClick={()=>save(()=>onSave(draft))}>
      <Check size={17} weight="bold" aria-hidden="true"/>{busy?'Kaydediliyor':creating?'Karakterimi kaydet':'Görünümü kaydet'}</button>
    </footer>
   </section>

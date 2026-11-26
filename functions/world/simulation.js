@@ -89,7 +89,7 @@ function join(world,uid,session,context,now) {
     away:peer?.room==='sleep'?peer:null,radius:1.6,
   })
   if (!point) throw new WorldError('failed-precondition','Yatak odasında başlangıç alanı bulunamadı.')
-  const saved=world.appearances?.[uid]
+  const saved=world.appearances?.[uid]||context.startingAppearance
   const actor={session,seq:0,track:stationary({...point,room:'sleep'},now,Math.PI),
     look:validAvatar(saved?.look)?saved.look:defaultAvatar(partner),appearanceVersion:saved?.version||1}
   world.players[uid]=actor

@@ -6,6 +6,7 @@ import { personalityFor } from '../shared/personality.js'
 import { careEffect } from './effects.js'
 import { HOME_ROOMS, worldLayouts } from './navigation.js'
 import { disconnectActor, evolveWorld, hasConnection, validIdentifier, validateCommand, WorldError } from './simulation.js'
+import { lookOf } from './appearance.js'
 
 const options={region:'europe-west1',maxInstances:3}
 const databaseOptions={...options,region:process.env.FUNCTIONS_EMULATOR==='true'?'us-central1':options.region}
@@ -75,7 +76,12 @@ export const sharedHomeCommand=onCall(options,async request=>{
   if (!membersOf(members).has(uid)) throw new HttpsError('permission-denied','Bu ortak evin üyesi değilsin.')
   const connections=await value(db.ref('sharedConnections/'+home))
   if (!hasConnection(connections,uid,command.session)) throw new HttpsError('failed-precondition','Eve yeniden bağlan.')
-  const context=await contextFor(room,members,connections)
+  const [context,avatar]=await Promise.all([
+    contextFor(room,members,connections),
+    command.type==='join'?value(room.child(`avatars/${uid}`)):null,
+  ])
+  const look=lookOf(avatar)
+  if(look)context.startingAppearance={look,version:Number(avatar.version)||1}
   let failure
   const result=await worldRef.transaction(previous=>{
     failure=null

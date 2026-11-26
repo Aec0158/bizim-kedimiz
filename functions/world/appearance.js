@@ -27,6 +27,12 @@ export function validAvatar(input) {
     Object.entries(AVATAR_OPTIONS).every(([field, choices]) => choices.some(([id]) => id === input[field]))
 }
 
+export function lookOf(record) {
+  if (!record || typeof record !== 'object') return null
+  const look = Object.fromEntries(Object.keys(AVATAR_OPTIONS).map(field => [field, record[field]]))
+  return validAvatar(look) ? look : null
+}
+
 export function avatarPalette(input, partner) {
   const defaults = defaultAvatar(partner)
   return Object.fromEntries(Object.entries(AVATAR_OPTIONS).flatMap(([field, choices]) => {

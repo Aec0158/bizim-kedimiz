@@ -750,7 +750,7 @@ export default function App() {
   const shopGift=async kind=>{try{await sendGift({kind,note:''});setToast('Sürpriz gönderildi 💌')}catch(e){setToast(e.message||'Hediye gönderilemedi.');throw e}}
   const cats=useCats({data,firebaseReady,room,uid:authUser?.uid||person,online,commit,setToast,goHome:()=>{setTab('ev');setHomeSection('room');window.scrollTo({top:0})},goCats:()=>{setTab('kediler');window.scrollTo({top:0})}})
   const pantry=usePantry({data,firebaseReady,room,uid:authUser?.uid||person,online,commit,setToast,petName,member:!firebaseReady||Object.values(data.members||{}).includes(authUser?.uid)})
-  const character=useCharacters({firebaseReady,room,uid:authUser?.uid||person,person,members:data.members,member:!firebaseReady||Object.values(data.members||{}).includes(authUser?.uid),shared:!!sharedMode,setToast,goHome:()=>{setTab('ev');setHomeSection('room');window.scrollTo({top:0})}})
+  const character=useCharacters({firebaseReady,room,uid:firebaseReady?(authUser?.uid||''):person,person,members:data.members,member:!firebaseReady||Object.values(data.members||{}).includes(authUser?.uid),shared:!!sharedMode,setToast,goHome:()=>{setTab('ev');setHomeSection('room');window.scrollTo({top:0})}})
   const presentedPet=useMemo(()=>({...data.pet,name:petName}),[data.pet,petName])
   const needValue = (prop) => {
     return Math.min(100,calculateNeed(data.pet, prop, now)+(prop==='joy'?treatJoyBonus(data.shop,now)+pantryJoyBonus(data.pantry,now):0))

@@ -138,9 +138,17 @@ export default function HouseScene({active=true,room,onRoomChange,shop,premium=f
  const live=preparedLayouts[room],layout=editing?draft:live
  // Each member's own character (normal house, no Cloud Functions): standing in the focused room.
  const characters=life.ready?null:worldConfig.character?.scene
- const characterKey=characters?JSON.stringify([room,characters.order,characters.avatars,characters.preview]):''
- const characterFrame=useMemo(()=>characters?{players:characterPlayers({...characters,room,layouts:preparedLayouts}),waves:characters.waves,focus:characters.focus}:null,[characterKey,preparedLayouts,characters?.waves,characters?.focus])
- useEffect(()=>{if(worldConfig.character?.sharedRequest&&life.ready&&!editing)setWardrobe(true)},[worldConfig.character?.sharedRequest])
+ const characterFrame=useMemo(()=>{
+  if(!characters)return null
+  const players=characterPlayers({...characters,room,layouts:preparedLayouts})
+  return Object.keys(players).length?{players,waves:characters.waves,focus:characters.focus}:null
+ },[characters,room,preparedLayouts])
+ const wardrobeRequest=worldConfig.character?.sharedRequest,handledWardrobe=useRef(0)
+ useEffect(()=>{
+  if(!wardrobeRequest||wardrobeRequest===handledWardrobe.current||!life.ready||editing)return
+  handledWardrobe.current=wardrobeRequest
+  setWardrobe(true)
+ },[wardrobeRequest,life.ready,editing])
  function tapCharacter(id){if(editing)return;if(id===characters?.self){worldConfig.character.open();return}setNotice(`${worldConfig.profiles?.[id]?.name||'Partnerin'} de evde seninle ♥`)}
  const issue=editing?layoutIssue(layout.items,room,frozenCat.current):''
  const lighting=lightingFor(preferences,now)

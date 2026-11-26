@@ -143,3 +143,45 @@ test('two accounts create characters, see each other in the house and keep edits
   await Promise.allSettled([ownerContext.close(),guestContext.close()])
  }
 })
+
+test('a default character can be edited offline and synced after closing the tab',async({browser})=>{
+ test.setTimeout(90000)
+ const context=await browser.newContext(mobile)
+ await context.route('**/godot/**',route=>route.abort())
+ const page=await context.newPage()
+ const profile=page=>page.locator('#profile-popover').getByRole('button',{name:'Karakterim',exact:true})
+ const openEditor=async page=>{await page.getByRole('button',{name:'Profil menüsünü aç'}).click();await profile(page).click()}
+ const queuedLook=(page,room)=>page.evaluate(room=>{
+  const avatars=JSON.parse(localStorage.getItem(`bizim-avatars-${room}`)||'{}')
+  return Object.values(avatars)[0]?.hair||null
+ },room)
+ try{
+  await register(page,'Duru')
+  const card=page.locator('.character-card')
+  await card.getByRole('button',{name:'Tasarla'}).click()
+  await sheet(page).getByRole('button',{name:'Şimdilik atla'}).click()
+  await expect(card.getByText('Karakterin hazır')).toBeVisible()
+  await page.getByRole('button',{name:'Ortak oda oluştur'}).click()
+  await expect(page).toHaveURL(/room=[A-Z0-9]{10}$/)
+  const home=page.url(),room=new URL(home).searchParams.get('room')
+  await expect(page.locator('.profile-chip svg.character-portrait')).toBeVisible({timeout:30000})
+  await expect.poll(()=>queuedLook(page,room)).toBeNull()
+
+  await context.setOffline(true)
+  await openEditor(page)
+  await expect(sheet(page).getByRole('button',{name:'Yana taralı',exact:true})).toHaveAttribute('aria-pressed','true')
+  await sheet(page).getByRole('button',{name:'Topuz',exact:true}).click()
+  await sheet(page).getByRole('button',{name:'Görünümü kaydet'}).click()
+  await expect(sheet(page)).toHaveCount(0)
+  await expect.poll(()=>queuedLook(page,room)).toBe('bun')
+  await page.close()
+
+  await context.setOffline(false)
+  const restored=await context.newPage()
+  await restored.goto(home)
+  await expect(restored.locator('.profile-chip svg.character-portrait')).toBeVisible({timeout:30000})
+  await expect.poll(()=>queuedLook(restored,room),{timeout:20000}).toBeNull()
+  await openEditor(restored)
+  await expect(sheet(restored).getByRole('button',{name:'Topuz',exact:true})).toHaveAttribute('aria-pressed','true')
+ }finally{await context.close()}
+})

@@ -1,9 +1,9 @@
 // Each member's own chibi character for the normal (non-shared) house. The look uses the same
 // AVATAR_OPTIONS ids as the shared world, so the Godot rig (player_avatar.gd) dresses it unchanged.
 // Stored at rooms/{room}/avatars/{uid} = {...look, version, updatedAt}; see scripts/avatar-rules.mjs.
-import {AVATAR_OPTIONS,defaultAvatar,validAvatar,avatarPalette} from '../functions/world/appearance.js'
+import {AVATAR_OPTIONS,defaultAvatar,validAvatar,avatarPalette,lookOf} from '../functions/world/appearance.js'
 import {freeFloor,facing} from '../functions/world/navigation.js'
-export {AVATAR_OPTIONS,defaultAvatar,validAvatar,avatarPalette}
+export {AVATAR_OPTIONS,defaultAvatar,validAvatar,avatarPalette,lookOf}
 
 export const AVATAR_FIELDS=Object.freeze(Object.keys(AVATAR_OPTIONS))
 export const CHARACTER_TABS=Object.freeze([
@@ -15,17 +15,9 @@ export const CHARACTER_TABS=Object.freeze([
 export const FIELD_TITLES=Object.freeze({skin:'Ten rengi',eyes:'Göz rengi',brows:'Kaş',face:'İfade',hair:'Saç modeli',hairColor:'Saç rengi',
  top:'Üst',topColor:'Üst rengi',bottom:'Alt',shoes:'Ayakkabı',pajamas:'Pijama',glasses:'Gözlük',hat:'Şapka',accessory:'Takı ve aksesuar'})
 export const WAVE_MS=2600
-export const DRAFT_KEY='bizim-character-draft'
 
 export function optionColor(field,id){
  return AVATAR_OPTIONS[field]?.find(([option])=>option===id)?.[2]||''
-}
-
-/** The look inside a stored record, or null when it is missing or not fully valid. */
-export function lookOf(record){
- if(!record||typeof record!=='object')return null
- const look=Object.fromEntries(AVATAR_FIELDS.map(field=>[field,record[field]]))
- return validAvatar(look)?look:null
 }
 
 /** The next stored record: the whole look, a version one above the previous and the save time. */
@@ -50,11 +42,13 @@ export function sameLook(a,b){
  return !!a&&!!b&&AVATAR_FIELDS.every(field=>a[field]===b[field])
 }
 
-export function readDraft(storage=globalThis.localStorage){
- try{const look=JSON.parse(storage?.getItem(DRAFT_KEY)||'null');return validAvatar(look)?look:null}catch{return null}
+const draftKey=account=>`bizim-character-draft-${account}`
+export function readDraft(account,storage=globalThis.localStorage){
+ try{const look=JSON.parse(storage?.getItem(draftKey(account))||'null');return validAvatar(look)?look:null}catch{return null}
 }
-export function writeDraft(look,storage=globalThis.localStorage){
- try{if(look&&validAvatar(look))storage?.setItem(DRAFT_KEY,JSON.stringify(look));else storage?.removeItem(DRAFT_KEY)}catch{}
+export function writeDraft(account,look,storage=globalThis.localStorage){
+ if(look&&validAvatar(look))storage.setItem(draftKey(account),JSON.stringify(look))
+ else storage.removeItem(draftKey(account))
 }
 const promptKey=(room,uid)=>`bizim-character-prompt-${room}-${uid}`
 export function promptDismissed(room,uid,storage=globalThis.localStorage){

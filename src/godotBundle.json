@@ -1,19 +1,19 @@
 {
-  "entry": "launcher-bef3c7bb6daf4a5f.html",
+  "entry": "launcher-4ea98821f6f52f7d.html",
   "files": [
-    "launcher-bef3c7bb6daf4a5f.html",
+    "launcher-4ea98821f6f52f7d.html",
     "engine-35c37e8376ecb5c5.js",
     "engine-35c37e8376ecb5c5.wasm",
     "engine-35c37e8376ecb5c5.audio.worklet.js",
     "engine-35c37e8376ecb5c5.audio.position.worklet.js",
-    "home-bde726e851729eac.pck"
+    "home-14d56e5bc35159d9.pck"
   ],
   "sizes": {
     "engine-35c37e8376ecb5c5.js": 101982,
     "engine-35c37e8376ecb5c5.wasm": 28808865,
     "engine-35c37e8376ecb5c5.audio.worklet.js": 7298,
     "engine-35c37e8376ecb5c5.audio.position.worklet.js": 2973,
-    "home-bde726e851729eac.pck": 4919528,
-    "launcher-bef3c7bb6daf4a5f.html": 8800
+    "home-14d56e5bc35159d9.pck": 4939576,
+    "launcher-4ea98821f6f52f7d.html": 8874
   }
 }

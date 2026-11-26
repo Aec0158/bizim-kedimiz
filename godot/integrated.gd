@@ -44,6 +44,8 @@ var prewarm_nodes := 0.0
 const MirrorReflection := preload("res://mirror_reflection.gd")
 const CameraView := preload("res://camera_view.gd")
 const Signatures := preload("res://cat_signatures.gd")
+const SharedWorldView := preload("res://shared_world_view.gd")
+var shared_view: Node3D
 ## Pinch / wheel zoom (camera_view.gd). `touches` holds the active fingers by
 ## index; while two or more are down the emulated mouse (first finger) must
 ## not tap, walk or drag furniture.
@@ -286,9 +288,10 @@ func take_snapshot(args: Array) -> void:
 			parsed["layout"] = payload.layout
 		payload = parsed
 
-func capture_preview(_args: Array) -> void:
+func capture_preview(args: Array) -> void:
 	if capture_pending or payload.is_empty() or payload.get("editing",false):
 		return
+	var capture_id := str(args[0]).left(80) if not args.is_empty() else ""
 	capture_pending = true
 	RenderingServer.frame_post_draw.connect(func():
 		capture_pending = false
@@ -298,7 +301,7 @@ func capture_preview(_args: Array) -> void:
 		var factor := minf(720.0/maxf(image.get_width(),image.get_height()),1.0)
 		if factor < 1:
 			image.resize(maxi(1,int(image.get_width()*factor)),maxi(1,int(image.get_height()*factor)),Image.INTERPOLATE_BILINEAR)
-		emit_event({"action":"preview","room":payload.room,"revision":payload.get("sceneRevision",0),"image":"data:image/webp;base64,"+Marshalls.raw_to_base64(image.save_webp_to_buffer(false,.72))})
+		emit_event({"action":"preview","captureId":capture_id,"room":payload.room,"revision":payload.get("sceneRevision",0),"image":"data:image/webp;base64,"+Marshalls.raw_to_base64(image.save_webp_to_buffer(false,.72))})
 	,CONNECT_ONE_SHOT)
 
 func build_house_cat() -> void:
@@ -1359,15 +1362,20 @@ func update_camera(delta: float, state: Dictionary, journey) -> void:
 			inside_room = anchor_room
 			inside_layout_revision = ""
 			view.reset_inside()
+			if is_instance_valid(shared_view):
+				shared_view.reset_follow()
 		if inside_layout_revision != last_revision:
 			inside_layout_revision = last_revision
 			var room_state: Dictionary = rooms.get(inside_room,{})
 			inside_eye = CameraView.inside_eye(room_state.get("description",{}).get("items",{}))
 		overview = 0.0
 		view.step_inside(delta,immediate)
-		var angles := CameraView.inside_angles(CameraView.INSIDE_TARGET-inside_eye)+view.shown_inside_look
-		camera.position = room_offset(inside_room)+inside_eye
-		camera.rotation = Vector3(angles.y,angles.x,0)
+		if is_instance_valid(shared_view) and shared_view.has_player():
+			shared_view.follow_camera(camera,inside_room,view.shown_inside_look,delta,immediate)
+		else:
+			var angles := CameraView.inside_angles(CameraView.INSIDE_TARGET-inside_eye)+view.shown_inside_look
+			camera.position = room_offset(inside_room)+inside_eye
+			camera.rotation = Vector3(angles.y,angles.x,0)
 		camera.fov = CameraView.inside_fov(viewport,view.shown_inside_zoom)
 	else:
 		var base_size := base_camera_size()
@@ -1410,7 +1418,16 @@ func _process(delta: float) -> void:
 		sync_background()
 	var state: Dictionary = payload.cat
 	var journey = state.get("journey")
+	var life: Dictionary = payload.get("life",{}) if payload.get("life") is Dictionary else {}
+	if not life.is_empty() and not is_instance_valid(shared_view):
+		shared_view = SharedWorldView.new()
+		house_root.add_child(shared_view)
+		shared_view.setup(self)
+	if is_instance_valid(shared_view):
+		shared_view.update_world(life,delta,bool(payload.get("motion",false)),inside,bool(payload.get("editing",false)))
 	update_camera(delta,state,journey)
+	if is_instance_valid(shared_view):
+		shared_view.report_peer(camera,anchor_room,delta)
 	elapsed += delta
 	update_walls(delta)
 	for id in eaves:
@@ -1423,12 +1440,17 @@ func _process(delta: float) -> void:
 			if journey is Dictionary and journey.stage != "approach" and journey.get("door") == key:
 				var swing := -1.45 if side == "left" else 1.45
 				angle = swing if journey.to == INTERIOR_WALLS[key] else -swing
+			if key in life.get("doors",[]):
+				angle = -1.45 if side == "left" else 1.45
 			var leaf: Node3D = rooms[id].doors[side]
-			leaf.rotation.y = lerp_angle(leaf.rotation.y,angle,minf(delta*12,1)) if (payload.motion or journey is Dictionary) else angle
+			leaf.rotation.y = lerp_angle(leaf.rotation.y,angle,minf(delta*12,1)) if (payload.motion or journey is Dictionary or not life.is_empty()) else angle
 	var cat_room := str(state.get("room",active_room))
-	var point := room_offset(cat_room)+Vector3(state.x,0,state.z)*.5
+	var point := room_offset(cat_room)+Vector3(state.x,float(state.get("y",0)),state.z)*.5
 	var direction := point-cat.position
-	if direction.length() > .001 and not state.route.is_empty():
+	if state.get("shared",false):
+		cat.rotation.y = lerp_angle(cat.rotation.y,float(state.get("rotation",0.0)),minf(delta*10.0,1.0))
+		cat.scale = Vector3.ONE*.84
+	elif direction.length() > .001 and not state.route.is_empty():
 		cat.rotation.y = lerp_angle(cat.rotation.y,atan2(direction.x,direction.z),minf(delta*10,1))
 	elif cat.signature_active or state.mode in ["idle","sit","pet","attention","play","excited","signature"]:
 		var facing := .65
@@ -1438,6 +1460,8 @@ func _process(delta: float) -> void:
 				facing = atan2(viewer.x,viewer.z)
 		cat.rotation.y = lerp_angle(cat.rotation.y,facing,minf(delta*3,1))
 	cat.position = cat.position.lerp(point, minf(delta * 18.0, 1.0)) if direction.length() < 1.5 else point
+	if not state.get("shared",false):
+		cat.scale = Vector3.ONE
 	var sleeping: bool = state.mode == "sleep"
 	# Authored clips include their own posture and vertical motion.
 	cat.rotation.z = 0.0
@@ -1470,7 +1494,10 @@ func _process(delta: float) -> void:
 		last_command = int(cmd.id)
 		if cmd.type == "follow":
 			if inside:
-				view.aim_inside(inside_eye,cat.position-room_offset(inside_room)+Vector3(0,.26,0))
+				if is_instance_valid(shared_view) and shared_view.has_player():
+					shared_view.looking_at_cat = not shared_view.looking_at_cat
+				else:
+					view.aim_inside(inside_eye,cat.position-room_offset(inside_room)+Vector3(0,.26,0))
 			else:
 				zoomed = not zoomed
 		if cmd.type == "overview":
@@ -1677,6 +1704,10 @@ var was_traveling := false
 func camera_room(state: Dictionary) -> String:
 	if payload.get("editing",false):
 		return active_room
+	var life: Dictionary = payload.get("life",{}) if payload.get("life") is Dictionary else {}
+	var player: Dictionary = life.get("players",{}).get(life.get("uid",""),{})
+	if not player.is_empty():
+		return str(player.get("room",active_room))
 	return str(state.get("room",active_room))
 
 func update_glide(delta: float, state: Dictionary) -> void:
@@ -1932,6 +1963,8 @@ func _unhandled_input(event: InputEvent) -> void:
 						request_room(room)
 				elif kind != "wall":
 					emit_event({"action":kind,"id":str(hit.collider.get_meta("id",""))})
+				elif is_instance_valid(shared_view) and shared_view.has_player():
+					emit_event({"action":"blocked"})
 				return
 			var point = Plane(Vector3.UP,0).intersects_ray(camera.project_ray_origin(event.position),camera.project_ray_normal(event.position))
 			if point == null:

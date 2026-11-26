@@ -6,6 +6,7 @@ import { onCall, HttpsError } from 'firebase-functions/v2/https'
 import { onValueCreated } from 'firebase-functions/v2/database'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { removePersonalData, needsReminder } from './lifecycle.js'
+export { sharedHomeCommand, sharedHomeDisconnect, sharedHomeLayout } from './world/backend.js'
 initializeApp()
 const options={region:'europe-west1',maxInstances:3}
 function authenticated(request, recent=false){if(!request.auth)throw new HttpsError('unauthenticated','Giriş yapmalısın.');if(recent&&(!Number.isFinite(Number(request.auth.token.auth_time))||Date.now()/1000-Number(request.auth.token.auth_time)>300))throw new HttpsError('failed-precondition','Güvenlik için çıkış yapıp yeniden giriş yaptıktan sonra tekrar dene.');return request.auth.uid}

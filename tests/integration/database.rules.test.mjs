@@ -22,6 +22,21 @@ test('root reads and outsider reads are denied; member pet read works', async ()
  await assertFails(env.unauthenticatedContext().database().ref(`${path}/pet`).once('value'))
  await assertSucceeds(db(owner).ref(`${path}/pet`).once('value'))
 })
+test('shared world state is server-owned and connection markers belong to the member who wrote them', async () => {
+ const session='aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa'
+ await env.withSecurityRulesDisabled(c=>c.database().ref('sharedWorlds/TESTROOM01').set({version:2,revision:1}))
+ await assertSucceeds(db(owner).ref('sharedWorlds/TESTROOM01').once('value'))
+ await assertSucceeds(db(partner).ref('sharedWorlds/TESTROOM01').once('value'))
+ await assertFails(db('outsider').ref('sharedWorlds/TESTROOM01').once('value'))
+ await assertFails(db(owner).ref('sharedWorlds/TESTROOM01/revision').set(7))
+ await assertFails(db(owner).ref(path+'/lifeCareReceipts/'+owner).set({id:'spoof'}))
+ const marker='sharedConnections/TESTROOM01/'+owner+'/'+session+'/'+session
+ await assertSucceeds(db(owner).ref(marker).set(true))
+ await assertFails(db(partner).ref(marker).remove())
+ await assertFails(db(owner).ref(marker).set({seenAt:100}))
+ await assertFails(db('outsider').ref('sharedConnections/TESTROOM01').once('value'))
+ await assertSucceeds(db(owner).ref(marker).remove())
+})
 test('answers remain unreadable until reader answers', async () => {
  await env.withSecurityRulesDisabled(c => c.database().ref(`${path}/dailyAnswers/${answerSlot(Date.now())}/${owner}`).set({ name: 'Ahmet', answer: 'Gizli', at: Date.now() }))
  await assertFails(db(partner).ref(`${path}/dailyAnswers`).once('value'))

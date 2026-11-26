@@ -111,7 +111,7 @@ addEventListener('DOMContentLoaded',resize);
 addEventListener('resize',resize);
 // The first launch can start before the PWA worker controls this frame. Use the
 // same permanent file store in that case, too, rather than downloading twice.
-const nativeFetch=window.fetch.bind(window),localFiles=new Set(["engine-35c37e8376ecb5c5.js","engine-35c37e8376ecb5c5.wasm","engine-35c37e8376ecb5c5.audio.worklet.js","engine-35c37e8376ecb5c5.audio.position.worklet.js","home-bde726e851729eac.pck"]);
+const nativeFetch=window.fetch.bind(window),localFiles=new Set(["engine-35c37e8376ecb5c5.js","engine-35c37e8376ecb5c5.wasm","engine-35c37e8376ecb5c5.audio.worklet.js","engine-35c37e8376ecb5c5.audio.position.worklet.js","home-14d56e5bc35159d9.pck"]);
 window.fetch=async(input,options)=>{const url=new URL(typeof input==='string'?input:input.url,location.href);if(url.origin!==location.origin||!localFiles.has(url.pathname.split('/').pop())||options?.method&&options.method!=='GET')return nativeFetch(input,options);let cache;try{cache=await caches.open('bizim-godot-immutable-v1');const saved=await cache.match(url.href,{ignoreVary:true});if(saved)return saved}catch{}const response=await nativeFetch(input,options);if(cache&&response.ok)try{await cache.put(url.href,response.clone())}catch{}return response;};
 addEventListener('message',e=>{
  if(e.source!==parent||e.origin!==location.origin)return;
@@ -121,7 +121,9 @@ addEventListener('message',e=>{
   if(next!==quality){quality=next;resize();}
   window.bizimReceive(JSON.stringify(payload));
  }
- if(e.data?.type==='bizim-capture'&&window.bizimCapture)window.bizimCapture();
+ if(e.data?.type==='bizim-capture'&&window.bizimCapture){
+  if(typeof e.data.id==='string')window.bizimCapture(e.data.id);else window.bizimCapture();
+ }
 });
 addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='bizim-visibility'&&window.bizimPause)window.bizimPause(e.data.paused);});
 addEventListener('error',()=>parent.postMessage({type:'bizim-3d',action:'error'},location.origin));
@@ -147,7 +149,7 @@ for(const type of ['gesturestart','gesturechange','gestureend'])addEventListener
 
 		<script src="engine-35c37e8376ecb5c5.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-35c37e8376ecb5c5","experimentalVK":false,"fileSizes":{"home-bde726e851729eac.pck":4919528,"engine-35c37e8376ecb5c5.wasm":28808865},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"home-bde726e851729eac.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-35c37e8376ecb5c5","experimentalVK":false,"fileSizes":{"home-14d56e5bc35159d9.pck":4939576,"engine-35c37e8376ecb5c5.wasm":28808865},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"home-14d56e5bc35159d9.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

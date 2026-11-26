@@ -54,7 +54,9 @@ addEventListener('message',e=>{
   if(next!==quality){quality=next;resize();}
   window.bizimReceive(JSON.stringify(payload));
  }
- if(e.data?.type==='bizim-capture'&&window.bizimCapture)window.bizimCapture();
+ if(e.data?.type==='bizim-capture'&&window.bizimCapture){
+  if(typeof e.data.id==='string')window.bizimCapture(e.data.id);else window.bizimCapture();
+ }
 });
 addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='bizim-visibility'&&window.bizimPause)window.bizimPause(e.data.paused);});
 addEventListener('error',()=>parent.postMessage({type:'bizim-3d',action:'error'},location.origin));
@@ -77,6 +79,10 @@ sources.push(...['misket','beyaz','kara','kiremit','sari'].map(name=>`godot/asse
 sources.push(...['mona','pearl','wave'].map(name=>`godot/assets/art/classic-${name}.webp.import`))
 sources.push('scripts/build-home-furniture.py','godot/home_floor.gdshader','godot/home_wall.gdshader','godot/home_rug.gdshader','godot/floor_contact.gdshader',
  ...(await readdir('godot/assets/home')).filter(name=>name.endsWith('.glb')||name.endsWith('.glb.import')).map(name=>'godot/assets/home/'+name))
+sources.push('godot/player_avatar.gd','godot/shared_world_view.gd','functions/shared/house_plan.json')
+if(!(await readFile('godot/house_plan.json')).equals(await readFile('functions/shared/house_plan.json'))){
+ throw Error('World navigation and Godot must use the same doorway geometry.')
+}
 for(const path of sources)manifest.sources[path]=createHash('sha256').update(await readFile(path)).digest('hex')
 // Publish only content-addressed files. Plain index.* copies and stale hashed
 // builds are never requested by the app; they only bloat the web/APK bundle.

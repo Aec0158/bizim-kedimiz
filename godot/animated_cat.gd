@@ -591,6 +591,8 @@ func animate(state: Dictionary, motion: bool, frame_delta: float = -1.0) -> void
 		speed = pose.speed
 	if walking and not signature_active:
 		clip = "Run" if behaviour == "Run" else "Walk"
+	if state.get("shared",false) and motion and not signature_active and not walking:
+		behaviour_time = float(state.get("elapsed",0.0))
 	var interaction: Dictionary = state.get("toyInteraction",{}) if state.get("toyInteraction") is Dictionary else {}
 	var toy_playing: bool = not interaction.is_empty() and not walking and motion and not signature_active
 	var toy_pose: Dictionary = {}
@@ -617,6 +619,8 @@ func animate(state: Dictionary, motion: bool, frame_delta: float = -1.0) -> void
 		player.play(clips.get(clip,clips.get("Idle")),blend if motion else 0)
 		if clip.begins_with("sig_"):
 			player.seek(0,false)  # Restart a repeated request once; advance blends every frame.
+		elif state.get("shared",false) and motion and player.current_animation_length>.01:
+			player.seek(fmod(float(state.get("elapsed",0.0))*speed,player.current_animation_length),true)
 		# Frozen decorative motion still shows the requested posture.
 		if not motion and not walking:
 			player.seek(minf(.6,player.current_animation_length),true)

@@ -1,5 +1,5 @@
 import {useBackLayer} from './appBack.js'
-import {Sun, MoonStars as Moon, Lamp as LampDesk, Check, CheckCircle, X, HouseLine, Couch, Bed, CookingPot, Bathtub, CaretRight, Medal, PaintBrush, DoorOpen, PawPrint} from '@phosphor-icons/react'
+import {Sun, MoonStars as Moon, Lamp as LampDesk, Check, CheckCircle, X, HouseLine, Couch, Bed, CookingPot, Bathtub, CaretRight, Medal, PaintBrush, DoorOpen, PawPrint, TShirt as Shirt, Camera} from '@phosphor-icons/react'
 import {careReadyAt} from './domain.js'
 import {speechFor,speechDuration,readWelcomeDay,rememberWelcome,WELCOME} from './catSpeech.js'
 import {catEmotion} from './catEmotion.js'
@@ -14,6 +14,8 @@ import {readPreferences,playSound,savePreferences,subscribePreferences} from './
 import deferredPanel from './deferredPanel.jsx'
 import {PantryCount} from './PantryStrip.jsx'
 import PantryStoragePeek from './PantryStoragePeek.jsx'
+import {useSharedHome} from './useSharedHome.js'
+import {AvatarWardrobe,PeerMenu,SharedInvitation} from './SharedHomePanels.jsx'
 const RoomDesigner=deferredPanel(()=>import('./RoomDesigner.jsx'))
 const ArtPreview=deferredPanel(()=>import('./RoomDesigner.jsx').then(module=>({default:module.ArtPreview})))
 const HouseRenderer=lazy(()=>import('./GodotHouse.jsx'))
@@ -67,9 +69,12 @@ function RoomPicker({room,busy,onSelect}){
   </dialog>
  </div>
 }
-export default function HouseScene({active=true,room,onRoomChange,shop,premium=false,onShop,pet,onGames,now=Date.now(),houseCare=EMPTY,pantry,pantryReady=false,onPantry,onPantryTreat,onPantrySelect,pantryBusy=false,onMaintain,onFeed,onPet,onSleep,interior=EMPTY,roomLayouts=EMPTY,onSaveLayout,storageScope='demo',personality,stars=0,travelRequest,onTravelComplete,onAchievements,onWidgetRest,today=null}){
+export default function HouseScene({active=true,room,onRoomChange,shop,premium=false,onShop,pet,onGames,now=Date.now(),houseCare=EMPTY,pantry,pantryReady=false,onPantry,onPantryTreat,onPantrySelect,pantryBusy=false,onMaintain,onFeed,onPet,onSleep,interior=EMPTY,roomLayouts=EMPTY,onSaveLayout,storageScope='demo',personality,stars=0,travelRequest,onTravelComplete,onAchievements,onWidgetRest,today=null,worldConfig=EMPTY}){
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[speech,setSpeech]=useState(null),speechId=useRef(0),busyRef=useRef(false),[editing,setEditing]=useState(false),[saving,setSaving]=useState(false),[command,setCommand]=useState(null),[draft,setDraft]=useState(null),[selected,setSelected]=useState(null),[dirty,setDirty]=useState(false),[preview,setPreview]=useState(null),sequence=useRef(0),baseRevision=useRef(0),sceneHost=useRef(null),frozenCat=useRef(null),history=useRef({undo:[],redo:[]}),draftRef=useRef(null),gesture=useRef(false),[preferences,setPreferences]=useState(readPreferences),[draftWarning,setDraftWarning]=useState(''),acting=useRef(false),[drawerExpanded,setDrawerExpanded]=useState(false),[furniture,setFurniture]=useState({}),[storage,setStorage]=useState(null)
  const [usingFallback,setUsingFallback]=useState(false)
+ const [wardrobe,setWardrobe]=useState(false),[wardrobePreview,setWardrobePreview]=useState(null),[peer,setPeer]=useState('')
+ const [lifeNotice,setLifeNotice]=useState(''),[photoRequest,setPhotoRequest]=useState('')
+ const lastLifeNotice=useRef(''),photoInFlight=useRef('')
  const insideView=!editing&&!usingFallback&&preferences.cameraMode==='inside'
  busyRef.current=busy
  useBackLayer(editing,()=>{if(!saving)cancel()},80)
@@ -77,7 +82,7 @@ export default function HouseScene({active=true,room,onRoomChange,shop,premium=f
  // tap, another room, editing or a while without use.
  useBackLayer(!!storage&&!editing,()=>setStorage(null),51)
  useEffect(()=>{if(!storage)return;const timer=setTimeout(()=>setStorage(null),45000);return()=>clearTimeout(timer)},[storage])
- useEffect(()=>{setStorage(null);setSpeech(null)},[room])
+ useEffect(()=>{setStorage(null);setSpeech(null);setPeer('')},[room])
  // Speech bubbles: small, at the scene's edge, and gone after a few seconds. Room-switch chatter is
  // skipped and the welcome line is said once a day.
  useEffect(()=>{if(!speech)return;const timer=setTimeout(()=>setSpeech(null),speechDuration(speech.text));return()=>clearTimeout(timer)},[speech])
@@ -87,14 +92,53 @@ export default function HouseScene({active=true,room,onRoomChange,shop,premium=f
   if(wait<=0&&onPet&&!acting.current){setSpeech({id:++speechId.current,text:'Mırr… ♡',mood,at});interact('pet');return}
   const minutes=Math.ceil(Math.max(0,wait)/60000)
   setSpeech({id:++speechId.current,text:wait>0?`Mırr… · ${minutes>=60?`${Math.floor(minutes/60)} sa ${minutes%60} dk`:`${minutes} dk`} sonra yine sevebilirsin`:'Mırr…',mood,at});setCommand({id:++sequence.current,type:'reaction',action:'pet'});playSound('pet',preferences)}
- function goTo(id){if(id===room||busy||editing||!rooms[id])return;send('navigate',id)}
+ function goTo(id){if(id===room||editing||!rooms[id])return;if(life.ready){life.send('room',{room:id});return}if(!busy)send('navigate',id)}
  function toggleStorage(kind){if(editing)return;setStorage(current=>current===kind?null:kind)}
  const preparedLayouts=useMemo(()=>Object.fromEntries(Object.keys(rooms).map(id=>[id,resolveLayout(id,roomLayouts?.[id],interior||{},pet)])),[roomLayouts,interior,pet.roomStyle])
+ const life=useSharedHome({mode:usingFallback?null:worldConfig.mode,home:worldConfig.home,uid:worldConfig.uid,layouts:preparedLayouts,
+  pet,houseCare,personality,visible:active,person:worldConfig.person,localRoom:worldConfig.localRoom,onLocalCare:worldConfig.onLocalCare})
+ useEffect(()=>{
+  const event=life.ownNotice
+  if(!event||lastLifeNotice.current===event.id)return
+  lastLifeNotice.current=event.id
+  if(event.kind==='wardrobe')setWardrobe(true)
+  if(event.kind==='fridge')setStorage('fridge')
+  if(event.message)setLifeNotice(event.message)
+ },[life.ownNotice?.id])
+ useEffect(()=>{if(life.notice)setLifeNotice(life.notice)},[life.notice])
+ useEffect(()=>{if(!lifeNotice)return;const timer=setTimeout(()=>setLifeNotice(''),3400);return()=>clearTimeout(timer)},[lifeNotice])
+ useEffect(()=>{
+  if(!photoRequest)return
+  const timer=setTimeout(()=>{if(photoInFlight.current===photoRequest){photoInFlight.current='';setPhotoRequest('');setLifeNotice('Fotoğraf hazırlanamadı.')}},4000)
+  return()=>clearTimeout(timer)
+ },[photoRequest])
+ function takePhoto(){
+  if(photoInFlight.current||!life.pair)return
+  const id=life.pair.id+'-photo-'+(++sequence.current)
+  photoInFlight.current=id
+  setPhotoRequest(id)
+ }
+ async function receivePhoto(id,image){
+  if(id!==photoInFlight.current)return
+  setPhotoRequest('')
+  try {
+   const {preparePhoto}=await import('./Album.jsx')
+   const file=await fetch(image).then(response=>response.blob())
+   await worldConfig.saveMemory?.({image:await preparePhoto(file),caption:'Evimizde birlikte'})
+   setLifeNotice('Anınız albüme eklendi.')
+  }catch(error){setLifeNotice(error.message||'Anı kaydedilemedi.')}
+  finally{photoInFlight.current=''}
+ }
+ const shared=life.ready?{
+  frame:()=>life.sceneFrame(wardrobePreview),send:life.send,
+  onPlayer:id=>id===life.id?setWardrobe(true):setPeer(id),
+  onBlocked:()=>setLifeNotice('Odanın zemininde açık bir noktayı seç.'),
+ }:null
  const live=preparedLayouts[room],layout=editing?draft:live
  const issue=editing?layoutIssue(layout.items,room,frozenCat.current):''
  const lighting=lightingFor(preferences,now)
  const furnitureItems=Object.entries(layout.items).filter(([,v])=>['tv','basket','window'].includes(v.product))
- function interactFurniture(id){const item=layout.items[id];if(!item||editing)return;const key=`${room}:${id}`,active=!furniture[key];setFurniture(previous=>({...previous,[key]:active}));setNotice(`${{tv:'Televizyon',basket:'Oyuncak sepeti',window:'Pencere'}[item.product]} ${active?'açıldı':'kapandı'}. Bu etkileşim yalnız bu cihazda.`);setCommand({id:++sequence.current,type:'furniture',product:item.product,active})}
+ function interactFurniture(id){const item=layout.items[id];if(!item||editing)return;if(life.ready){life.send('object',{item:id});return}const key=`${room}:${id}`,active=!furniture[key];setFurniture(previous=>({...previous,[key]:active}));setNotice(`${{tv:'Televizyon',basket:'Oyuncak sepeti',window:'Pencere'}[item.product]} ${active?'açıldı':'kapandı'}. Bu etkileşim yalnız bu cihazda.`);setCommand({id:++sequence.current,type:'furniture',product:item.product,active})}
  function toggleLights(){changePreferences({lamps:lighting.lampsOn?'off':'on'})}
  const waterDue=waterNeedsChanging(houseCare?.water,now),litterDue=litterNeedsCleaning(houseCare?.litter,now)
  function send(type,target){setCommand({id:++sequence.current,type,room:target})}
@@ -104,14 +148,23 @@ export default function HouseScene({active=true,room,onRoomChange,shop,premium=f
  }
  async function interact(action){if(acting.current)return;if(action==='play'){onGames();return}acting.current=true;try{const result=await ({pet:onPet,feed:onFeed,sleep:onSleep}[action]?.());if(result===true)setCommand({id:++sequence.current,type:'reaction',action})}catch(e){setNotice(e.message||'Bakım tamamlanamadı. Yeniden dene.')}finally{acting.current=false}}
  useEffect(()=>{if(!editing)return;const before=document.body.style.overflow,previous=document.activeElement;document.body.style.overflow='hidden';const root=sceneHost.current?.closest('.cozy-house');const focus=()=>[...(root?.querySelectorAll('button,input,select,summary,[tabindex]')||[])].filter(e=>!e.disabled&&e.offsetParent!==null);const task=requestAnimationFrame(()=>focus()[0]?.focus());const trap=e=>{if(e.key!=='Tab'||document.querySelector('.art-viewer'))return;const list=focus();if(!list.length)return;const first=list[0],last=list.at(-1);if(e.shiftKey&&(document.activeElement===first||!root.contains(document.activeElement))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||!root.contains(document.activeElement))){e.preventDefault();first.focus()}};document.addEventListener('keydown',trap);return()=>{cancelAnimationFrame(task);document.body.style.overflow=before;document.removeEventListener('keydown',trap);if(previous?.isConnected)previous.focus()}},[editing])
- useEffect(()=>{if(!travelRequest||busy||editing)return;if(room===travelRequest.target){onTravelComplete?.();return}send('navigate',travelRequest.target)},[travelRequest?.id,busy,room,editing])
+ const travelSent=useRef(null)
+ useEffect(()=>{
+  if(!travelRequest||busy||editing)return
+  if(room===travelRequest.target){onTravelComplete?.();return}
+  if(life.ready){
+   if(travelSent.current===travelRequest.id)return
+   travelSent.current=travelRequest.id
+   life.send('room',{room:travelRequest.target})
+  }else send('navigate',travelRequest.target)
+ },[travelRequest?.id,busy,room,editing,life.ready])
  const draftState=useRef(null)
  const draftKey=`bizim-layout-draft-${storageScope}-${room}`
  draftState.current={key:draftKey,dirty,editing}
  useEffect(()=>()=>{const state=draftState.current;if(state?.editing&&state.dirty&&draftRef.current)keepDraft(state.key,{layout:draftRef.current,baseRevision:baseRevision.current})},[])
  // The house stays mounted while another tab is shown so the Godot iframe keeps running.
  // Leaving the tab closes transient UI the way the former remount did; a dirty draft is kept.
- useEffect(()=>{if(active)return;const state=draftState.current;if(state?.editing&&state.dirty&&draftRef.current)keepDraft(state.key,{layout:draftRef.current,baseRevision:baseRevision.current});setEditing(false);setCurrent(null);setSelected(null);setDirty(false);setPreview(null);setSpeech(null);setStorage(null);setNotice('')},[active])
+ useEffect(()=>{if(active)return;const state=draftState.current;if(state?.editing&&state.dirty&&draftRef.current)keepDraft(state.key,{layout:draftRef.current,baseRevision:baseRevision.current});setEditing(false);setCurrent(null);setSelected(null);setDirty(false);setPreview(null);setSpeech(null);setStorage(null);setNotice('');setWardrobe(false);setWardrobePreview(null);setPeer('')},[active])
  useEffect(()=>{if(editing&&dirty&&draft){const timer=setTimeout(()=>{if(!keepDraft(draftKey,{layout:draft,baseRevision:baseRevision.current}))setDraftWarning('Cihazda taslak saklanamadı. Kaydetmeden sayfayı kapatma.')},350);return()=>clearTimeout(timer)}},[draft,dirty,editing,draftKey])
  useEffect(()=>{if(!dirty)return;const warn=e=>{keepDraft(draftKey,{layout:draftRef.current,baseRevision:baseRevision.current});e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn)},[dirty,draftKey])
  function changePreferences(patch){const next={...readPreferences(),...preferences,...patch};setPreferences(next);savePreferences(next);if(patch.sound)playSound('pet',next)}
@@ -131,7 +184,12 @@ export default function HouseScene({active=true,room,onRoomChange,shop,premium=f
  useEffect(()=>{if(!editing)return;const key=e=>{if(e.key==='Escape'&&!preview){e.preventDefault();cancel();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){e.preventDefault();e.shiftKey?redo():undo()}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[editing,saving,preview])
  async function save(){if(saving||issue||!dirty)return;const access=doorAccessIssue(draft.items,room,frozenCat.current||undefined);if(access){setNotice(access);return}setSaving(true);setNotice('');try{await onSaveLayout(room,{items:draft.items,look:draft.look},baseRevision.current);keepDraft(draftKey,null);setEditing(false);setSelected(null);setCurrent(null);setDirty(false);playSound('reward',preferences);setNotice('Oda düzeni ikiniz için kaydedildi.');requestAnimationFrame(()=>sceneHost.current?.closest('.house')?.scrollIntoView({behavior:'smooth',block:'start'}))}catch(e){setNotice(e.message||'Kaydedilemedi. Bağlantını kontrol et.')}finally{setSaving(false)}}
  async function maintain(kind){if(saving)return;setSaving(true);setNotice('');try{await onMaintain(kind);setNotice(kind==='water'?'Su kabı tazelendi.':'Kum kabı temizlendi.')}catch(e){setNotice(e.message||'Bakım kaydedilemedi. Biraz sonra yeniden dene.')}finally{setSaving(false)}}
- return <section role={editing?'dialog':undefined} aria-modal={editing?true:undefined} aria-label={editing?'Oda düzenleme':undefined} data-house-view={insideView?'inside':'plan'} className={`house immersive-house cozy-house ${editing?'editing-house':''} ${editing&&drawerExpanded?'drawer-is-expanded':''} ${storage&&!editing?'storage-open':''}`}><header className="house-heading">{editing?<><div><h2>{rooms[room]}</h2></div><div className="editor-actions" role="group" aria-label="Düzenleme işlemleri"><button className="primary-button" aria-label="Düzeni kaydet" disabled={saving||!!issue||!dirty} onClick={save}><Check size={17} aria-hidden="true"/><span>{saving?'Kaydediliyor':'Kaydet'}</span></button><button aria-label="Düzenlemeyi iptal et" disabled={saving} onClick={cancel}><X size={17} aria-hidden="true"/><span>İptal</span></button></div></>:<RoomPicker room={room} busy={busy} onSelect={goTo}/>}{!editing&&<div className="room-scene-tools">{onAchievements&&<button aria-label="Görevler ve rozetler" title="Görevler ve rozetler" onClick={onAchievements}><Medal size={20} aria-hidden="true"/></button>}<button disabled={busy||saving} onClick={open} aria-expanded={false} aria-label="Evi düzenle" title="Evi düzenle"><PaintBrush size={20} aria-hidden="true"/></button><ExperienceSettings value={preferences} onChange={changePreferences} onOverview={()=>send('overview')} onFollow={()=>send('follow')} insideView={insideView}><div className="room-quick" role="group" aria-label="Oda kontrolleri"><button aria-label="Oda ışığını değiştir" title={lighting.title} onClick={()=>changePreferences({lighting:({auto:'day',day:'sunset',sunset:'night',night:'day'})[preferences.lighting]||'day'})}>{lighting.mode==='night'?<Moon size={20} aria-hidden="true"/>:<Sun size={20} aria-hidden="true"/>}<span aria-hidden="true">{LIGHT_CAPTION[lighting.mode]||'Işık'}</span></button><button aria-label="Oda lambalarını aç veya kapat" aria-pressed={lighting.lampsOn} onClick={toggleLights}><LampDesk size={20} aria-hidden="true"/><span aria-hidden="true">Lamba</span></button><button className="music-toggle" aria-label={preferences.music!==false?'Müziği kapat':'Müziği aç'} title={preferences.music!==false?'Arka plan müziği açık':'Arka plan müziği kapalı'} onClick={()=>changePreferences({music:preferences.music===false})}><MusicIcon off={preferences.music===false}/><span aria-hidden="true">Müzik</span></button><button className="house-overview-toggle" aria-label="Bütün evi gör veya odaya dön" title="Bütün ev" onClick={e=>{changePreferences({cameraMode:'plan'});send(insideView?'whole-house':'house');e.currentTarget.closest('details')?.removeAttribute('open')}}><HouseLine size={20} aria-hidden="true"/><span aria-hidden="true">Tüm ev</span></button></div>{!storage&&furnitureItems.length>0&&<div className="furniture-interactions" role="group" aria-label="Odadaki eşyalar"><h4>Odadaki eşyalar</h4>{furnitureItems.map(([id,v])=><button key={id} aria-pressed={!!furniture[`${room}:${id}`]} onClick={()=>interactFurniture(id)}>{productById(v.product).title} · {furniture[`${room}:${id}`]?'Kapat':'Aç'}</button>)}</div>}</ExperienceSettings></div>}</header><div ref={sceneHost} className={`house-view ${editing?'placing-items':''}`}><Suspense fallback={<div className="house-webgl" role="status">Oda hazırlanıyor…</div>}><HouseRenderer cameraMode={insideView?'inside':'plan'} onFallback={setUsingFallback} onWidgetRest={onWidgetRest} preparedLayouts={preparedLayouts} traveling={busy} storageScope={storageScope} personality={personality} furniture={furniture} onFurniture={interactFurniture} room={room} onRoomChange={next=>{onRoomChange(next);setNotice('');setSelected(null)}} pet={pet} now={now} layout={layout} editing={editing} placementIssue={issue} onCatMenu={purr} selected={selected} onSelect={selectItem} onPlace={(id,changes)=>patch(id,changes,true)} onDragStart={()=>{gesture.current=false}} preferences={preferences} onToggleLights={toggleLights} onArt={setPreview} houseCare={houseCare} pantry={pantry} pantryReady={pantryReady} onTravel={setBusy} onReaction={hear} onPet={onPet} onFeed={()=>interact('feed')} onMaintain={maintain} storageOpen={editing?'':storage||''} onStorage={toggleStorage} command={command}/></Suspense>
+ return <section role={editing?'dialog':undefined} aria-modal={editing?true:undefined} aria-label={editing?'Oda düzenleme':undefined} data-house-view={insideView?'inside':'plan'} className={`house immersive-house cozy-house ${life.ready?'house-shared':''} ${editing?'editing-house':''} ${editing&&drawerExpanded?'drawer-is-expanded':''} ${storage&&!editing?'storage-open':''}`}><header className="house-heading">{editing?<><div><h2>{rooms[room]}</h2></div><div className="editor-actions" role="group" aria-label="Düzenleme işlemleri"><button className="primary-button" aria-label="Düzeni kaydet" disabled={saving||!!issue||!dirty} onClick={save}><Check size={17} aria-hidden="true"/><span>{saving?'Kaydediliyor':'Kaydet'}</span></button><button aria-label="Düzenlemeyi iptal et" disabled={saving} onClick={cancel}><X size={17} aria-hidden="true"/><span>İptal</span></button></div></>:<RoomPicker room={room} busy={busy} onSelect={goTo}/>}{!editing&&<div className="room-scene-tools">{life.ready&&<button type="button" aria-label="Karakterin" title="Karakterin" onClick={()=>setWardrobe(true)}><Shirt size={20} weight="duotone"/></button>}{onAchievements&&<button aria-label="Görevler ve rozetler" title="Görevler ve rozetler" onClick={onAchievements}><Medal size={20} aria-hidden="true"/></button>}<button disabled={busy||saving} onClick={open} aria-expanded={false} aria-label="Evi düzenle" title="Evi düzenle"><PaintBrush size={20} aria-hidden="true"/></button><ExperienceSettings value={preferences} onChange={changePreferences} onOverview={()=>send('overview')} onFollow={()=>send('follow')} insideView={insideView}><div className="room-quick" role="group" aria-label="Oda kontrolleri"><button aria-label="Oda ışığını değiştir" title={lighting.title} onClick={()=>changePreferences({lighting:({auto:'day',day:'sunset',sunset:'night',night:'day'})[preferences.lighting]||'day'})}>{lighting.mode==='night'?<Moon size={20} aria-hidden="true"/>:<Sun size={20} aria-hidden="true"/>}<span aria-hidden="true">{LIGHT_CAPTION[lighting.mode]||'Işık'}</span></button><button aria-label="Oda lambalarını aç veya kapat" aria-pressed={lighting.lampsOn} onClick={toggleLights}><LampDesk size={20} aria-hidden="true"/><span aria-hidden="true">Lamba</span></button><button className="music-toggle" aria-label={preferences.music!==false?'Müziği kapat':'Müziği aç'} title={preferences.music!==false?'Arka plan müziği açık':'Arka plan müziği kapalı'} onClick={()=>changePreferences({music:preferences.music===false})}><MusicIcon off={preferences.music===false}/><span aria-hidden="true">Müzik</span></button><button className="house-overview-toggle" aria-label="Bütün evi gör veya odaya dön" title="Bütün ev" onClick={e=>{changePreferences({cameraMode:'plan'});send(insideView?'whole-house':'house');e.currentTarget.closest('details')?.removeAttribute('open')}}><HouseLine size={20} aria-hidden="true"/><span aria-hidden="true">Tüm ev</span></button></div>{!storage&&furnitureItems.length>0&&<div className="furniture-interactions" role="group" aria-label="Odadaki eşyalar"><h4>Odadaki eşyalar</h4>{furnitureItems.map(([id,v])=><button key={id} aria-pressed={!!furniture[`${room}:${id}`]} onClick={()=>interactFurniture(id)}>{productById(v.product).title} · {furniture[`${room}:${id}`]?'Kapat':'Aç'}</button>)}</div>}</ExperienceSettings></div>}</header><div ref={sceneHost} className={`house-view ${editing?'placing-items':''}`}><Suspense fallback={<div className="house-webgl" role="status">Oda hazırlanıyor…</div>}><HouseRenderer life={shared} photoRequest={photoRequest} onPhoto={receivePhoto} cameraMode={insideView?'inside':'plan'} onFallback={setUsingFallback} onWidgetRest={onWidgetRest} preparedLayouts={preparedLayouts} traveling={busy} storageScope={storageScope} personality={personality} furniture={furniture} onFurniture={interactFurniture} room={room} onRoomChange={next=>{onRoomChange(next);setNotice('');setSelected(null)}} pet={pet} now={now} layout={layout} editing={editing} placementIssue={issue} onCatMenu={purr} selected={selected} onSelect={selectItem} onPlace={(id,changes)=>patch(id,changes,true)} onDragStart={()=>{gesture.current=false}} preferences={preferences} onToggleLights={toggleLights} onArt={setPreview} houseCare={houseCare} pantry={pantry} pantryReady={pantryReady} onTravel={setBusy} onReaction={hear} onPet={onPet} onFeed={()=>interact('feed')} onMaintain={maintain} storageOpen={editing?'':storage||''} onStorage={toggleStorage} command={command}/></Suspense>
+ {life.ready&&!editing&&life.invite&&<SharedInvitation key={life.invite.id} invite={life.invite} name={worldConfig.profiles?.[life.invite.from]?.name||'Partnerin'} onReply={accept=>life.send('reply',{invitation:life.invite.id,accept})}/>}
+ {life.ready&&!editing&&life.pair?.kind==='photo'&&now>=life.pair.start&&now<life.pair.until&&<button type="button" className="life-photo primary-button" disabled={!!photoRequest} onClick={takePhoto}><Camera size={17}/>Fotoğrafı kaydet</button>}
+ {lifeNotice&&!editing&&<p className="life-scene-notice" role="status">{lifeNotice}</p>}
+ {life.ready&&wardrobe&&!editing&&<AvatarWardrobe look={life.look} onPreview={setWardrobePreview} onSave={look=>life.send('appearance',{look})} onClose={()=>{setWardrobe(false);setWardrobePreview(null)}}/>}
+ {life.ready&&peer&&!editing&&<PeerMenu name={worldConfig.profiles?.[peer]?.name||'Partnerin'} onAction={kind=>life.send('invite',{peer,kind})} onGift={worldConfig.sendGift} onClose={()=>setPeer('')}/>}
  {!editing&&!storage&&!usingFallback&&<>
   {insideView&&<span className="house-look-hint">Etrafa bakmak için sürükle</span>}
   <div className="house-look-controls" role="group" aria-label="Bakış açısı">

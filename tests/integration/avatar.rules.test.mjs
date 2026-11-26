@@ -1,7 +1,7 @@
 import {after,before,beforeEach,test} from 'node:test'
 import {readFile} from 'node:fs/promises'
 import {assertFails,assertSucceeds,initializeTestEnvironment} from '@firebase/rules-unit-testing'
-import {AVATAR_OPTIONS,defaultAvatar} from '../../functions/world/appearance.js'
+import {AVATAR_OPTIONS,avatarChoices,defaultAvatar,withAvatarGender} from '../../functions/world/appearance.js'
 import {avatarRecord} from '../../src/characterModel.js'
 
 let env
@@ -54,7 +54,11 @@ test('every field must be one of the allowed ids and the whole look is required'
  const own=db(owner).ref(`${path}/avatars/${owner}`)
  let version=0
  for(const [field,choices] of Object.entries(AVATAR_OPTIONS)){
-  for(const [id] of choices)await assertSucceeds(own.set(record({[field]:id},++version)))
+  for(const [id] of choices){
+   const gender=field==='gender'?id:avatarChoices(field,'female').some(([option])=>option===id)?'female':'male'
+   const look={...withAvatarGender(defaultAvatar(),gender),[field]:id}
+   await assertSucceeds(own.set(avatarRecord(look,version++,stamp)))
+  }
   await env.withSecurityRulesDisabled(c=>c.database().ref(`${path}/avatars/${owner}`).remove())
   await assertFails(own.set(record({[field]:'neon'})))
   await assertFails(own.set(record({[field]:42})))
@@ -63,6 +67,19 @@ test('every field must be one of the allowed ids and the whole look is required'
  }
  await assertFails(own.set({...record(),script:'<b>'}))
  await assertFails(own.set(look()))
+})
+
+test('existing records remain writable and the gender-specific catalog is enforced',async()=>{
+ const own=db(owner).ref(`${path}/avatars/${owner}`)
+ const {gender,beard,...legacy}=record({hair:'bun'})
+ await assertSucceeds(own.set(legacy))
+ await assertFails(own.set({...legacy,gender,version:2}))
+ await assertFails(own.set(record({gender:'male',hair:'braid'},2)))
+ await assertFails(own.set(record({gender:'female',beard:'full'},2)))
+ const male=withAvatarGender(defaultAvatar(),'male')
+ await assertSucceeds(own.set(avatarRecord({...male,beard:'mustache',hair:'buzz',accessory:'watch'},1,stamp)))
+ const saved=(await db(partner).ref(`${path}/avatars/${owner}`).once('value')).val()
+ if(saved.gender!=='male'||saved.beard!=='mustache')throw new Error('The partner did not receive the selected appearance.')
 })
 
 test('the version only grows, is a whole number and updatedAt is the server time',async()=>{

@@ -3,6 +3,7 @@ extends Node3D
 ## animated joints are conventional pivots so WebGL needs no extra skin pass.
 
 static var ellipsoid: SphereMesh
+static var skirt_mesh: CylinderMesh
 static var hair_meshes: Dictionary = {}
 static var paints: Dictionary = {}
 var model: Node3D
@@ -65,7 +66,7 @@ func scalp(style: String) -> ArrayMesh:
 		for side in SIDES:
 			var angle := float(side)*TAU/SIDES
 			var front := maxf(cos(angle),0.0)
-			var length := 1.86 if style in ["bob","bun"] else 1.76
+			var length: float = {"bob":1.86,"bun":1.86,"braid":1.87,"buzz":1.42,"quiff":1.58}.get(style,1.76)
 			var edge := length-front*.80
 			edge += .13*sin(angle+1.3)*front if style == "sweep" else 0.0
 			var latitude := .015+edge*float(level)/LEVELS
@@ -108,7 +109,8 @@ func dress(look: Dictionary, revision: int) -> void:
 	if pajamas:
 		shirt = color_of("pajamas","aaa0c5")
 		trousers = shirt.darkened(.10)
-	piece(body,Vector3(0,.243,0),Vector3(.435,.455,.283),shirt)
+	var masculine: bool = look.get("gender") == "male"
+	piece(body,Vector3(0,.243,0),Vector3(.48 if masculine else .435,.455,.283),shirt)
 	piece(body,Vector3(0,.066,0),Vector3(.39,.173,.268),shirt.darkened(.075))
 	piece(body,Vector3(0,.455,.008),Vector3(.208,.16,.185),skin)
 	var top := str(look.get("top","knit"))
@@ -116,25 +118,51 @@ func dress(look: Dictionary, revision: int) -> void:
 		piece(body,Vector3(0,.40,-.115),Vector3(.314,.238,.20),shirt.darkened(.088))
 		for side in [-1,1]:
 			trace(body,Vector3(side*.067,.39,.128),Vector3(side*.080,.282,.147),.019,Color("eee4d0"))
+	elif top in ["jacket","cardigan"] and not pajamas:
+		trace(body,Vector3(0,.405,.131),Vector3(0,.104,.138),.026,shirt.darkened(.30))
+		for side in [-1,1]:
+			trace(body,Vector3(side*.097,.397,.120),Vector3(0,.289,.151),.043,shirt.lightened(.20))
+		if top == "cardigan":
+			for index in 3:
+				piece(body,Vector3(.006,.257-index*.048,.151),Vector3(.024,.024,.015),Color("eee4d0"))
 	elif pajamas or top == "knit":
 		piece(body,Vector3(0,.351,.133),Vector3(.12,.099,.02),shirt.lightened(.24))
 		piece(body,Vector3(-.009,.353,.148),Vector3(.045,.053,.012),shirt.lightened(.42))
 	var short_sleeves := top == "tee" and not pajamas
 	var shorts := str(look.get("bottom")) == "shorts" and not pajamas
+	var bottom := str(look.get("bottom"))
+	var skirt := bottom == "skirt" and not pajamas
+	if skirt:
+		if skirt_mesh == null:
+			skirt_mesh = CylinderMesh.new()
+			skirt_mesh.top_radius = .18
+			skirt_mesh.bottom_radius = .265
+			skirt_mesh.height = .25
+			skirt_mesh.radial_segments = 12
+		var fabric := MeshInstance3D.new()
+		fabric.mesh = skirt_mesh
+		fabric.material_override = material_for(trousers)
+		body.add_child(fabric)
+		fabric.position.y = -.085
 	for side in [-1,1]:
-		var arm := joint(body,Vector3(side*.198,.37,.008))
+		var arm := joint(body,Vector3(side*(.222 if masculine else .198),.37,.008))
 		piece(arm,Vector3(side*.028,-.067,0),Vector3(.173,.208,.174),shirt)
 		piece(arm,Vector3(side*.042,-.148,0),Vector3(.122,.115,.122),skin if short_sleeves else shirt)
 		var elbow := joint(arm,Vector3(side*.037,-.163,0))
 		piece(elbow,Vector3(0,-.070,.009),Vector3(.110,.161,.115),skin if short_sleeves else shirt.lightened(.07))
 		piece(elbow,Vector3(0,-.144,.014),Vector3(.116,.126,.110),skin)
 		piece(elbow,Vector3(-side*.044,-.13,.041),Vector3(.041,.060,.042),skin)
+		if side == -1 and look.get("accessory") == "watch":
+			piece(elbow,Vector3(0,-.112,.010),Vector3(.127,.054,.130),Color("535865"))
+			piece(elbow,Vector3(0,-.111,.075),Vector3(.069,.065,.026),Color("e3bd74"))
 		arms.append(arm)
 		elbows.append(elbow)
 		var hip := joint(model,Vector3(side*.108,.493,0))
-		piece(hip,Vector3(0,-.103,0),Vector3(.179,.267,.187),trousers)
+		piece(hip,Vector3(0,-.103,0),Vector3(.179,.267,.187),skin if skirt else trousers)
+		if bottom == "cargo" and not pajamas:
+			piece(hip,Vector3(side*.067,-.115,.058),Vector3(.083,.103,.101),trousers.darkened(.17))
 		var knee := joint(hip,Vector3(0,-.224,0))
-		piece(knee,Vector3(0,-.066,0),Vector3(.151,.183,.149),skin if shorts else trousers.lightened(.04))
+		piece(knee,Vector3(0,-.066,0),Vector3(.151,.183,.149),skin if shorts or skirt else trousers.lightened(.04))
 		piece(knee,Vector3(0,-.173,.063),Vector3(.171,.146,.251),shoes)
 		piece(knee,Vector3(0,-.215,.066),Vector3(.174,.062,.254),Color("ede2d0"))
 		thighs.append(hip)
@@ -143,7 +171,8 @@ func dress(look: Dictionary, revision: int) -> void:
 	make_face(skin,shirt)
 
 func make_face(skin: Color, shirt: Color) -> void:
-	piece(head,Vector3.ZERO,Vector3(.524,.490,.468),skin)
+	var masculine: bool = appearance.get("gender") == "male"
+	piece(head,Vector3.ZERO,Vector3(.540 if masculine else .524,.490,.468),skin)
 	var hair_color := color_of("hairColor","5b3d37")
 	var hair_style := str(appearance.get("hair","sweep"))
 	var hair := MeshInstance3D.new()
@@ -160,10 +189,23 @@ func make_face(skin: Color, shirt: Color) -> void:
 	elif hair_style == "sweep":
 		var fringe := piece(head,Vector3(-.111,.156,.165),Vector3(.248,.156,.174),hair_color.lightened(.038))
 		fringe.rotation.z = .29
-	else:
+	elif hair_style == "quiff":
+		var tuft := piece(head,Vector3(-.065,.236,.122),Vector3(.33,.177,.222),hair_color)
+		tuft.rotation.z = .24
+	elif hair_style == "braid":
+		for index in 5:
+			piece(head,Vector3(.212+index*.011,.005-index*.053,-.106),Vector3(.131-index*.010,.086,.123-index*.010),hair_color.lightened(.04*(index%2)))
+		piece(head,Vector3(.26,-.227,-.106),Vector3(.078,.034,.073),shirt.lightened(.27))
+	elif hair_style == "bob":
 		for side in [-1,1]:
 			piece(head,Vector3(side*.220,-.027,-.068),Vector3(.131,.277,.243),hair_color)
-	var blush := skin.lerp(Color("d7867d"),.39)
+	if appearance.get("accessory") == "ribbon":
+		var accent := shirt.lightened(.36)
+		for side in [-1,1]:
+			var ribbon := piece(head,Vector3(-.164+side*.042,.206,.170),Vector3(.095,.058,.043),accent)
+			ribbon.rotation.z = side*.35
+		piece(head,Vector3(-.164,.206,.194),Vector3(.042,.044,.033),accent.darkened(.14))
+	var blush := skin.lerp(Color("d7867d"),.18 if masculine else .39)
 	var face := str(appearance.get("face","smile"))
 	for side in [-1,1]:
 		piece(head,Vector3(side*.263,-.018,-.008),Vector3(.113,.157,.108),skin)
@@ -180,6 +222,17 @@ func make_face(skin: Color, shirt: Color) -> void:
 		if str(appearance.get("accessory")) == "earrings":
 			piece(head,Vector3(side*.278,-.081,.015),Vector3(.046,.062,.045),Color("d7b070"))
 	piece(head,Vector3(0,-.040,.238),Vector3(.063,.050,.057),skin.lightened(.05))
+	var beard := str(appearance.get("beard","none"))
+	if masculine and beard in ["stubble","full"]:
+		var beard_paint := skin.lerp(hair_color,.48) if beard == "stubble" else hair_color
+		var beard_size := Vector3(.307,.148,.146) if beard == "full" else Vector3(.277,.112,.118)
+		piece(head,Vector3(0,-.151,.155),beard_size,beard_paint)
+		if beard == "full":
+			for side in [-1,1]:
+				trace(head,Vector3(side*.193,-.052,.138),Vector3(side*.102,-.160,.188),.067,beard_paint)
+	if masculine and beard in ["mustache","full"]:
+		for side in [-1,1]:
+			trace(head,Vector3(0,-.072,.229),Vector3(side*.064,-.088,.225),.029,hair_color)
 	if face == "curious":
 		piece(head,Vector3(0,-.095,.221),Vector3(.039,.063,.018),Color("9b5960"))
 	elif face == "smile":

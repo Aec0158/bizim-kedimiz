@@ -22,6 +22,8 @@ Firebase Authentication hesapları, Realtime Database ise eşleşmeyi ve ortak e
 Ortak dünya kapalıyken de her üye kendi chibi karakterini oluşturup düzenleyebiliyor. Görünüm `rooms/{oda}/avatars/{uid}` altında `AVATAR_OPTIONS` kimlikleri, artan `version` ve sunucu saati `updatedAt` ile tutuluyor. `node scripts/avatar-rules.mjs` komutunun ürettiği kurallar, mevcut oda üyelerine birbirinin görünümünü okuma ve kendi görünümünü yazma izni veriyor. Çevrimdışı düzenlemeler önce cihazda saklanıyor ve bağlantı döndüğünde Firebase işlemiyle eşitleniyor.
 
 - Karşılama ekranındaki "Karakterini oluştur" kartında "Tasarla" düzenleyiciyi açıyor ve "Rastgele" hızlı bir görünüm seçiyor. Düzenleyicide "Şimdilik atla" hazır görünümü seçiyor. Seçim odaya üye olunduğunda kaydediliyor.
+- Kadın ve Erkek seçimi saç, sakal, giyim ve aksesuar seçeneklerini belirliyor. Eski görünümler kadın ve sakalsız olarak açılıyor, kayıtlı renk ve parçaları kullanmaya devam ediyor.
+- İlk oluşturmada "3B önizleme" seçilen karakteri döndürülebilen bir sahnede gösteriyor. Sahne, bu düğmeye dokunulduğunda yükleniyor.
 - Karakteri olmayan üye evde kapatılabilir bir öneri kartı görüyor.
 - Düzenleyici profil menüsünden, Diğer menüsünden, ev araç çubuğundaki tişört düğmesinden ve 3B evdeki kendi karakterinden veya mutfaktaki Asma Dolap'tan açılıyor.
 - Karakterler odakta olan odada, mobilyadan uzak iki ayrı boş noktada duruyor (`characterSpots`). Kaydedilen yeni sürüm iki cihazda da kısa bir el sallama oynatıyor. Ev düzenlenirken karakterler gizleniyor.

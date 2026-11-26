@@ -4,7 +4,7 @@ import {expect,test} from '@playwright/test'
 // rooms/{room}/avatars. Two accounts create characters, each sees the other's character
 // standing in the 3D house after saving, and edits survive a reload.
 test.use({launchOptions:{args:['--enable-unsafe-swiftshader']}})
-const mobile={viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:process.env.KARAKTER_SHOTS?2:1}
+const mobile={viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1}
 const password='Karakter831!'
 const shots=process.env.KARAKTER_SHOTS||''
 let sequence=0
@@ -52,7 +52,18 @@ test('two accounts create characters, see each other in the house and keep edits
   await card.getByRole('button',{name:'Tasarla'}).click()
   await expect(sheet(owner)).toBeVisible()
   await expect(sheet(owner).getByRole('heading',{name:'Karakterini oluştur'})).toBeVisible()
-  await sheet(owner).getByRole('button',{name:'Kıvırcık',exact:true}).click()
+  await sheet(owner).getByRole('button',{name:'Erkek',exact:true}).click()
+  await expect(sheet(owner).getByRole('button',{name:'Topuz',exact:true})).toHaveCount(0)
+  await sheet(owner).getByRole('button',{name:'Hacimli kısa saç',exact:true}).click()
+  await sheet(owner).getByRole('button',{name:'Tam sakal',exact:true}).click()
+  await sheet(owner).getByRole('button',{name:'3B önizleme',exact:true}).click()
+  await expect(sheet(owner).getByTitle('Karakterin 3B önizlemesi')).toHaveAttribute('data-painted','true',{timeout:60000})
+  await sheet(owner).getByRole('button',{name:'Karakteri sağa döndür'}).click()
+  await snap(owner,'0-erkek-karakter-3b')
+  await sheet(owner).getByRole('tab',{name:'Kıyafet'}).click()
+  await expect(sheet(owner).getByRole('button',{name:'Ceket',exact:true})).toHaveAttribute('aria-pressed','true')
+  await expect(sheet(owner).getByRole('button',{name:'Pileli etek',exact:true})).toHaveCount(0)
+  await sheet(owner).getByRole('tab',{name:'Saç'}).click()
   await sheet(owner).getByRole('button',{name:'Lavanta',exact:true}).click()
   await sheet(owner).getByRole('tab',{name:'Aksesuar'}).click()
   await sheet(owner).getByRole('button',{name:'Yuvarlak',exact:true}).click()
@@ -65,8 +76,8 @@ test('two accounts create characters, see each other in the house and keep edits
   const invite=new URL(owner.url()).searchParams.get('room')
   await houseReady(owner)
   // The onboarding look is saved to the room once it exists and Godot dresses it.
-  await expect(first).toHaveAttribute('data-avatars',/^[^,]+:1:curls$/,{timeout:30000})
-  await expect(first).toHaveAttribute('data-avatars-dressed',/^[^,]+:1:curls$/,{timeout:30000})
+  await expect(first).toHaveAttribute('data-avatars',/^[^,]+:1:quiff$/,{timeout:30000})
+  await expect(first).toHaveAttribute('data-avatars-dressed',/^[^,]+:1:quiff$/,{timeout:30000})
   const ownerId=(await first.getAttribute('data-avatars')).split(':')[0]
   await expect(owner.locator('.character-prompt')).toHaveCount(0)
 
@@ -77,7 +88,7 @@ test('two accounts create characters, see each other in the house and keep edits
   await owner.getByRole('button',{name:'Onayla',exact:true}).click()
   await guest.bringToFront()
   await houseReady(guest)
-  await expect(second).toHaveAttribute('data-avatars-dressed',new RegExp(`^${ownerId}:1:curls$`),{timeout:30000})
+  await expect(second).toHaveAttribute('data-avatars-dressed',new RegExp(`^${ownerId}:1:quiff$`),{timeout:30000})
   const prompt=guest.locator('.character-prompt')
   await expect(prompt).toBeVisible()
   await expect(guest.locator('dialog[open]')).toHaveCount(0)
@@ -86,6 +97,8 @@ test('two accounts create characters, see each other in the house and keep edits
   // Live 3D preview: the house camera frames the guest's own character above the sheet.
   await expect(second).toHaveAttribute('data-avatar-focus','framed')
   await expect(second).toHaveAttribute('data-avatars-dressed',/:0:sweep/)
+  await expect(sheet(guest).getByRole('button',{name:'Kadın',exact:true})).toHaveAttribute('aria-pressed','true')
+  await expect(sheet(guest).getByRole('button',{name:'Tam sakal',exact:true})).toHaveCount(0)
   await sheet(guest).getByRole('button',{name:'Topuz',exact:true}).click()
   await expect(second).toHaveAttribute('data-avatars-dressed',/:0:bun/)
   await sheet(guest).getByRole('tab',{name:'Kıyafet'}).click()
@@ -97,11 +110,11 @@ test('two accounts create characters, see each other in the house and keep edits
   await expect(second).toHaveAttribute('data-avatar-focus','')
   await expect(prompt).toHaveCount(0)
   const guestId=(await second.getAttribute('data-avatars-dressed')).split(',').find(part=>!part.startsWith(ownerId)).split(':')[0]
-  await expect(second).toHaveAttribute('data-avatars-dressed',[`${ownerId}:1:curls`,`${guestId}:1:bun`].sort().join(','))
+  await expect(second).toHaveAttribute('data-avatars-dressed',[`${ownerId}:1:quiff`,`${guestId}:1:bun`].sort().join(','))
 
   // The owner sees the partner's character appear live, without reloading.
   await owner.bringToFront()
-  await expect(first).toHaveAttribute('data-avatars-dressed',[`${ownerId}:1:curls`,`${guestId}:1:bun`].sort().join(','),{timeout:20000})
+  await expect(first).toHaveAttribute('data-avatars-dressed',[`${ownerId}:1:quiff`,`${guestId}:1:bun`].sort().join(','),{timeout:20000})
   await owner.waitForTimeout(3200)
   await snap(owner,'4-iki-karakter-evde')
 
@@ -112,18 +125,18 @@ test('two accounts create characters, see each other in the house and keep edits
   await expect(sheet(owner).getByRole('heading',{name:'Karakterim'})).toBeVisible()
   await sheet(owner).getByRole('button',{name:'Rastgele karakter'}).click()
   await sheet(owner).getByRole('tab',{name:'Saç'}).click()
-  await sheet(owner).getByRole('button',{name:'Küt',exact:true}).click()
+  await sheet(owner).getByRole('button',{name:'Kısa tıraş',exact:true}).click()
   await owner.waitForTimeout(1000)
   await snap(owner,'5-editor-3d-onizleme-pamuk')
   await sheet(owner).getByRole('button',{name:'Görünümü kaydet'}).click()
-  await expect(first).toHaveAttribute('data-avatars-dressed',new RegExp(`${ownerId}:2:bob`))
+  await expect(first).toHaveAttribute('data-avatars-dressed',new RegExp(`${ownerId}:2:buzz`))
   await guest.bringToFront()
-  await expect(second).toHaveAttribute('data-avatars-dressed',new RegExp(`${ownerId}:2:bob`),{timeout:20000})
+  await expect(second).toHaveAttribute('data-avatars-dressed',new RegExp(`${ownerId}:2:buzz`),{timeout:20000})
 
   // Edits persist across a reload, and the Diğer menu also opens the editor.
   await guest.reload()
   await houseReady(guest)
-  await expect(second).toHaveAttribute('data-avatars-dressed',[`${ownerId}:2:bob`,`${guestId}:1:bun`].sort().join(','),{timeout:30000})
+  await expect(second).toHaveAttribute('data-avatars-dressed',[`${ownerId}:2:buzz`,`${guestId}:1:bun`].sort().join(','),{timeout:30000})
   await expect(guest.locator('.character-prompt')).toHaveCount(0)
   await guest.locator('.mobile-dock button').filter({hasText:'Diğer'}).click()
   await guest.locator('.menu-row').filter({hasText:'Karakterim'}).click()
@@ -131,13 +144,17 @@ test('two accounts create characters, see each other in the house and keep edits
   await expect(sheet(guest).getByRole('button',{name:'Topuz',exact:true})).toHaveAttribute('aria-pressed','true')
   await sheet(guest).getByRole('button',{name:'Vazgeç'}).click()
   await expect(sheet(guest)).toHaveCount(0)
-  await expect(second).toHaveAttribute('data-avatars-dressed',[`${ownerId}:2:bob`,`${guestId}:1:bun`].sort().join(','))
+  await expect(second).toHaveAttribute('data-avatars-dressed',[`${ownerId}:2:buzz`,`${guestId}:1:bun`].sort().join(','))
   // One renderer at a time keeps the software-GL run within time.
   await guestContext.close()
   await owner.bringToFront()
   await owner.reload()
   await houseReady(owner)
-  await expect(first).toHaveAttribute('data-avatars-dressed',[`${ownerId}:2:bob`,`${guestId}:1:bun`].sort().join(','),{timeout:30000})
+  await expect(first).toHaveAttribute('data-avatars-dressed',[`${ownerId}:2:buzz`,`${guestId}:1:bun`].sort().join(','),{timeout:30000})
+  await owner.getByRole('button',{name:'Profil menüsünü aç'}).click()
+  await owner.locator('#profile-popover').getByRole('button',{name:'Karakterim',exact:true}).click()
+  await expect(sheet(owner).getByRole('button',{name:'Erkek',exact:true})).toHaveAttribute('aria-pressed','true')
+  await expect(sheet(owner).getByRole('button',{name:'Kısa tıraş',exact:true})).toHaveAttribute('aria-pressed','true')
   expect(engineErrors).toEqual([])
  }finally{
   await Promise.allSettled([ownerContext.close(),guestContext.close()])

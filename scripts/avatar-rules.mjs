@@ -3,20 +3,29 @@
 // the version only grows and updatedAt is the server time. Idempotent: run again after
 // changing AVATAR_OPTIONS.  Usage: node scripts/avatar-rules.mjs
 import {readFileSync,writeFileSync} from 'node:fs'
-import {AVATAR_OPTIONS} from '../functions/world/appearance.js'
+import {AVATAR_OPTIONS,avatarChoices} from '../functions/world/appearance.js'
 const file=new URL('../database.rules.json',import.meta.url),rules=JSON.parse(readFileSync(file))
 const room=rules.rules.rooms.$roomId
 const R="root.child('rooms').child($roomId)"
 const member=`auth != null && (${R}.child('members/ownerUid').val() == auth.uid || ${R}.child('members/partnerUid').val() == auth.uid)`
 const currentAvatar=`(${R}.child('members/ownerUid').val() == $uid || ${R}.child('members/partnerUid').val() == $uid)`
 const fields=Object.keys(AVATAR_OPTIONS)
+const legacyFields=fields.filter(field=>!['gender','beard'].includes(field))
+const allowed=(choices,path)=>choices.map(([id])=>`${path} == '${id}'`).join(' || ')
+const genderFields=fields.filter(field=>avatarChoices(field,'male').length!==AVATAR_OPTIONS[field].length||avatarChoices(field,'female').length!==AVATAR_OPTIONS[field].length)
+const genderConstraints=gender=>genderFields.map(field=>{
+ const value=`newData.child('${field}').val()`
+ const choices=allowed(avatarChoices(field,gender),value)
+ return `(${field==='beard'&&gender==='female'?`!newData.child('beard').exists() || `:''}${choices})`
+}).join(' && ')
+const schema=`((!newData.child('gender').exists() && !newData.child('beard').exists() || newData.child('gender').val() == 'female' && newData.child('beard').exists()) && ${genderConstraints('female')} || newData.child('gender').val() == 'male' && newData.child('beard').exists() && ${genderConstraints('male')})`
 const version="newData.child('version').val()"
 room.avatars={
  '$uid':{
   '.read':`${member} && ${currentAvatar}`,
   '.write':`${member} && auth.uid == $uid`,
-  '.validate':`newData.hasChildren([${[...fields,'version','updatedAt'].map(f=>`'${f}'`).join(', ')}]) && newData.child('version').isNumber() && ${version} % 1 == 0 && ${version} >= 1 && ${version} <= 1000000000 && (!data.exists() || ${version} > data.child('version').val()) && newData.child('updatedAt').val() == now`,
-  ...Object.fromEntries(fields.map(field=>[field,{'.validate':AVATAR_OPTIONS[field].map(([id])=>`newData.val() == '${id}'`).join(' || ')}])),
+  '.validate':`newData.hasChildren([${[...legacyFields,'version','updatedAt'].map(f=>`'${f}'`).join(', ')}]) && ${schema} && newData.child('version').isNumber() && ${version} % 1 == 0 && ${version} >= 1 && ${version} <= 1000000000 && (!data.exists() || ${version} > data.child('version').val()) && newData.child('updatedAt').val() == now`,
+  ...Object.fromEntries(fields.map(field=>[field,{'.validate':allowed(AVATAR_OPTIONS[field],'newData.val()')} ])),
   version:{},
   updatedAt:{},
   '$other':{'.validate':false},

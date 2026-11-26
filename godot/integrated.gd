@@ -233,6 +233,10 @@ const HOME_FINISHES := {
 	"plant":["home_leaf",2], "palm":["home_leaf",2]
 }
 
+var avatar_preview_mode := false
+var preview_actor: Node3D
+var preview_angle := 0.0
+
 func _ready() -> void:
 	for id in ROOM_IDS:
 		var origin: Array = house_plan.rooms[id]
@@ -268,6 +272,32 @@ func _ready() -> void:
 
 var pause_callback: JavaScriptObject
 
+func setup_avatar_preview() -> void:
+	var world := get_node("WorldEnvironment") as WorldEnvironment
+	world.environment.background_color = Color("e8d9c4")
+	world.environment.ambient_light_color = Color("fff4e6")
+	world.environment.ambient_light_energy = .65
+	sun_light.rotation_degrees = Vector3(-34,-27,0)
+	sun_light.light_energy = 1.15
+	sun_light.shadow_enabled = false
+	var stage := MeshInstance3D.new()
+	var stand := CylinderMesh.new()
+	stand.top_radius = .53
+	stand.bottom_radius = .56
+	stand.height = .10
+	stand.radial_segments = 32
+	stage.mesh = stand
+	var finish := StandardMaterial3D.new()
+	finish.albedo_color = Color("bd9a7c")
+	stage.material_override = finish
+	add_child(stage)
+	stage.position.y = -.05
+	preview_actor = preload("res://player_avatar.gd").new()
+	add_child(preview_actor)
+	camera.size = 1.72
+	camera.position = Vector3(0,1.37,3.6)
+	camera.look_at(Vector3(0,.70,0))
+
 ## `rooms` (every room's layout, sent only when one changes) and the older
 ## `prewarm` list are stored apart from the frame payload; `layout` (focused
 ## room) is kept when a frame omits it.
@@ -276,6 +306,17 @@ func take_snapshot(args: Array) -> void:
 		return
 	var parsed = JSON.parse_string(str(args[0]))
 	if parsed is Dictionary:
+		if parsed.get("avatarPreview",false) and not avatar_preview_mode and payload.is_empty():
+			avatar_preview_mode = true
+			setup_avatar_preview()
+		if avatar_preview_mode:
+			if parsed.get("look") is Dictionary:
+				var first := not is_instance_valid(preview_actor.model)
+				preview_actor.dress(parsed.look,0)
+				preview_angle = float(parsed.get("angle",0.0))
+				if first:
+					RenderingServer.frame_post_draw.connect(func(): emit_event({"action":"avatar-preview"}),CONNECT_ONE_SHOT)
+			return
 		if parsed.get("rooms") is Dictionary:
 			for id in parsed.rooms:
 				if parsed.rooms[id] is Dictionary and parsed.rooms[id].has("items"):
@@ -1435,6 +1476,10 @@ func _exit_tree() -> void:
 	rooms.clear()
 
 func _process(delta: float) -> void:
+	if avatar_preview_mode:
+		preview_actor.rotation.y = lerp_angle(preview_actor.rotation.y,preview_angle,minf(delta*10,1))
+		preview_actor.update_pose({},delta,true)
+		return
 	if payload.is_empty() or not payload.has("layout"):
 		return
 	ensure_house()

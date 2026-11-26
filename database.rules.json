@@ -875,7 +875,13 @@
           "$uid": {
             ".read": "auth != null && (root.child('rooms').child($roomId).child('members/ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members/partnerUid').val() == auth.uid) && (root.child('rooms').child($roomId).child('members/ownerUid').val() == $uid || root.child('rooms').child($roomId).child('members/partnerUid').val() == $uid)",
             ".write": "auth != null && (root.child('rooms').child($roomId).child('members/ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members/partnerUid').val() == auth.uid) && auth.uid == $uid",
-            ".validate": "newData.hasChildren(['skin', 'eyes', 'hair', 'hairColor', 'brows', 'face', 'top', 'topColor', 'bottom', 'shoes', 'pajamas', 'glasses', 'hat', 'accessory', 'version', 'updatedAt']) && newData.child('version').isNumber() && newData.child('version').val() % 1 == 0 && newData.child('version').val() >= 1 && newData.child('version').val() <= 1000000000 && (!data.exists() || newData.child('version').val() > data.child('version').val()) && newData.child('updatedAt').val() == now",
+            ".validate": "newData.hasChildren(['skin', 'eyes', 'hair', 'hairColor', 'brows', 'face', 'top', 'topColor', 'bottom', 'shoes', 'pajamas', 'glasses', 'hat', 'accessory', 'version', 'updatedAt']) && ((!newData.child('gender').exists() && !newData.child('beard').exists() || newData.child('gender').val() == 'female' && newData.child('beard').exists()) && (!newData.child('beard').exists() || newData.child('beard').val() == 'none') && (newData.child('hair').val() == 'sweep' || newData.child('hair').val() == 'bob' || newData.child('hair').val() == 'curls' || newData.child('hair').val() == 'bun' || newData.child('hair').val() == 'braid') && (newData.child('top').val() == 'knit' || newData.child('top').val() == 'tee' || newData.child('top').val() == 'hoodie' || newData.child('top').val() == 'cardigan') && (newData.child('bottom').val() == 'denim' || newData.child('bottom').val() == 'linen' || newData.child('bottom').val() == 'shorts' || newData.child('bottom').val() == 'skirt') && (newData.child('accessory').val() == 'none' || newData.child('accessory').val() == 'scarf' || newData.child('accessory').val() == 'pendant' || newData.child('accessory').val() == 'earrings' || newData.child('accessory').val() == 'ribbon') || newData.child('gender').val() == 'male' && newData.child('beard').exists() && (newData.child('beard').val() == 'none' || newData.child('beard').val() == 'stubble' || newData.child('beard').val() == 'mustache' || newData.child('beard').val() == 'full') && (newData.child('hair').val() == 'sweep' || newData.child('hair').val() == 'curls' || newData.child('hair').val() == 'buzz' || newData.child('hair').val() == 'quiff') && (newData.child('top').val() == 'knit' || newData.child('top').val() == 'tee' || newData.child('top').val() == 'hoodie' || newData.child('top').val() == 'jacket') && (newData.child('bottom').val() == 'denim' || newData.child('bottom').val() == 'linen' || newData.child('bottom').val() == 'shorts' || newData.child('bottom').val() == 'cargo') && (newData.child('accessory').val() == 'none' || newData.child('accessory').val() == 'scarf' || newData.child('accessory').val() == 'pendant' || newData.child('accessory').val() == 'watch')) && newData.child('version').isNumber() && newData.child('version').val() % 1 == 0 && newData.child('version').val() >= 1 && newData.child('version').val() <= 1000000000 && (!data.exists() || newData.child('version').val() > data.child('version').val()) && newData.child('updatedAt').val() == now",
+            "gender": {
+              ".validate": "newData.val() == 'female' || newData.val() == 'male'"
+            },
+            "beard": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'stubble' || newData.val() == 'mustache' || newData.val() == 'full'"
+            },
             "skin": {
               ".validate": "newData.val() == 'peach' || newData.val() == 'gold' || newData.val() == 'bronze' || newData.val() == 'umber'"
             },
@@ -883,7 +889,7 @@
               ".validate": "newData.val() == 'hazel' || newData.val() == 'green' || newData.val() == 'blue' || newData.val() == 'brown'"
             },
             "hair": {
-              ".validate": "newData.val() == 'sweep' || newData.val() == 'bob' || newData.val() == 'curls' || newData.val() == 'bun'"
+              ".validate": "newData.val() == 'sweep' || newData.val() == 'bob' || newData.val() == 'curls' || newData.val() == 'bun' || newData.val() == 'buzz' || newData.val() == 'quiff' || newData.val() == 'braid'"
             },
             "hairColor": {
               ".validate": "newData.val() == 'chestnut' || newData.val() == 'black' || newData.val() == 'auburn' || newData.val() == 'golden' || newData.val() == 'lavender'"
@@ -895,13 +901,13 @@
               ".validate": "newData.val() == 'smile' || newData.val() == 'calm' || newData.val() == 'curious'"
             },
             "top": {
-              ".validate": "newData.val() == 'knit' || newData.val() == 'tee' || newData.val() == 'hoodie'"
+              ".validate": "newData.val() == 'knit' || newData.val() == 'tee' || newData.val() == 'hoodie' || newData.val() == 'jacket' || newData.val() == 'cardigan'"
             },
             "topColor": {
               ".validate": "newData.val() == 'rose' || newData.val() == 'sage' || newData.val() == 'milk' || newData.val() == 'sky' || newData.val() == 'lilac'"
             },
             "bottom": {
-              ".validate": "newData.val() == 'denim' || newData.val() == 'linen' || newData.val() == 'shorts'"
+              ".validate": "newData.val() == 'denim' || newData.val() == 'linen' || newData.val() == 'shorts' || newData.val() == 'cargo' || newData.val() == 'skirt'"
             },
             "shoes": {
               ".validate": "newData.val() == 'cream' || newData.val() == 'berry' || newData.val() == 'moss'"
@@ -916,7 +922,7 @@
               ".validate": "newData.val() == 'none' || newData.val() == 'beanie' || newData.val() == 'cap'"
             },
             "accessory": {
-              ".validate": "newData.val() == 'none' || newData.val() == 'scarf' || newData.val() == 'pendant' || newData.val() == 'earrings'"
+              ".validate": "newData.val() == 'none' || newData.val() == 'scarf' || newData.val() == 'pendant' || newData.val() == 'earrings' || newData.val() == 'watch' || newData.val() == 'ribbon'"
             },
             "version": {},
             "updatedAt": {},

@@ -1,16 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {AVATAR_OPTIONS,AVATAR_FIELDS,CHARACTER_TABS,FIELD_TITLES,avatarRecord,characterPlayers,characterSpots,defaultAvatar,lookOf,
- randomAvatar,readDraft,sameLook,validAvatar,withWaves,WAVE_MS,writeDraft} from '../src/characterModel.js'
+ randomAvatar,readDraft,sameLook,avatarChoices,withAvatarGender,validAvatar,withWaves,WAVE_MS,writeDraft} from '../src/characterModel.js'
 import {HOME_ROOMS,isOpen,worldLayouts} from '../functions/world/navigation.js'
 
 test('every look field is offered once in the editor tabs with a Turkish title',()=>{
  const listed=CHARACTER_TABS.flatMap(([, ,fields])=>fields)
- assert.deepEqual([...listed].sort(),[...AVATAR_FIELDS].sort())
+ assert.deepEqual([...listed].sort(),AVATAR_FIELDS.filter(field=>field!=='gender').sort())
  assert.equal(new Set(listed).size,listed.length)
- for(const field of AVATAR_FIELDS)assert.ok(FIELD_TITLES[field],field)
+ for(const field of listed)assert.ok(FIELD_TITLES[field],field)
  // The shared-home flow picks a hair style right after opening, so hair is the first tab.
- assert.deepEqual(CHARACTER_TABS[0][2],['hair','hairColor'])
+ assert.deepEqual(CHARACTER_TABS[0][2],['hair','hairColor','beard'])
 })
 
 test('records hold the whole look, a growing version and the save time',()=>{
@@ -24,6 +24,20 @@ test('records hold the whole look, a growing version and the save time',()=>{
  assert.equal(lookOf({...first,hat:'crown'}),null)
  assert.equal(lookOf(null),null)
  assert.ok(!('extra' in avatarRecord({...look,extra:1},0)))
+})
+
+test('gender filters styles and keeps shared choices while reading older looks',()=>{
+ const female={...defaultAvatar(),hair:'braid',top:'cardigan',bottom:'skirt',skin:'bronze',accessory:'ribbon'}
+ const male=withAvatarGender(female,'male')
+ assert.deepEqual(male,{...female,gender:'male',hair:'quiff',top:'jacket',bottom:'cargo',accessory:'watch'})
+ assert.equal(avatarChoices('beard','female').length,1)
+ assert.ok(validAvatar({...male,beard:'full'}))
+ assert.ok(!validAvatar({...female,beard:'full'}))
+ assert.ok(!validAvatar({...male,hair:'braid'}))
+ const {gender,beard,...legacy}=defaultAvatar()
+ assert.deepEqual(lookOf({...legacy,hair:'bun'}),{...defaultAvatar(),hair:'bun'})
+ assert.ok(!validAvatar({...legacy,gender}))
+ for(const gender of ['female','male'])assert.equal(randomAvatar(Math.random,gender).gender,gender)
 })
 
 test('welcome screen drafts are kept for the account that chose them',()=>{

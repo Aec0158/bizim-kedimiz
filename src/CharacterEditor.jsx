@@ -3,8 +3,9 @@
 // sheet so the Godot camera can show the live 3D preview.
 import {useEffect,useRef,useState} from 'react'
 import {Check,DiceFive,Eyeglasses,Scissors,Smiley,TShirt,X} from '@phosphor-icons/react'
-import {AVATAR_OPTIONS,CHARACTER_TABS,FIELD_TITLES,randomAvatar,sameLook} from './characterModel.js'
+import {AVATAR_OPTIONS,CHARACTER_TABS,FIELD_TITLES,randomAvatar,sameLook,avatarChoices,lookOf,defaultAvatar,withAvatarGender} from './characterModel.js'
 import CharacterPortrait from './CharacterPortrait.jsx'
+import CharacterPreview from './CharacterPreview.jsx'
 import {useBackLayer} from './appBack.js'
 import './character.css'
 
@@ -14,7 +15,7 @@ const SWATCHES=new Set(['skin','eyes','hairColor','topColor','shoes'])
 
 export default function CharacterEditor({mode='edit',title,name,look,docked=false,onPreview,onSave,onClose,onSkip}){
  const ref=useRef(null),options=useRef(null)
- const [draft,setDraft]=useState(look)
+ const [draft,setDraft]=useState(()=>lookOf(look)||defaultAvatar())
  const [busy,setBusy]=useState(false)
  const [tab,setTab]=useState(0)
  const [notice,setNotice]=useState('')
@@ -34,8 +35,8 @@ export default function CharacterEditor({mode='edit',title,name,look,docked=fals
   onPreview?.(next)
  }
  function shuffle(){
-  let next=randomAvatar()
-  for(let i=0;i<4&&sameLook(next,draft);i++)next=randomAvatar()
+  let next=randomAvatar(Math.random,draft.gender)
+  for(let i=0;i<4&&sameLook(next,draft);i++)next=randomAvatar(Math.random,draft.gender)
   setSpin(value=>value+1)
   update(next)
  }
@@ -52,14 +53,19 @@ export default function CharacterEditor({mode='edit',title,name,look,docked=fals
   onCancel={event=>{event.preventDefault();onClose()}} onClick={event=>{if(event.target===event.currentTarget)onClose()}}>
   <section>
    <header className="character-head">
-    <div className="character-figure" key={spin} aria-hidden="true"><CharacterPortrait look={draft} size={docked?52:92} bust={docked}/></div>
+    {docked&&<div className="character-figure" key={spin} aria-hidden="true"><CharacterPortrait look={draft} size={52} bust/></div>}
     <div className="character-titles">
-     <span className="eyebrow">{creating?'MİNİK HÂLİN':'GARDIROP'}</span>
      <h2>{heading}</h2>
      <p>{docked?'Evde canlı önizleme':name?`${name}, evde seni bu karakter temsil edecek.`:'Evde seni bu karakter temsil edecek.'}</p>
     </div>
     <button type="button" className="character-close" aria-label="Kapat" onClick={onClose}><X size={20}/></button>
    </header>
+   {!docked&&<CharacterPreview look={draft}/>}
+   <div className="character-gender" role="group" aria-label="Cinsiyet">
+    <span>Cinsiyet</span>
+    {AVATAR_OPTIONS.gender.map(([id,label])=><button key={id} type="button" aria-pressed={draft.gender===id}
+      onClick={()=>update(withAvatarGender(draft,id))}>{label}</button>)}
+   </div>
    <div className="character-toolbar">
     <div className="character-tabs" role="tablist" aria-label="Karakter bölümleri">
      {CHARACTER_TABS.map(([id,label],index)=>{
@@ -71,8 +77,8 @@ export default function CharacterEditor({mode='edit',title,name,look,docked=fals
     <button type="button" className="character-random" onClick={shuffle} aria-label="Rastgele karakter"><DiceFive size={19} weight="duotone" aria-hidden="true"/><span>Rastgele</span></button>
    </div>
    <div className="character-options" id="character-options" role="tabpanel" aria-labelledby={`character-tab-${CHARACTER_TABS[tab][0]}`} ref={options}>
-    {fields.map(field=>{
-     const choices=AVATAR_OPTIONS[field],colored=SWATCHES.has(field)
+    {fields.filter(field=>field!=='beard'||draft.gender==='male').map(field=>{
+     const choices=avatarChoices(field,draft.gender),colored=SWATCHES.has(field)
      return <fieldset key={field}>
       <legend>{FIELD_TITLES[field]}<small>{choices.find(([id])=>id===draft[field])?.[1]}</small></legend>
       <div className={colored?'character-swatches':'character-chips'}>

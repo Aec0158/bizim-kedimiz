@@ -1,0 +1,82 @@
+import {after,before,beforeEach,test} from 'node:test'
+import {readFile} from 'node:fs/promises'
+import {assertFails,assertSucceeds,initializeTestEnvironment} from '@firebase/rules-unit-testing'
+import {AVATAR_OPTIONS,defaultAvatar} from '../../functions/world/appearance.js'
+import {avatarRecord} from '../../src/characterModel.js'
+
+let env
+const path='rooms/AVATARS001'
+const owner='owner-user',partner='partner-user'
+const stamp={'.sv':'timestamp'}
+const db=uid=>env.authenticatedContext(uid).database()
+const look=(changes={})=>({...defaultAvatar(),...changes})
+const record=(changes={},version=1)=>({...look(changes),version,updatedAt:stamp})
+before(async()=>{env=await initializeTestEnvironment({projectId:'bizim-kedimiz',database:{host:'127.0.0.1',
+ port:Number(process.env.FIREBASE_DATABASE_EMULATOR_HOST?.split(':').pop()||9000),
+ rules:await readFile(new URL('../../database.rules.json',import.meta.url),'utf8')}})})
+beforeEach(async()=>{
+ await env.clearDatabase()
+ await env.withSecurityRulesDisabled(c=>c.database().ref(path).set({members:{ownerUid:owner,partnerUid:partner},
+  profiles:{[owner]:{name:'Ahmet'},[partner]:{name:'Eda'}},pet:{hunger:84,joy:91,energy:76,updatedAt:Date.now()}}))
+})
+after(async()=>{await env?.cleanup()})
+
+test('a member saves their own character and the partner reads it',async()=>{
+ await assertSucceeds(db(owner).ref(`${path}/avatars/${owner}`).set(record({hair:'curls',glasses:'round'})))
+ const seen=(await assertSucceeds(db(partner).ref(`${path}/avatars/${owner}`).once('value'))).val()
+ if(seen.hair!=='curls'||seen.glasses!=='round'||seen.version!==1||typeof seen.updatedAt!=='number')throw new Error('Partner did not read the saved look: '+JSON.stringify(seen))
+ await assertSucceeds(db(owner).ref(`${path}/avatars`).once('value'))
+ await assertFails(db('outsider').ref(`${path}/avatars`).once('value'))
+ await assertFails(db('outsider').ref(`${path}/avatars/${owner}`).once('value'))
+ await assertFails(env.unauthenticatedContext().database().ref(`${path}/avatars`).once('value'))
+})
+
+test('only the owner of an entry writes it; outsiders and partners cannot',async()=>{
+ await assertFails(db(partner).ref(`${path}/avatars/${owner}`).set(record()))
+ await assertFails(db('outsider').ref(`${path}/avatars/outsider`).set(record()))
+ await assertFails(env.unauthenticatedContext().database().ref(`${path}/avatars/${owner}`).set(record()))
+ await assertSucceeds(db(partner).ref(`${path}/avatars/${partner}`).set(record({},1)))
+ await assertSucceeds(db(owner).ref(`${path}/avatars/${owner}`).set(record({},1)))
+ await assertFails(db(partner).ref(`${path}/avatars/${owner}`).remove())
+ await assertSucceeds(db(owner).ref(`${path}/avatars/${owner}`).remove())
+})
+
+test('every field must be one of the allowed ids and the whole look is required',async()=>{
+ const own=db(owner).ref(`${path}/avatars/${owner}`)
+ let version=0
+ for(const [field,choices] of Object.entries(AVATAR_OPTIONS)){
+  for(const [id] of choices)await assertSucceeds(own.set(record({[field]:id},++version)))
+  await env.withSecurityRulesDisabled(c=>c.database().ref(`${path}/avatars/${owner}`).remove())
+  await assertFails(own.set(record({[field]:'neon'})))
+  await assertFails(own.set(record({[field]:42})))
+  const missing=record();delete missing[field]
+  await assertFails(own.set(missing))
+ }
+ await assertFails(own.set({...record(),script:'<b>'}))
+ await assertFails(own.set(look()))
+})
+
+test('the version only grows, is a whole number and updatedAt is the server time',async()=>{
+ const own=db(owner).ref(`${path}/avatars/${owner}`)
+ await assertFails(own.set(record({},0)))
+ await assertFails(own.set(record({},1.5)))
+ await assertFails(own.set(record({},'2')))
+ await assertFails(own.set({...record(),updatedAt:123}))
+ await assertSucceeds(own.set(record({},1)))
+ await assertFails(own.set(record({hair:'bun'},1)))
+ await assertSucceeds(own.set(record({hair:'bun'},2)))
+ await assertFails(own.child('hair').set('bob'))
+ await assertFails(own.set(record({hair:'bob'},1)))
+ await assertSucceeds(own.set(avatarRecord(look({hair:'bob'}),2,stamp)))
+ const saved=(await own.once('value')).val()
+ if(saved.version!==3||saved.hair!=='bob')throw new Error('Version bump was not stored: '+JSON.stringify(saved))
+})
+
+test('a new room cannot be created with avatars inside it',async()=>{
+ const id='AVATARS002'
+ await assertFails(db(owner).ref().update({[`userRooms/${owner}`]:id,[`rooms/${id}`]:{members:{ownerUid:owner},profiles:{[owner]:{name:'Ahmet'}},
+  pet:{hunger:84,joy:91,energy:76,updatedAt:Date.now()},avatars:{[owner]:record()}}}))
+ await assertSucceeds(db(owner).ref().update({[`userRooms/${owner}`]:id,[`rooms/${id}`]:{members:{ownerUid:owner},profiles:{[owner]:{name:'Ahmet'}},
+  pet:{hunger:84,joy:91,energy:76,updatedAt:Date.now()}}}))
+ await assertSucceeds(db(owner).ref(`rooms/${id}/avatars/${owner}`).set(record()))
+})

@@ -239,6 +239,11 @@ func update_pose(data: Dictionary, delta: float, motion: bool) -> void:
 	body.rotation.z = sin(t*4.0)*.14*posed if pose_kind == "dance" and motion else gait*.14
 	head.rotation.x = .15*sitting+.09*sleeping
 	head.rotation.z = sin(t*2.1)*.14*posed if pose_kind in ["photo","wave"] and motion else .025*gait
+	if motion:
+		# Standing still still breathes: a slow rise of the chest and a small head sway.
+		var rest := (1.0-walk)*(1.0-posed)
+		body.position.y += .006*sin(phase*2.3)*rest
+		head.rotation.z += .035*sin(phase*.9)*rest
 	var blink := 0.12 if sleeping>.4 else clampf(absf(fmod(phase+2.7,5.8)-5.64)*12.0,.17,1.0)
 	for index in 2:
 		var side := -1.0 if index == 0 else 1.0

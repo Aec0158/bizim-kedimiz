@@ -1,0 +1,296 @@
+/* Karakterim: chibi editor sheet, onboarding card and the home prompt. Theme tokens only, so
+   all five themes (including Gece Masalı's dark palette) carry through. */
+.character-sheet {
+  width: min(calc(100% - 16px), 460px);
+  max-height: min(88dvh, 720px);
+  margin: auto auto max(8px, env(safe-area-inset-bottom));
+  padding: 0;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  box-shadow: 0 22px 60px #2a1d2333, 0 2px 0 color-mix(in srgb, var(--accent) 16%, transparent);
+  overflow: hidden;
+}
+.character-sheet::backdrop { background: #2d212766; }
+.character-sheet.is-docked { max-height: min(51dvh, 500px); }
+.is-docked .character-head { padding: 10px 12px 4px; gap: 10px; }
+.is-docked .character-titles .eyebrow { display: none; }
+.is-docked .character-titles h2 { font-size: 19px; margin: 0 0 2px; }
+.is-docked .character-close { width: 42px; height: 42px; }
+.is-docked .character-toolbar { padding-bottom: 6px; }
+.is-docked .character-tabs button, .is-docked .character-random { min-height: 44px; }
+/* While the docked editor is open the house is the preview: its own toolbar steps aside. */
+body:has(.character-sheet.is-docked[open]) .cozy-house .house-heading,
+body:has(.character-sheet.is-docked[open]) .cozy-house .character-prompt { visibility: hidden; }
+.character-sheet.is-docked::backdrop { background: linear-gradient(180deg, transparent 0 40%, #2d212740); }
+.character-sheet[open] { display: flex; animation: character-rise .24s cubic-bezier(.2,.8,.3,1); }
+.character-sheet > section { display: flex; flex-direction: column; min-height: 0; width: 100%; }
+.character-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 8px;
+}
+.character-figure {
+  display: grid;
+  place-items: end center;
+  width: 104px;
+  height: 118px;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 50% 88%, color-mix(in srgb, var(--accent) 22%, transparent) 0 30%, transparent 31%),
+    linear-gradient(180deg, var(--soft), color-mix(in srgb, var(--accent) 10%, var(--card)));
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  overflow: hidden;
+  animation: character-pop .32s ease-out;
+}
+.character-figure svg { display: block; margin-bottom: -2px; }
+.is-docked .character-figure { width: 58px; height: 62px; border-radius: 18px; place-items: center; }
+.character-titles { min-width: 0; }
+.character-titles .eyebrow { color: var(--accent-ink, var(--muted)); }
+.character-titles h2 { margin: 3px 0 4px; font: 800 21px/1.15 Manrope, sans-serif; letter-spacing: -.5px; color: var(--text); }
+.character-titles p { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.character-close {
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--card);
+  color: var(--text);
+}
+.character-toolbar { display: flex; gap: 8px; align-items: stretch; padding: 4px 14px 8px; }
+.character-tabs {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+.character-tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 48px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 650;
+}
+.character-tabs button[aria-selected=true] {
+  background: var(--card);
+  color: var(--accent-ink, var(--accent));
+  box-shadow: 0 3px 10px #2a1d2314;
+}
+.character-random {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 70px;
+  padding: 4px 8px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--line));
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  color: var(--accent-ink, var(--accent));
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.character-options {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 14px 10px;
+}
+.character-options fieldset { margin: 0; padding: 8px 0 10px; border: 0; border-top: 1px dashed var(--line); }
+.character-options fieldset:first-child { border-top: 0; }
+.character-options legend {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 0 7px;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--text);
+}
+.character-options legend small { font-size: 12px; font-weight: 550; color: var(--muted); }
+.character-swatches, .character-chips { display: flex; flex-wrap: wrap; gap: 9px; }
+.character-swatches button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--soft);
+}
+.character-swatches i {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  box-shadow: inset 0 -4px 0 #00000014, 0 0 0 1px #2a1d231f;
+}
+.character-swatches button[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+.character-tick {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  padding: 2px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent, #fff);
+}
+.character-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1.5px solid var(--line);
+  border-radius: 15px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.character-chips i { width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1px #2a1d2326; }
+.character-chips button[aria-pressed=true] {
+  border-color: var(--accent);
+  color: var(--accent-ink, var(--accent));
+  background: color-mix(in srgb, var(--accent) 11%, var(--card));
+}
+.character-notice { margin: 0 14px 6px; color: var(--accent-ink, var(--accent)); font-size: 13px; }
+.character-foot {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom) * .3);
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+.character-foot .primary-button { flex: 1.4; min-height: 48px; border-radius: 16px; font-size: 14px; gap: 8px; }
+.character-secondary {
+  flex: 1;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--soft);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.character-sheet button:focus-visible,
+.character-card button:focus-visible,
+.character-prompt button:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+
+/* Welcome screen card: "Karakterini oluştur" next to the name and theme choices. */
+.character-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 2px;
+  padding: 10px 12px 10px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--card), color-mix(in srgb, var(--accent) 9%, var(--card)));
+}
+.character-card .character-card-figure {
+  display: grid;
+  place-items: end center;
+  width: 74px;
+  height: 84px;
+  border-radius: 18px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.character-card b { display: block; font: 800 15px Manrope, sans-serif; color: var(--text); }
+.character-card p { margin: 3px 0 8px; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.character-card-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.character-card-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 13px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.character-card-actions .character-card-main { border: 0; background: var(--strong); color: var(--on-accent); }
+.character-card-actions .character-card-alt { border: 1px solid var(--line); background: var(--card); color: var(--text); }
+
+/* Home prompt for members who have no character yet: a gentle card, never a blocking modal. */
+.character-prompt {
+  position: absolute;
+  z-index: 7;
+  top: 58px;
+  left: 10px;
+  right: 10px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  max-width: 420px;
+  padding: 6px 6px 6px 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  box-shadow: 0 10px 26px #2a1d2324;
+  color: var(--text);
+  animation: character-rise .3s ease-out;
+}
+.character-prompt-figure { display: grid; place-items: end center; width: 46px; height: 50px; border-radius: 15px; background: var(--soft); overflow: hidden; }
+.character-prompt b { display: block; font-size: 13px; line-height: 1.2; }
+.character-prompt span { display: block; font-size: 11.5px; line-height: 1.3; color: var(--muted); }
+.character-prompt .primary-button { min-height: 40px; padding: 0 12px; border-radius: 13px; font-size: 12.5px; gap: 5px; white-space: nowrap; }
+.character-prompt .character-prompt-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+}
+/* The saved character also stands in for the initial in the profile chip and the Diğer menu. */
+.character-portrait { display: block; flex: none; }
+.app-shell .menu-row-icon.menu-character { overflow: hidden; place-items: end center; background: color-mix(in srgb, var(--accent) 13%, var(--card)); color: var(--accent-ink, var(--accent)); }
+.menu-row-icon.menu-character .character-portrait { margin-bottom: -6px; }
+.profile-chip .avatar:has(.character-portrait) { overflow: hidden; place-items: start center; background: var(--soft) !important; box-shadow: inset 0 0 0 1px var(--line); }
+.profile-chip .avatar .character-portrait { margin-top: 1px; }
+.profile-popover .profile-character { font-weight: 700; color: var(--accent-ink, var(--accent)); }
+
+@keyframes character-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes character-pop { 0% { transform: scale(.94); } 60% { transform: scale(1.03); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .character-sheet[open], .character-figure, .character-prompt { animation: none; }
+}
+@media (max-width: 360px) {
+  .character-head { gap: 9px; padding-inline: 10px; }
+  .character-figure { width: 86px; height: 100px; }
+  .character-toolbar, .character-options, .character-foot { padding-inline: 10px; }
+  .character-random { min-width: 58px; }
+  .character-prompt .primary-button span { display: none; }
+}

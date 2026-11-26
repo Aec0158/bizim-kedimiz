@@ -46,6 +46,8 @@ const CameraView := preload("res://camera_view.gd")
 const Signatures := preload("res://cat_signatures.gd")
 const SharedWorldView := preload("res://shared_world_view.gd")
 var shared_view: Node3D
+## Members' characters in the normal house frame the camera while "Karakterim" is open.
+var framing := false
 ## Pinch / wheel zoom (camera_view.gd). `touches` holds the active fingers by
 ## index; while two or more are down the emulated mouse (first finger) must
 ## not tap, walk or drag furniture.
@@ -1294,7 +1296,7 @@ func house_fit_zoom(visible_size: Vector2, base_size: float) -> float:
 
 ## Height (fraction) a wall should have now.
 func wall_target(owner: String, side: String) -> float:
-	if inside:
+	if inside or framing:
 		return 1.0
 	var key := owner+":"+side
 	if not INTERIOR_WALLS.has(key):
@@ -1311,8 +1313,8 @@ func update_walls(delta: float) -> void:
 	var k := minf(delta*7,1.0) if payload.get("motion",false) else 1.0
 	for id in rooms:
 		var state: Dictionary = rooms[id]
-		if state.enclosure.visible != inside:
-			state.enclosure.visible = inside
+		if state.enclosure.visible != (inside or framing):
+			state.enclosure.visible = inside or framing
 		for side in state.walls:
 			var goal := wall_target(id,side)
 			var now: float = state.cut[side]
@@ -1340,9 +1342,37 @@ func set_collision(node: Node, enabled: bool) -> void:
 		if child is StaticBody3D:
 			child.collision_layer = 1 if enabled else 0
 
+func avatar_focus() -> Dictionary:
+	if payload.get("editing",false) or not is_instance_valid(shared_view):
+		return {}
+	var avatars = payload.get("avatars")
+	if not avatars is Dictionary or not avatars.get("focus") is Dictionary:
+		return {}
+	var focus: Dictionary = avatars.focus
+	return focus if shared_view.actors.has(str(focus.get("id",""))) else {}
+
 func update_camera(delta: float, state: Dictionary, journey) -> void:
 	var viewport := get_viewport().get_visible_rect().size
 	var editing: bool = payload.get("editing",false)
+	# "Karakterim" open: a portrait camera on the member's own character, in the band of the house
+	# the editor sheet leaves visible. Leaving it restores the chosen view with a short fade.
+	var focus := avatar_focus()
+	if not focus.is_empty():
+		if not framing:
+			framing = true
+			if payload.get("motion",false):
+				dip = 1.0
+		shared_view.frame_avatar(camera,str(focus.id),Vector2(float(focus.get("top",0)),float(focus.get("bottom",1))),delta,not payload.get("motion",false))
+		update_overlay(delta,viewport)
+		return
+	if framing:
+		framing = false
+		if payload.get("motion",false):
+			dip = 1.0
+		camera.projection = Camera3D.PROJECTION_PERSPECTIVE if inside else Camera3D.PROJECTION_ORTHOGONAL
+		camera.basis = plan_basis
+		room_anchor = Vector3.INF
+		inside_room = ""
 	var requested: bool = payload.get("cameraMode","plan") == "inside" and not editing
 	if requested != inside:
 		inside = requested
@@ -1419,12 +1449,20 @@ func _process(delta: float) -> void:
 	var state: Dictionary = payload.cat
 	var journey = state.get("journey")
 	var life: Dictionary = payload.get("life",{}) if payload.get("life") is Dictionary else {}
-	if not life.is_empty() and not is_instance_valid(shared_view):
+	# Without the shared world the members' characters stand still in the focused room; they reuse
+	# the same view (no player of its own, so the camera and taps keep their normal behaviour).
+	var world := life
+	if life.is_empty():
+		var avatars: Dictionary = payload.get("avatars",{}) if payload.get("avatars") is Dictionary else {}
+		var standing: Dictionary = avatars.get("players",{}) if avatars.get("players") is Dictionary else {}
+		if not standing.is_empty():
+			world = {"uid":"","players":standing}
+	if not world.is_empty() and not is_instance_valid(shared_view):
 		shared_view = SharedWorldView.new()
 		house_root.add_child(shared_view)
 		shared_view.setup(self)
 	if is_instance_valid(shared_view):
-		shared_view.update_world(life,delta,bool(payload.get("motion",false)),inside,bool(payload.get("editing",false)))
+		shared_view.update_world(world,delta,bool(payload.get("motion",false)),inside,bool(payload.get("editing",false)))
 	update_camera(delta,state,journey)
 	if is_instance_valid(shared_view):
 		shared_view.report_peer(camera,anchor_room,delta)
@@ -1787,7 +1825,7 @@ func update_overlay(delta: float, visible_size: Vector2) -> void:
 	dip_rect.color = Color(tint,dip*.9)
 	var paint := veil.material as ShaderMaterial
 	var strength := VEIL_STRENGTH*(1.0-smoothstep(.05,.6,overview))
-	veil.visible = not inside and strength > .01
+	veil.visible = not inside and not framing and strength > .01
 	if not veil.visible:
 		return
 	# Silhouette of the framed room's box, from the camera's current anchor, so

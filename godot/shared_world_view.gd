@@ -17,6 +17,8 @@ var marker_room := ""
 var projection_time := 0.0
 var peer_point := Vector2.INF
 var peer_camera := ""
+var dressed := ""
+var frame_position := Vector3.INF
 
 func setup(owner: Node3D) -> void:
 	house = owner
@@ -70,6 +72,48 @@ func update_world(frame: Dictionary, delta: float, motion: bool, inside: bool, e
 		contact.position.y = .032-avatar.position.y
 		avatar.update_pose(state,delta,motion)
 	update_marker(frame.get("marker",{}),delta,editing)
+	report_dressed()
+
+## Which looks are built (id:version:hair), for the page's diagnostics and end-to-end tests.
+func report_dressed() -> void:
+	var parts: Array[String] = []
+	for id in actors:
+		var avatar: Node3D = actors[id]
+		parts.append("%s:%d:%s" % [id,avatar.version,str(avatar.appearance.get("hair",""))])
+	parts.sort()
+	var signature := ",".join(parts)
+	if signature != dressed:
+		dressed = signature
+		house.emit_event({"action":"avatars","dressed":signature})
+
+## Portrait camera for the character editor: a three-quarter view of one character, centred in the
+## vertical band of the screen (top/bottom fractions) that the editor sheet leaves visible. An
+## off-axis frustum keeps the lens natural instead of widening it to reach the band.
+func frame_avatar(camera: Camera3D, id: String, band: Vector2, delta: float, immediate: bool) -> void:
+	var avatar: Node3D = actors[id]
+	var top := clampf(band.x,0.0,.9)
+	var bottom := clampf(band.y,top+.1,1.0)
+	var center := avatar.position+Vector3.UP*.74
+	var room_center: Vector3 = house.room_offset(str(avatar.get_meta("area","")))
+	# Swing towards the nearer side wall, away from the middle of the room where Misket plays.
+	var turn := avatar.rotation.y+(.42 if avatar.position.x >= room_center.x else -.42)
+	var desired := center+Vector3(sin(turn),.12,cos(turn))*2.3
+	desired = room_bounds(desired,room_center)
+	desired = clear_camera(center,desired)
+	if frame_position == Vector3.INF or immediate or camera.projection != Camera3D.PROJECTION_FRUSTUM:
+		frame_position = desired
+	else:
+		frame_position = frame_position.lerp(desired,minf(delta*6.0,1.0))
+	camera.projection = Camera3D.PROJECTION_FRUSTUM
+	camera.position = frame_position
+	camera.look_at(center)
+	# Height of the whole picture at the near plane, so the 1.5 m figure fills ~80% of the band.
+	var distance := maxf(frame_position.distance_to(center),.6)
+	var band_height := 1.82/distance*camera.near
+	var full := band_height/(bottom-top)
+	camera.size = full
+	camera.frustum_offset = Vector2(0,((top+bottom)*.5-.5)*full)
+
 
 func update_marker(data: Dictionary, delta: float, editing: bool) -> void:
 	if str(data.get("id","")) != "" and str(data.id) != marker_id:

@@ -21,7 +21,7 @@
     "rooms": {
       "$roomId": {
         ".read": false,
-        ".write": "auth != null && !data.exists() && newData.child('members').child('ownerUid').val() == auth.uid && $roomId.matches(/^[A-Z0-9]{10}$/) && !newData.child('members/partnerUid').exists() && newData.child('profiles').child(auth.uid).child('name').isString() && !newData.child('dailyAnswers').exists() && !newData.child('careLog').exists() && !newData.child('messages').exists() && newData.parent().parent().child('userRooms').child(auth.uid).val() == $roomId && !newData.child('joinRequests').exists() && !newData.child('answerTimes').exists() && !newData.child('messageTimes').exists() && !newData.child('memories').exists() && !newData.child('live').exists() && !newData.child('presence').exists() && !newData.child('reads').exists() && !newData.child('media').exists() && !newData.child('mediaIndex').exists() && !newData.child('liveRecords').exists() && !newData.child('shop').exists() && !newData.child('elmas').exists() && !newData.child('catNames').exists() && !newData.child('pantry').exists() && !newData.child('lifeCareReceipts').exists()",
+        ".write": "auth != null && !data.exists() && newData.child('members').child('ownerUid').val() == auth.uid && $roomId.matches(/^[A-Z0-9]{10}$/) && !newData.child('members/partnerUid').exists() && newData.child('profiles').child(auth.uid).child('name').isString() && !newData.child('dailyAnswers').exists() && !newData.child('careLog').exists() && !newData.child('messages').exists() && newData.parent().parent().child('userRooms').child(auth.uid).val() == $roomId && !newData.child('joinRequests').exists() && !newData.child('answerTimes').exists() && !newData.child('messageTimes').exists() && !newData.child('memories').exists() && !newData.child('live').exists() && !newData.child('presence').exists() && !newData.child('reads').exists() && !newData.child('media').exists() && !newData.child('mediaIndex').exists() && !newData.child('liveRecords').exists() && !newData.child('shop').exists() && !newData.child('elmas').exists() && !newData.child('catNames').exists() && !newData.child('pantry').exists() && !newData.child('lifeCareReceipts').exists() && !newData.child('avatars').exists()",
         ".validate": "newData.hasChildren(['members', 'pet']) && (data.exists() || (newData.child('pet/hunger').val() == 84 && newData.child('pet/joy').val() == 91 && newData.child('pet/energy').val() == 76 && !newData.child('pet/actions').exists() && !newData.child('pet/coat').exists() && !newData.child('pet/decor').exists())) && (data.exists() || (!newData.child('pet/careCount').exists() && !newData.child('mood').exists() && !newData.child('bucketList').exists() && !newData.child('activity').exists())) && (data.exists() || !newData.child('pet/accessory').exists()) && (data.exists() || !newData.child('pet/roomStyle').exists()) && (data.exists() || !newData.child('pet/toy').exists()) && (data.exists() || !newData.child('houseCare').exists()) && (data.exists() || !newData.child('interior').exists()) && (data.exists() || !newData.child('roomLayouts').exists()) && (data.exists() || !newData.child('gifts').exists()) && (data.exists() || !newData.child('pet/character').exists())",
         "members": {
           ".validate": "newData.hasChildren(['ownerUid']) && (!newData.child('partnerUid').exists() || newData.child('partnerUid').val() != newData.child('ownerUid').val())",
@@ -869,6 +869,60 @@
           },
           "$other": {
             ".validate": false
+          }
+        },
+        "avatars": {
+          ".read": "auth != null && (root.child('rooms').child($roomId).child('members/ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members/partnerUid').val() == auth.uid)",
+          "$uid": {
+            ".write": "auth != null && (root.child('rooms').child($roomId).child('members/ownerUid').val() == auth.uid || root.child('rooms').child($roomId).child('members/partnerUid').val() == auth.uid) && auth.uid == $uid",
+            ".validate": "newData.hasChildren(['skin', 'eyes', 'hair', 'hairColor', 'brows', 'face', 'top', 'topColor', 'bottom', 'shoes', 'pajamas', 'glasses', 'hat', 'accessory', 'version', 'updatedAt']) && newData.child('version').isNumber() && newData.child('version').val() % 1 == 0 && newData.child('version').val() >= 1 && newData.child('version').val() <= 1000000000 && (!data.exists() || newData.child('version').val() > data.child('version').val()) && newData.child('updatedAt').val() == now",
+            "skin": {
+              ".validate": "newData.val() == 'peach' || newData.val() == 'gold' || newData.val() == 'bronze' || newData.val() == 'umber'"
+            },
+            "eyes": {
+              ".validate": "newData.val() == 'hazel' || newData.val() == 'green' || newData.val() == 'blue' || newData.val() == 'brown'"
+            },
+            "hair": {
+              ".validate": "newData.val() == 'sweep' || newData.val() == 'bob' || newData.val() == 'curls' || newData.val() == 'bun'"
+            },
+            "hairColor": {
+              ".validate": "newData.val() == 'chestnut' || newData.val() == 'black' || newData.val() == 'auburn' || newData.val() == 'golden' || newData.val() == 'lavender'"
+            },
+            "brows": {
+              ".validate": "newData.val() == 'soft' || newData.val() == 'straight' || newData.val() == 'arched'"
+            },
+            "face": {
+              ".validate": "newData.val() == 'smile' || newData.val() == 'calm' || newData.val() == 'curious'"
+            },
+            "top": {
+              ".validate": "newData.val() == 'knit' || newData.val() == 'tee' || newData.val() == 'hoodie'"
+            },
+            "topColor": {
+              ".validate": "newData.val() == 'rose' || newData.val() == 'sage' || newData.val() == 'milk' || newData.val() == 'sky' || newData.val() == 'lilac'"
+            },
+            "bottom": {
+              ".validate": "newData.val() == 'denim' || newData.val() == 'linen' || newData.val() == 'shorts'"
+            },
+            "shoes": {
+              ".validate": "newData.val() == 'cream' || newData.val() == 'berry' || newData.val() == 'moss'"
+            },
+            "pajamas": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'moon' || newData.val() == 'leaf'"
+            },
+            "glasses": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'round' || newData.val() == 'oval'"
+            },
+            "hat": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'beanie' || newData.val() == 'cap'"
+            },
+            "accessory": {
+              ".validate": "newData.val() == 'none' || newData.val() == 'scarf' || newData.val() == 'pendant' || newData.val() == 'earrings'"
+            },
+            "version": {},
+            "updatedAt": {},
+            "$other": {
+              ".validate": false
+            }
           }
         }
       },

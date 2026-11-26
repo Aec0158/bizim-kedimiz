@@ -76,7 +76,7 @@ export default function GodotHouse(props){
    }
    if(action==='error'){startupStage('fallback',1);setFailed(true);return}
    // Godot consumed a signature request: stop sending it and hold the cat still while it plays.
-   if(action==='signature'){acknowledgeSignature(Number(e.data.at));if(e.data.played)cat.perform(Number(e.data.length));host.current.dataset.signature=`${e.data.id||''}:${e.data.played?'played':'skipped'}`;host.current.dataset.signatureCount=String(Number(host.current.dataset.signatureCount||0)+1);return}
+   if(action==='signature'){acknowledgeSignature(Number(e.data.at));if(e.data.played&&!p.life)cat.perform(Number(e.data.length));host.current.dataset.signature=`${e.data.id||''}:${e.data.played?'played':'skipped'}`;host.current.dataset.signatureCount=String(Number(host.current.dataset.signatureCount||0)+1);return}
    if(action==='glide'){host.current.dataset.glide=String(e.data.t);host.current.dataset.glideRoom=String(e.data.room||'');return}
    if(action==='camera'){
     const data=host.current.dataset
@@ -107,6 +107,7 @@ export default function GodotHouse(props){
      if(entry){p.life.send('object',{item:entry[0]});return}
     }
     if(action==='item'&&hasObjectAction(p.layout.items[id]?.product)){p.life.send('object',{item:id});return}
+    if(['walk','door','room'].includes(action))return
    }
    // A tap on a member's character: your own opens "Karakterim".
    if(action==='player'){p.onAvatar?.(id);return}
@@ -128,7 +129,7 @@ export default function GodotHouse(props){
     if(v.product==='food')p.onFeed?.()
     if(['water','litter'].includes(v.product))p.onMaintain?.(v.product)
     if(v.product==='fridge')p.onStorage?.('fridge')
-    if(!['tv','basket','window','lamp','tableLamp','starLamp','stringLights','moonLamp','painting','food','water','litter','fridge'].includes(v.product))cat.moveTo({x:v.x,z:v.z})
+    if(!p.life&&!['tv','basket','window','lamp','tableLamp','starLamp','stringLights','moonLamp','painting','food','water','litter','fridge'].includes(v.product))cat.moveTo({x:v.x,z:v.z})
    }
   }
   window.addEventListener('message',receive)
@@ -195,14 +196,19 @@ export default function GodotHouse(props){
    // Characters stand still in the focused room; while "Karakterim" is open the camera frames
    // your own in the part of the house left visible above the sheet.
    let avatars=null
-   if(!life&&p.avatars){
+   if(p.avatars&&(!life||p.life.personal)){
     let focus=null
-    if(p.avatars.focus&&p.avatars.players?.[p.avatars.focus]){
+    if(p.avatars.focus&&(life?.players?.[p.avatars.focus]||p.avatars.players?.[p.avatars.focus])){
      const box=host.current.getBoundingClientRect(),sheet=document.querySelector('.character-sheet[open]')
      const top=Math.max(box.top,document.querySelector('.topbar')?.getBoundingClientRect().bottom||0),bottom=Math.min(box.bottom,sheet?sheet.getBoundingClientRect().top:innerHeight)
      if(box.height>0&&bottom-top>box.height*.12)focus={id:p.avatars.focus,top:(top-box.top)/box.height,bottom:(bottom-box.top)/box.height}
     }
-    avatars={players:withWaves(p.avatars.players,p.avatars.waves),focus}
+    const posed=withWaves(p.avatars.players,p.avatars.waves)
+    if(life){
+     const own=life.players[life.uid]
+     life.players={...posed,...life.players,[life.uid]:{...own,...p.avatars.own}}
+    }
+    avatars={players:life?.players||posed,focus}
    }
    const data={room:p.room,sceneRevision,avatars,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,cameraMode:p.cameraMode,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed:life?state.elapsed:elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:life?.objects||p.furniture,life:life?{uid:life.uid,players:life.players,doors:life.doors,marker:life.marker,photo:life.photo}:null,catMotion:p.preferences?.motion!==false,travelMotion,motion:travelMotion&&p.preferences?.motion!==false,quality:p.preferences?.quality||'balanced',command:p.command}
    frame.current?.contentWindow?.postMessage({type:'bizim-state',payload:data},origin)
@@ -217,7 +223,7 @@ export default function GodotHouse(props){
     diagnostics.lifeVisiblePlayers=String(Object.values(life.players).filter(other=>other.room===player.room).length)
     diagnostics.lifeAppearance=String(player.appearanceVersion)
    }
-   if(!life){
+   if(!life||p.life.personal){
     diagnostics.avatars=Object.entries(avatars?.players||{}).map(([id,player])=>`${id}:${player.appearanceVersion}:${player.look.hair}`).sort().join(',')
     diagnostics.avatarFocus=avatars?.focus?'framed':''
    }

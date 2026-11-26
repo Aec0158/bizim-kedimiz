@@ -2,6 +2,8 @@ import {useEffect,useRef,useState} from 'react'
 import {avatarPalette,defaultAvatar,validAvatar} from '../functions/world/appearance.js'
 import {HOME_ROOMS,poseAt} from '../functions/world/navigation.js'
 import {evolveWorld,hasConnection,nextWorldWake,predictMovement,worldFrame} from '../functions/world/simulation.js'
+import {catAnimations} from './catAnimationSets.js'
+import {selectedCat} from './catModel.js'
 import {careEffect} from '../functions/world/effects.js'
 
 const connectedBackends=new WeakSet()
@@ -61,23 +63,26 @@ async function connectHome({home,uid,session,onState,onPresence,onClock,onConnec
  }
 }
 
-export function useSharedHome({mode,home,uid,layouts,pet,houseCare,personality,visible,localRoom,onLocalCare,person}) {
+export function useSharedHome({mode,home,uid,layouts,pet,houseCare,personality,visible,localRoom,onLocalCare,person,startRoom,appearance,onPersonalCare}) {
  const [world,setWorld]=useState(null)
  const [notice,setNotice]=useState('')
  const latest=useRef({})
- latest.current={layouts,pet,houseCare,personality,visible,localRoom,onLocalCare,person}
+ latest.current={layouts,pet,houseCare,personality,visible,localRoom,onLocalCare,person,startRoom,appearance,onPersonalCare}
  const live=useRef({})
+ const personal=mode==='personal'
+ const localMode=personal||mode==='local'
  const id=mode==='local'?'local-player':uid
  const refreshRef=useRef(()=>{})
 
  function context(state,at){
   const data=latest.current
-  const activeUsers=mode==='local'?new Set([id]):new Set(Object.entries(state.world?.players||{}).filter(([key,actor])=>
+  const activeUsers=localMode?new Set([id]):new Set(Object.entries(state.world?.players||{}).filter(([key,actor])=>
    hasConnection(state.presence,key,actor.session)).map(([key])=>key))
-  return {now:at,owner:mode==='local'?id:state.owner||id,members:new Set([id]),activeUsers,
+  return {now:at,owner:localMode?id:state.owner||id,members:new Set([id]),activeUsers,
    layouts:data.layouts,layoutVersion:HOME_ROOMS.map(room=>data.layouts?.[room]?.revision||0).join(':'),
    personality:data.personality||{affection:50,sociability:50,curiosity:50,playfulness:50},
-   pet:data.pet||{},houseCare:data.houseCare||{}}
+   pet:data.pet||{},houseCare:data.houseCare||{},
+   ...(personal?{startRoom:data.startRoom,startingAppearance:data.appearance,signatures:catAnimations(selectedCat(data.pet))}:{})}
  }
 
  useEffect(()=>{
@@ -105,6 +110,16 @@ export function useSharedHome({mode,home,uid,layouts,pet,houseCare,personality,v
    const now=Date.now()
    const next=evolveWorld(state.world,id,command,context(state,now))
    const effect=next.effects?.[id]
+   if(effect&&personal){
+    delete next.effects[id]
+    accept(next)
+    if(!state.carePending){
+     state.carePending=true
+     Promise.resolve().then(()=>{if(!state.disposed)return latest.current.onPersonalCare?.(effect.kind)}).catch(report)
+      .finally(()=>{state.carePending=false})
+    }
+    return {sequence:next.players[id].seq,revision:next.revision}
+   }
    if(effect){
     const data=latest.current
     const patched=careEffect({...data.localRoom,members:{ownerUid:id},profiles:{[id]:{name:data.person}}},effect)
@@ -134,9 +149,10 @@ export function useSharedHome({mode,home,uid,layouts,pet,houseCare,personality,v
   refreshRef.current=schedule
   const resume=()=>schedule()
   document.addEventListener('visibilitychange',resume)
-  if(mode==='local'){
+  if(localMode){
    state.connected=true;state.send=local
    local({type:'join',session:state.session}).then(()=>{
+    if(personal)return
     let saved
     try{saved=JSON.parse(localStorage.getItem('bizim-avatar-'+home)||'null')}catch{}
     if(validAvatar(saved))return local({type:'appearance',session:state.session,seq:1,look:saved})
@@ -185,10 +201,11 @@ export function useSharedHome({mode,home,uid,layouts,pet,houseCare,personality,v
   setNotice('')
   try {
    const before=state.prediction?.world||state.world
-   const predicted=predictMovement(before,id,command,context(state,now))
+   const predicted=localMode?before:predictMovement(before,id,command,context(state,now))
    if(predicted!==before)state.prediction={world:predicted,seq}
    if(type==='move')state.marker={...data.point,room:data.room,id:String(seq),blocked:!!predicted.players[id].blocked}
    await state.send(command)
+   if(localMode&&type==='move')state.marker={...state.marker,blocked:!!state.world?.players?.[id]?.blocked}
    if(mode==='local'&&type==='appearance'){
     try{localStorage.setItem('bizim-avatar-'+home,JSON.stringify(data.look))}catch{}
    }

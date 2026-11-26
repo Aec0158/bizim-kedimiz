@@ -176,7 +176,7 @@ export default function useCharacters({firebaseReady,room,uid,person,members,mem
   avatars,preview:focused?(preview||own||defaultAvatar()):null,focus:focused?uid:'',waves},
  [shared,uid,owner,partner,avatars,focused,preview,own,waves])
  return {
-  open,ui,onboarding,prompt,sharedRequest,
+  open,ui,onboarding,prompt,sharedRequest,own,
   portrait:own?size=><CharacterPortrait look={own} size={size} bust/>:null,
   scene,
  }

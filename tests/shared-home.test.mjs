@@ -163,3 +163,44 @@ test('appearance selection is bounded and belongs to the authenticated avatar on
  assert.notDeepEqual(changed.players[peer].look,look)
  assert.equal(changed.players[owner].appearanceVersion,2)
 })
+
+test('controlling the personal avatar leaves Misket’s route unchanged',()=>{
+ const boot={...context(),startRoom:'home'}
+ const world=evolveWorld(null,owner,command(owner,'join',0),boot)
+ const moved=evolveWorld(world,owner,command(owner,'move',1,{room:'home',point:{x:1,z:2}}),{...boot,now:BASE+100})
+ assert.equal(poseAt(moved.players[owner],BASE+100).room,'home')
+ assert.notDeepEqual(moved.players[owner].track,world.players[owner].track)
+ assert.deepEqual(moved.cat,world.cat)
+ assert.deepEqual(moved.effects,undefined)
+})
+
+test('Misket picks both standard behaviors and signatures through autonomous ticks',()=>{
+ const boot={...context(),startRoom:'home',signatures:[{id:'signature-example',length:4}]}
+ let world=evolveWorld(null,owner,command(owner,'join',0),boot)
+ const seen=new Set()
+ for(let i=0;i<22;i++){
+  const now=world.cat.action.start+50
+  const frame=worldFrame(world,owner,boot.activeUsers,now,boot.pet)
+  seen.add(frame.cat.mode)
+  if(frame.cat.mode==='signature')assert.equal(frame.cat.performance.id,'signature-example')
+  world=evolveWorld(world,owner,command(owner,'tick',0),{...boot,now:world.cat.nextAt+1})
+  assert.equal(world.effects,undefined)
+ }
+ assert.ok(seen.has('signature')&&seen.size>2)
+})
+
+test('manual care is requested only when the player reaches each bowl or litter box',()=>{
+ for(const [room,product,kind] of [['feed','food','feed'],['feed','water','water'],['bath','litter','litter']]){
+  const boot={...context(),startRoom:room}
+  const original=evolveWorld(null,owner,command(owner,'join',0),boot)
+  const item=Object.entries(boot.layouts[room].items).find(([,value])=>value.product===product)[0]
+  const at=BASE+100
+  const planned=evolveWorld(original,owner,command(owner,'object',1,{item}),{...boot,now:at})
+  const action=planned.players[owner].action
+  assert.equal(action.kind,kind)
+  assert.equal(planned.effects,undefined)
+  const arrived=evolveWorld(planned,owner,command(owner,'tick',0),{...boot,now:action.start+10})
+  assert.equal(arrived.effects[owner].kind,kind)
+  assert.deepEqual(arrived.cat,planned.cat)
+ }
+})

@@ -85,12 +85,13 @@ function join(world,uid,session,context,now) {
   const partner=uid!==context.owner
   const occupied=Object.entries(world.players).find(([id,player])=>id!==uid&&!player.parked)?.[1]
   const peer=poseAt(occupied,now)
-  const point=freeFloor({x:partner?1.5:-1.5,z:2.2},'sleep',context.layouts,{
-    away:peer?.room==='sleep'?peer:null,radius:1.6,
+  const room=validRoom(context.startRoom)?context.startRoom:'sleep'
+  const point=freeFloor({x:partner?1.5:-1.5,z:2.2},room,context.layouts,{
+    away:peer?.room===room?peer:null,radius:1.6,
   })
   if (!point) throw new WorldError('failed-precondition','Yatak odasında başlangıç alanı bulunamadı.')
   const saved=world.appearances?.[uid]||context.startingAppearance
-  const actor={session,seq:0,track:stationary({...point,room:'sleep'},now,Math.PI),
+  const actor={session,seq:0,track:stationary({...point,room},now,Math.PI),
     look:validAvatar(saved?.look)?saved.look:defaultAvatar(partner),appearanceVersion:saved?.version||1}
   world.players[uid]=actor
   return actor

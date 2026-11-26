@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test'
+import {openToday} from './house-helpers.mjs'
 
 // Karakterim in the normal (non-shared) app: no Cloud Functions, looks live in
 // rooms/{room}/avatars. Two accounts create characters, each sees the other's character
@@ -200,5 +201,46 @@ test('a default character can be edited offline and synced after closing the tab
   await expect.poll(()=>queuedLook(restored,room),{timeout:20000}).toBeNull()
   await openEditor(restored)
   await expect(sheet(restored).getByRole('button',{name:'Topuz',exact:true})).toHaveAttribute('aria-pressed','true')
+ }finally{await context.close()}
+})
+
+test('touch walks the avatar, autonomous Misket remains separate and care still saves',async({browser})=>{
+ test.setTimeout(175000)
+ const context=await browser.newContext({...mobile,reducedMotion:'reduce'})
+ try{
+  const page=await context.newPage()
+  await register(page,'Arda')
+  await page.getByRole('button',{name:'Rastgele bir karakter seç'}).click()
+  await page.getByRole('button',{name:'Ortak oda oluştur'}).click()
+  await houseReady(page)
+  const scene=page.locator('.godot-scene')
+  await expect(scene).toHaveAttribute('data-life-player-room','home')
+  await expect(scene).toHaveAttribute('data-cat-id','shared-misket')
+  await page.getByRole('button',{name:'Ev planı',exact:true}).click()
+  await expect(scene).toHaveAttribute('data-camera-mode','plan')
+  const start=await scene.getAttribute('data-life-player-position')
+  const box=await scene.boundingBox()
+  for(const [x,y] of [[.62,.66],[.63,.56],[.49,.70],[.58,.59],[.42,.62]]){
+   await page.touchscreen.tap(box.x+box.width*x,box.y+box.height*y)
+   if(await expect(scene).not.toHaveAttribute('data-life-player-position',start,{timeout:1500}).then(()=>true,()=>false))break
+  }
+  await expect(scene).not.toHaveAttribute('data-life-player-position',start)
+  await expect(scene).toHaveAttribute('data-life-player-room','home')
+  await page.locator('.house-compass').getByRole('button',{name:'Mutfak',exact:true}).click()
+  await expect(scene).toHaveAttribute('data-life-player-room','feed',{timeout:20000})
+  await expect(scene).toHaveAttribute('data-life-player-state','idle',{timeout:12000})
+  const maintenance=page.locator('.house-maintenance')
+  const water=maintenance.getByRole('button',{name:'Suyu değiştir'})
+  // A walk candidate near the bowl can already have selected this interaction.
+  if(await water.isVisible())await water.click()
+  await expect(maintenance).toContainText('Su bugün tazelendi',{timeout:18000})
+  const feed=(await openToday(page)).getByRole('button',{name:'Besle',exact:true})
+  if(await feed.isEnabled())await feed.click()
+  await expect(page.locator('.care-overview')).toContainText('%100',{timeout:15000})
+  await page.locator('.house-compass').getByRole('button',{name:'Banyo',exact:true}).click()
+  await expect(scene).toHaveAttribute('data-life-player-room','bath',{timeout:25000})
+  await expect(scene).toHaveAttribute('data-life-player-state','idle',{timeout:15000})
+  await maintenance.getByRole('button',{name:'Kumu temizle'}).click()
+  await expect(maintenance).toContainText('Kum kabı temiz',{timeout:18000})
  }finally{await context.close()}
 })

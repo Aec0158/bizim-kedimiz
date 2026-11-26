@@ -26,7 +26,9 @@ Ortak dünya kapalıyken de her üye kendi chibi karakterini oluşturup düzenle
 - İlk oluşturmada "3B önizleme" seçilen karakteri döndürülebilen bir sahnede gösteriyor. Sahne, bu düğmeye dokunulduğunda yükleniyor.
 - Karakteri olmayan üye evde kapatılabilir bir öneri kartı görüyor.
 - Düzenleyici profil menüsünden, Diğer menüsünden, ev araç çubuğundaki tişört düğmesinden ve 3B evdeki kendi karakterinden veya mutfaktaki Asma Dolap'tan açılıyor.
-- Karakterler odakta olan odada, mobilyadan uzak iki ayrı boş noktada duruyor (`characterSpots`). Kaydedilen yeni sürüm iki cihazda da kısa bir el sallama oynatıyor. Ev düzenlenirken karakterler gizleniyor.
+- Karakterini kaydettikten sonra zemine ve kapılara dokunarak onda yürürsün. Evde partnerin son kaydedilen görünümüyle durur. Evi düzenlerken karakterler gizlenir.
+- Misket odaları kendi rotasıyla gezer. Ortak hareketler ile kedi modelinin özel animasyonlarını sırayla seçer. Bakım geçmişi ve son sevme zamanı, oyuncuya yaklaşma veya mesafeli kalma eğilimini değiştirir.
+- Mama, su ve kum işlemleri oyuncunun ilgili kaba ulaşmasıyla başlar. Mevcut Firebase işlemleri bakımı ve kiler stoğunu birlikte kaydeder. Oyuncu rotası cihazda çalışır.
 - Düzenleyici açıkken Godot kamerası sayfanın üst kısmında kalan bantta kendi karakterini çerçeveliyor ve seçimler canlı önizleniyor. Kaydırılmış perspektif (frustum) kullanıldığı için mercek doğal kalıyor.
 - Ortak dünya açıkken aynı düzenleyici "Karakterin" adıyla çalışıyor. İlk ortak oturum evde kaydedilmiş görünümü kullanıyor.
 

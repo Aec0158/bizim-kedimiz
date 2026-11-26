@@ -33,13 +33,38 @@ export function drawRoomBase(ctx,view,layout,room,assets){const look=layout.look
  }
  polygon(ctx,floor,null,INK,2.2)
 }
-export function drawDoors(ctx,view,room,cat){const result=[];for(const {to:id,key,side,exit} of ROOM_PORTALS[room]){const alongX=side==='left'||side==='right',sign=side==='left'||side==='back'?1:-1,horizontal=(u,y,depth=.04)=>project(alongX?{x:exit.x+sign*depth,y,z:exit.z-sign*u}:{x:exit.x+sign*u,y,z:exit.z+sign*depth},view),corners=[horizontal(-1.18,0),horizontal(1.18,0),horizontal(1.18,3.55),horizontal(-1.18,3.55)];polygon(ctx,corners,'#78604a',INK,2.2);const open=cat.journey?.door===key&&cat.journey.stage!=='approach',hinge=horizontal(-1.08,0),hingeTop=horizontal(-1.08,3.43),far=horizontal(open?-.23:1.08,0,open?1.85:.06),farTop=horizontal(open?-.23:1.08,3.43,open?1.85:.06);polygon(ctx,[hinge,far,farTop,hingeTop],'#d5b389',INK,1.4);for(const y of [.3,1.55,3.18]){const a=horizontal(-.91,y,.09),b=open?{x:far.x+(farTop.x-far.x)*(y/3.43),y:far.y+(farTop.y-far.y)*(y/3.43)}:horizontal(.9,y,.09);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle='#ae8d695e';ctx.lineWidth=1;ctx.stroke()}
+export function drawDoors(ctx,view,room,cat,doors=[]){const result=[];for(const {to:id,key,side,exit} of ROOM_PORTALS[room]){const alongX=side==='left'||side==='right',sign=side==='left'||side==='back'?1:-1,horizontal=(u,y,depth=.04)=>project(alongX?{x:exit.x+sign*depth,y,z:exit.z-sign*u}:{x:exit.x+sign*u,y,z:exit.z+sign*depth},view),corners=[horizontal(-1.18,0),horizontal(1.18,0),horizontal(1.18,3.55),horizontal(-1.18,3.55)];polygon(ctx,corners,'#78604a',INK,2.2);const open=doors.includes(key)||cat.journey?.door===key&&cat.journey.stage!=='approach',hinge=horizontal(-1.08,0),hingeTop=horizontal(-1.08,3.43),far=horizontal(open?-.23:1.08,0,open?1.85:.06),farTop=horizontal(open?-.23:1.08,3.43,open?1.85:.06);polygon(ctx,[hinge,far,farTop,hingeTop],'#d5b389',INK,1.4);for(const y of [.3,1.55,3.18]){const a=horizontal(-.91,y,.09),b=open?{x:far.x+(farTop.x-far.x)*(y/3.43),y:far.y+(farTop.y-far.y)*(y/3.43)}:horizontal(.9,y,.09);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle='#ae8d695e';ctx.lineWidth=1;ctx.stroke()}
  const knob=horizontal(open?-.45:.8,1.65,open?1.4:.12);ctx.fillStyle='#876847';ctx.beginPath();ctx.arc(knob.x,knob.y,2.2,0,Math.PI*2);ctx.fill();const tag=horizontal(0,3.93,.06);ctx.save();ctx.font=`600 ${Math.max(9,view.scale*.48)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const width=ctx.measureText(DOORS[id].label).width+14;ctx.fillStyle='#f6ecd7';ctx.fillRect(tag.x-width/2,tag.y-9,width,18);ctx.fillStyle='#735841';ctx.fillText(DOORS[id].label,tag.x,tag.y);ctx.restore();result.push({type:'door',id,polygon:corners})}return result}
+function drawPlayer(ctx,point,scale,actor,time){
+ const look=actor.look||{},pace=actor.moving?Math.sin(time*8)*.16:0
+ const oval=(x,y,w,h,color)=>{
+  ctx.beginPath()
+  ctx.ellipse(point.x+x*scale,point.y+y*scale,w*scale,h*scale,0,0,Math.PI*2)
+  ctx.fillStyle=color
+  ctx.fill()
+ }
+ oval(0,0,.52,.14,'#69453133')
+ for(const side of [-1,1]){
+  oval(side*.18,-.26+side*pace,.13,.27,look.bottomPaint||'#62738a')
+  oval(side*.18,-.06+side*pace,.17,.12,look.shoesPaint||'#ebe0cc')
+  oval(side*.39,-.64-side*pace,.12,.26,look.topColorPaint||'#af6976')
+ }
+ oval(0,-.73,.36,.35,look.topColorPaint||'#af6976')
+ oval(0,-1.30,.43,.39,look.skinPaint||'#f2c5a7')
+ oval(0,-1.56,.42,.20,look.hairColorPaint||'#5b3d37')
+ if(look.beard&&look.beard!=='none')oval(0,-1.10,.19,.11,look.hairColorPaint||'#5b3d37')
+ for(const side of [-1,1])oval(side*.13,-1.28,.037,.054,look.eyesPaint||'#5b3d37')
+}
+
 export function drawScene(ctx,width,height,view,p,state,time,assets,base){
  ctx.clearRect(0,0,width,height);ctx.drawImage(base,0,0,width,height)
- const lighting=lightingFor(p.editing?{...p.preferences,lighting:'day',lamps:'off'}:p.preferences,p.now),utility=[bowlHasFood(p.pet,p.now),waterNeedsChanging(p.houseCare?.water,p.now),litterNeedsCleaning(p.houseCare?.litter,p.now),lighting.lampsOn],hits=drawDoors(ctx,view,p.room,state)
- const entries=Object.entries(p.layout.items).map(([id,v])=>({...assetDescriptor(id,v,p.room),...v,...bounds(v),layer:v.wall!=='floor'?-1:v.product==='rug'?0:1,value:v}));entries.push({id:'cat',x:state.x,z:state.z,w:.7,d:.7,layer:1,cat:true});entries.sort(compareDepth)
+ const lighting=lightingFor(p.editing?{...p.preferences,lighting:'day',lamps:'off'}:p.preferences,p.now),utility=[bowlHasFood(p.pet,p.now),waterNeedsChanging(p.houseCare?.water,p.now),litterNeedsCleaning(p.houseCare?.litter,p.now),lighting.lampsOn],hits=drawDoors(ctx,view,p.room,state,p.activeDoors)
+ const entries=Object.entries(p.layout.items).map(([id,v])=>({...assetDescriptor(id,v,p.room),...v,...bounds(v),layer:v.wall!=='floor'?-1:v.product==='rug'?0:1,value:v}));if(state.room===p.room)entries.push({id:'cat',x:state.x,z:state.z,w:.7,d:.7,layer:1,cat:true})
+ if(!p.editing)for(const [id,actor] of Object.entries(p.actors||{}))if(actor.room===p.room)entries.push({id,actor,x:actor.x,z:actor.z,w:.8,d:.8,layer:1})
+ entries.sort(compareDepth)
  for(const e of entries){if(e.cat){const point=project({x:state.x,z:state.z},view);drawIllustratedCat(ctx,point,view.scale,p.pet,state,time,Boolean(state.journey)||p.preferences?.motion!==false);hits.push({type:'cat',x:point.x-view.scale*1.25,y:point.y-view.scale*2.5,w:view.scale*2.5,h:view.scale*2.7});continue}
+  if(e.actor){const point=project(e.actor,view);drawPlayer(ctx,point,view.scale,e.actor,time)
+   hits.push({type:'player',id:e.id,x:point.x-view.scale*.6,y:point.y-view.scale*1.8,w:view.scale*1.2,h:view.scale*1.8});continue}
   const v=e.value,anchor=project({x:v.x,y:v.y,z:v.z},view),sprite=assets.sprite(v,view.scale,[...utility,!!p.furniture?.[`${p.room}:${e.id}`]]);if(v.wall==='floor'&&v.product!=='rug'){ctx.fillStyle='#71533718';const size=bounds(v);ctx.beginPath();ctx.ellipse(anchor.x+2,anchor.y+3,(size.w+size.d)*view.scale*.36,(size.w+size.d)*view.scale*.1,0,0,Math.PI*2);ctx.fill()}
   const x=anchor.x-sprite.ax,y=anchor.y-sprite.ay;ctx.drawImage(sprite.canvas,x,y,sprite.w,sprite.h);hits.push({type:'item',id:e.id,value:v,sprite,x,y,w:sprite.w,h:sprite.h})
   if(p.editing&&p.selected===e.id){const b=bounds(v),points=v.wall==='floor'?[[-b.w/2,-b.d/2],[b.w/2,-b.d/2],[b.w/2,b.d/2],[-b.w/2,b.d/2]].map(([x,z])=>project({x:v.x+x,y:.04,z:v.z+z},view)):[[-b.w/2,-b.h/2],[b.w/2,-b.h/2],[b.w/2,b.h/2],[-b.w/2,b.h/2]].map(([u,h])=>project(v.wall==='left'?{x:v.x+.16,y:v.y+h,z:v.z-u}:{x:v.x+u,y:v.y+h,z:v.z+.16},view));ctx.save();ctx.setLineDash([5,3]);polygon(ctx,points,p.placementIssue?'#c76f5530':'#7b9c9028',p.placementIssue?'#bb6046':'#517b6e',2);ctx.restore()}
@@ -50,5 +75,5 @@ export function drawScene(ctx,width,height,view,p,state,time,assets,base){
  if(state.transition>0){ctx.fillStyle=`rgba(248,237,218,${state.transition*.6})`;ctx.fillRect(0,0,width,height)}
  return hits
 }
-export function hitTest(point,hits){for(const hit of [...hits].reverse()){if(hit.type==='door'){if(polygonContains(point,hit.polygon))return hit}else if(point.x>=hit.x&&point.x<=hit.x+hit.w&&point.y>=hit.y&&point.y<=hit.y+hit.h){if(hit.type==='cat')return hit;const sx=Math.floor((point.x-hit.x)/hit.w*hit.sprite.canvas.width),sy=Math.floor((point.y-hit.y)/hit.h*hit.sprite.canvas.height);if(hit.sprite.canvas.getContext('2d').getImageData(sx,sy,1,1).data[3]>30)return hit}}return null}
+export function hitTest(point,hits){for(const hit of [...hits].reverse()){if(hit.type==='door'){if(polygonContains(point,hit.polygon))return hit}else if(point.x>=hit.x&&point.x<=hit.x+hit.w&&point.y>=hit.y&&point.y<=hit.y+hit.h){if(hit.type==='cat'||hit.type==='player')return hit;const sx=Math.floor((point.x-hit.x)/hit.w*hit.sprite.canvas.width),sy=Math.floor((point.y-hit.y)/hit.h*hit.sprite.canvas.height);if(hit.sprite.canvas.getContext('2d').getImageData(sx,sy,1,1).data[3]>30)return hit}}return null}
 export function thumbnail(product,color='#c78e70'){const canvas=document.createElement('canvas');canvas.width=canvas.height=192;const value={product,color,rotation:0,scale:1,x:0,y:0,z:0,wall:productById(product).mount==='wall'?'back':'floor',art:'prince-home'},b=bounds(value),scale=Math.min(65,170/(Math.max((b.w+b.d)*.866,b.h+(b.w+b.d)/2)+.2)),view={scale,cx:96,cy:135};const ctx=canvas.getContext('2d');ctx.fillStyle='#f4e7d4';ctx.fillRect(0,0,192,192);drawIllustratedAsset(ctx,value,view,{food:true});return canvas.toDataURL('image/webp',.9)}

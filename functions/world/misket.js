@@ -30,12 +30,18 @@ function chooseBehavior(cat, start, world, context, now) {
     .sort((a,b)=>distance(a,start)-distance(b,start))
   const person=nearby[0]
   const recentCare=Math.max(pet?.updatedAt||now,...Object.values(pet?.actions||{}).filter(Number.isFinite))
-  const trust=personality.affection + personality.sociability/4 - Math.min(20,Math.max(0,now-recentCare)/(12*60*60*SECOND))
+  const hoursSincePet=Math.max(0,now-(pet.actions?.pet||0))/(3600*SECOND)
+  const affection=Math.max(0,1-hoursSincePet/12)*8
+  const trust=personality.affection + personality.sociability/4 + affection -
+    Math.min(20,Math.max(0,now-recentCare)/(12*60*60*SECOND))
   const hour=Math.floor((now/3600000+3)%24)
   const seed=(cat.cycle||0)+Math.floor(now/SECOND)
   const wanderRoom=HOME_ROOMS[Math.floor(hash(seed,'room')*HOME_ROOMS.length)]
   const wander=freeFloor({x:hash(seed,'x')*6-3,z:hash(seed,'z')*6-3},wanderRoom,layouts,{cat:true})
+  const signatures=context.signatures||[]
+  const signature=signatures[Math.floor(hash(seed,'signature')*signatures.length)]
   const options=[
+    ...(signature?[{kind:'signature',pose:'signature',score:46+hash(seed,'surprise')*24,duration:signature.length,cooldown:23,targets:[start],signature}]:[]),
     {kind:'wander',pose:'idle',score:29,duration:5,cooldown:16,targets:wander?[{...wander,room:wanderRoom}]:[]},
     {kind:'rest',pose:'sleep',score:energy<24?99:31+(45-energy)*1.12,duration:38,cooldown:70,targets:byFurniture(layouts,['cushion','bed'],['sleep','home'])},
     {kind:'food',pose:fed?'eat':'attention',score:fed?93:hunger<27?87:41+(52-hunger)*.6,duration:fed?7:6,cooldown:fed?16:48,targets:byFurniture(layouts,['food'],['feed','home'])},
@@ -46,8 +52,7 @@ function chooseBehavior(cat, start, world, context, now) {
     {kind:'window',pose:'curious',score:49+personality.curiosity*.14,duration:14,cooldown:70,targets:byFurniture(layouts,['window'])},
     {kind:'sun',pose:'sit',score:hour>=8&&hour<17?57:0,duration:17,cooldown:79,targets:byFurniture(layouts,['window'])},
     {kind:'toy',pose:'play',score:43+Math.max(0,56-joy)*.49+personality.playfulness*.18,duration:9,cooldown:62,targets:[start]},
-    {kind:'attention',pose:'attention',score:person&&trust>=52?52+Math.max(0,62-joy)*.5:0,duration:7,cooldown:47,targets:person?beside(person):[]},
-    {kind:'follow',pose:'curious',score:person?.moving&&trust>=58?65:0,duration:5,cooldown:30,targets:person?beside(person):[]},
+    {kind:'attention',pose:'attention',score:person&&trust>=52?52+(trust-52)*.4+Math.max(0,62-joy)*.5:0,duration:7,cooldown:47,targets:person?beside(person):[]},
     {kind:'lap',pose:'pet',score:person?.state==='sitting'&&trust>=67?75:0,duration:12,cooldown:90,targets:person?beside(person):[]},
     {kind:'perch',pose:'sit',score:51,duration:11,cooldown:68,targets:byFurniture(layouts,['sofa','chair','bench','cushion'],[start.room])},
     {kind:'hide',pose:'sit',score:person&&trust<50?80:joy<30?68:22,duration:15,cooldown:77,targets:byFurniture(layouts,['shelf','bed'],['sleep','home'])},
@@ -79,11 +84,11 @@ export function decideMisket(world, context, now) {
   const choice=chooseBehavior(world.cat,start,world,context,now)
   const track=timedRoute(start,choice.steps,now,CAT_SPEED)
   const arrived=track.at(-1).t
-  const linger=choice.duration + Math.floor(hash(Math.floor(now/SECOND),choice.kind)*5)
+  const linger=choice.signature?choice.duration:choice.duration+Math.floor(hash(Math.floor(now/SECOND),choice.kind)*5)
   let pose=choice.pose
   if (pose==='eat'&&!bowlHasFood(context.pet,arrived)) pose='attention'
   const until=arrived+linger*SECOND
-  return {track,action:{kind:choice.kind,pose,start:arrived,until},nextAt:until+3*SECOND,
+  return {track,action:{kind:choice.kind,pose,start:arrived,until,...(choice.signature?{signature:choice.signature.id}:{})},nextAt:until+3*SECOND,
     cycle:(world.cat.cycle||0)+1,recent:{...world.cat.recent,[choice.kind]:arrived}}
 }
 
@@ -97,6 +102,7 @@ export function catForScene(actor, now, pet) {
     mode==='attention'?'Miyav…':''
   const state={...point,id:'shared-misket',mode,emotion,thought,route:point.moving?[{x:point.x,z:point.z}]:[],
     journey:null,shared:true,elapsed:Math.max(0,(now-point.at)/1000)}
+  if(mode==='signature'&&actor.action?.signature)state.performance={id:actor.action.signature,token:String(actor.action.start),character:pet?.character||'misket',duration:(actor.action.until-actor.action.start)/1000}
   if (mode==='sleep') state.restUntil=actor.action.until
   if (mode==='play') state.toyInteraction={toy:pet?.toy||'yarn',token:String(point.at),time:state.elapsed,duration:8}
   return state

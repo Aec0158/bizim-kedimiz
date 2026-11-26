@@ -18,6 +18,7 @@ import {godotPantrySummary} from './pantryModel.js'
 import {storageSpots,STORAGE_ROOM} from './pantryStorage.js'
 import {holdFrames} from './godotFrameGate.js'
 import {hasObjectAction} from '../functions/world/interactions.js'
+import {withWaves} from './characterModel.js'
 
 // Firebase and domain rules stay in the authenticated parent. The iframe receives
 // only render data, never credentials, tokens, messages or write capabilities.
@@ -87,6 +88,8 @@ export default function GodotHouse(props){
     return
    }
    if(action==='projection'&&Array.isArray(point)){host.current.dataset.selectionScreen=[Number(point[0])*host.current.clientWidth,Number(point[1])*host.current.clientHeight].map(v=>v.toFixed(1)).join(',');return}
+   // Members' characters in the normal house: which looks Godot has actually dressed.
+   if(action==='avatars'){host.current.dataset.avatarsDressed=String(e.data.dressed||'');return}
    if(action==='peerProjection'&&Array.isArray(point)){host.current.dataset.peerScreen=point.length===2?point.join(','):'';host.current.dataset.peerProjectionMode=e.data.mode;return}
    if(p.editing){
     if(action==='select'&&p.layout.items[id]){p.onDragStart?.();p.onSelect(id)}
@@ -105,6 +108,8 @@ export default function GodotHouse(props){
     }
     if(action==='item'&&hasObjectAction(p.layout.items[id]?.product)){p.life.send('object',{item:id});return}
    }
+   // A tap on a member's character: your own opens "Karakterim".
+   if(action==='player'){p.onAvatar?.(id);return}
    // Kiler storage: a tap on the drawn pantry cabinet / fridge, or on the kitchen's fridge item.
    if(action==='storage'){const kind=e.data.storage||id;if(kind==='fridge'||kind==='pantry')p.onStorage?.(kind);return}
    if(cat.state.journey)return
@@ -115,6 +120,8 @@ export default function GodotHouse(props){
    if(action==='walk'&&point&&Number.isFinite(point.x)&&Number.isFinite(point.z))cat.moveTo(point)
    if(action==='item'){
     const v=p.layout.items[id];if(!v)return
+    // The wardrobe (dolap) changes clothes, as it does in the shared world.
+    if(v.product==='cabinet'&&p.onWardrobe){p.onWardrobe();return}
     if(['tv','basket','window'].includes(v.product))p.onFurniture?.(id)
     if(['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product))p.onToggleLights?.()
     if(v.product==='painting')p.onArt?.(v.art)
@@ -185,7 +192,19 @@ export default function GodotHouse(props){
    // Kiler summary rides next to pet/care but stays out of the scene key: stock changes, the storage
    // spots (derived from the layout) and the open door never rebuild the room.
    if(pantrySource!==p.pantry||pantry===undefined){pantrySource=p.pantry;pantry=p.pantryReady?godotPantrySummary(p.pantry):undefined}
-   const data={room:p.room,sceneRevision,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,cameraMode:p.cameraMode,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed:life?state.elapsed:elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:life?.objects||p.furniture,life:life?{uid:life.uid,players:life.players,doors:life.doors,marker:life.marker,photo:life.photo}:null,catMotion:p.preferences?.motion!==false,travelMotion,motion:travelMotion&&p.preferences?.motion!==false,quality:p.preferences?.quality||'balanced',command:p.command}
+   // Characters stand still in the focused room; while "Karakterim" is open the camera frames
+   // your own in the part of the house left visible above the sheet.
+   let avatars=null
+   if(!life&&p.avatars){
+    let focus=null
+    if(p.avatars.focus&&p.avatars.players?.[p.avatars.focus]){
+     const box=host.current.getBoundingClientRect(),sheet=document.querySelector('.character-sheet[open]')
+     const top=Math.max(box.top,document.querySelector('.topbar')?.getBoundingClientRect().bottom||0),bottom=Math.min(box.bottom,sheet?sheet.getBoundingClientRect().top:innerHeight)
+     if(box.height>0&&bottom-top>box.height*.12)focus={id:p.avatars.focus,top:(top-box.top)/box.height,bottom:(bottom-box.top)/box.height}
+    }
+    avatars={players:withWaves(p.avatars.players,p.avatars.waves),focus}
+   }
+   const data={room:p.room,sceneRevision,avatars,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,cameraMode:p.cameraMode,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed:life?state.elapsed:elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:life?.objects||p.furniture,life:life?{uid:life.uid,players:life.players,doors:life.doors,marker:life.marker,photo:life.photo}:null,catMotion:p.preferences?.motion!==false,travelMotion,motion:travelMotion&&p.preferences?.motion!==false,quality:p.preferences?.quality||'balanced',command:p.command}
    frame.current?.contentWindow?.postMessage({type:'bizim-state',payload:data},origin)
    const diagnostics={renderer:'godot-3d',storage:p.storageOpen||'',room:p.room,catRoom:state.room,character:p.pet.character||'misket',catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,catId:state.id,emotion:state.emotion,toy:p.pet.toy||'yarn',toyPlaying:state.toyInteraction?.toy||'',accessory:p.pet.accessory||'none',performance:state.performance?.id||'',performanceToken:state.performance?.token||'',behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length),light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:String(lighting.lampsOn?Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product)).length):0)}
    if(!scenePainted)diagnostics.renderer='godot-loading'
@@ -197,6 +216,10 @@ export default function GodotHouse(props){
     diagnostics.lifePlayers=String(Object.keys(life.players).length)
     diagnostics.lifeVisiblePlayers=String(Object.values(life.players).filter(other=>other.room===player.room).length)
     diagnostics.lifeAppearance=String(player.appearanceVersion)
+   }
+   if(!life){
+    diagnostics.avatars=Object.entries(avatars?.players||{}).map(([id,player])=>`${id}:${player.appearanceVersion}:${player.look.hair}`).sort().join(',')
+    diagnostics.avatarFocus=avatars?.focus?'framed':''
    }
    for(const [key,value] of Object.entries(diagnostics))if(host.current.dataset[key]!==value)host.current.dataset[key]=value
   }

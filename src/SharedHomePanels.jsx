@@ -1,18 +1,11 @@
 import {useEffect,useRef,useState} from 'react'
-import {BowlFood as Utensils,Camera,CaretDown,Check,Gift,Heart,Lightning,TShirt as Shirt,X} from '@phosphor-icons/react'
-import {AVATAR_OPTIONS} from '../functions/world/appearance.js'
+import {BowlFood as Utensils,Camera,CaretDown,Gift,Heart,Lightning,X} from '@phosphor-icons/react'
 import {SOCIAL_ACTIONS} from '../functions/world/interactions.js'
 import {GIFT_KINDS} from './sharedLife.js'
 import {useBackLayer} from './appBack.js'
+import deferredPanel from './deferredPanel.jsx'
 import './shared-home.css'
-
-const CATEGORIES=[
- ['Yüz ve saç',['skin','eyes','brows','face','hair','hairColor']],
- ['Kıyafetler',['top','topColor','bottom','shoes','pajamas']],
- ['Aksesuarlar',['glasses','hat','accessory']],
-]
-const TITLES={skin:'Ten',eyes:'Göz',brows:'Kaş',face:'İfade',hair:'Saç modeli',hairColor:'Saç rengi',
- top:'Üst',topColor:'Üst rengi',bottom:'Alt',shoes:'Ayakkabı',pajamas:'Pijama',glasses:'Gözlük',hat:'Şapka',accessory:'Takı ve aksesuar'}
+const CharacterEditor=deferredPanel(()=>import('./CharacterEditor.jsx'))
 
 function Sheet({title,icon:Icon,onClose,children}){
  const ref=useRef(null)
@@ -49,37 +42,9 @@ export function CompactNeeds({value,onCare}){
  </details>
 }
 
+// The shared world's wardrobe is the same editor as "Karakterim" in the normal house.
 export function AvatarWardrobe({look,onPreview,onSave,onClose}){
- const [draft,setDraft]=useState(look)
- const [busy,setBusy]=useState(false)
- const [category,setCategory]=useState(0)
- function choose(field,value){
-  const next={...draft,[field]:value}
-  setDraft(next)
-  onPreview(next)
- }
- async function save(){
-  setBusy(true)
-  try{if(await onSave(draft))onClose()}finally{setBusy(false)}
- }
- return <Sheet title="Karakterin" icon={Shirt} onClose={onClose}>
-  <div className="life-portrait" style={{'--avatar-shirt':AVATAR_OPTIONS.topColor.find(a=>a[0]===draft.topColor)?.[2],
-   '--avatar-skin':AVATAR_OPTIONS.skin.find(a=>a[0]===draft.skin)?.[2],'--avatar-hair':AVATAR_OPTIONS.hairColor.find(a=>a[0]===draft.hairColor)?.[2]}} aria-hidden="true">
-   <span/><i/><b/>
-  </div>
-  <div className="life-tabs" role="group" aria-label="Karakter ayarları">{CATEGORIES.map(([title],index)=>
-   <button type="button" key={title} aria-pressed={category===index} onClick={()=>setCategory(index)}>{title}</button>)}</div>
-  <div className="life-look-groups">
-   {CATEGORIES[category][1].map(field=><fieldset key={field}>
-    <legend>{TITLES[field]}</legend>
-    <div className="life-choice-row">{AVATAR_OPTIONS[field].map(([id,label,color])=>
-     <button type="button" key={id} className={color?'life-swatch':''} aria-label={label} title={label}
-      aria-pressed={draft[field]===id} onClick={()=>choose(field,id)}>{color?<i style={{background:color}}/>:label}</button>)}</div>
-   </fieldset>)}
-  </div>
-  <footer><button type="button" className="primary-button" disabled={busy} onClick={save}>
-   <Check size={17}/>{busy?'Kaydediliyor':'Görünümü kaydet'}</button></footer>
- </Sheet>
+ return <CharacterEditor mode="edit" title="Karakterin" look={look} docked onPreview={onPreview} onSave={onSave} onClose={onClose}/>
 }
 
 export function PeerMenu({name,onAction,onGift,onClose}){

@@ -352,7 +352,7 @@ func update_pose(data: Dictionary, delta: float, motion: bool, meters := 0.0) ->
 	if moving and motion:
 		gait_distance += meters
 	var t := float(data.get("poseTime",phase))
-	var stride_phase := fposmod(gait_distance/.65,1.0)
+	var stride_phase := fposmod(gait_distance/.54,1.0)
 	var sway := sin(stride_phase*TAU)*walk
 	var sitting: float = posed if pose_kind == "sitting" else 0.0
 	var kneeling: float = posed if pose_kind in ["kneeling","petting"] else 0.0
@@ -364,7 +364,7 @@ func update_pose(data: Dictionary, delta: float, motion: bool, meters := 0.0) ->
 	hip = lerpf(hip,support_height+.146,sleeping)
 	model.position.y = hip
 	model.rotation.x = -PI*.5*sleeping
-	body.rotation.x = .31*kneeling+.095*sitting+.045*walk
+	body.rotation.x = .31*kneeling+.095*sitting+.06*walk
 	body.rotation.z = -.045*sway if pose_kind!="dance" else sin(t*4.0)*.12*posed
 	head.rotation.x = .16*kneeling+.09*sitting-.08*sleeping
 	head.rotation.y = lerp_angle(head.rotation.y,face_camera_yaw,step)
@@ -387,7 +387,7 @@ func update_pose(data: Dictionary, delta: float, motion: bool, meters := 0.0) ->
 			thighs[index].rotation.x = lerpf(thighs[index].rotation.x,.11+index*.045,sleeping)
 			knees[index].rotation.x = lerpf(knees[index].rotation.x,.078,sleeping)
 			feet[index].rotation.x = lerpf(feet[index].rotation.x,.14,sleeping)
-		arms[index].rotation = Vector3(.25*sway*side-.29*sitting,0,side*(.12-.048*kneeling))
+		arms[index].rotation = Vector3(.42*sway*side-.29*sitting,0,side*(.12-.048*kneeling))
 		elbows[index].rotation = Vector3(-.14-.20*absf(sway)-.64*sitting,0,0)
 		if pose_kind == "wave" and index == 1:
 			arms[index].rotation.z += (1.44+(sin(t*8.0)*.16 if motion else 0.0))*posed

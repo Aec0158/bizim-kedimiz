@@ -2,7 +2,7 @@ import { findWalkPath, bounds, productById, resolveLayout } from '../shared/room
 import { ROOM_ORIGINS, ROOM_PORTALS, portalRoutes } from '../shared/houseNavigation.js'
 
 export const HOME_ROOMS = Object.freeze(Object.keys(ROOM_ORIGINS))
-export const WALK_SPEED = 3.25
+export const WALK_SPEED = 2.4
 export const FLOOR_LIMIT = 5.5
 const PLAYER_CLEARANCE = .44
 const CAT_CLEARANCE = .25

@@ -4,6 +4,8 @@ extends Node3D
 
 const Avatar := preload("res://player_avatar.gd")
 const FRONT_DISTANCE := 2.86
+# Half the visible height at the character: the whole body plus the floor and furniture around it.
+const FRAME_HALF_HEIGHT := 1.78
 var house: Node3D
 var actors: Dictionary = {}
 var uid := ""
@@ -172,13 +174,17 @@ func follow_camera(camera: Camera3D, room: String, look: Vector2, zoom: float, d
 	var heading: float = avatar.rotation.y
 	var forward := Vector3(sin(heading),0,cos(heading))
 	var lying: float = avatar.resting_horizontal()
-	var aim: Vector3 = avatar.position+Vector3.UP*avatar.view_target_height()-forward*.27*lying
+	var aim: Vector3 = avatar.position+Vector3.UP*avatar.view_target_height()-forward*.42*lying
 	if photo_pose:
 		for id in actors:
 			if id != uid and actors[id].position.distance_squared_to(avatar.position)<2.0:
 				aim = aim.lerp(actors[id].position+Vector3.UP*.73,.5)
-	var offset := look.x*.36
-	var height := .83-look.y*.43+.54*lying
+	# Seated characters read better from a three-quarter view: the lap and the cushion stay visible.
+	var seated: float = avatar.posed if avatar.pose_kind == "sitting" else 0.0
+	# Asleep, the face rests on the pillow: look down from beside the bed, not from the feet.
+	var asleep: float = avatar.posed if avatar.pose_kind == "sleeping" else 0.0
+	var offset := look.x*.36+.62*seated+1.05*asleep
+	var height := 1.12-look.y*.43+.78*lying
 	var best := Vector3.ZERO
 	var best_score := -INF
 	var chosen := heading + offset
@@ -208,7 +214,7 @@ func follow_camera(camera: Camera3D, room: String, look: Vector2, zoom: float, d
 	if to_camera.dot(forward) <= .12 or to_camera.length() < .93:
 		desired = best
 	camera.position = desired
-	camera.fov = clampf(rad_to_deg(2.0*atan2(1.19/zoom,maxf(desired.distance_to(aim),.25))),33.0,105.0)
+	camera.fov = clampf(rad_to_deg(2.0*atan2(FRAME_HALF_HEIGHT/zoom,maxf(desired.distance_to(aim),.25))),33.0,105.0)
 	var view := desired-aim
 	if view.length_squared()>.01:
 		if looking_at_cat and str(house.payload.cat.get("room","")) == room:

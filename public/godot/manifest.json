@@ -17,18 +17,18 @@
       "bytes": 2973,
       "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
     },
-    "home-63bd322adc1dca01.pck": {
-      "bytes": 4945576,
-      "sha256": "63bd322adc1dca0137ac46d2e5a1154c618deb76e441333e0d396fef79f81b51"
+    "home-517344cf41b65802.pck": {
+      "bytes": 4950536,
+      "sha256": "517344cf41b658026a480716db427407eddcaad87a1895390b263e441c7907d4"
     },
-    "launcher-0d8735b300913656.html": {
+    "launcher-f3e740356b5d4624.html": {
       "bytes": 8874,
-      "sha256": "ccaf1fa716f26a06cfe676cecaa8ebcf97488a9fb02077293e17e225ce4b2d72"
+      "sha256": "e106093eed9acf96575423b26204166ba197a6b3a90b545c95a59ac6bc7ea05f"
     }
   },
   "sources": {
     "godot/room.gd": "a5f3952621e1c77352efc83b368212bed508f3a8b0e8eba23ab33f281f1fbb18",
-    "godot/integrated.gd": "f9c5c976d89949c151b4ed2a727f71783d8bed5ab180cb6e957be7a58d659468",
+    "godot/integrated.gd": "27eb7c778783f655732ac7ce146a2a47701507558a46b04887fde47dce2ab2f9",
     "godot/house_plan.json": "d400a5ad10330c4b06a78775feb544a787bad030e1f421e863af9791d866ece3",
     "godot/pantry.gd": "c7f8d4843c9be5a4af69a56ce81a4bddae2825ef5dd616810fb22df92981ee68",
     "godot/animated_cat.gd": "1d4f4a6476f6f250390507c6d2fd34e752bed49a4d7e2249c8f46ba9e2ff04b5",
@@ -137,11 +137,11 @@
     "godot/assets/home/sofa.glb.import": "4de9bcc51302d589fa1d01187663cc61c2dc0bc35193d69d4df653bf783d882d",
     "godot/assets/home/table.glb": "6b58024e491f8cc9d6c3bb2d0e1f0b45d2b2c77c0197623a0c15a647047af73c",
     "godot/assets/home/table.glb.import": "2efe2e938f5904440dc5a8b3184db62efd5eabbc57193f512668cd04566c3db9",
-    "godot/player_avatar.gd": "99965d6fdb1dac4665e59e8353d76ffe6d6f1bb742bd9ec0600871c3dad1ec6c",
-    "godot/shared_world_view.gd": "74592652cc5f9ca17bc593668aa0e8dc10fd65337e3fe56d3764f24557705dd8",
+    "godot/player_avatar.gd": "fbf4d4a7520bf2cb941913dbdf055bac890c181f09596caa1ff3494b6510b8f5",
+    "godot/shared_world_view.gd": "19f988ea3b571efdbe33f20fa7f1fccb479597cb1bf92414deb4c539d0c2cf72",
     "functions/shared/house_plan.json": "d400a5ad10330c4b06a78775feb544a787bad030e1f421e863af9791d866ece3"
   },
   "integration": {
-    "src/godotBundle.json": "6c39bbe1b6ad4fd64d69ef7d9214e9803d5b29703ce0fd280f93a48732664349"
+    "src/godotBundle.json": "298db682900c760cfee18f8c46977f8beec08612928957b808e371f06d493586"
   }
 }

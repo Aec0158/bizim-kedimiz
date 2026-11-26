@@ -2052,6 +2052,15 @@ func _unhandled_input(event: InputEvent) -> void:
 					# A tap on another room (its furniture or its doors) focuses it.
 					if kind != "wall":
 						request_room(room)
+				elif kind == "item":
+					# Rugs, plants and other plain items: the page can walk the character next to them.
+					var event_data := {"action":"item","id":str(hit.collider.get_meta("id",""))}
+					var floor = Plane(Vector3.UP,0).intersects_ray(camera.project_ray_origin(event.position),camera.project_ray_normal(event.position))
+					if floor != null:
+						var floor_local: Vector3 = floor-room_offset(active_room)
+						if absf(floor_local.x)<=2.7 and absf(floor_local.z)<=2.7:
+							event_data["point"] = {"x":floor_local.x*2,"z":floor_local.z*2}
+					emit_event(event_data)
 				elif kind != "wall":
 					emit_event({"action":kind,"id":str(hit.collider.get_meta("id",""))})
 				elif is_instance_valid(shared_view) and shared_view.has_player():

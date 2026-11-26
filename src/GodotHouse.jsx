@@ -107,6 +107,7 @@ export default function GodotHouse(props){
      if(entry){p.life.send('object',{item:entry[0]});return}
     }
     if(action==='item'&&hasObjectAction(p.layout.items[id]?.product)){p.life.send('object',{item:id});return}
+    if(action==='item'&&point&&Number.isFinite(point.x)&&Number.isFinite(point.z)){p.life.send('move',{room:p.room,point});return}
     if(['walk','door','room'].includes(action))return
    }
    // A tap on a member's character: your own opens "Karakterim".

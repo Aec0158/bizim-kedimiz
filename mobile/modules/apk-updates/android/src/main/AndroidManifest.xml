@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"/>
+  <application>
+    <receiver android:name="com.bizimkedimiz.updates.ApkInstallReceiver" android:exported="false"/>
+    <provider android:name="com.bizimkedimiz.updates.ApkUpdateProvider"
+      android:authorities="${applicationId}.apkupdates" android:exported="false"
+      android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/bk_update_paths"/>
+    </provider>
+  </application>
+</manifest>

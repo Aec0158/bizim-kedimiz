@@ -1,3 +1,4 @@
+import {useApkUpdates} from '../lib/apkUpdates';
 import {syncWidget,trackForeground,WIDGET_AVAILABLE} from '../lib/widgetBridge';
 import {onWidgetTarget,takeWidgetTarget,widgetOpenScript} from '../lib/widgetLinks';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -11,6 +12,7 @@ const GAME_URL = gameUrl(process.env.EXPO_PUBLIC_GAME_URL, __DEV__);
 const GAME_SOURCE = {uri: GAME_URL};
 
 export default function GameScreen() {
+  const updater = useApkUpdates();
   const web = useRef<WebView<object>>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -45,6 +47,10 @@ export default function GameScreen() {
     if (navigationTarget(url, GAME_URL) !== 'external') return;
     Linking.openURL(url).catch(() => Alert.alert('Bağlantı açılamadı', 'Telefonunda uygun bir uygulama bulunamadı.'));
   };
+  const updateButton = updater.version !== null &&
+    <Pressable accessibilityRole="button" style={styles.button} onPress={updater.install}>
+      <Text style={styles.buttonText}>Güncellemeyi kur</Text>
+    </Pressable>;
   return <SafeAreaView style={styles.root} edges={['top','bottom','left','right']}>
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <WebView<object> key={revision} ref={web} source={GAME_SOURCE} style={styles.web}
@@ -69,15 +75,21 @@ export default function GameScreen() {
         onContentProcessDidTerminate={() => {setLoading(false);setError('Oyun görünümü kapandı. Yeniden açabilirsin.');}}
         onRenderProcessGone={() => {setLoading(false);setError('Oyun görünümü kapandı. Yeniden açabilirsin.');}}
       />
+      {!loading && !error && updater.version !== null && <View style={styles.update} accessibilityLiveRegion="polite">
+        <Text style={styles.updateText}>Güncelleme indirildi.</Text>
+        {updateButton}
+      </View>}
       {(loading || error) && <View style={styles.cover} accessibilityLiveRegion="polite">
         <Image source={require('../../assets/misket.png')} style={styles.cat} accessibilityLabel="Misket"/><Text style={styles.title}>Bizim Kedimiz</Text>
-        {error ? <><Text style={styles.description}>{error}</Text><Pressable accessibilityRole="button" style={styles.button} onPress={() => {setError('');setLoading(true);setRevision(n=>n+1);}}><Text style={styles.buttonText}>Yeniden dene</Text></Pressable></>
+        {error ? <><Text style={styles.description}>{error}</Text><Pressable accessibilityRole="button" style={styles.button} onPress={() => {setError('');setLoading(true);setRevision(n=>n+1);}}><Text style={styles.buttonText}>Yeniden dene</Text></Pressable>{updateButton}</>
           : <><ActivityIndicator size="large" color="#934455"/><Text style={styles.description}>Ortak evimiz açılıyor…</Text></>}
       </View>}
     </KeyboardAvoidingView>
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
+  update:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',padding:10,gap:8,backgroundColor:'#f7f0e8'},
+  updateText:{color:'#594536',flexShrink:1},
   root:{flex:1,backgroundColor:'#f7f0e8'}, web:{flex:1,backgroundColor:'#f7f0e8'},
   cover:{position:'absolute',top:0,bottom:0,left:0,right:0,backgroundColor:'#f7f0e8',alignItems:'center',justifyContent:'center',padding:28,gap:16},
   cat:{width:210,height:210,resizeMode:'contain'},title:{fontSize:26,fontWeight:'700',color:'#594536'},

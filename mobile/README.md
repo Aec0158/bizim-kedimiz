@@ -72,3 +72,31 @@ iOS dağıtımı Apple geliştirici hesabı ve imzalama gerektirir. EAS hesap ot
 Android’de ana ekrana basılı tut → Widget’lar → Bizim Kedimiz. iOS’ta ana ekrana basılı tut → Düzenle → Widget Ekle → Bizim Kedimiz. Uygulamada Tercihler bölümünde de yönergeler bulunur. Widget son eşitlenen bilgiyi gösterir; Android, oyun kapalıyken son eşitlenen verilerden hazırlanan kareleri işletim sisteminin izin verdiği aralıklarla seçer. Partnerin yeni işlemleri oyunun bir sonraki eşitlemesiyle ulaşır.
 
 Uygulama ikonu ve açılış karakteri oyundaki gerçek Misket modelinden `scripts/render-brand.gd` ile üretilir. Native splash ayarları bağımsız uygulama derlemesine girer; Expo Go’nun kendi başlangıç ekranı değiştirilemez.
+
+## Tailscale üzerinden Android güncellemeleri
+
+1.0.1 ve sonraki Android derlemeleri uygulama açılırken, tekrar öne
+geldiğinde ve ön planda 30 dakikada bir özel Tailscale sunucusunu kontrol
+eder. Daha yeni APK uygulama içinde indirilir ve imzalı sürüm kaydındaki
+SHA-256 ile doğrulanır. İzin verildikten sonra Android 12 ve üstünde
+oyun arka plana geçtiğinde otomatik kurulum denenir. Android ek onay
+isterse **Güncellemeyi kur** düğmesi indirilmiş paketi açar. İlk kullanımda
+Android, Bizim Kedimiz için bilinmeyen uygulama yükleme iznini açmayı
+isteyebilir.
+
+Sonraki Android paketlerinde `mobile/app.json` dosyasındaki
+`android.versionCode` değerini artır. Önceki APK ile aynı sertifikayla
+ARM64 release paketi üret, ardından proje kökünde çalıştır.
+
+```sh
+bash mobile/publish-apk.sh mobile/android/app/build/outputs/apk/release/app-release.apk
+```
+
+Yayıncı `~/.local/state/bizim-kedimiz-updates/` altında kurulu
+`signing.pem` ve `apk-cert.txt` dosyalarını kullanır. Özel anahtarı
+git'e ekleme. Sunucu sadece `public/` dizinini masaüstünün Tailscale
+adresinde 8794 numaralı port üzerinden sunar. Bu makinede
+`bizim-kedimiz-updates.service` kullanıcı servisi yayın akışını
+çalıştırır. Telefon Tailscale'e bağlıyken ve masaüstü erişilebilirken
+güncellemeler alınabilir. Web oyunu değişiklikleri canlı sürüm üzerinden
+ayrı güncellenir.

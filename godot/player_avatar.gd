@@ -6,6 +6,11 @@ static var ellipsoid: SphereMesh
 static var skirt_mesh: CylinderMesh
 static var hair_meshes: Dictionary = {}
 static var paints: Dictionary = {}
+static var garment_meshes: Dictionary = {}
+const THIGH := .259
+const SHIN := .244
+const ANKLE := .053
+const REST_HIP := THIGH+SHIN+ANKLE
 var model: Node3D
 var body: Node3D
 var head: Node3D
@@ -14,9 +19,13 @@ var elbows: Array[Node3D] = []
 var thighs: Array[Node3D] = []
 var knees: Array[Node3D] = []
 var lids: Array[Node3D] = []
+var feet: Array[Node3D] = []
 var version := -1
 var appearance: Dictionary = {}
 var phase := 0.0
+var gait_distance := 0.0
+var support_height := 0.0
+var face_camera_yaw := 0.0
 var walk := 0.0
 var posed := 0.0
 var pose_kind := "idle"
@@ -49,6 +58,29 @@ func piece(parent: Node3D, center: Vector3, size: Vector3, color: Color) -> Mesh
 	parent.add_child(mesh)
 	mesh.position = center
 	return mesh
+
+## Tapered garment sections keep the cloth silhouette continuous over a bent joint.
+func garment(parent: Node3D, key: String, rings: Array, color: Color, offset := Vector3.ZERO) -> MeshInstance3D:
+	if not garment_meshes.has(key):
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		const SIDES := 16
+		for row in range(rings.size()-1):
+			for side in SIDES:
+				var a := float(side)*TAU/SIDES
+				var b := float(side+1)*TAU/SIDES
+				for entry in [[row,a],[row,b],[row+1,a],[row,b],[row+1,b],[row+1,a]]:
+					var ring: Vector3 = rings[int(entry[0])]
+					var angle: float = entry[1]
+					surface.add_vertex(Vector3(cos(angle)*ring.x,ring.y,sin(angle)*ring.z))
+		surface.generate_normals()
+		garment_meshes[key] = surface.commit()
+	var node := MeshInstance3D.new()
+	node.mesh = garment_meshes[key]
+	node.material_override = material_for(color)
+	parent.add_child(node)
+	node.position = offset
+	return node
 
 func trace(parent: Node3D, a: Vector3, b: Vector3, width: float, color: Color) -> void:
 	var line := piece(parent,(a+b)*.5,Vector3(width,a.distance_to(b)+width,width),color)
@@ -99,8 +131,9 @@ func dress(look: Dictionary, revision: int) -> void:
 	thighs.clear()
 	knees.clear()
 	lids.clear()
-	model = joint(self,Vector3.ZERO)
-	body = joint(model,Vector3(0,.465,0))
+	feet.clear()
+	model = joint(self,Vector3.UP*REST_HIP)
+	body = joint(model,Vector3.ZERO)
 	var skin := color_of("skin","f2c5a7")
 	var shirt := color_of("topColor","af6976")
 	var trousers := color_of("bottom","62738a")
@@ -110,8 +143,11 @@ func dress(look: Dictionary, revision: int) -> void:
 		shirt = color_of("pajamas","aaa0c5")
 		trousers = shirt.darkened(.10)
 	var masculine: bool = look.get("gender") == "male"
-	piece(body,Vector3(0,.243,0),Vector3(.48 if masculine else .435,.455,.283),shirt)
-	piece(body,Vector3(0,.066,0),Vector3(.39,.173,.268),shirt.darkened(.075))
+	var torso := garment(body,"torso",[
+		Vector3(.02,-.04,.02),Vector3(.17,-.013,.105),Vector3(.194,.061,.134),
+		Vector3(.174,.157,.124),Vector3(.195,.26,.139),Vector3(.202,.337,.126),
+		Vector3(.174,.385,.109),Vector3(.091,.432,.079),Vector3(.015,.446,.015)],shirt)
+	torso.scale.x = 1.08 if masculine else 1.0
 	piece(body,Vector3(0,.455,.008),Vector3(.208,.16,.185),skin)
 	var top := str(look.get("top","knit"))
 	if top == "hoodie" and not pajamas:
@@ -145,29 +181,43 @@ func dress(look: Dictionary, revision: int) -> void:
 		body.add_child(fabric)
 		fabric.position.y = -.085
 	for side in [-1,1]:
-		var arm := joint(body,Vector3(side*(.222 if masculine else .198),.37,.008))
-		piece(arm,Vector3(side*.028,-.067,0),Vector3(.173,.208,.174),shirt)
-		piece(arm,Vector3(side*.042,-.148,0),Vector3(.122,.115,.122),skin if short_sleeves else shirt)
-		var elbow := joint(arm,Vector3(side*.037,-.163,0))
-		piece(elbow,Vector3(0,-.070,.009),Vector3(.110,.161,.115),skin if short_sleeves else shirt.lightened(.07))
-		piece(elbow,Vector3(0,-.144,.014),Vector3(.116,.126,.110),skin)
+		var arm := joint(body,Vector3(side*(.19 if masculine else .177),.336,.008))
+		var upper := garment(arm,"sleeve",[
+			Vector3(.039,-.181,.040),Vector3(.053,-.164,.055),Vector3(.061,-.105,.063),
+			Vector3(.069,-.038,.074),Vector3(.059,.006,.067),Vector3(.017,.047,.023)],shirt)
+		upper.rotation.z = side*.085
+		var elbow := joint(arm,Vector3(0,-.169,0))
+		piece(elbow,Vector3.ZERO,Vector3(.099,.105,.103),skin if short_sleeves else shirt)
+		garment(elbow,"forearm",[
+			Vector3(.034,-.146,.038),Vector3(.047,-.125,.045),Vector3(.050,-.054,.050),
+			Vector3(.049,-.012,.052),Vector3(.021,.028,.022)],skin if short_sleeves else shirt)
+		piece(elbow,Vector3(0,-.151,.014),Vector3(.088,.108,.091),skin)
 		piece(elbow,Vector3(-side*.044,-.13,.041),Vector3(.041,.060,.042),skin)
 		if side == -1 and look.get("accessory") == "watch":
 			piece(elbow,Vector3(0,-.112,.010),Vector3(.127,.054,.130),Color("535865"))
 			piece(elbow,Vector3(0,-.111,.075),Vector3(.069,.065,.026),Color("e3bd74"))
 		arms.append(arm)
 		elbows.append(elbow)
-		var hip := joint(model,Vector3(side*.108,.493,0))
-		piece(hip,Vector3(0,-.103,0),Vector3(.179,.267,.187),skin if skirt else trousers)
+		var hip := joint(model,Vector3(side*.099,0,0))
+		var leg_color := skin if skirt else trousers
+		garment(hip,"thigh",[
+			Vector3(.046,-.289,.05),Vector3(.069,-.241,.069),Vector3(.078,-.123,.083),
+			Vector3(.085,-.054,.088),Vector3(.078,.004,.083),Vector3(.012,.049,.012)],leg_color)
 		if bottom == "cargo" and not pajamas:
-			piece(hip,Vector3(side*.067,-.115,.058),Vector3(.083,.103,.101),trousers.darkened(.17))
-		var knee := joint(hip,Vector3(0,-.224,0))
-		piece(knee,Vector3(0,-.066,0),Vector3(.151,.183,.149),skin if shorts or skirt else trousers.lightened(.04))
-		piece(knee,Vector3(0,-.173,.063),Vector3(.171,.146,.251),shoes)
-		piece(knee,Vector3(0,-.215,.066),Vector3(.174,.062,.254),Color("ede2d0"))
+			piece(hip,Vector3(side*.061,-.126,.027),Vector3(.056,.089,.097),trousers.darkened(.14))
+		var knee := joint(hip,Vector3(0,-THIGH,0))
+		var calf_color := skin if shorts or skirt else trousers
+		garment(knee,"calf",[
+			Vector3(.035,-.253,.037),Vector3(.049,-.218,.050),Vector3(.064,-.100,.066),
+			Vector3(.066,-.028,.068),Vector3(.052,.018,.055),Vector3(.017,.047,.020)],calf_color)
+		var foot := joint(knee,Vector3(0,-SHIN,0))
+		piece(foot,Vector3(0,-.012,.050),Vector3(.151,.076,.224),shoes)
+		piece(foot,Vector3(0,-.037,.056),Vector3(.153,.032,.228),Color("ede2d0"))
 		thighs.append(hip)
 		knees.append(knee)
-	head = joint(body,Vector3(0,.685,.015))
+		feet.append(foot)
+	head = joint(body,Vector3(0,.630,.022))
+	head.scale = Vector3.ONE*.91
 	make_face(skin,shirt)
 
 func make_face(skin: Color, shirt: Color) -> void:
@@ -269,56 +319,90 @@ func make_face(skin: Color, shirt: Color) -> void:
 			trace(body,Vector3(side*.091,.428,.111),Vector3(0,.325,.148),.015,Color("c6a172"))
 		piece(body,Vector3(0,.312,.154),Vector3(.047,.066,.027),Color("e5bd6f"))
 
-func update_pose(data: Dictionary, delta: float, motion: bool) -> void:
+func view_target_height() -> float:
+	return model.position.y+lerpf(.27,.045,resting_horizontal())
+
+func resting_horizontal() -> float:
+	return clampf(-model.rotation.x/(PI*.5),0.0,1.0)
+
+func plant_leg(index: int, forward: float, lift: float) -> void:
+	var drop := maxf(.04,model.position.y-ANKLE-lift)
+	var distance := clampf(Vector2(forward,drop).length(),.065,THIGH+SHIN-.001)
+	var knee_angle := acos(clampf((distance*distance-THIGH*THIGH-SHIN*SHIN)/(2.0*THIGH*SHIN),-1,1))
+	var thigh_angle := -atan2(forward,drop)-atan2(SHIN*sin(knee_angle),THIGH+SHIN*cos(knee_angle))
+	thighs[index].rotation.x = thigh_angle
+	knees[index].rotation.x = knee_angle
+	feet[index].rotation.x = -thigh_angle-knee_angle
+
+func update_pose(data: Dictionary, delta: float, motion: bool, meters := 0.0) -> void:
 	if not is_instance_valid(model):
 		return
-	var mix_amount := minf(delta*10.0,1.0)
-	walk = lerpf(walk,1.0 if data.get("moving",false) and motion else 0.0,mix_amount)
+	var step := 1.0-exp(-delta*9.0)
+	var moving: bool = data.get("moving",false)
+	walk = lerpf(walk,1.0 if moving and motion else 0.0,step)
 	var state := str(data.get("state","idle"))
 	if state not in ["walking","turning","approaching","room_transition","waiting","blocked","idle"]:
 		pose_kind = state
-		posed = lerpf(posed,1.0,mix_amount)
+		posed = lerpf(posed,1.0,step)
 	else:
-		posed = lerpf(posed,0.0,mix_amount)
+		posed = lerpf(posed,0.0,step)
+	if state in ["sitting","sleeping"]:
+		support_height = float(data.get("support",0.0))*.5
 	phase += delta
+	if moving and motion:
+		gait_distance += meters
 	var t := float(data.get("poseTime",phase))
-	var gait := sin(phase*10.2)*walk*.49
-	var sitting: float = posed if pose_kind in ["sitting","kneeling","petting"] else 0.0
+	var stride_phase := fposmod(gait_distance/.65,1.0)
+	var sway := sin(stride_phase*TAU)*walk
+	var sitting: float = posed if pose_kind == "sitting" else 0.0
+	var kneeling: float = posed if pose_kind in ["kneeling","petting"] else 0.0
 	var sleeping: float = posed if pose_kind == "sleeping" else 0.0
-	var floor_seat: float = sitting if float(data.get("y",0))<.06 else 0.0
+	var seat_height := support_height+.033 if support_height>.03 else .18
+	var hip := REST_HIP-.043*walk+.012*walk*cos(stride_phase*TAU*2.0)
+	hip = lerpf(hip,seat_height,sitting)
+	hip = lerpf(hip,.272,kneeling)
+	hip = lerpf(hip,support_height+.146,sleeping)
+	model.position.y = hip
 	model.rotation.x = -PI*.5*sleeping
-	model.position.y = (.013*sin(phase*20.4)*walk if motion else 0.0)+.045*sleeping
-	body.position.y = .465-.20*floor_seat-.025*sitting
-	body.rotation.z = sin(t*4.0)*.14*posed if pose_kind == "dance" and motion else gait*.14
-	head.rotation.x = .15*sitting+.09*sleeping
-	head.rotation.z = sin(t*2.1)*.14*posed if pose_kind in ["photo","wave"] and motion else .025*gait
+	body.rotation.x = .31*kneeling+.095*sitting+.045*walk
+	body.rotation.z = -.045*sway if pose_kind!="dance" else sin(t*4.0)*.12*posed
+	head.rotation.x = .16*kneeling+.09*sitting-.08*sleeping
+	head.rotation.y = lerp_angle(head.rotation.y,face_camera_yaw,step)
+	head.rotation.z = -.016*sway
+	head.position.z = .022+.109*sleeping
 	if motion:
-		# Standing still still breathes: a slow rise of the chest and a small head sway.
-		var rest := (1.0-walk)*(1.0-posed)
-		body.position.y += .006*sin(phase*2.3)*rest
-		head.rotation.z += .035*sin(phase*.9)*rest
-	var blink := 0.12 if sleeping>.4 else clampf(absf(fmod(phase+2.7,5.8)-5.64)*12.0,.17,1.0)
+		body.position.y = .004*sin(phase*2.3)*(1.0-walk)*(1.0-posed)
+		head.rotation.z += .023*sin(phase*1.25)*(1.0-posed)
+	var blink := .13 if sleeping>.5 else 1.0-.86*smoothstep(.0,1.0,1.0-absf(fposmod(phase,5.3)-5.15)*13.0)
 	for index in 2:
 		var side := -1.0 if index == 0 else 1.0
-		var stride := gait*side
-		thighs[index].rotation.x = stride-1.28*sitting
-		knees[index].rotation.x = maxf(stride*-.92,0.0)+1.22*sitting
-		thighs[index].position.y = .493-.23*floor_seat-.052*sitting
-		arms[index].rotation.x = -stride*.65
-		arms[index].rotation.z = side*.127
-		elbows[index].rotation.x = -.16-absf(stride)*.25
+		var cycle := fposmod(stride_phase+float(index)*.5,1.0)
+		var planted := cycle<.57
+		var swing := clampf((cycle-.57)/.43,0.0,1.0)
+		var forward := lerpf(.177,-.177,cycle/.57) if planted else lerpf(-.177,.177,smoothstep(0,1,swing))
+		var reach := lerpf(forward*walk,.28,sitting)
+		reach = lerpf(reach,.16 if index==0 else -.20,kneeling)
+		plant_leg(index,reach,sin(swing*PI)*.105*walk)
+		if sleeping>.001:
+			thighs[index].rotation.x = lerpf(thighs[index].rotation.x,.11+index*.045,sleeping)
+			knees[index].rotation.x = lerpf(knees[index].rotation.x,.078,sleeping)
+			feet[index].rotation.x = lerpf(feet[index].rotation.x,.14,sleeping)
+		arms[index].rotation = Vector3(.25*sway*side-.29*sitting,0,side*(.12-.048*kneeling))
+		elbows[index].rotation = Vector3(-.14-.20*absf(sway)-.64*sitting,0,0)
 		if pose_kind == "wave" and index == 1:
-			arms[index].rotation.z += (1.62+(sin(t*9.0)*.21 if motion else 0.0))*posed
-			elbows[index].rotation.z = .5*posed
-		else:
-			elbows[index].rotation.z = 0.0
+			arms[index].rotation.z += (1.44+(sin(t*8.0)*.16 if motion else 0.0))*posed
+			elbows[index].rotation.z = .64*posed
 		match pose_kind:
-			"hug","petting","reach","wash","kneeling":
-				arms[index].rotation.x -= (.94+(.09*sin(t*7.0) if motion else 0.0))*posed
-				elbows[index].rotation.x -= .47*posed
+			"petting","kneeling":
+				arms[index].rotation.x -= (.56+(.14*sin(t*5.5) if motion else 0.0))*kneeling
+				elbows[index].rotation.x -= .57*kneeling
+			"reach","wash","hug":
+				arms[index].rotation.x -= .83*posed
+				elbows[index].rotation.x -= .41*posed
+				arms[index].rotation.y += side*.14*posed
 			"hands":
 				if index == int(data.get("hand",1)):
-					arms[index].rotation.z += side*.92*posed
+					arms[index].rotation.z += side*.83*posed
 			"dance":
-				arms[index].rotation.z += side*(1.1+(.17*sin(t*4.0+index) if motion else 0.0))*posed
+				arms[index].rotation.z += side*(.95+(.19*sin(t*4.0+index) if motion else 0.0))*posed
 		lids[index].scale.y = blink

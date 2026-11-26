@@ -3,10 +3,11 @@ extends Node3D
 ## the parent application. The engine receives only sampled poses and visuals.
 
 const Avatar := preload("res://player_avatar.gd")
+const FRONT_DISTANCE := 2.86
 var house: Node3D
 var actors: Dictionary = {}
 var uid := ""
-var focus_position := Vector3.INF
+var follow_angle := INF
 var looking_at_cat := false
 var photo_pose := false
 var marker: MeshInstance3D
@@ -53,11 +54,14 @@ func update_world(frame: Dictionary, delta: float, motion: bool, inside: bool, e
 			avatar.name = "Player"
 			add_child(avatar)
 			actors[id] = avatar
-			house.collider(avatar,Vector3(.57,1.54,.45),Vector3(0,.77,0),"player",str(id))
+			house.collider(avatar,Vector3(.56,1.50,.43),Vector3(0,.75,0),"player",str(id))
 			house.add_contact(avatar,Vector2(.82,.78),"round")
 		avatar.dress(state.get("look",{}),int(state.get("appearanceVersion",1)))
 		avatar.set_meta("area",str(state.room))
-		var target: Vector3 = house.room_offset(str(state.room))+Vector3(float(state.x),float(state.get("y",0)),float(state.z))*.5
+		var elevation := 0.0 if state.has("support") else float(state.get("y",0))
+		var target: Vector3 = house.room_offset(str(state.room))+Vector3(float(state.x),elevation,float(state.z))*.5
+		var previous_position: Vector3 = avatar.position
+		var stride := 0.0
 		if not avatar.moved or avatar.position.distance_squared_to(target)>1.4:
 			avatar.position = target
 			avatar.rotation.y = float(state.rotation)
@@ -65,12 +69,15 @@ func update_world(frame: Dictionary, delta: float, motion: bool, inside: bool, e
 		else:
 			avatar.position = avatar.position.lerp(target,minf(delta*18.0,1.0))
 			avatar.rotation.y = lerp_angle(avatar.rotation.y,float(state.rotation),minf(delta*11.0,1.0))
+			stride = Vector2(avatar.position.x-previous_position.x,avatar.position.z-previous_position.z).length()
+		if not inside or str(id)!=uid:
+			avatar.face_camera_yaw = 0.0
 		avatar.visible = not editing
 		house.set_collision(avatar,not editing)
 		var contact := avatar.get_node("FloorContact") as MeshInstance3D
 		contact.visible = inside and avatar.position.y < .2
 		contact.position.y = .032-avatar.position.y
-		avatar.update_pose(state,delta,motion)
+		avatar.update_pose(state,delta,motion,minf(stride,delta*1.9))
 	update_marker(frame.get("marker",{}),delta,editing)
 	report_dressed()
 
@@ -135,7 +142,7 @@ func has_player() -> bool:
 	return actors.has(uid)
 
 func reset_follow() -> void:
-	focus_position = Vector3.INF
+	follow_angle = INF
 	looking_at_cat = false
 
 func report_peer(camera: Camera3D, room: String, delta: float) -> void:
@@ -157,42 +164,64 @@ func report_peer(camera: Camera3D, room: String, delta: float) -> void:
 	peer_camera = mode
 	house.emit_event({"action":"peerProjection","mode":mode,"point":[point.x,point.y] if point.is_finite() else []})
 
-func follow_camera(camera: Camera3D, room: String, look: Vector2, delta: float, immediate: bool) -> void:
+func follow_camera(camera: Camera3D, room: String, look: Vector2, zoom: float, delta: float, immediate: bool) -> void:
 	if not has_player():
 		return
 	var avatar: Node3D = actors[uid]
 	var center: Vector3 = house.room_offset(room)
-	var aim := avatar.position+Vector3.UP*(.78 if avatar.position.y<.30 else .62)
-	var yaw := .37+look.x
+	var heading: float = avatar.rotation.y
+	var forward := Vector3(sin(heading),0,cos(heading))
+	var lying: float = avatar.resting_horizontal()
+	var aim: Vector3 = avatar.position+Vector3.UP*avatar.view_target_height()-forward*.27*lying
 	if photo_pose:
 		for id in actors:
 			if id != uid and actors[id].position.distance_squared_to(avatar.position)<2.0:
-				aim = aim.lerp(actors[id].position+Vector3.UP*.78,.5)
-				yaw = avatar.rotation.y+look.x
-	var elevation := clampf(.49-look.y*.75,.23,.86)
-	var boom := Vector3(sin(yaw)*cos(elevation),sin(elevation),cos(yaw)*cos(elevation))*2.25
-	var desired := aim+boom
-	desired = room_bounds(desired,center)
-	# A position close to the wall behind the player may leave no shoulder
-	# room. Pull the camera toward the middle before clipping it to geometry.
-	if Vector2(desired.x-aim.x,desired.z-aim.z).length()<.58:
-		var inward := Vector2(center.x-aim.x,center.z-aim.z)
-		if inward.length()>.1:
-			inward = inward.normalized()*.85
-			desired = room_bounds(desired+Vector3(inward.x,0,inward.y),center)
-	desired = clear_camera(aim,desired)
-	if focus_position == Vector3.INF or immediate:
-		focus_position = desired
-	else:
-		focus_position = room_bounds(focus_position.lerp(desired,minf(delta*8.0,1.0)),center)
-	focus_position = clear_camera(aim,focus_position)
-	camera.position = focus_position
-	if looking_at_cat and house.camera_room(house.payload.cat) == room and str(house.payload.cat.get("room","")) == room:
-		var cat_aim: Vector3 = house.cat.position+Vector3.UP*.24
-		if aim.distance_squared_to(cat_aim)<7.5:
-			aim = aim.lerp(cat_aim,.24)
-	if camera.position.distance_squared_to(aim)>.01:
+				aim = aim.lerp(actors[id].position+Vector3.UP*.73,.5)
+	var offset := look.x*.36
+	var height := .83-look.y*.43+.54*lying
+	var best := Vector3.ZERO
+	var best_score := -INF
+	var chosen := heading + offset
+	for extra in [0.0,-.44,.44,-.87,.87,-1.14,1.14]:
+		var angle := heading + clampf(offset+float(extra),-1.17,1.17)
+		var candidate := front_position(aim,center,angle,height)
+		var flat := candidate-aim
+		flat.y = 0.0
+		if flat.dot(forward) <= .12:
+			continue
+		var score := flat.length()+flat.normalized().dot(forward)*.48-absf(float(extra))*.75
+		if score>best_score:
+			best_score = score
+			best = candidate
+			chosen = angle
+		if float(extra)==0.0 and flat.length()>=2.23:
+			break
+	if best_score == -INF:
+		# A character facing a wall still gets a front view from above the nearby floor.
+		best = aim+forward*.21+Vector3.UP*1.16
+	var response := 1.0 if immediate or not is_finite(follow_angle) else 1.0-exp(-delta*9)
+	var prior := heading if not is_finite(follow_angle) else follow_angle
+	prior = heading + clampf(wrapf(prior-heading,-PI,PI),-1.17,1.17)
+	follow_angle = lerp_angle(prior,chosen,response)
+	var desired := front_position(aim,center,follow_angle,height)
+	var to_camera := desired-aim
+	if to_camera.dot(forward) <= .12 or to_camera.length() < .93:
+		desired = best
+	camera.position = desired
+	camera.fov = clampf(rad_to_deg(2.0*atan2(1.19/zoom,maxf(desired.distance_to(aim),.25))),33.0,105.0)
+	var view := desired-aim
+	if view.length_squared()>.01:
+		if looking_at_cat and str(house.payload.cat.get("room","")) == room:
+			var cat_aim: Vector3 = house.cat.position+Vector3.UP*.24
+			if aim.distance_squared_to(cat_aim)<7.5:
+				aim = aim.lerp(cat_aim,.16)
 		camera.look_at(aim)
+	avatar.face_camera_yaw = clampf(wrapf(atan2(view.x,view.z)-heading,-PI,PI),-.73,.73)*(1.0-lying)
+
+func front_position(aim: Vector3, center: Vector3, angle: float, height: float) -> Vector3:
+	var desired := room_bounds(aim+Vector3(sin(angle)*FRONT_DISTANCE,height,cos(angle)*FRONT_DISTANCE),center)
+	# Obstructions at chest level should shorten the boom, but never put the lens in the model.
+	return clear_camera(aim,desired)
 
 func room_bounds(point: Vector3, center: Vector3) -> Vector3:
 	return point.clamp(center+Vector3(-2.82,.54,-2.82),center+Vector3(2.82,2.23,2.82))

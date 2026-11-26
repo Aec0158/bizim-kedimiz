@@ -752,16 +752,24 @@ func collider(parent: Node3D, size: Vector3, center: Vector3, kind: String, id: 
 	body.add_child(shape)
 	shape.position = center
 
-func collect_bounds(node: Node3D, transform_acc := Transform3D.IDENTITY) -> AABB:
+func collect_bounds(node: Node3D, transform_acc := Transform3D.IDENTITY, precise := false) -> AABB:
 	var combined := AABB()
 	var first := true
 	var transform := transform_acc * node.transform
 	if node is MeshInstance3D:
 		combined = transform * node.get_aabb()
+		if precise:
+			# The upholstered models can carry a rotated Blender origin. Transform
+			# their vertices so empty corners of the local box don't lift the legs.
+			var vertices: PackedVector3Array = node.mesh.get_faces()
+			if not vertices.is_empty():
+				combined = AABB(transform*vertices[0],Vector3.ZERO)
+				for vertex in vertices:
+					combined = combined.expand(transform*vertex)
 		first = false
 	for child in node.get_children():
 		if child is Node3D:
-			var aabb := collect_bounds(child,transform)
+			var aabb := collect_bounds(child,transform,precise)
 			if aabb.size.length() > 0:
 				combined = aabb if first else combined.merge(aabb)
 				first = false
@@ -783,7 +791,7 @@ func model(id: String, parent: Node3D, size: Vector3) -> void:
 			parent.add_child(placeholder)
 			return
 		node = resource.instantiate() as Node3D
-		aabb = collect_bounds(node)
+		aabb = collect_bounds(node,Transform3D.IDENTITY,id in ["home/sofa","home/chair","home/bed"])
 		model_cache[id] = {"scene":resource,"bounds":aabb}
 	else:
 		var scene: PackedScene = model_cache[id].scene
@@ -1442,12 +1450,12 @@ func update_camera(delta: float, state: Dictionary, journey) -> void:
 		overview = 0.0
 		view.step_inside(delta,immediate)
 		if is_instance_valid(shared_view) and shared_view.has_player():
-			shared_view.follow_camera(camera,inside_room,view.shown_inside_look,delta,immediate)
+			shared_view.follow_camera(camera,inside_room,view.shown_inside_look,view.shown_inside_zoom,delta,immediate)
 		else:
 			var angles := CameraView.inside_angles(CameraView.INSIDE_TARGET-inside_eye)+view.shown_inside_look
 			camera.position = room_offset(inside_room)+inside_eye
 			camera.rotation = Vector3(angles.y,angles.x,0)
-		camera.fov = CameraView.inside_fov(viewport,view.shown_inside_zoom)
+			camera.fov = CameraView.inside_fov(viewport,view.shown_inside_zoom)
 	else:
 		var base_size := base_camera_size()
 		view.set_min_zoom(1.0 if editing else house_fit_zoom(viewport,base_size))

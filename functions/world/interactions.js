@@ -13,11 +13,12 @@ export const SOCIAL_ACTIONS = {
 }
 
 const OBJECT_ACTIONS = {
-  sofa:{kind:'seat',pose:'sitting',count:2},
-  chair:{kind:'seat',pose:'sitting',count:1},
-  bench:{kind:'seat',pose:'sitting',count:2},
-  pouf:{kind:'seat',pose:'sitting',count:1},
-  bed:{kind:'bed',pose:'sleeping',count:2},
+  // Contact points measured on the rendered cushions, as fractions of the catalog dimensions.
+  sofa:{kind:'seat',pose:'sitting',count:2,surface:.542,depth:.30},
+  chair:{kind:'seat',pose:'sitting',count:1,surface:.542,depth:.30},
+  bench:{kind:'seat',pose:'sitting',count:2,surface:1,depth:.24},
+  pouf:{kind:'seat',pose:'sitting',count:1,surface:1,depth:.19},
+  bed:{kind:'bed',pose:'sleeping',count:2,surface:.628,depth:.06},
   food:{kind:'feed',pose:'kneeling',duration:1600},
   water:{kind:'water',pose:'kneeling',duration:1600},
   litter:{kind:'litter',pose:'kneeling',duration:1600},
@@ -53,9 +54,9 @@ function anchorsForItem(item, room, definition) {
   return Array.from({length:definition.count},(_,slot)=>{
     const side=definition.count===2?(slot===0?-1:1):0
     const across=side * slotWidth * .21
-    const along=sleeper?-.16*size.d*item.scale:0
+    const along=definition.depth*size.d*item.scale
     const anchor={room,x:item.x+across*cos+along*sin,z:item.z-across*sin+along*cos,
-      y:(item.y||0)+size.h*item.scale*(sleeper ? .64 : .51), rotation}
+      y:(item.y||0)+size.h*item.scale*definition.surface, rotation, furniture:true}
     const front={room,x:item.x+across*cos+approachDistance*sin,z:item.z-across*sin+approachDistance*cos}
     const alternate=sleeper?{
       room,x:item.x+side*(slotWidth/2+.58)*cos,z:item.z-side*(slotWidth/2+.58)*sin,

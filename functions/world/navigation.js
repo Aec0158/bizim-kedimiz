@@ -142,10 +142,12 @@ export function poseAt(actor, now) {
   const active=action && action.start<=now && (!action.until || action.until>now)
   if (active) {
     const anchor=action.anchor
-    const blend=anchor?Math.min(1,(now-action.start)/420):0
+    const t=anchor?Math.min(1,(now-action.start)/540):0
+    const blend=t*t*(3-2*t)
     const position=anchor?{
       x:last.x+(anchor.x-last.x)*blend,y:(anchor.y||0)*blend,z:last.z+(anchor.z-last.z)*blend,
       rotation:anchor.rotation ?? last.rotation,
+      ...(anchor.furniture?{support:anchor.y}:{}),
     }:{}
     return {...last,...position,moving:false,at:action.start,hand:action.hand??1,state:action.pose||'interacting'}
   }

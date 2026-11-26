@@ -45,10 +45,10 @@ function walk(dir) {
   return fs.readdirSync(dir, {withFileTypes: true}).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
 }
 
-const withWidgetV2 = config => withFinalizedMod(config, ['android', async cfg => {
-  const project = cfg.modRequest.projectRoot;
-  const main = path.join(cfg.modRequest.platformProjectRoot, 'app/src/main');
-  const source = path.join(project, 'assets/widget/drawable');
+/** Applies the widget V2 native changes to a generated Android project (also usable from scripts). */
+function applyAndroid(projectRoot, androidRoot) {
+  const main = path.join(androidRoot, 'app/src/main');
+  const source = path.join(projectRoot, 'assets/widget/drawable');
   const target = path.join(main, 'res/drawable-nodpi');
   fs.mkdirSync(target, {recursive: true});
   for (const file of fs.readdirSync(source).filter(f => /^wv2_[a-z0-9_]+\.png$/.test(f))) fs.copyFileSync(path.join(source, file), path.join(target, file));
@@ -60,8 +60,13 @@ const withWidgetV2 = config => withFinalizedMod(config, ['android', async cfg =>
     const match = text.match(/^package (\S+)[\s\S]*class (\w+) : ExpoWidgetsAppWidgetProvider\("(\w+)"\)\s*$/m);
     if (match) fs.writeFileSync(file, providerSource(match[1], match[2], match[3]));
   }
+}
+
+const withWidgetV2 = config => withFinalizedMod(config, ['android', async cfg => {
+  applyAndroid(cfg.modRequest.projectRoot, cfg.modRequest.platformProjectRoot);
   return cfg;
 }]);
 
 module.exports = withWidgetV2;
+module.exports.applyAndroid = applyAndroid;
 module.exports.providerSource = providerSource;

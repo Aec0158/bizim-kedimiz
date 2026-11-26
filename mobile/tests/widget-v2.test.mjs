@@ -66,7 +66,7 @@ test('long streak never makes the cat happy (K08) and a broken streak keeps a ha
  const k08=r({streak:120,done:true,joy:15});
  assert.equal(k08.streak.tier,7);assert.ok(['sad','wantsAttention','withdrawn'].includes(k08.pose.id));
  const k09=r({streak:0,best:12,joy:95,hunger:10,sleep:10});
- assert.equal(k09.streak.state,'S07');assert.equal(k09.streak.flame,'wv2_flame_out');assert.equal(k09.pose.id,'energetic');
+ assert.equal(k09.streak.state,'S07');assert.equal(k09.message,'Yeniden başlayalım mı?');assert.equal(k09.streak.flame,'wv2_flame_out');assert.equal(k09.pose.id,'energetic');
 });
 
 test('A01–A07 absence of THIS player',()=>{
@@ -87,6 +87,8 @@ test('A01–A07 absence of THIS player',()=>{
  assert.equal(back.pose.id,'welcoming');assert.equal(back.message,'Tekrar görüşmek güzel!');assert.equal(back.stats[1].value,38);
  const later=resolve({...input({joy:40,visit:NOON}),returnedAt:NOON,returnGapHours:100},NOON+4*H);
  assert.equal(later.scenario.welcome,undefined,'welcome is temporary');
+ const reopened=resolve({...input({joy:40,visit:NOON+20*H}),returnedAt:NOON,returnGapHours:100},NOON+21*H);
+ assert.equal(reopened.scenario.welcome,undefined,'reopening the app does not extend the welcome forever');
 });
 
 test('two players: partner care caps the absence tier; time since visit is per player',()=>{
@@ -153,7 +155,7 @@ test('K01–K16 combinations',()=>{
  const k03=r({hunger:85,joy:60,sleep:70});assert.equal(k03.pose.id,'hungrySleepy');assert.ok(k03.stats[0].emphasized&&k03.stats[2].emphasized);
  const k04=r({hunger:20,joy:85,sleep:70});assert.equal(k04.pose.id,'happySleepy');assert.ok(k04.props.some(p=>p.id==='pillow'));
  const k05=r({hunger:10,joy:20,sleep:20});assert.equal(k05.pose.id,'wantsAttention');assert.ok(!k05.props.some(p=>p.id.startsWith('bowl')));
- const k06=r({hunger:10,joy:95,sleep:10});assert.equal(k06.pose.id,'energetic');assert.equal(k06.background.key,'mint');
+ const k06=r({hunger:10,joy:95,sleep:10,done:true,visit:NOON-3*H});assert.equal(k06.pose.id,'energetic');assert.equal(k06.message,'Bugün harika hissediyorum!');assert.equal(k06.background.key,'mint');
  const k07=r({hunger:90,joy:15,sleep:85});
  assert.equal(k07.scenario.combo,'K07');assert.equal(k07.pose.reason,'critical-hunger');
  assert.equal(k07.message,'Çok acıktım.','only one message');assert.ok(k07.stats.every(s=>s.emphasized));

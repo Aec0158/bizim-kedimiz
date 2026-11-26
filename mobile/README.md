@@ -56,6 +56,9 @@ Kaynaklar: [Expo Go](https://expo.dev/go), [Expo WebView](https://docs.expo.dev/
 
 SDK 58 `expo-widgets` ile Android (4×2) ve iOS (orta boy) widget’ı tanımlıdır. Seçili kedinin adı, bakım değerleri, ortak günlük seri ve son eşitleme zamanı gösterilir. Oyun açıkken güncellenir; iOS ayrıca altı saatlik yerel bakım tahmini için zaman çizelgesi kullanır. Partnerden gelen yeni kayıtlar oyunun bir sonraki eşitlemesinde yansır. Çıkış yapılınca widget özeti temizlenir. Köprü yalnız izin verilen görsel özeti aktarır; kimlik bilgisi, oda kodu ve mesaj aktarmaz.
 
+**Dinamik widget V2 (Android).** Görünüm `src/widgets/engine` altındaki saf durum motorundan gelir: `config.ts` tüm eşikleri, renkleri, mesajları ve poz eşlemelerini; `resolver.ts` beş katmanı (arka plan, seri alevi, poz, yüz/aksesuar, istatistik+mesaj) öncelik ve histerezis kurallarıyla üretir. Uygulama her olayda (açma/kapama, bakım, kedi değişimi, seri, eşitleme) önümüzdeki iki hafta için kareler hesaplar; Android widget’ı her çizimde (en sık 30 dakikada bir, platform alt sınırı) o anın karesini seçer. Saniyelik güncelleme ve animasyon yoktur. Pozlar gerçek 3D kediden önceden üretilir (`../scripts/render-widget-poses.gd` → `public/widget-cats/poses`), süsler elle yazılmış SVG’lerden (`../scripts/build-widget-art.mjs` → `assets/widget/drawable`, `plugins/withWidgetV2.js` ile uygulamaya gömülür). Eksik poz aynı kedinin başka pozuna ya da portresine düşer. Önizleme: kökte `pnpm dev`, sonra `/widget-preview.html` (yalnız geliştirme).
+
+
 Widget **Expo Go’da bulunmaz**. Expo Go ile oyun çalışmaya devam eder, native widget modülü bu ortamda yüklenmez. Kurulabilir sürüm için Expo hesabında oturum açıp şu profilleri kullan:
 
 ```sh

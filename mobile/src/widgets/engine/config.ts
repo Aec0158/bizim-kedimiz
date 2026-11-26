@@ -21,6 +21,8 @@ export const WIDGET_CONFIG = {
   justFedMinutes: 15,
   justWokeMinutes: 30,
   welcomeHours: 3,
+  /** The welcome-back moment never lasts longer than this after the return, however often the app is reopened. */
+  welcomeMaxHours: 12,
   welcomeAfterAbsenceHours: 72,
   /** If anyone cared for the shared cat this recently, the absence tier is capped (two-player rule). */
   partnerCareWindowHours: 24,
@@ -190,7 +192,7 @@ export const WIDGET_CONFIG = {
 
   /**
    * Semantic poses (spec §13, 30 poses) → rendered sprite. Sprites are rendered offline from the
-   * real rig by godot/widget_poses.gd. Missing sprites fall back along SPRITE_FALLBACK and finally
+   * real rig by scripts/render-widget-poses.gd. Missing sprites fall back along SPRITE_FALLBACK and finally
    * to the SAME cat's base portrait — never to another cat.
    */
   poses: {

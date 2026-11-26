@@ -143,7 +143,8 @@ function absenceTier(input: WidgetInput, at: number) {
 }
 
 const welcomeActive = (input: WidgetInput, at: number) => input.returnedAt !== undefined && (input.returnGapHours || 0) >= C.welcomeAfterAbsenceHours
-  && at >= input.returnedAt && at - Math.max(input.returnedAt, input.lastVisitAt || 0) < C.welcomeHours * HOUR;
+  && at >= input.returnedAt && at - input.returnedAt < C.welcomeMaxHours * HOUR
+  && at - Math.max(input.returnedAt, input.lastVisitAt || 0) < C.welcomeHours * HOUR;
 
 /** CatMoodResolver: main pose by the §12 priority list, plus prop/effect requests and the candidate messages. */
 export function resolveMood(input: WidgetInput, at: number, previous: Codes = {}) {

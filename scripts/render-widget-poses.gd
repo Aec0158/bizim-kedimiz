@@ -2,10 +2,10 @@ extends SceneTree
 ## Renders the home-screen widget pose set for every cat from the real rig,
 ## with one fixed camera and light so all cats and poses match.
 ## Needs a real GPU/display (not --headless):
-##   godot --path godot --script widget_poses.gd -- --out=../public/widget-cats/poses
+##   godot --path godot --script ../scripts/render-widget-poses.gd -- --out=../public/widget-cats/poses
 ## Options: --ids=a,b (default misket + all 19), --poses=normal,happy,... ,
 ## --size=320, --quality=.84. Output: <out>/<cat>/<pose>.webp (transparent).
-## Widget-only output: never imported into the Godot pck.
+## Lives outside godot/ so it never enters the exported pck (widget-only output).
 const Characters := preload("res://cat_characters.gd")
 
 ## Each pose = authored clip + phase (0..1) + cat-space bone offsets + eyelids.

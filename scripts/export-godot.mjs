@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process'
-import {mkdir,readFile,writeFile,copyFile,access} from 'node:fs/promises'
+import {mkdir,readFile,writeFile,copyFile,access,readdir,unlink} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 const template='godot/templates/web_release_slim.zip'
 try{await access(template)}catch{throw Error('Custom Godot template missing: '+template+'; run scripts/build-godot-template.sh first.')}
@@ -29,12 +29,33 @@ html=html.replace('src="index.js"',`src="${executable}.js"`).replace(/const GODO
 const bridge=`<script>
 parent.postMessage({type:'bizim-3d',action:'boot'},location.origin);
 // Bound actual GPU pixels, independently of high-DPI phone screens.
-addEventListener('DOMContentLoaded',()=>{const canvas=document.getElementById('canvas');const resize=()=>{const w=innerWidth,h=innerHeight,limit=matchMedia('(pointer: coarse)').matches?840:1080,scale=Math.min(window.devicePixelRatio||1,2,limit/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));canvas.style.width='100%';canvas.style.height='100%';};resize();addEventListener('resize',resize);});
+let quality='balanced';
+const resize=()=>{
+ const canvas=document.getElementById('canvas');
+ const mobile=matchMedia('(pointer: coarse)').matches,high=quality==='high';
+ const limit=mobile?(high?1024:840):(high?1280:1080);
+ const w=innerWidth,h=innerHeight,scale=Math.min(window.devicePixelRatio||1,high?2.5:2,limit/Math.max(w,h));
+ const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale));
+ if(canvas.width!==width)canvas.width=width;
+ if(canvas.height!==height)canvas.height=height;
+ canvas.style.width='100%';canvas.style.height='100%';
+};
+addEventListener('DOMContentLoaded',resize);
+addEventListener('resize',resize);
 // The first launch can start before the PWA worker controls this frame. Use the
 // same permanent file store in that case, too, rather than downloading twice.
 const nativeFetch=window.fetch.bind(window),localFiles=new Set(${JSON.stringify(Object.values(aliases))});
 window.fetch=async(input,options)=>{const url=new URL(typeof input==='string'?input:input.url,location.href);if(url.origin!==location.origin||!localFiles.has(url.pathname.split('/').pop())||options?.method&&options.method!=='GET')return nativeFetch(input,options);let cache;try{cache=await caches.open('bizim-godot-immutable-v1');const saved=await cache.match(url.href,{ignoreVary:true});if(saved)return saved}catch{}const response=await nativeFetch(input,options);if(cache&&response.ok)try{await cache.put(url.href,response.clone())}catch{}return response;};
-addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;if(e.data?.type==='bizim-state'&&window.bizimReceive)window.bizimReceive(JSON.stringify(e.data.payload));if(e.data?.type==='bizim-capture'&&window.bizimCapture)window.bizimCapture();});
+addEventListener('message',e=>{
+ if(e.source!==parent||e.origin!==location.origin)return;
+ if(e.data?.type==='bizim-state'&&window.bizimReceive){
+  const payload=e.data.payload;
+  const next=payload?.quality||'balanced';
+  if(next!==quality){quality=next;resize();}
+  window.bizimReceive(JSON.stringify(payload));
+ }
+ if(e.data?.type==='bizim-capture'&&window.bizimCapture)window.bizimCapture();
+});
 addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='bizim-visibility'&&window.bizimPause)window.bizimPause(e.data.paused);});
 addEventListener('error',()=>parent.postMessage({type:'bizim-3d',action:'error'},location.origin));
 // Two-finger pinch zooms the 3D room (Godot touch events), never the page. Godot already
@@ -54,10 +75,11 @@ sources.push(...['misket','beyaz','kara','kiremit','sari'].map(name=>`godot/asse
  ...['cat_characters','cat_accessories','cat_signatures','cat_effects','cat_pose_modifier','camera_view'].map(name=>`godot/${name}.gd`),'godot/cat_coat.gdshader',
  ...['regions','patterns'].map(name=>`godot/assets/generated/cat/character_${name}.png`),'scripts/prepare-cat-characters.py','scripts/animate-cat-rig.py','art/cats/cat-rig.blend','art/cats/rig-report.json','art/cats/signature-poses.json','godot/export_signature_poses.gd')
 sources.push(...['mona','pearl','wave'].map(name=>`godot/assets/art/classic-${name}.webp.import`))
+sources.push('scripts/build-home-furniture.py','godot/home_floor.gdshader','godot/home_wall.gdshader','godot/home_rug.gdshader','godot/floor_contact.gdshader',
+ ...(await readdir('godot/assets/home')).filter(name=>name.endsWith('.glb')||name.endsWith('.glb.import')).map(name=>'godot/assets/home/'+name))
 for(const path of sources)manifest.sources[path]=createHash('sha256').update(await readFile(path)).digest('hex')
 // Publish only content-addressed files. Plain index.* copies and stale hashed
 // builds are never requested by the app; they only bloat the web/APK bundle.
-const {readdir,unlink}=await import('node:fs/promises')
 const entry='launcher-'+hash(html).slice(0,16)+'.html'
 const keep=new Set([entry,...Object.values(aliases),'manifest.json','ENGINE_LICENSE.txt','THIRD_PARTY_NOTICES.txt'])
 for(const file of await readdir('public/godot'))if(!keep.has(file)&&/^(index\.|engine-|home-|launcher-)/.test(file))await unlink('public/godot/'+file)

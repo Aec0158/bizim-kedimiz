@@ -21,6 +21,8 @@ var zoomed := false
 var bubble: Label3D
 var cat_contact: MeshInstance3D
 var sun_light: DirectionalLight3D
+var contact_plane := PlaneMesh.new()
+var contact_materials: Dictionary = {}
 ## Aliases of the focused room's state (rooms[active_room]).
 var item_nodes: Dictionary = {}
 var scene_description: Dictionary = {}
@@ -78,7 +80,6 @@ var room_anchor := Vector3.INF
 var anchor_room := ""
 var overview := 0.0
 var overview_center := Vector3.ZERO
-var wall_shader: Shader
 var wall_materials: Dictionary = {}
 var window_shader: Shader
 var window_materials: Dictionary = {}
@@ -109,6 +110,11 @@ var warm_frames := 0
 var fit_key := Vector2.ZERO
 var fit_size := 8.8
 var fit_shift := Vector3.ZERO
+const WALL_FINISH := preload("res://home_wall.gdshader")
+const FLOOR_FINISH := preload("res://home_floor.gdshader")
+const FLOOR_CONTACT := preload("res://floor_contact.gdshader")
+const WOVEN_RUG := preload("res://home_rug.gdshader")
+const CONTACT_HEIGHT := .032
 
 ## The pet fields that shape the built cat. `effects` and `signatureAt` are
 ## live fields applied every frame (animated_cat.update_live) and must never
@@ -189,6 +195,9 @@ func patch_room(id: String, layout: Dictionary) -> int:
 			var node: Node3D = item_nodes[item_id]
 			node.position = Vector3(value.x,value.y,value.z)*.5
 			node.rotation.y = PI/2 if value.wall == "left" else deg_to_rad(float(value.rotation))
+			var contact := node.get_node_or_null("FloorContact") as MeshInstance3D
+			if contact:
+				contact.position.y = CONTACT_HEIGHT-node.position.y
 		else:
 			if item_nodes.has(item_id):
 				item_nodes[item_id].free()
@@ -203,18 +212,22 @@ func patch_room(id: String, layout: Dictionary) -> int:
 	return changed
 
 const GENERATED_MODELS := {
-	"sofa":"furniture/sofa", "chair":"furniture/chair", "bed":"furniture/bed", "table":"furniture/table",
 	"dining":"furniture/dining", "nightstand":"furniture/nightstand", "desk":"furniture/desk",
-	"plant":"plants/plant", "palm":"plants/palm", "cactus":"plants/cactus", "flowers":"decor/flowers",
-	"clock":"decor/clock", "lamp":"furniture/lamp", "tableLamp":"furniture/tableLamp", "stringLights":"decor/stringLights",
-	"rug":"furniture/rug", "cushion":"care/cushion", "basket":"care/basket", "pouf":"furniture/pouf", "tv":"furniture/tv",
+	"cactus":"plants/cactus", "flowers":"decor/flowers",
+	"clock":"decor/clock", "tableLamp":"furniture/tableLamp", "stringLights":"decor/stringLights",
+	"basket":"care/basket", "pouf":"furniture/pouf", "tv":"furniture/tv",
 	"painting":"decor/painting", "mirror":"bath/mirror", "counter":"kitchen/counter", "vanity":"bath/vanity",
 	"starLamp":"decor/starLamp", "cabinet":"kitchen/cabinet", "fridge":"kitchen/fridge", "bath":"bath/bath",
 	"catHouse":"furniture/catHouse", "piano":"furniture/piano", "bench":"furniture/bench"
 }
 
 # Adapted geometry keeps its natural proportions inside the catalog placement bounds.
-const KENNEY_PRODUCTS := ["sofa", "chair", "bed", "table", "dining", "shelf", "nightstand", "desk", "plant", "palm", "cactus", "flowers", "lamp", "tableLamp", "rug", "bench", "pouf", "tv", "counter", "cabinet", "fridge", "vanity", "bath", "mirror"]
+const KENNEY_PRODUCTS := ["dining", "nightstand", "desk", "cactus", "flowers", "tableLamp", "bench", "pouf", "tv", "counter", "cabinet", "fridge", "vanity", "bath", "mirror"]
+const HOME_FINISHES := {
+	"sofa":["home_upholstery",0], "chair":["home_upholstery",0], "bed":["home_upholstery",0],
+	"table":["home_wood",1], "shelf":["home_wood",1], "lamp":["home_brass",2],
+	"plant":["home_leaf",2], "palm":["home_leaf",2]
+}
 
 func _ready() -> void:
 	for id in ROOM_IDS:
@@ -223,6 +236,7 @@ func _ready() -> void:
 	for door in house_plan.doors:
 		INTERIOR_WALLS[door.owner+":"+door.side] = door.neighbor
 	Engine.max_fps = 30
+	contact_plane.size = Vector2.ONE
 	setup_world()
 	plan_basis = camera.basis
 	# In plan view this depth offset keeps the garden in front of the clip plane.
@@ -295,25 +309,7 @@ func build_house_cat() -> void:
 	cat.position = room_offset(str(payload.get("room","home")))+Vector3(0,0,1.5)
 	target = cat.position
 	collider(cat,Vector3(.55,.8,.95),Vector3(0,.4,0),"cat","")
-	# Floor contact still reads when the economy setting disables dynamic shadows.
-	cat_contact = MeshInstance3D.new()
-	var contact_mesh := PlaneMesh.new()
-	contact_mesh.size = Vector2(1.05,1.32)
-	cat_contact.mesh = contact_mesh
-	var contact_shader := Shader.new()
-	contact_shader.code = """shader_type spatial;
-render_mode unshaded, depth_draw_never;
-void fragment() {
-	ALBEDO = vec3(0.20,0.13,0.11);
-	ALPHA = 0.26*(1.0-smoothstep(0.1,1.0,length((UV-0.5)*2.0)));
-}"""
-	var contact_paint := ShaderMaterial.new()
-	contact_paint.shader = contact_shader
-	cat_contact.material_override = contact_paint
-	cat_contact.position.y = .023
-	cat_contact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	cat_contact.visible = false
-	cat.add_child(cat_contact)
+	cat_contact = add_contact(cat,Vector2(.96,1.16),"cat")
 	bubble = Label3D.new()
 	cat.add_child(bubble)
 	bubble.position.y = 1.1
@@ -328,6 +324,26 @@ void fragment() {
 	selection.mesh = ring
 	selection.material_override = material(Color("5ea7a3"))
 	selection.visible = false
+
+## A matte floor contact under the actual prop that stays put while the camera turns.
+## The same mesh/materials serve all rooms and move with furniture during edits.
+func add_contact(parent: Node3D, size: Vector2, kind: String) -> MeshInstance3D:
+	if not contact_materials.has(kind):
+		var paint := ShaderMaterial.new()
+		paint.shader = FLOOR_CONTACT
+		paint.set_shader_parameter("rounded",.2 if kind == "furniture" else 1.0)
+		paint.set_shader_parameter("opacity",.54 if kind == "cat" else .44 if kind == "furniture" else .47)
+		contact_materials[kind] = paint
+	var contact := MeshInstance3D.new()
+	contact.name = "FloorContact"
+	contact.mesh = contact_plane
+	contact.material_override = contact_materials[kind]
+	contact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	contact.scale = Vector3(size.x,1.0,size.y)
+	contact.position.y = CONTACT_HEIGHT-parent.position.y
+	contact.visible = inside
+	parent.add_child(contact)
+	return contact
 
 ## Built once: the building's plinth, the garden around it, roof-edge eaves
 ## over the outer walls, the cat and the selection ring.
@@ -382,7 +398,7 @@ func build_decor() -> void:
 	house_root.add_child(node)
 	build_eaves(paint)
 	# A few potted plants in the garden (the same CC0 catalogue models).
-	for entry in [["plants/palm",Vector3(4.6,-.6,1.8),Vector3(1.1,2.4,1.1)],["plants/plant",Vector3(1.7,-.6,4.7),Vector3(.8,1.3,.8)],["plants/cactus",Vector3(-2.2,-.6,4.6),Vector3(.5,.9,.5)],["plants/plant",Vector3(4.7,-.6,-4.3),Vector3(.8,1.4,.8)],["plants/palm",Vector3(-10.4,-.6,3.2),Vector3(1.0,2.2,1.0)],["plants/plant",Vector3(3.6,-.6,-10.2),Vector3(.8,1.3,.8)]]:
+	for entry in [["home/palm",Vector3(4.6,-.6,1.8),Vector3(1.1,2.4,1.1)],["home/plant",Vector3(1.7,-.6,4.7),Vector3(.8,1.3,.8)],["plants/cactus",Vector3(-2.2,-.6,4.6),Vector3(.5,.9,.5)],["home/plant",Vector3(4.7,-.6,-4.3),Vector3(.8,1.4,.8)],["home/palm",Vector3(-10.4,-.6,3.2),Vector3(1.0,2.2,1.0)],["home/plant",Vector3(3.6,-.6,-10.2),Vector3(.8,1.3,.8)]]:
 		var pot := Node3D.new()
 		house_root.add_child(pot)
 		pot.position = entry[1]
@@ -441,44 +457,16 @@ func wall_material(color: Color, pattern: String) -> Material:
 	var key := color.to_html(false)+pattern
 	if wall_materials.has(key):
 		return wall_materials[key]
-	var made: Material
-	if pattern == "plain":
-		made = material(color)
-	else:
-		if wall_shader == null:
-			wall_shader = Shader.new()
-			wall_shader.code = """shader_type spatial;
-uniform vec4 base_color:source_color;
-uniform int pattern=0;
-varying vec3 world_position;
-varying vec3 world_normal;
-void vertex(){world_position=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;world_normal=normalize((MODEL_MATRIX*vec4(NORMAL,0.0)).xyz);}
-void fragment(){
- vec2 p=vec2(abs(world_normal.z)>.5?world_position.x:world_position.z,world_position.y);
- vec2 cell=fract(p*3.0);float ink=0.0;
- if(pattern==0){ink=step(.98,cell.x);}
- if(pattern==1){ink=1.0-step(.065,length(cell-.5));}
- if(pattern==2){vec2 d=abs(cell-.5);ink=(1.0-step(.026,min(d.x,d.y)))*(1.0-step(.12,max(d.x,d.y)));}
- if(pattern==3){ink=max(1.0-step(.025,fract(p.y*5.0)),1.0-step(.025,fract(p.x*3.0+floor(p.y*5.0)*.5)));}
- if(pattern==4){vec2 h=(cell-.5)*2.0;h.y=-h.y+.25;float a=h.x*h.x+h.y*h.y-.18;ink=1.0-step(0.0,a*a*a-h.x*h.x*h.y*h.y*h.y);}
- if(pattern==5){ink=1.0-step(.035,abs(cell.y-.5-.18*sin(p.x*9.0)));}
- if(pattern==6){vec2 d=abs(cell-.5);ink=(1.0-step(.3,d.x*1.6+d.y))*.9;}
- ALBEDO=base_color.rgb*(1.0-ink*.14);ROUGHNESS=.9;
-}"""
-		var paint := ShaderMaterial.new()
-		paint.shader = wall_shader
-		paint.set_shader_parameter("base_color",color)
-		paint.set_shader_parameter("pattern",["panels","dots","stars","bricks","hearts","waves","diamonds"].find(pattern))
-		made = paint
-	wall_materials[key] = made
-	return made
+	var paint := ShaderMaterial.new()
+	paint.shader = WALL_FINISH
+	paint.set_shader_parameter("base_color",color)
+	paint.set_shader_parameter("pattern",["panels","dots","stars","bricks","hearts","waves","diamonds"].find(pattern))
+	wall_materials[key] = paint
+	return paint
 
 ## One wall side as merged geometry (one draw call for the paint, one for the
 ## trim). `segments` are [center, size] pairs in room-local metres.
-func build_wall(state: Dictionary, side: String, segments: Array, look: Dictionary) -> void:
-	var group := Node3D.new()
-	group.name = "Wall_"+side
-	state.root.add_child(group)
+func build_wall_surfaces(group: Node3D, segments: Array, look: Dictionary, enclosure := false) -> void:
 	var paint := SurfaceTool.new()
 	paint.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var trim := SurfaceTool.new()
@@ -487,17 +475,30 @@ func build_wall(state: Dictionary, side: String, segments: Array, look: Dictiona
 		var pos: Vector3 = segment[0]
 		var size: Vector3 = segment[1]
 		add_box(paint,pos,size,Color.WHITE)
-		add_box(trim,Vector3(pos.x,2.32,pos.z),Vector3(size.x+.03,.07,size.z+.03),Color("fff0d9"))
+		add_box(trim,Vector3(pos.x,2.31,pos.z),Vector3(size.x+.043,.070,size.z+.043),Color("e8d4ba"))
+		add_box(trim,Vector3(pos.x,2.277,pos.z),Vector3(size.x+.062,.019,size.z+.062),Color("eedbc3"))
 		if pos.y-size.y*.5 < .02:
-			add_box(trim,Vector3(pos.x,.065,pos.z),Vector3(size.x+.018,.13,size.z+.018),Color("d9bfaa"))
-	for pair in [[paint,wall_material(Color(str(look.wall)),str(look.get("wallpaper","plain")))],[trim,material(Color("fff0d9"))]]:
+			add_box(trim,Vector3(pos.x,.069,pos.z),Vector3(size.x+.040,.138,size.z+.040),Color("d5bea6"))
+			add_box(trim,Vector3(pos.x,.139,pos.z),Vector3(size.x+.057,.016,size.z+.057),Color("eaddc7"))
+	var trim_paint := material(Color.WHITE)
+	trim_paint.vertex_color_use_as_albedo = true
+	var plaster := wall_material(Color(str(look.wall)),str(look.get("wallpaper","plain")))
+	for pair in [[paint,plaster],[trim,trim_paint]]:
 		var st: SurfaceTool = pair[0]
 		st.generate_normals()
 		var node := MeshInstance3D.new()
 		node.mesh = st.commit()
-		node.layers = MirrorReflection.WALL_LAYER
+		node.layers = MirrorReflection.ENCLOSURE_LAYER if enclosure else MirrorReflection.WALL_LAYER
 		node.material_override = pair[1]
+		if enclosure:
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		group.add_child(node)
+
+func build_wall(state: Dictionary, side: String, segments: Array, look: Dictionary) -> void:
+	var group := Node3D.new()
+	group.name = "Wall_"+side
+	state.root.add_child(group)
+	build_wall_surfaces(group,segments,look)
 	# Taps on a wall stop there instead of reaching the room behind it.
 	var body := StaticBody3D.new()
 	body.set_meta("kind","wall")
@@ -536,30 +537,22 @@ func build_room_wall(state: Dictionary, side: String, look: Dictionary) -> void:
 
 ## Finish the ceiling and the outward-facing walls only visible from inside the room.
 ## Shared walls and doorways still belong to their original rooms.
-func build_room_enclosure(root: Node3D, look: Dictionary) -> MeshInstance3D:
-	var mesh := SurfaceTool.new()
-	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
-	add_box(mesh,Vector3(0,2.38,0),Vector3(6.1,.10,6.1),Color("f8e4ce"))
-	var color := Color(str(look.wall))
-	var origin := root.position
-	if not ROOM_OFFSETS.values().has(origin+Vector3(6,0,0)):
-		add_box(mesh,Vector3(3,1.15,0),Vector3(.10,2.3,6),color)
-		add_box(mesh,Vector3(2.94,.075,0),Vector3(.035,.15,6),Color("dbc5ac"))
-	if not ROOM_OFFSETS.values().has(origin+Vector3(0,0,6)):
-		add_box(mesh,Vector3(0,1.15,3),Vector3(6,2.3,.10),color)
-		add_box(mesh,Vector3(0,.075,2.94),Vector3(6,.15,.035),Color("dbc5ac"))
-	mesh.generate_normals()
-	var enclosure := MeshInstance3D.new()
+func build_room_enclosure(root: Node3D, look: Dictionary) -> Node3D:
+	var enclosure := Node3D.new()
 	enclosure.name = "InteriorEnclosure"
-	enclosure.mesh = mesh.commit()
-	var paint := StandardMaterial3D.new()
-	paint.vertex_color_use_as_albedo = true
-	paint.roughness = .95
-	enclosure.material_override = paint
-	enclosure.layers = MirrorReflection.ENCLOSURE_LAYER
-	enclosure.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	enclosure.visible = inside
 	root.add_child(enclosure)
+	var ceiling := box(enclosure,Vector3(0,2.38,0),Vector3(6.1,.10,6.1),Color("ede0ce"))
+	ceiling.layers = MirrorReflection.ENCLOSURE_LAYER
+	ceiling.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var origin := root.position
+	var sides: Array = []
+	if not ROOM_OFFSETS.values().has(origin+Vector3(6,0,0)):
+		sides.append([Vector3(3,1.15,0),Vector3(.10,2.3,6)])
+	if not ROOM_OFFSETS.values().has(origin+Vector3(0,0,6)):
+		sides.append([Vector3(0,1.15,3),Vector3(6,2.3,.10)])
+	if not sides.is_empty():
+		build_wall_surfaces(enclosure,sides,look,true)
+	enclosure.visible = inside
 	return enclosure
 
 func build_room_state(id: String, layout: Dictionary) -> void:
@@ -575,30 +568,21 @@ func build_room_state(id: String, layout: Dictionary) -> void:
 	bind(id)
 	building = id
 	var look: Dictionary = layout.look
-	box(root,Vector3(0,-.12,0),Vector3(6,.22,6),Color("a37963"))
-	var rows := 8 if look.floor == "stone" else 16
-	var spacing := 6.0/rows
-	var tiles := MultiMeshInstance3D.new()
-	var batch := MultiMesh.new()
-	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.use_colors = true
-	var tile := BoxMesh.new()
-	tile.size = Vector3(.986,.02,spacing-.015)
-	var floor_paint := StandardMaterial3D.new()
-	floor_paint.vertex_color_use_as_albedo = true
-	floor_paint.roughness = .85
-	tile.material = floor_paint
-	batch.mesh = tile
-	batch.instance_count = rows*6
-	tiles.multimesh = batch
-	root.add_child(tiles)
-	for row in range(rows):
-		for col in range(6):
-			var color := Color(str(look.floorColor)).lightened(float((row+col)%3)*.04)
-			if look.floor == "walnut":
-				color = color.darkened(.25)
-			batch.set_instance_transform(row*6+col,Transform3D(Basis.IDENTITY,Vector3(-2.5+col,0,-3+spacing/2+row*spacing)))
-			batch.set_instance_color(row*6+col,color)
+	var floor_color := Color(str(look.floorColor))
+	var slab := box(root,Vector3(0,-.109,0),Vector3(6,.218,6),floor_color.darkened(.17))
+	slab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var boards := MeshInstance3D.new()
+	var board_mesh := PlaneMesh.new()
+	board_mesh.size = Vector2(6,6)
+	boards.mesh = board_mesh
+	boards.position.y = .003
+	boards.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(boards)
+	var floor_paint := ShaderMaterial.new()
+	floor_paint.shader = FLOOR_FINISH
+	floor_paint.set_shader_parameter("base_color",floor_color.lightened(.11 if look.floor == "walnut" else .04))
+	floor_paint.set_shader_parameter("stone",look.floor == "stone")
+	boards.material_override = floor_paint
 	build_room_wall(state,"left",look)
 	build_room_wall(state,"back",look)
 	state.enclosure = build_room_enclosure(root,look)
@@ -606,10 +590,28 @@ func build_room_state(id: String, layout: Dictionary) -> void:
 		make_item(item_id,layout.items[item_id])
 	var ceiling := OmniLight3D.new()
 	root.add_child(ceiling)
-	ceiling.position = Vector3(0,2.25,0)
+	ceiling.position = Vector3(.25,2.2,.55)
 	ceiling.light_color = Color("ffd4a4")
-	ceiling.omni_range = 5
+	ceiling.light_specular = .20
+	ceiling.omni_range = 5.4
+	ceiling.omni_attenuation = 1.25
 	state.ceiling = ceiling
+	var window_fill := SpotLight3D.new()
+	root.add_child(window_fill)
+	window_fill.spot_range = 5.6
+	window_fill.spot_attenuation = 1.19
+	window_fill.spot_angle = 54.0
+	window_fill.spot_angle_attenuation = .65
+	window_fill.light_specular = .16
+	# The window lights the floor and loose objects. The walls get diffuse fill.
+	window_fill.light_cull_mask = 1
+	window_fill.shadow_caster_mask = 1
+	window_fill.shadow_opacity = .5
+	window_fill.shadow_blur = 1.55
+	window_fill.shadow_bias = .07
+	window_fill.shadow_normal_bias = .86
+	window_fill.hide()
+	state.window_fill = window_fill
 	state.floor_paint = floor_paint
 	lamps.push_front(ceiling)
 	state.lamps = lamps
@@ -629,11 +631,35 @@ func make_door(id: String, pos: Vector3, angle: float, side: String) -> void:
 	leaf.position.x = .575*hinge
 	rooms[building].doors[side] = leaf
 	rooms[building].door_nodes[side] = node
-	box(leaf,Vector3(-.575*hinge,1,0),Vector3(1.15,2,.08),Color("c89e73"))
+	var center := -.575*hinge
+	var panels := SurfaceTool.new()
+	panels.begin(Mesh.PRIMITIVE_TRIANGLES)
+	add_box(panels,Vector3(center,1,0),Vector3(1.15,2,.061),Color("ba9477"))
+	for face in [-1,1]:
+		var front := float(face)
+		for x in [-.512,.512]:
+			add_box(panels,Vector3(center+x,1,.033*front),Vector3(.125,2,.025),Color("b58e71"))
+		for y in [.074,.854,1.924]:
+			add_box(panels,Vector3(center,y,.034*front),Vector3(.93,.148,.025),Color("be9777"))
+		for panel in [[.46,.63],[1.39,.86]]:
+			var y: float = panel[0]
+			var height: float = panel[1]
+			add_box(panels,Vector3(center,y,.033*front),Vector3(.835,height,.018),Color("a98468"))
+			add_box(panels,Vector3(center,y,.043*front),Vector3(.774,height-.056,.012),Color("c29e7f"))
+		add_box(panels,Vector3(-.98*hinge,.97,.049*front),Vector3(.075,.148,.019),Color("967a53"))
+		var handle := sphere(leaf,Vector3(-.983*hinge,1.0,.078*front),Vector3(.057,.047,.069),Color("ba9b5b"))
+		handle.material_override.roughness = .42
+	panels.generate_normals()
+	var skin := MeshInstance3D.new()
+	skin.mesh = panels.commit()
+	var wood := material(Color.WHITE)
+	wood.vertex_color_use_as_albedo = true
+	skin.material_override = wood
+	leaf.add_child(skin)
 	for x in [-.62,.62]:
-		box(node,Vector3(x,1,0),Vector3(.08,2.1,.12),Color("f9ebd5"))
-	box(node,Vector3(0,2.05,0),Vector3(1.3,.08,.12),Color("f9ebd5"))
-	sphere(leaf,Vector3(-.98*hinge,1,.1),Vector3.ONE*.07,Color("b58b42"))
+		box(node,Vector3(x,1,0),Vector3(.099,2.1,.145),Color("e6d5bb"))
+		box(node,Vector3(x,1,.061),Vector3(.045,2.1,.039),Color("eee1cf"))
+	box(node,Vector3(0,2.048,0),Vector3(1.34,.104,.155),Color("e6d5bb"))
 	collider(node,Vector3(1.2,2,.2),Vector3(0,1,0),"door",id)
 	var label := Label3D.new()
 	node.add_child(label)
@@ -644,6 +670,8 @@ func make_door(id: String, pos: Vector3, angle: float, side: String) -> void:
 	label.outline_size = 0
 	label.pixel_size = .003
 	label.modulate = Color("5b4537")
+	for mesh in node.find_children("*","MeshInstance3D",true,false):
+		mesh.layers = MirrorReflection.WALL_LAYER
 
 ## Which room a collider belongs to ("" = the cat or the house itself).
 func room_of(node: Node) -> String:
@@ -696,8 +724,9 @@ func collect_bounds(node: Node3D, transform_acc := Transform3D.IDENTITY) -> AABB
 func model(id: String, parent: Node3D, size: Vector3) -> void:
 	var node: Node3D
 	var aabb: AABB
+	var authored := id.begins_with("home/")
 	if not model_cache.has(id):
-		var generated_path := "res://assets/generated/" + id + ".glb"
+		var generated_path := "res://assets/" + ("" if authored else "generated/") + id + ".glb"
 		var resource := load(generated_path) as PackedScene if ResourceLoader.exists(generated_path) else null
 		if resource == null:
 			push_warning("Model bulunamadı: " + id)
@@ -717,7 +746,7 @@ func model(id: String, parent: Node3D, size: Vector3) -> void:
 	parent.add_child(node)
 	refine_surfaces(node)
 	var factor := Vector3(size.x/maxf(aabb.size.x,0.01),size.y/maxf(aabb.size.y,0.01),size.z/maxf(aabb.size.z,0.01))
-	if id.get_file() in KENNEY_PRODUCTS:
+	if not authored and id.get_file() in KENNEY_PRODUCTS:
 		var uniform := minf(factor.x,factor.y) if id.get_file() in ["cabinet","mirror"] else minf(factor.x,minf(factor.y,factor.z))
 		factor = Vector3.ONE*uniform
 	node.scale = factor
@@ -733,7 +762,11 @@ func refine_surfaces(node: Node) -> void:
 			var original := node.get_active_material(surface) as StandardMaterial3D
 			if original == null:continue
 			var name := original.resource_name.to_lower()
-			var kind := 0 if "carpet" in name or "linen" in name else 1 if "wood" in name else -1
+			var kind := -1
+			if name != "mat_linen" and ("carpet" in name or "linen" in name or "home_fabric" in name):
+				kind = 0
+			elif "wood" in name or name == "home_oak":
+				kind = 1
 			if kind >= 0:
 				var detailed := shaded_paint(original.albedo_color,kind)
 				detailed.resource_name = original.resource_name
@@ -784,15 +817,15 @@ void fragment(){
   float weave = sin(p.x+p.y)*sin(p.z-p.y)*.5+.5;
   float footprint = max(length(dFdx(p)),length(dFdy(p)));
   float detail = 1.0-smoothstep(.8,2.0,footprint);
-  c *= mix(.995,.99+.01*weave,detail);
+  c *= mix(1.0,.94+.08*weave,detail);
   float rim = 1.0-clamp(dot(NORMAL,VIEW),0.0,1.0);
   c = mix(c,min(c*1.2+.05,vec3(1.0)),rim*rim*.22);
-  c *= mix(.8,1.0,smoothstep(.0,.06,local_pos.y));
+  c *= mix(.91,1.0,smoothstep(.0,.14,local_pos.y));
   ROUGHNESS = .95;
  } else {
-  float grain = sin(local_pos.x*70.0+sin(local_pos.z*11.0+local_pos.y*7.0)*2.4)*.5+.5;
-  float detail = 1.0-smoothstep(.7,2.0,length(fwidth(local_pos*70.0)));
-  c *= mix(.99,.98+.02*grain,detail);
+  float grain = sin(local_pos.z*116.0+local_pos.y*113.0+sin(local_pos.x*12.0)*2.0)*.5+.5;
+  float detail = 1.0-smoothstep(.7,2.0,length(fwidth(local_pos*116.0)));
+  c *= mix(.99,.966+.050*grain,detail);
   ROUGHNESS = .60+.10*grain;
  }
  SPECULAR = kind == 0 ? .22 : .36;
@@ -839,24 +872,30 @@ func make_item(id: String, value: Dictionary) -> void:
 	if product == "fridge":
 		# Kiler: the kitchen fridge opens and holds the cold products (pantry.gd).
 		Pantry.attach_fridge(root,size,color)
-	elif product == "shelf":
-		bookshelf(root,size,color)
+	elif HOME_FINISHES.has(product):
+		model("home/"+product,root,size)
+		var finish: Array = HOME_FINISHES[product]
+		paint_model(root,finish[0],color,finish[1])
+	elif product in ["food","water"]:
+		pet_bowl(root,size,color,product)
+	elif product == "rug":
+		woven_rug(root,size,color)
 	elif product == "cushion":
 		cat_bed(root,size,color)
 	elif product == "scratchingPost":
 		cat_tree(root,size,color,str(value.product) == "catCastle")
 	elif GENERATED_MODELS.has(product):
 		model(GENERATED_MODELS[product],root,size)
-		var palette := str({"sofa":"navy","chair":"mustard","bed":"blush","table":"oak","shelf":"oak","rug":"terracotta","cushion":"blush","basket":"linen","pouf":"linen","painting":"oak"}.get(product,""))
+		var palette := str({"basket":"linen","pouf":"linen","painting":"oak"}.get(product,""))
 		if palette == "":
 			palette = first_palette(root)
 		if palette != "" and product not in KENNEY_PRODUCTS:
-			paint_model(root,palette,color,0 if product in ["cushion","basket","pouf"] else 2)
+			paint_model(root,palette,color,0 if product in ["basket","pouf"] else 2)
 		if product in KENNEY_PRODUCTS:
 			# Preserve the catalog color picker while keeping the adapted default palette.
-			var defaults: Dictionary = {"sofa":["cb7c6e"],"chair":["7d9d92"],"bed":["bd8e89","ed9ba4"],"table":["c69569"],"shelf":["bc9a75","c69569"],"plant":["7d9d92"],"lamp":["dfc28e","edc76c"],"tableLamp":["dfc28e"],"rug":["e3d5b8","b2d970"],"fridge":["bc9a75","f0eadc"],"vanity":["bc9a75","a9c8db"],"bath":["bc9a75","f0eadc"]}
+			var defaults: Dictionary = {"tableLamp":["dfc28e"],"vanity":["bc9a75","a9c8db"],"bath":["bc9a75","f0eadc"]}
 			if color.to_html(false) not in defaults.get(product,["bc9a75"]):
-				var target := str({"sofa":"carpet","chair":"carpet","bed":"carpet","rug":"carpet","pouf":"carpet","bench":"carpet","plant":"plant","lamp":"metal","tableLamp":"metal","fridge":"metal","bath":"carpetWhite","mirror":"wood"}.get(product,"wood"))
+				var target := str({"pouf":"carpet","bench":"carpet","tableLamp":"metal","bath":"carpetWhite","mirror":"wood"}.get(product,"wood"))
 				paint_model(root,"kenney_"+target,color,{"carpet":0,"wood":1}.get(target,2))
 	else:
 		custom_product(root,product,size,color)
@@ -864,6 +903,10 @@ func make_item(id: String, value: Dictionary) -> void:
 		for child in root.get_children():
 			if child is Node3D:
 				child.position.y -= size.y/2
+	elif product != "rug":
+		var rounded := product in ["food","water","lamp","tableLamp","cushion","table","pouf","plant","palm","cactus","flowers"]
+		var margin := .25 if rounded else .34
+		add_contact(root,Vector2(size.x,size.z)+Vector2.ONE*margin,"round" if rounded else "furniture")
 	if product == "mirror":
 		var glass := root.find_child("MirrorGlass",true,false) as MeshInstance3D
 		if glass:
@@ -936,6 +979,19 @@ func cylinder(parent: Node3D, pos: Vector3, radius: float, height: float, paint:
 	node.position = pos
 	return node
 
+func woven_rug(root: Node3D, size: Vector3, color: Color) -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(size.x,size.z)
+	var weave := ShaderMaterial.new()
+	weave.shader = WOVEN_RUG
+	weave.set_shader_parameter("yarn",soft_color(color).lerp(Color("989781"),.19))
+	var rug := MeshInstance3D.new()
+	rug.mesh = plane
+	rug.material_override = weave
+	rug.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rug.position.y = .013
+	root.add_child(rug)
+
 ## Round cat bed: a plump fabric rim around a soft inner cushion.
 func cat_bed(root: Node3D, s: Vector3, color: Color) -> void:
 	var rim := MeshInstance3D.new()
@@ -993,34 +1049,6 @@ func cat_tree(root: Node3D, s: Vector3, color: Color, castle: bool) -> void:
 		cylinder(root,Vector3(0,s.y-.02,0),.006,.12,cord,-1.0,4)
 		box(root,Vector3(.04,s.y+.02,0),Vector3(.08,.05,.01),Color("d9695f"))
 
-## Original geometry keeps the catalog footprint and colour without loading
-## the older third-party shelf model into the web pack.
-func bookshelf(root: Node3D, size: Vector3, color: Color) -> void:
-	var wood := soft_color(color)
-	var batch := SurfaceTool.new()
-	batch.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for x in [-.46,.46]:
-		add_box(batch,size*Vector3(x,.5,0),size*Vector3(.08,1,1),wood)
-	add_box(batch,size*Vector3(0,.5,-.46),size*Vector3(.84,1,.08),wood.darkened(.18))
-	for level in range(5):
-		var y := .024+level*.238
-		add_box(batch,size*Vector3(0,y,0),size*Vector3(1,.048,1),wood)
-		if level == 4:
-			break
-		for book in range(6):
-			var height := .11+.022*((level+book*2)%4)
-			var palette := [Color("a96255"),Color("64857c"),Color("d6a965"),Color("788eac")]
-			var x := -.34+book*.122
-			add_box(batch,size*Vector3(x,y+.024+height/2,-.07),
-				size*Vector3(.094,height,.7),palette[(book+level)%palette.size()])
-	batch.generate_normals()
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = batch.commit()
-	var paint := material(Color.WHITE)
-	paint.vertex_color_use_as_albedo = true
-	mesh.material_override = paint
-	root.add_child(mesh)
-
 ## A small unlit view outside, shared by the window panes for each time of day.
 func window_material(mode: String) -> ShaderMaterial:
 	if window_materials.has(mode):
@@ -1053,8 +1081,69 @@ void fragment() {
 	window_materials[mode] = paint
 	return paint
 
+func pet_bowl(root: Node3D, size: Vector3, color: Color, product: String) -> void:
+	model("home/bowl",root,size)
+	tint_model(root,"home_bowl",soft_color(color))
+	var care: Dictionary = payload.get("care",{})
+	if product == "water":
+		var water := material(Color("8ea696") if care.get("waterDue",false) else Color("8abcc4"))
+		water.roughness = .27
+		var fill := cylinder(root,Vector3(0,size.y*.66,0),size.x*.42,.006,water,-1.0,40)
+		fill.scale.z = size.z/size.x
+	elif care.get("food",false):
+		var feed_mesh := SphereMesh.new()
+		feed_mesh.radius = .020
+		feed_mesh.height = .026
+		feed_mesh.radial_segments = 8
+		feed_mesh.rings = 4
+		var feed_paint := material(Color.WHITE)
+		feed_paint.vertex_color_use_as_albedo = true
+		feed_mesh.material = feed_paint
+		var kibble := MultiMeshInstance3D.new()
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.use_colors = true
+		batch.mesh = feed_mesh
+		batch.instance_count = 23
+		kibble.multimesh = batch
+		root.add_child(kibble)
+		for i in batch.instance_count:
+			var spread := sqrt(float(i)/batch.instance_count)*.28
+			var point := size*Vector3(cos(i*2.4)*spread,.45+.07*cos(i*1.5),sin(i*2.4)*spread)
+			var shape := Basis.from_scale(Vector3.ONE*(.82+(i%3)*.15)*size.x/.4)
+			batch.set_instance_transform(i,Transform3D(shape,point))
+			batch.set_instance_color(i,[Color("965f3b"),Color("b17a50"),Color("a5744c")][i%3])
+
+func window_curtain(root: Node3D, size: Vector3, side: int, color: Color) -> void:
+	const COLUMNS := 24
+	const ROWS := 8
+	var points := PackedVector3Array()
+	for row in ROWS+1:
+		var height := float(row)/ROWS
+		var gather := 1.0-.36*exp(-pow((height-.42)*4.8,2.0))
+		for col in COLUMNS+1:
+			var along := float(col)/COLUMNS
+			var fold := sin(along*TAU*5.0+.54*sin(height*PI))
+			points.append(Vector3((along-.5)*size.x*.31*gather+side*.029*sin(height*PI),
+				(height-.5)*size.y*1.035+fold*.006*(1.0-height),.023*fold*gather+.025*height))
+	var fabric := SurfaceTool.new()
+	fabric.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in ROWS:
+		for col in COLUMNS:
+			var a := row*(COLUMNS+1)+col
+			var b := a+COLUMNS+1
+			for vertex in [a,b,a+1,a+1,b,b+1]:
+				fabric.add_vertex(points[vertex])
+	fabric.generate_normals()
+	var curtain := MeshInstance3D.new()
+	curtain.name = "CurtainLeft" if side < 0 else "CurtainRight"
+	curtain.position = Vector3(side*size.x*.442,size.y*.5,size.z*.91)
+	curtain.mesh = fabric.commit()
+	curtain.material_override = shaded_paint(color,0)
+	root.add_child(curtain)
+
 func custom_product(root: Node3D, product: String, s: Vector3, color: Color) -> void:
-	if product in ["food","water","litter","bath"]:
+	if product == "litter":
 		var rim := CylinderMesh.new()
 		rim.top_radius = 0.5
 		rim.bottom_radius = 0.43
@@ -1065,31 +1154,32 @@ func custom_product(root: Node3D, product: String, s: Vector3, color: Color) -> 
 		root.add_child(bowl)
 		bowl.scale = s
 		bowl.position.y = s.y/2
-		var inside := sphere(root,Vector3(0,s.y,0),Vector3(s.x*.83,.03,s.z*.83),Color("80bfd0") if product == "water" else Color("b9a58b"))
-		if product == "water" and payload.get("care",{}).get("waterDue",false):
-			inside.material_override = material(Color("9ca98c"))
-		if product == "litter" and payload.get("care",{}).get("litterDue",false):
+		sphere(root,Vector3(0,s.y,0),Vector3(s.x*.83,.03,s.z*.83),Color("b9a58b"))
+		if payload.get("care",{}).get("litterDue",false):
 			for i in range(3):
 				sphere(root,Vector3((i-1)*s.x*.2,s.y+.02,s.z*.1),Vector3.ONE*.055,Color("79583d"))
-		if product == "food" and payload.get("care",{}).get("food",false):
-			for i in range(9):
-				sphere(root,Vector3(sin(i*2.4)*s.x*.25,s.y+0.02,cos(i*2.4)*s.z*.25),Vector3.ONE*.045,Color("815132"))
 	elif product == "window":
-		box(root,Vector3(0,s.y/2,0),s,Color("f9edd8"))
+		var oak := Color("d6bb9e")
+		var frame := Color("e8d7bc")
+		box(root,Vector3(0,s.y*.5,-s.z*.16),Vector3(s.x,s.y,s.z*.59),oak)
 		var pane := MeshInstance3D.new()
 		pane.name = "WindowPane"
 		var glass := QuadMesh.new()
 		glass.size = Vector2(s.x,s.y)*.82
 		pane.mesh = glass
-		pane.position = Vector3(0,s.y/2,s.z*.6+.01)
+		pane.position = Vector3(0,s.y/2,s.z*.38)
 		pane.material_override = window_material(str(payload.get("lighting",{}).get("mode","day")))
 		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(pane)
-		for x in [-0.45,0.45]:
-			var curtain := box(root,Vector3(x*s.x,s.y/2,s.z),Vector3(s.x*.18,s.y*1.08,.08),Color("b5c5a0"))
-			curtain.name = "CurtainLeft" if x<0 else "CurtainRight"
-		box(root,Vector3(0,s.y/2,s.z),Vector3(.035,s.y*.84,.035),Color("fff1dc"))
-		box(root,Vector3(0,s.y/2,s.z),Vector3(s.x*.84,.035,.035),Color("fff1dc"))
+		for side in [-1,1]:
+			box(root,Vector3(side*s.x*.442,s.y*.5,s.z*.38),Vector3(s.x*.067,s.y*.965,s.z*.61),frame)
+			box(root,Vector3(0,s.y*(.5+side*.44),s.z*.38),Vector3(s.x*.95,s.y*.067,s.z*.61),frame)
+			window_curtain(root,s,side,color)
+		box(root,Vector3(0,s.y*.028,s.z*.44),Vector3(s.x*1.06,s.y*.042,s.z*1.37),oak)
+		box(root,Vector3(0,s.y*.5,s.z*.55),Vector3(.025,s.y*.86,.034),frame)
+		box(root,Vector3(0,s.y*.5,s.z*.55),Vector3(s.x*.86,.024,.034),frame)
+		var rail := cylinder(root,Vector3(0,s.y*1.04,s.z*.86),.016,s.x*1.24,material(Color("90775b")),-1.0,12)
+		rail.rotation.z = PI/2
 	elif product == "scratchingPost" or product == "catHouse":
 		box(root,Vector3(0,.05,0),Vector3(s.x,.1,s.z),color)
 		box(root,Vector3(0,s.y/2,0),Vector3(s.x*.25,s.y,s.z*.25),Color("bba780"))
@@ -1426,34 +1516,53 @@ func update_visuals() -> void:
 		return
 	visual_state = next.duplicate(true)
 	var lighting: Dictionary = payload.lighting
-	sun_light.light_energy = .3 if lighting.mode == "day" else .18 if lighting.mode == "sunset" else .025
+	var mode := str(lighting.mode)
+	var daylight := mode == "day"
+	var dusk := mode == "sunset"
+	var quality := str(payload.get("quality","balanced"))
+	# The garden sun belongs to the cutaway. Inside, apertures and lamps
+	# give local fill and the soft contacts keep the furniture on the floor.
+	sun_light.visible = not inside
+	sun_light.light_energy = .3 if daylight else .18 if dusk else .025
 	sun_light.light_color = Color(str(lighting.sunColor))
-	sun_light.shadow_enabled = payload.get("quality","balanced") != "economy"
-	var quality: String = str(payload.get("quality","balanced"))
-	cat_contact.visible = inside and quality == "economy"
+	sun_light.shadow_enabled = not inside and quality != "economy"
+	cat_contact.visible = inside
 	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if quality == "economy" else Viewport.MSAA_4X if quality == "high" else Viewport.MSAA_2X
+	get_viewport().positional_shadow_atlas_size = 1024 if inside and quality == "high" else 0
 	RenderingServer.directional_shadow_atlas_set_size(2048 if quality == "high" else 1024,false)
 	for id in rooms:
 		var state: Dictionary = rooms[id]
-		var lit: bool = lighting.lampsOn and (whole_house or id == anchor_room)
+		var focused: bool = id == anchor_room
+		var indoors := inside and focused
+		var lit: bool = lighting.lampsOn and (whole_house or focused)
 		var budget := 1 if quality == "economy" else 4 if quality == "high" else 2
 		if whole_house:
 			budget = 0 if quality == "economy" else 1
 		for i in state.lamps.size():
 			var light: OmniLight3D = state.lamps[i]
 			light.visible = lit and i < budget
-			light.light_energy = (.43 if i == 0 else .22) if light.visible else 0.0
+			light.light_energy = (.43 if i == 0 else .29) if light.visible else 0.0
+			if indoors and i == 0:
+				light.light_color = Color("ffd8ae") if lit else Color("fff0e1")
+				light.light_energy = (.36 if daylight else .20 if dusk else .045)+(.23 if lit else 0.0)
+				light.visible = true
+			elif i == 0:
+				light.light_color = Color("ffd4a4")
 			if light.has_meta("glow"):
 				for shade in light.get_meta("glow"):
 					shade.emission_enabled = lit
-		var floor_paint: StandardMaterial3D = state.floor_paint
-		floor_paint.emission_enabled = lit and lighting.mode != "day"
-		floor_paint.emission = Color("ffbb75")
-		floor_paint.emission_energy_multiplier = .055 if quality == "economy" else .025
+		var floor_paint: ShaderMaterial = state.floor_paint
+		var floor_fill := .035 if quality == "economy" else .020
+		floor_paint.set_shader_parameter("lamp_fill",floor_fill if lit and not daylight else 0.0)
 		var items: Dictionary = state.description.get("items",{})
+		var primary_window: Node3D
+		var open_curtains := false
 		for item_id in state.items:
 			var root: Node3D = state.items[item_id]
 			var active: bool = payload.get("furniture",{}).get(id+":"+str(item_id),false)
+			var contact := root.get_node_or_null("FloorContact") as MeshInstance3D
+			if contact:
+				contact.visible = inside
 			var detail := root.get_node_or_null("InteractiveDetail")
 			if detail:
 				detail.visible = active
@@ -1465,19 +1574,36 @@ func update_visuals() -> void:
 					curtain.scale.x = .35 if active else 1.0
 			var pane := root.get_node_or_null("WindowPane") as MeshInstance3D
 			if pane:
-				pane.material_override = window_material(str(lighting.mode))
-	var exterior := Color(str(payload.layout.look.background)) if lighting.mode == "day" else Color(str(lighting.background))
+				pane.material_override = window_material(mode)
+				if primary_window == null or (active and not open_curtains):
+					primary_window = root
+					open_curtains = active
+		var window_fill: SpotLight3D = state.window_fill
+		window_fill.visible = indoors and is_instance_valid(primary_window)
+		window_fill.shadow_enabled = window_fill.visible and quality == "high" and (daylight or dusk)
+		if window_fill.visible:
+			var inward := primary_window.basis.z
+			window_fill.position = primary_window.position+inward*.42+Vector3.UP*.29
+			window_fill.look_at(window_fill.global_position+inward+Vector3.DOWN*.61)
+			window_fill.light_color = Color("fff3de") if daylight else Color("ffd0a1") if dusk else Color("afc9fa")
+			window_fill.light_energy = (.66 if daylight else .47 if dusk else .20)*(1.0 if open_curtains else .77)
+	var exterior := Color(str(payload.layout.look.background)) if daylight else Color(str(lighting.background))
 	if ground_material:
 		# A fixed, natural garden palette (no theme tint: an olive lawn clashed
 		# with the purple themes); dimmer at dusk, deep green at night/dark themes.
-		ground_material.albedo_color = {"day":Color("8fb08a"),"sunset":Color("86a07f")}.get(str(lighting.mode),Color("3c5044"))
+		ground_material.albedo_color = {"day":Color("8fb08a"),"sunset":Color("86a07f")}.get(mode,Color("3c5044"))
 	var environment := get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if environment:
 		environment.environment.background_color = exterior
-		var night_ambient := .1 if whole_house and lighting.lampsOn else .055
 		if inside:
-			night_ambient = .12 if lighting.lampsOn else .075
-		environment.environment.ambient_light_energy = .32 if lighting.mode == "day" else .18 if lighting.mode == "sunset" else night_ambient
+			var night_color := Color("e3d3c4") if lighting.lampsOn else Color("b9c6e7")
+			environment.environment.ambient_light_color = Color("fff5e8") if daylight else Color("f4ded1") if dusk else night_color
+			var night_fill := .35 if lighting.lampsOn else .22
+			environment.environment.ambient_light_energy = .54 if daylight else .43 if dusk else night_fill
+		else:
+			var night_fill := .1 if whole_house and lighting.lampsOn else .055
+			environment.environment.ambient_light_color = Color("ffe4d0")
+			environment.environment.ambient_light_energy = .32 if daylight else .18 if dusk else night_fill
 
 ## First collider under a screen point. With `only_active`, colliders of the
 ## other rooms are skipped (editing).

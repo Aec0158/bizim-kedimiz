@@ -186,9 +186,29 @@ func run() -> void:
 	check(house.rooms.home.items.b.find_children("*","MeshInstance3D",true,false).any(func(m): return m.mesh is TorusMesh),"Cat bed has a round rim")
 	check(house.rooms.home.items.t.find_children("*","MeshInstance3D",true,false).size() >= 12,"Cat tree is built from posts, platforms and a lookout")
 
+	# High quality indoors uses the window and contact shadows instead of the garden sun.
+	var indoor := furnished.duplicate(true)
+	var window_item := plant(-5.72,-3.5)
+	var window_size := {"w":2.6,"h":2.7,"d":.25}
+	window_item.merge({"product":"window","y":2.7,"wall":"left","dimensions":window_size,"bounds":window_size},true)
+	indoor.layout.items["window"] = window_item
+	indoor.sceneRevision = 31
+	indoor.cameraMode = "inside"
+	indoor.quality = "high"
+	indoor.motion = false
+	await send(indoor,3)
+	var home: Dictionary = house.rooms.home
+	var light: SpotLight3D = home.window_fill
+	check(not house.sun_light.visible and not house.sun_light.shadow_enabled,"Outdoor sun cannot cast through the interior walls")
+	check(light.visible and light.shadow_enabled and (light.shadow_caster_mask & house.MirrorReflection.WALL_LAYER) == 0,"The window casts shadows from objects in high quality")
+	check(house.cat_contact.visible and home.items.s.get_node("FloorContact").visible,"Cat and furnishings both keep their floor contact")
+	indoor.quality = "economy"
+	await send(indoor,2)
+	check(light.visible and not light.shadow_enabled and house.cat_contact.visible,"Economy keeps the window and contact shading")
+
 	# Night and dusk illuminate all four rooms in overview, with one real
 	# light per room on balanced/high and emissive materials on every quality.
-	var evening := payload("home",31)
+	var evening := payload("home",32)
 	evening.layout = lamp_layout("home")
 	evening.rooms = {"sleep":lamp_layout("sleep"),"feed":lamp_layout("feed"),"bath":lamp_layout("bath")}
 	evening.motion = false
@@ -204,13 +224,13 @@ func run() -> void:
 				var lamp: OmniLight3D = room.lamps[1]
 				var glows: Array = lamp.get_meta("glow")
 				check(not glows.is_empty() and glows.all(func(shade): return shade.emission_enabled),"%s bulbs glow at %s/%s" % [id,mode,quality])
-				check(room.floor_paint.emission_enabled,"%s has warm floor fill" % id)
+				check(room.floor_paint.get_shader_parameter("lamp_fill") > 0.0,"%s has warm floor fill" % id)
 				check(room.ceiling.visible == (quality != "economy") and not lamp.visible,"%s respects the overview light budget" % id)
 	evening.lighting.lampsOn = false
 	await send(evening)
 	for id in house.rooms:
 		var room: Dictionary = house.rooms[id]
-		check(room.lamps.all(func(light): return not light.visible) and not room.floor_paint.emission_enabled,"Overview follows the lamp toggle")
+		check(room.lamps.all(func(light): return not light.visible) and room.floor_paint.get_shader_parameter("lamp_fill") == 0.0,"Overview follows the lamp toggle")
 		check(room.lamps[1].get_meta("glow").all(func(shade): return not shade.emission_enabled),"The bulb emission switches off")
 
 	house.queue_free()

@@ -96,12 +96,33 @@ body {
 	<script>
 parent.postMessage({type:'bizim-3d',action:'boot'},location.origin);
 // Bound actual GPU pixels, independently of high-DPI phone screens.
-addEventListener('DOMContentLoaded',()=>{const canvas=document.getElementById('canvas');const resize=()=>{const w=innerWidth,h=innerHeight,limit=matchMedia('(pointer: coarse)').matches?840:1080,scale=Math.min(window.devicePixelRatio||1,2,limit/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));canvas.style.width='100%';canvas.style.height='100%';};resize();addEventListener('resize',resize);});
+let quality='balanced';
+const resize=()=>{
+ const canvas=document.getElementById('canvas');
+ const mobile=matchMedia('(pointer: coarse)').matches,high=quality==='high';
+ const limit=mobile?(high?1024:840):(high?1280:1080);
+ const w=innerWidth,h=innerHeight,scale=Math.min(window.devicePixelRatio||1,high?2.5:2,limit/Math.max(w,h));
+ const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale));
+ if(canvas.width!==width)canvas.width=width;
+ if(canvas.height!==height)canvas.height=height;
+ canvas.style.width='100%';canvas.style.height='100%';
+};
+addEventListener('DOMContentLoaded',resize);
+addEventListener('resize',resize);
 // The first launch can start before the PWA worker controls this frame. Use the
 // same permanent file store in that case, too, rather than downloading twice.
-const nativeFetch=window.fetch.bind(window),localFiles=new Set(["engine-35c37e8376ecb5c5.js","engine-35c37e8376ecb5c5.wasm","engine-35c37e8376ecb5c5.audio.worklet.js","engine-35c37e8376ecb5c5.audio.position.worklet.js","home-9e787a3f0d16d06c.pck"]);
+const nativeFetch=window.fetch.bind(window),localFiles=new Set(["engine-35c37e8376ecb5c5.js","engine-35c37e8376ecb5c5.wasm","engine-35c37e8376ecb5c5.audio.worklet.js","engine-35c37e8376ecb5c5.audio.position.worklet.js","home-bde726e851729eac.pck"]);
 window.fetch=async(input,options)=>{const url=new URL(typeof input==='string'?input:input.url,location.href);if(url.origin!==location.origin||!localFiles.has(url.pathname.split('/').pop())||options?.method&&options.method!=='GET')return nativeFetch(input,options);let cache;try{cache=await caches.open('bizim-godot-immutable-v1');const saved=await cache.match(url.href,{ignoreVary:true});if(saved)return saved}catch{}const response=await nativeFetch(input,options);if(cache&&response.ok)try{await cache.put(url.href,response.clone())}catch{}return response;};
-addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;if(e.data?.type==='bizim-state'&&window.bizimReceive)window.bizimReceive(JSON.stringify(e.data.payload));if(e.data?.type==='bizim-capture'&&window.bizimCapture)window.bizimCapture();});
+addEventListener('message',e=>{
+ if(e.source!==parent||e.origin!==location.origin)return;
+ if(e.data?.type==='bizim-state'&&window.bizimReceive){
+  const payload=e.data.payload;
+  const next=payload?.quality||'balanced';
+  if(next!==quality){quality=next;resize();}
+  window.bizimReceive(JSON.stringify(payload));
+ }
+ if(e.data?.type==='bizim-capture'&&window.bizimCapture)window.bizimCapture();
+});
 addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='bizim-visibility'&&window.bizimPause)window.bizimPause(e.data.paused);});
 addEventListener('error',()=>parent.postMessage({type:'bizim-3d',action:'error'},location.origin));
 // Two-finger pinch zooms the 3D room (Godot touch events), never the page. Godot already
@@ -126,7 +147,7 @@ for(const type of ['gesturestart','gesturechange','gestureend'])addEventListener
 
 		<script src="engine-35c37e8376ecb5c5.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-35c37e8376ecb5c5","experimentalVK":false,"fileSizes":{"home-9e787a3f0d16d06c.pck":4952988,"engine-35c37e8376ecb5c5.wasm":28808865},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"home-9e787a3f0d16d06c.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-35c37e8376ecb5c5","experimentalVK":false,"fileSizes":{"home-bde726e851729eac.pck":4919528,"engine-35c37e8376ecb5c5.wasm":28808865},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"home-bde726e851729eac.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

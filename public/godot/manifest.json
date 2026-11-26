@@ -17,18 +17,18 @@
       "bytes": 2973,
       "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
     },
-    "home-9e787a3f0d16d06c.pck": {
-      "bytes": 4952988,
-      "sha256": "9e787a3f0d16d06c2096b6cec46164e7d2aceb17e1a7679c35ef7ead0ec17a05"
+    "home-bde726e851729eac.pck": {
+      "bytes": 4919528,
+      "sha256": "bde726e851729eacb9a0c7f4b4fe362490d445b853a8a455720e5bafb91764a9"
     },
-    "launcher-87dfbd6ef03fca45.html": {
-      "bytes": 8476,
-      "sha256": "884f9209945b3e25d605babb59b2af0b5d93feb6fb715f6200015b235f5eb22e"
+    "launcher-bef3c7bb6daf4a5f.html": {
+      "bytes": 8800,
+      "sha256": "2d7d86b3e9da5d88c593f98726003bc58ee7682fe86c73b39476a9c8dd0558bd"
     }
   },
   "sources": {
     "godot/room.gd": "a5f3952621e1c77352efc83b368212bed508f3a8b0e8eba23ab33f281f1fbb18",
-    "godot/integrated.gd": "24ac9aa79807b30f9d9f5f86c49fdd1a9a0f42b2ef90072767d6ce85355a0d60",
+    "godot/integrated.gd": "61526ed7613a51078c248cc9b53d22b00765591a8bec5e83c08907da650908ae",
     "godot/house_plan.json": "d400a5ad10330c4b06a78775feb544a787bad030e1f421e863af9791d866ece3",
     "godot/pantry.gd": "c7f8d4843c9be5a4af69a56ce81a4bddae2825ef5dd616810fb22df92981ee68",
     "godot/animated_cat.gd": "f8b3f80c36fe7af3c70297a758f0e23d959d14b8a1f8e8fbb756e4c19915538e",
@@ -40,8 +40,8 @@
     "godot/assets/generated/THIRD_PARTY.md": "13f20c5646d3dfe02d8797bc58fe9c9a5c3aea1ac36600ae05729c613965e93d",
     "godot/main.tscn": "b2bc88c53ef870e019b1a4a15786d6996efe44159ba41623aa02b7a5846d7fb6",
     "godot/project.godot": "891a3c63aeec5376a78af52d02112a1172fc05540aa1d730bb6d68cd52e2396c",
-    "godot/export_presets.cfg": "d146b43811e341b942d6fe7d9643c9582f9a6cacde69d2585be11ecbe49e8c57",
-    "scripts/export-godot.mjs": "6de7cfc753e8d526bcebc7a2beabd431f5aa3a8c3652f698e549dc4fbadf3f19",
+    "godot/export_presets.cfg": "7aad414e27fcfef197840700700664f66aef5ca4eddf8e94350bf9d3d39659d8",
+    "scripts/export-godot.mjs": "f4df1ac6fcfd1d87d0eac3d1b4aa23f2eae471f176c353d73159e81dc001f552",
     "godot/assets/generated/furniture/sofa.glb": "5433f010c6c7cd387eea9dbe05cda59fb982b99da857bb93c88627dd7a75f792",
     "godot/assets/generated/furniture/chair.glb": "c2622b29be2e09ae9b1d1e633095392639865c9bca19cebbb83a8994fac77dba",
     "godot/assets/generated/furniture/bed.glb": "05ade427eb08351322af484d734aad46a6ddce39bbb24454b5a55f6712cd4389",
@@ -101,7 +101,7 @@
     "godot/cat_signatures.gd": "e231a2e3d8f2dbbf6a0ba3b722b75a1f5054895c27d56fef5c853ee01f18957b",
     "godot/cat_effects.gd": "0978a14d43991933d438d91d450e052d946e243e983e6043e028a72580437640",
     "godot/cat_pose_modifier.gd": "4f43da2d76aed4a9a8974f0b0b2babd0d08abf99f57d086d3c7ea4c3814e0130",
-    "godot/camera_view.gd": "13e0fe784f0845064c9b53b2395269111b03915e18acd822359d80ead162f72e",
+    "godot/camera_view.gd": "53c52c4532ff45e73ff090705435f4f150afe54684b4adf73f0dbdd200e9269f",
     "godot/cat_coat.gdshader": "69ba7edcf6cd396a26dc268b1ce3dd2d89d9d3c0fcbd2f836e0620136015bcf9",
     "godot/assets/generated/cat/character_regions.png": "b5e85bf541ed88c20f7a59f6375f1c1b343974e4087e84f6c3ff5c00011001cc",
     "godot/assets/generated/cat/character_patterns.png": "17a35dc323eb3411e24c931baca8f399fd4352c8fe1e35d91b436db8e981bc35",
@@ -113,9 +113,32 @@
     "godot/export_signature_poses.gd": "a4f34a796b2d039aea2fb514dd19db444e96c5c728dcb879ab9cd88968e1d48c",
     "godot/assets/art/classic-mona.webp.import": "c8f3fb6105fa2af1f9fcc0d17e090678213f3327d9b8e60abf697dac453d7ee5",
     "godot/assets/art/classic-pearl.webp.import": "d56a045c6477dc0f4c74a95435d651a5202cc6c1c30a3840448a368bb6a55435",
-    "godot/assets/art/classic-wave.webp.import": "e8cfa0710fe4a1db5b32c54c747993425052ac21e54b2444e816a672f0f4c3c6"
+    "godot/assets/art/classic-wave.webp.import": "e8cfa0710fe4a1db5b32c54c747993425052ac21e54b2444e816a672f0f4c3c6",
+    "scripts/build-home-furniture.py": "235c1a833abdebe7f4acdb0dc0856531f2ac6ecd5790e086fe369d237061cc67",
+    "godot/home_floor.gdshader": "86ee0c5783c3e0bf01ccf258babf2c77da73dedfc9ca8c21405a4ac2996e4f06",
+    "godot/home_wall.gdshader": "fab57e58cb0d74a0633b235c01101129a44a5803f0f675ed4eb73362a0c0c779",
+    "godot/home_rug.gdshader": "d2ad9eff6adeb01832ca9e2b4608b24cc088d38e95cd5139e296ba3d0e40544d",
+    "godot/floor_contact.gdshader": "65096e669e260532fe9523e9b4ad89c8944314c6c89032d3d630358fc240fa88",
+    "godot/assets/home/bed.glb": "509f9d7510333c13d78c1d1aa28192813c5c91093048bbae2ce4b27ac9c78c76",
+    "godot/assets/home/bed.glb.import": "a7a17b0d80ff024227aecf34bd1a8fea95ed48b58f208c6d21480f639e9553bd",
+    "godot/assets/home/bowl.glb": "07301c215fd56f6e8329f3d9510ad2d9e647686a7293f92f1d0ac1fb0e4914bd",
+    "godot/assets/home/bowl.glb.import": "060d619874c506da55ca8d04e71c07ecb9256c2c1a0123c3287fa47ee0c02525",
+    "godot/assets/home/chair.glb": "a55747d7ab7220f3a11d978b9c03380a0966bc35203c0da818dd24db706a20d6",
+    "godot/assets/home/chair.glb.import": "8bf778f08854702ce5d7feff42570da24eecad34ead3842fecc7407c90bdcf48",
+    "godot/assets/home/lamp.glb": "d4c68c9ab14ea7c452268baf65b0ec4a55adb1ef038d55910ce9d51d0987ef2f",
+    "godot/assets/home/lamp.glb.import": "2d8fd98a7661881612ab6fc36125a7addd9aeaa13c2a965e157efcf1a2846da7",
+    "godot/assets/home/palm.glb": "52b7038d9bb2a975f048ae042b0d18ae5d3f42bf0b9728430aedc028a1997376",
+    "godot/assets/home/palm.glb.import": "d593187a33a66a4d7c77954309403c3e23564cb12a7a99d9bffd28460ac0b0a7",
+    "godot/assets/home/plant.glb": "24109a535a3a978c79aae1f61c14db5159f808a87c9e149f57ac31f6579abd07",
+    "godot/assets/home/plant.glb.import": "82cd44cd94b39018a15626d362e25531c26d92204349516126a2a282e05c5980",
+    "godot/assets/home/shelf.glb": "9e113fa96428f3be33b5f531ba81d5a2d378a4d55b63f3877614bc78241a2652",
+    "godot/assets/home/shelf.glb.import": "d53ad1110fa155e735857f4fc7bee8fccb0330e40bc8e9999a0fcf66372d3d1e",
+    "godot/assets/home/sofa.glb": "0c549b264c7b17ebb481dd11555778f3e5af64e936b88ef92cf3d29a1caf3216",
+    "godot/assets/home/sofa.glb.import": "4de9bcc51302d589fa1d01187663cc61c2dc0bc35193d69d4df653bf783d882d",
+    "godot/assets/home/table.glb": "6b58024e491f8cc9d6c3bb2d0e1f0b45d2b2c77c0197623a0c15a647047af73c",
+    "godot/assets/home/table.glb.import": "2efe2e938f5904440dc5a8b3184db62efd5eabbc57193f512668cd04566c3db9"
   },
   "integration": {
-    "src/godotBundle.json": "d2cfdc90baf19c154b0bb88fe1e1e3803a31915aa58fac3abde2567d48779b06"
+    "src/godotBundle.json": "4d11cc0c998567da3880057f2d27c8e64368d2f28568bf20400fd4939ccfea4d"
   }
 }

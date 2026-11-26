@@ -17,14 +17,15 @@ const MAX_ZOOM := 2.6
 ## Close-up while a signature plays (only when the user is zoomed out further).
 const SIGNATURE_ZOOM := 1.7
 const SMOOTHING := 12.0
-const INSIDE_TARGET := Vector3(0,.32,-.85)
+const INSIDE_TARGET := Vector3(-.12,.37,-.85)
 const INSIDE_SEATS := [
 	Vector3(.4,1.42,2.82),
 	Vector3(-.9,1.42,2.77),
 	Vector3(2.76,1.42,1.7),
 	Vector3(0,1.62,2.78),
 ]
-const INSIDE_LOOK_LIMIT := Vector2(1.55,.58)
+const INSIDE_LOOK_LIMIT := Vector2(1.55,.32)
+const INSIDE_LOOK_MIN := Vector2(-1.55,-.76)
 const INSIDE_MAX_ZOOM := 1.55
 
 ## Lowest zoom allowed right now (whole house); never above MIN_ZOOM.
@@ -70,7 +71,7 @@ static func inside_angles(direction: Vector3) -> Vector2:
 	return Vector2(atan2(-unit.x,-unit.z),asin(unit.y))
 
 func turn_inside(amount: Vector2) -> void:
-	inside_look = (inside_look+amount).clamp(-INSIDE_LOOK_LIMIT,INSIDE_LOOK_LIMIT)
+	inside_look = (inside_look+amount).clamp(INSIDE_LOOK_MIN,INSIDE_LOOK_LIMIT)
 
 func drag_inside(distance: Vector2, viewport: Vector2) -> void:
 	turn_inside(distance/maxf(viewport.x,1.0)*1.9)
@@ -82,7 +83,7 @@ func zoom_inside(factor: float) -> void:
 func aim_inside(eye: Vector3, point: Vector3) -> void:
 	var offset := inside_angles(point-eye)-inside_angles(INSIDE_TARGET-eye)
 	offset.x = wrapf(offset.x,-PI,PI)
-	inside_look = offset.clamp(-INSIDE_LOOK_LIMIT,INSIDE_LOOK_LIMIT)
+	inside_look = offset.clamp(INSIDE_LOOK_MIN,INSIDE_LOOK_LIMIT)
 	inside_zoom = 1.0
 
 func reset_inside() -> void:

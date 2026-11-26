@@ -35,8 +35,9 @@ test('the indoor view separates looking from tapping and keeps the room editor a
   await expect(scene).not.toHaveAttribute('data-camera-yaw','0')
   await expect(page.getByText('Etrafa bakmak için sürükle')).toBeHidden()
   expect(await page.evaluate(()=>window.roomInteractions)).toEqual([])
+  const draggedYaw=await scene.getAttribute('data-camera-yaw')
   await controls.getByRole('button',{name:'Kediye bak'}).click()
-  await expect(scene).toHaveAttribute('data-camera-yaw',/^0\./)
+  await expect(scene).not.toHaveAttribute('data-camera-yaw',draggedYaw)
   await page.touchscreen.tap(box.x+box.width*.5,box.y+box.height*.5)
   await expect.poll(()=>page.evaluate(()=>window.roomInteractions)).toContain('cat')
 
@@ -70,12 +71,22 @@ test('high DPI render budget is bounded and outside-floor taps do not request wa
  try{
   await page.addInitScript(()=>{window.walkEvents=[];window.addEventListener('message',e=>{if(e.data?.action==='walk')window.walkEvents.push(e.data)})})
   await page.goto(GODOT_ENTRY);await page.waitForFunction(()=>typeof window.bizimReceive==='function')
-  await page.evaluate(data=>window.bizimReceive(JSON.stringify(data)),snapshot())
-  await page.waitForTimeout(500)
-  const size=await page.locator('canvas').evaluate(c=>({width:c.width,height:c.height,cssWidth:c.getBoundingClientRect().width,cssHeight:c.getBoundingClientRect().height}))
-  expect(Math.max(size.width,size.height)).toBeLessThanOrEqual(1080)
-  expect(size.width).toBeGreaterThanOrEqual(Math.floor(size.cssWidth*Math.min(2,1080/Math.max(size.cssWidth,size.cssHeight))))
-  expect(size.height).toBeGreaterThanOrEqual(Math.floor(size.cssHeight*Math.min(2,1080/Math.max(size.cssWidth,size.cssHeight))))
+  const send=quality=>page.evaluate(payload=>postMessage({type:'bizim-state',payload},location.origin),{...snapshot(),quality})
+  const dimensions=()=>page.locator('canvas').evaluate(c=>({
+   width:c.width,height:c.height,cssWidth:c.clientWidth,cssHeight:c.clientHeight,
+   mobile:matchMedia('(pointer: coarse)').matches,
+  }))
+  const longest=async()=>{const {width,height}=await dimensions();return Math.max(width,height)}
+  await send('balanced')
+  const size=await dimensions()
+  const balancedLimit=size.mobile?840:1080
+  const highLimit=size.mobile?1024:1280
+  const cssLongest=Math.max(size.cssWidth,size.cssHeight)
+  expect(Math.max(size.width,size.height)).toBe(Math.min(balancedLimit,cssLongest*2))
+  await send('high')
+  await expect.poll(longest).toBe(Math.min(highLimit,Math.round(cssLongest*2.5)))
+  await send('balanced')
+  await expect.poll(longest).toBe(Math.min(balancedLimit,cssLongest*2))
   await page.touchscreen.tap(195,820);await page.touchscreen.tap(5,820)
   await page.waitForTimeout(150)
   expect(await page.evaluate(()=>window.walkEvents)).toEqual([])

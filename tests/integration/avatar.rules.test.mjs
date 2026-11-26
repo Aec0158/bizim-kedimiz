@@ -11,7 +11,7 @@ const stamp={'.sv':'timestamp'}
 const db=uid=>env.authenticatedContext(uid).database()
 const look=(changes={})=>({...defaultAvatar(),...changes})
 const record=(changes={},version=1)=>({...look(changes),version,updatedAt:stamp})
-before(async()=>{env=await initializeTestEnvironment({projectId:'bizim-kedimiz',database:{host:'127.0.0.1',
+before(async()=>{env=await initializeTestEnvironment({projectId:'avatar-rules-tests',database:{host:'127.0.0.1',
  port:Number(process.env.FIREBASE_DATABASE_EMULATOR_HOST?.split(':').pop()||9000),
  rules:await readFile(new URL('../../database.rules.json',import.meta.url),'utf8')}})})
 beforeEach(async()=>{

@@ -77,12 +77,17 @@ test('yön tuşunu basılı tutmak hareketi tekrarlar, bırakmak durdurur ve tek
  const after=await scene.getAttribute('data-selection-screen');expect(after).not.toBe(before);await page.waitForTimeout(300);expect(await scene.getAttribute('data-selection-screen')).toBe(after)
  await page.getByRole('button',{name:'Geri al',exact:true}).click();await expect(scene).toHaveAttribute('data-selection-screen',before)
 })
-test('güncelleme ekranı yeni sürümde görünür; açık düzenleme bitmeden yenilemez',async({page})=>{
- await createAccount(page,'Guncelleme');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();await page.getByRole('button',{name:'Evi düzenle',exact:true}).click();await page.locator('#app-update-screen').waitFor({state:'hidden'})
+test('güncelleme ev düzenlemesini kesmez ve oyun ekranını yenilemez',async({page})=>{
+ await createAccount(page,'Guncelleme');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();await page.getByRole('button',{name:'Evi düzenle',exact:true}).click()
+ const current=page.url()
+ await page.evaluate(()=>{window.currentGame=true})
  await page.evaluate(()=>navigator.serviceWorker.dispatchEvent(new MessageEvent('message',{data:{type:'APP_UPDATE_READY',entry:'/app-update-fixture.html'}})))
- await page.waitForTimeout(550);await expect(page.getByRole('dialog',{name:'Oda düzenleme',exact:true})).toBeVisible();await expect(page.locator('#app-update-screen')).toHaveCount(0)
- await page.route('**/app-update-fixture.html*',route=>route.fulfill({contentType:'text/html',body:'<h1>Yeni sürüm</h1>'}))
- await page.getByRole('button',{name:'Düzenlemeyi iptal et',exact:true}).click();await expect(page.locator('#app-update-screen')).toContainText('Güncelleme yükleniyor');await page.waitForURL(/app-update-fixture/)
+ await expect(page.getByRole('dialog',{name:'Oda düzenleme',exact:true})).toBeVisible()
+ await page.getByRole('button',{name:'Düzenlemeyi iptal et',exact:true}).click()
+ await page.waitForTimeout(750)
+ await expect(page.locator('#app-update-screen')).toHaveCount(0)
+ await expect(page).toHaveURL(current)
+ expect(await page.evaluate(()=>window.currentGame)).toBe(true)
 })
 test('telefon geri tuşu önceki sayfa ve alt menüye döner, ana ekranda uygulamadan çıkmaz',async({page})=>{
  await createAccount(page,'Geri');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();const back=async()=>{await page.evaluate(()=>history.back());await page.waitForTimeout(100)}

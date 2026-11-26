@@ -112,7 +112,7 @@ addEventListener('DOMContentLoaded',resize);
 addEventListener('resize',resize);
 // The first launch can start before the PWA worker controls this frame. Use the
 // same permanent file store in that case, too, rather than downloading twice.
-const nativeFetch=window.fetch.bind(window),localFiles=new Set(["engine-35c37e8376ecb5c5.js","engine-35c37e8376ecb5c5.wasm","engine-35c37e8376ecb5c5.audio.worklet.js","engine-35c37e8376ecb5c5.audio.position.worklet.js","home-2e4c53bddded9cb3.pck"]);
+const nativeFetch=window.fetch.bind(window),localFiles=new Set(["engine-35c37e8376ecb5c5.js","engine-35c37e8376ecb5c5.wasm","engine-35c37e8376ecb5c5.audio.worklet.js","engine-35c37e8376ecb5c5.audio.position.worklet.js","home-4561edcb0371a254.pck"]);
 window.fetch=async(input,options)=>{const url=new URL(typeof input==='string'?input:input.url,location.href);if(url.origin!==location.origin||!localFiles.has(url.pathname.split('/').pop())||options?.method&&options.method!=='GET')return nativeFetch(input,options);let cache;try{cache=await caches.open('bizim-godot-immutable-v1');const saved=await cache.match(url.href,{ignoreVary:true});if(saved)return saved}catch{}const response=await nativeFetch(input,options);if(cache&&response.ok)try{await cache.put(url.href,response.clone())}catch{}return response;};
 addEventListener('message',e=>{
  if(e.source!==parent||e.origin!==location.origin)return;
@@ -150,7 +150,7 @@ for(const type of ['gesturestart','gesturechange','gestureend'])addEventListener
 
 		<script src="engine-35c37e8376ecb5c5.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-35c37e8376ecb5c5","experimentalVK":false,"fileSizes":{"home-2e4c53bddded9cb3.pck":4978584,"engine-35c37e8376ecb5c5.wasm":28808865},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"home-2e4c53bddded9cb3.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"engine-35c37e8376ecb5c5","experimentalVK":false,"fileSizes":{"home-4561edcb0371a254.pck":4980136,"engine-35c37e8376ecb5c5.wasm":28808865},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"home-4561edcb0371a254.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

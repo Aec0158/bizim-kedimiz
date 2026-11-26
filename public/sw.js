@@ -1,8 +1,12 @@
 const RELEASE = 'startup-rooms-v9'
 const APP_ENTRY = '/index.html'
 const PRELOAD = []
-const CACHE = `bizim-kedimiz-${RELEASE}`
+const GODOT_PRELOAD = []
+const APP_CACHE_PREFIX = 'bizim-kedimiz-'
+const CACHE = APP_CACHE_PREFIX + RELEASE
 const GODOT_CACHE = 'bizim-godot-immutable-v1'
+const APP_PAGE = /^\/(?:index\.html|app-[a-zA-Z0-9-]+\.html)?$/
+const SHELL = ['/brand/misket.png', '/manifest.webmanifest', '/cat-icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png']
 const htmlHelpers = new Map([
   ['/__/auth/handler', '/__/auth/handler.html'],
   ['/__/auth/iframe', '/__/auth/iframe.html'],
@@ -11,64 +15,94 @@ const htmlHelpers = new Map([
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE)
-    const shell = [ '/brand/misket.png', '/manifest.webmanifest', '/cat-icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png']
-    await cache.addAll(shell)
     const response = await fetch(APP_ENTRY, { cache: 'no-store' })
     if (!response.ok) throw new Error('Uygulama güncellemesi indirilemedi')
-    await cache.put(APP_ENTRY, response.clone())
-    await cache.put('/index.html', response.clone())
-    await cache.put('/', response.clone())
-    const html = await response.text()
+    const html = await response.clone().text()
     const assets = [...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css))["']/g)].map(match => match[1])
-    await cache.addAll([...new Set([...assets,...PRELOAD])])
+    if (PRELOAD.length && !assets.some(asset => asset.endsWith('.js') && PRELOAD.includes(asset))) {
+      throw new Error('Uygulama sürümü değişti')
+    }
+    await cache.addAll([...new Set([...SHELL, ...assets, ...PRELOAD])])
+    // A first visit already downloads the home. For an update, stage the changed 3D files too.
+    if (self.registration.active) await stageHome()
+    await cache.put(APP_ENTRY, response)
+    await self.skipWaiting()
   })())
-  self.skipWaiting()
-})
-const updateAcknowledgements = new Set()
-self.addEventListener('message', event => {
- // A tab that asks for the release (on load / controllerchange) already speaks the update protocol,
- // so it counts as acknowledged too: it must never be force-navigated while someone is typing.
- if((event.data?.type==='APP_UPDATE_ACK'||event.data?.type==='GET_APP_RELEASE')&&event.source?.id)updateAcknowledgements.add(event.source.id)
- if(event.data?.type==='GET_APP_RELEASE')event.source?.postMessage({type:'APP_UPDATE_READY',entry:APP_ENTRY,release:RELEASE})
 })
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    // Only tabs an older worker controlled are upgraded. A tab without a worker (first visit) was just
-    // served this release from the network and must never be force-navigated: that would wipe a
-    // half-filled login form.
-    const previouslyControlled=new Set((await self.clients.matchAll({ type: 'window' })).map(client=>client.id))
-    await Promise.all((await caches.keys()).filter(key => key !== CACHE && key !== GODOT_CACHE).map(key => caches.delete(key)))
-    await self.clients.claim()
-    for (const client of await self.clients.matchAll({ type: 'window' })) {
-      if(client.id!==undefined&&!previouslyControlled.has(client.id))continue
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    const openEntries = new Set()
+    for (const client of clients) {
       const url = new URL(client.url)
-      if (url.origin === self.location.origin && (/^\/(?:index\.html|app-[a-zA-Z0-9-]+\.html)?$/.test(url.pathname)) && url.pathname !== APP_ENTRY) {
-        url.pathname = APP_ENTRY
-        url.searchParams.set('release', RELEASE)
-        client.postMessage?.({type:'APP_UPDATE_READY',entry:APP_ENTRY,release:RELEASE})
-        // Modern clients acknowledge and apply when their game/editor is safe.
-        // Upgrade older installations that do not yet implement the protocol.
-        // Under load the acknowledgement can take longer than a second; wait up to 5 s before treating
-        // the tab as an old installation (a forced navigation would wipe a half-filled login form).
-        if(client.postMessage)for(let i=0;i<25&&!updateAcknowledgements.has(client.id);i++)await new Promise(resolve=>setTimeout(resolve,200))
-        if(!updateAcknowledgements.has(client.id))client.navigate(url.href).catch(() => {})
+      if (url.origin === self.location.origin && url.pathname.startsWith('/app-') && APP_PAGE.test(url.pathname)) {
+        openEntries.add(url.pathname)
       }
     }
+    // Preserve the previous build for tabs still at / and any older build with a running game.
+    const previous = (await caches.keys()).filter(key => key.startsWith(APP_CACHE_PREFIX) && key !== CACHE)
+    await Promise.all(previous.slice(0, -1).map(async key => {
+      const cache = await caches.open(key)
+      for (const entry of openEntries) if (await cache.match(entry)) return
+      await caches.delete(key)
+    }))
+    await self.clients.claim()
   })())
 })
+
+function checkRelease() {
+  return self.registration.update().catch(() => {})
+}
+
+self.addEventListener('periodicsync', event => {
+  if (event.tag === 'app-release') event.waitUntil(checkRelease())
+})
+
+async function stageHome() {
+  await Promise.all(GODOT_PRELOAD.map(path => godotFile(path, { cache: 'force-cache', priority: 'low' })))
+  const cache = await caches.open(GODOT_CACHE)
+  const files = await Promise.all(GODOT_PRELOAD.map(path => cache.match(path, { ignoreVary: true })))
+  if (files.some(file => !file)) throw new Error('3B ev güncellemesi tamamlanamadı')
+}
+
+async function godotFile(request, options) {
+  const cache = await caches.open(GODOT_CACHE)
+  const saved = await cache.match(request, { ignoreVary: true })
+  if (saved) return saved
+  const response = await fetch(request, options)
+  const path = typeof request === 'string' ? request : new URL(request.url).pathname
+  if (response.ok && (path.endsWith('.html') || !response.headers.get('content-type')?.includes('text/html'))) {
+    try { await cache.put(request, response.clone()) } catch { /* The renderer can use the network response. */ }
+  }
+  return response
+}
+
+async function openApp(url) {
+  // A new launch can pick up a release even when the browser did not run a background check.
+  // Installed files cover offline launches and keep a slow connection from holding up startup.
+  url.pathname = '/'
+  const cache = await caches.open(CACHE)
+  const saved = await cache.match(APP_ENTRY) || await cache.match('/index.html')
+  const controller = new AbortController()
+  const timer = saved && setTimeout(() => controller.abort(), 1000)
+  try {
+    const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin', signal: controller.signal })
+    if (response.ok && response.headers.get('content-type')?.includes('text/html')) return response
+    return saved || response
+  } catch {
+    return saved || Response.error()
+  } finally {
+    if (timer) clearTimeout(timer)
+  }
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return
   const requestUrl = new URL(request.url)
   if(requestUrl.pathname.startsWith('/godot/')){
     if(/^\/godot\/(?:engine|home|launcher)-[a-f0-9]{16}\.(?:html|js|wasm|pck|audio\.worklet\.js|audio\.position\.worklet\.js)$/.test(requestUrl.pathname)){
-      event.respondWith((async()=>{
-        const cache=await caches.open(GODOT_CACHE),cached=await cache.match(request,{ignoreVary:true})
-        if(cached)return cached
-        const response=await fetch(request)
-        if(response.ok){try{await cache.put(request,response.clone());const keys=await cache.keys();while(keys.length>16)await cache.delete(keys.shift())}catch{/* Storage quota must not prevent the downloaded game from starting. */}}
-        return response
-      })().catch(()=>Response.error()))
+      event.respondWith(godotFile(request).catch(()=>Response.error()))
       return
     }
     event.respondWith(fetch(request,{cache:'no-cache'}).then(response=>{if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(request,copy)))}return response}).catch(()=>caches.match(request).then(value=>value||Response.error())))
@@ -80,16 +114,11 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(requestUrl, { credentials: 'same-origin', cache: 'no-store' }))
     return
   }
-  if ((requestUrl.search && request.mode !== 'navigate') || !(requestUrl.pathname === '/' || requestUrl.pathname === '/index.html' || requestUrl.pathname === APP_ENTRY || requestUrl.pathname.startsWith('/assets/') || requestUrl.pathname.startsWith('/fonts/') || requestUrl.pathname.startsWith('/catalog/') || requestUrl.pathname.startsWith('/catalog-illustrated/') || requestUrl.pathname.startsWith('/models/games/') || requestUrl.pathname.startsWith('/art/') || ['/brand/misket.png', '/manifest.webmanifest', '/cat-icon.svg', '/pwa-192.png', '/pwa-512.png', '/apple-touch-icon.png'].includes(requestUrl.pathname))) return
-  const helperPath = htmlHelpers.get(requestUrl.pathname)
-  if (helperPath) {
-    requestUrl.pathname = helperPath
-    event.respondWith(fetch(requestUrl, { credentials: 'same-origin' }))
+  if (APP_PAGE.test(requestUrl.pathname) && (request.mode === 'navigate' || !requestUrl.search)) {
+    event.respondWith(openApp(requestUrl))
     return
   }
-  const isPage = request.mode === 'navigate' || requestUrl.pathname === '/' || requestUrl.pathname === '/index.html'
-  const freshUrl = new URL(request.url)
-  if (isPage) { freshUrl.pathname=APP_ENTRY; freshUrl.searchParams.set('release', RELEASE) }
+  if (requestUrl.search || !(requestUrl.pathname.startsWith('/assets/') || requestUrl.pathname.startsWith('/fonts/') || requestUrl.pathname.startsWith('/catalog/') || requestUrl.pathname.startsWith('/catalog-illustrated/') || requestUrl.pathname.startsWith('/models/games/') || requestUrl.pathname.startsWith('/art/') || SHELL.includes(requestUrl.pathname))) return
   const artwork=requestUrl.pathname.startsWith('/art/')||requestUrl.pathname.startsWith('/catalog/')||requestUrl.pathname.startsWith('/catalog-illustrated/') || requestUrl.pathname.startsWith('/models/games/')
   if(artwork){event.respondWith((async()=>{const cache=await caches.open(CACHE),cached=await cache.match(request);if(cached)return cached;const response=await fetch(request);if(response.ok){await cache.put(request,response.clone());const keys=(await cache.keys()).filter(r=>new URL(r.url).pathname.startsWith('/art/'));while(keys.length>16)await cache.delete(keys.shift())}return response})().catch(()=>Response.error()));return}
   // Code and local fonts are precached in this build-scoped cache. A new
@@ -98,29 +127,23 @@ self.addEventListener('fetch', event => {
     event.respondWith((async()=>{
       const cache=await caches.open(CACHE),cached=await cache.match(request,{ignoreVary:true})
       if(cached)return cached
+      if(requestUrl.pathname.startsWith('/assets/')){
+        const old=await caches.match(request,{ignoreVary:true})
+        if(old)return old
+      }
       const response=await fetch(request)
       if(response.ok)try{await cache.put(request,response.clone())}catch{}
       return response
     })().catch(()=>Response.error()))
     return
   }
-  const networkResponse = isPage ? fetch(freshUrl, { cache: 'no-store', credentials: 'same-origin' }) : fetch(request)
+  const networkResponse = fetch(request)
   event.waitUntil(networkResponse.then(response => {
     if (response.ok) return caches.open(CACHE).then(cache => cache.put(request, response.clone()))
   }).catch(() => {}))
-  if(isPage){
-    // Show the installed shell immediately; refresh it in the background.
-    // The existing update protocol still applies new releases safely.
-    event.respondWith((async()=>{
-      try{const cache=await caches.open(CACHE),saved=await cache.match(APP_ENTRY);if(saved)return saved}catch{}
-      return networkResponse.catch(()=>caches.match('/index.html'))
-    })())
-    return
-  }
   event.respondWith(networkResponse.catch(async () => {
     const cached = await caches.match(request, { ignoreVary: true })
-    if (cached) return cached
-    return request.mode === 'navigate' ? caches.match('/index.html') : Response.error()
+    return cached || Response.error()
   }))
 })
 
@@ -128,6 +151,9 @@ self.addEventListener('push', event => {
  let payload
  try { payload=event.data?.json()?.data } catch { return }
  if(!payload || !/^[A-Z0-9]{6,10}$/.test(payload.room||''))return
- event.waitUntil(self.registration.showNotification(String(payload.title||'Bizim Kedimiz').slice(0,80),{body:String(payload.body||'').slice(0,160),icon:'/pwa-192.png',tag:`pet-${payload.room}`,data:{room:payload.room}}))
+ event.waitUntil(Promise.all([
+  checkRelease(),
+  self.registration.showNotification(String(payload.title||'Bizim Kedimiz').slice(0,80),{body:String(payload.body||'').slice(0,160),icon:'/pwa-192.png',tag:`pet-${payload.room}`,data:{room:payload.room}}),
+ ]))
 })
 self.addEventListener('notificationclick',event=>{event.notification.close();const room=event.notification.data?.room;if(!/^[A-Z0-9]{6,10}$/.test(room||''))return;event.waitUntil(clients.openWindow(`${self.location.origin}/?room=${room}`))})

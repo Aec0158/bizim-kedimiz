@@ -11,6 +11,7 @@ var house: Node3D
 var actors: Dictionary = {}
 var uid := ""
 var follow_angle := INF
+var follow_eye := Vector3.INF
 var looking_at_cat := false
 var photo_pose := false
 var marker: MeshInstance3D
@@ -68,6 +69,8 @@ func update_world(frame: Dictionary, delta: float, motion: bool, inside: bool, e
 			house.add_contact(avatar,Vector2(.82,.78),"round")
 		avatar.dress(state.get("look",{}),int(state.get("appearanceVersion",1)))
 		avatar.set_meta("area",str(state.room))
+		if str(id) == uid:
+			avatar.set_meta("door",str(state.get("door","")))
 		var elevation := 0.0 if state.has("support") else float(state.get("y",0))
 		var target: Vector3 = house.room_offset(str(state.room))+Vector3(float(state.x),elevation,float(state.z))*.5
 		var previous_position: Vector3 = avatar.position
@@ -160,6 +163,7 @@ func has_player() -> bool:
 
 func reset_follow() -> void:
 	follow_angle = INF
+	follow_eye = Vector3.INF
 	looking_at_cat = false
 
 func set_eye_view(active: bool, editing: bool) -> void:
@@ -178,6 +182,7 @@ func set_eye_view(active: bool, editing: bool) -> void:
 func eye_camera(camera: Camera3D, room: String, view, delta: float, immediate: bool) -> void:
 	if not has_player():
 		return
+	delta = minf(delta,CameraView.GLIDE_MAX_STEP)
 	var avatar: Node3D = actors[uid]
 	var heading: float = avatar.rotation.y
 	if not view.eye_ready or not is_finite(eye_heading):
@@ -215,12 +220,13 @@ func eye_camera(camera: Camera3D, room: String, view, delta: float, immediate: b
 	# The eyes sit at the front of the head; lying down they look up off the pillow.
 	var target := head+forward*.12*(1.0-asleep)+Vector3.UP*(.02+.1*asleep)
 	target = clear_eye(avatar,head,target,room)
-	if eye_position == Vector3.INF or eye_position.distance_squared_to(target) > 1.4 or immediate:
+	if eye_position == Vector3.INF:
 		eye_position = target
 	else:
 		var across := 1.0-exp(-delta*15.0)
 		var up := 1.0-exp(-delta*6.0)
-		eye_position = Vector3(lerpf(eye_position.x,target.x,across),lerpf(eye_position.y,target.y,up),lerpf(eye_position.z,target.z,across))
+		var eased := Vector3(lerpf(eye_position.x,target.x,across),lerpf(eye_position.y,target.y,up),lerpf(eye_position.z,target.z,across))
+		eye_position = eye_position.move_toward(eased,3.8*delta)
 	if camera.projection != Camera3D.PROJECTION_PERSPECTIVE:
 		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 	camera.position = eye_position
@@ -310,17 +316,18 @@ func follow_camera(camera: Camera3D, room: String, look: Vector2, zoom: float, d
 	if best_score == -INF:
 		# A character facing a wall still gets a front view from above the nearby floor.
 		best = aim+forward*.21+Vector3.UP*1.16
-	var response := 1.0 if immediate or not is_finite(follow_angle) else 1.0-exp(-delta*9)
-	var prior := heading if not is_finite(follow_angle) else follow_angle
-	prior = heading + clampf(wrapf(prior-heading,-PI,PI),-1.17,1.17)
-	follow_angle = lerp_angle(prior,chosen,response)
+	var response := 1.0-exp(-minf(delta,CameraView.GLIDE_MAX_STEP)*9.0)
+	follow_angle = lerp_angle(follow_angle,chosen,response) if is_finite(follow_angle) else chosen
 	var desired := front_position(aim,center,follow_angle,height)
-	var to_camera := desired-aim
-	if to_camera.dot(forward) <= .12 or to_camera.length() < .93:
+	if desired.distance_squared_to(aim) < .75:
 		desired = best
-	camera.position = desired
-	camera.fov = clampf(rad_to_deg(2.0*atan2(FRAME_HALF_HEIGHT/zoom,maxf(desired.distance_to(aim),.25))),33.0,105.0)
-	var view := desired-aim
+	desired = doorway_camera(avatar,aim,desired,forward)
+	var first := follow_eye == Vector3.INF
+	follow_eye = CameraView.follow_position(follow_eye,desired,delta,13.0,6.0)
+	camera.position = follow_eye
+	var lens := clampf(rad_to_deg(2.0*atan2(FRAME_HALF_HEIGHT/zoom,maxf(follow_eye.distance_to(aim),.25))),33.0,105.0)
+	camera.fov = lens if first or immediate else lerpf(camera.fov,lens,response)
+	var view := follow_eye-aim
 	if view.length_squared()>.01:
 		if looking_at_cat and str(house.payload.cat.get("room","")) == room:
 			var cat_aim: Vector3 = house.cat.position+Vector3.UP*.24
@@ -328,6 +335,27 @@ func follow_camera(camera: Camera3D, room: String, look: Vector2, zoom: float, d
 				aim = aim.lerp(cat_aim,.16)
 		camera.look_at(aim)
 	avatar.face_camera_yaw = clampf(wrapf(atan2(view.x,view.z)-heading,-PI,PI),-.73,.73)*(1.0-lying)
+
+## Bring the boom in line with the opening as the actor crosses the shared wall.
+func doorway_camera(avatar: Node3D, aim: Vector3, desired: Vector3, forward: Vector3) -> Vector3:
+	var key := str(avatar.get_meta("door",""))
+	if key.is_empty():
+		return desired
+	for door in house.house_plan.doors:
+		if key != str(door.owner)+":"+str(door.side):
+			continue
+		var left: bool = door.side == "left"
+		var across := Vector3.RIGHT if left else Vector3.BACK
+		var heading := forward.dot(across)
+		var center: Vector3 = house.room_offset(str(door.owner))
+		center += Vector3(-3,0,float(door.center)*.5) if left else Vector3(float(door.center)*.5,0,-3)
+		var distance := Vector2(avatar.position.x-center.x,avatar.position.z-center.z).length()
+		var blend := (1.0-smoothstep(.32,1.45,distance))*smoothstep(.4,.85,absf(heading))
+		if blend <= 0.0:
+			break
+		var through := aim+across*signf(heading)*.95+Vector3.UP*.87
+		return clear_camera(aim,desired.lerp(through,blend))
+	return desired
 
 func front_position(aim: Vector3, center: Vector3, angle: float, height: float) -> Vector3:
 	var desired := room_bounds(aim+Vector3(sin(angle)*FRONT_DISTANCE,height,cos(angle)*FRONT_DISTANCE),center)

@@ -919,7 +919,8 @@ func update_pose(data: Dictionary, delta: float, motion: bool, meters := 0.0) ->
 		return
 	var step := 1.0-exp(-delta*9.0)
 	var moving: bool = data.get("moving",false)
-	walk = lerpf(walk,1.0 if moving and motion else 0.0,step)
+	# Walking and selected dances are player actions. The motion preference controls idle flourishes.
+	walk = lerpf(walk,1.0 if moving else 0.0,step)
 	var state := str(data.get("state","idle"))
 	if state not in ["walking","turning","approaching","room_transition","waiting","blocked","idle"]:
 		pose_kind = state
@@ -929,7 +930,7 @@ func update_pose(data: Dictionary, delta: float, motion: bool, meters := 0.0) ->
 	if state in ["sitting","sleeping"]:
 		support_height = float(data.get("support",0.0))*.5/rig_scale
 	phase += delta
-	if moving and motion:
+	if moving:
 		gait_distance += meters/rig_scale
 	var t := float(data.get("poseTime",phase))
 	var stride_phase := fposmod(gait_distance/.54,1.0)
@@ -938,23 +939,25 @@ func update_pose(data: Dictionary, delta: float, motion: bool, meters := 0.0) ->
 	var kneeling: float = posed if pose_kind in ["kneeling","petting"] else 0.0
 	var sleeping: float = posed if pose_kind == "sleeping" else 0.0
 	var dancing: float = posed if pose_kind in ["dance","dance_step","dance_spin"] else 0.0
-	var beat := t*TAU/1.6 if motion else 0.0
+	var beat := t*TAU/1.6
 	var stepping := dancing if pose_kind == "dance_step" else 0.0
+	var rock := sin(beat)
+	var bounce := .5+.5*cos(beat*2.0)
 	var seat_height := support_height+.033 if support_height>.03 else .18
 	# Rise over the planted foot at mid-stride and lower slightly as weight changes feet.
 	var hip := REST_HIP-(.017+.015*cos(stride_phase*TAU*2.0))*walk
 	hip = lerpf(hip,seat_height,sitting)
 	hip = lerpf(hip,.272,kneeling)
 	hip = lerpf(hip,support_height+.146,sleeping)
-	model.position.y = hip-dancing*(.013+.013*cos(beat*2))
-	model.position.x = sin(beat)*(.014*dancing+.035*stepping)
+	model.position.y = hip-dancing*.042*bounce
+	model.position.x = rock*(.042*dancing+.047*stepping)
 	model.rotation.x = -PI*.5*sleeping
-	if state == "dance_spin" and motion:
+	if state == "dance_spin":
 		model.rotation.y = smoothstep(.12,.9,fposmod(t,3.2)/3.2)*TAU
 	else:
 		model.rotation.y = lerp_angle(model.rotation.y,0.0,step)
 	body.rotation.x = .31*kneeling+.095*sitting+.023*walk
-	body.rotation.z = -.045*sway+sin(beat)*(.11*dancing+.04*stepping)
+	body.rotation.z = -.045*sway+rock*(.15*dancing+.06*stepping)
 	head.rotation.x = .16*kneeling+.09*sitting-.08*sleeping
 	head.rotation.y = lerp_angle(head.rotation.y,face_camera_yaw,step)
 	head.rotation.z = -.016*sway
@@ -972,8 +975,8 @@ func update_pose(data: Dictionary, delta: float, motion: bool, meters := 0.0) ->
 		var forward := lerpf(.154,-.154,cycle/.57) if planted else lerpf(-.154,.154,smoothstep(0,1,swing))
 		var reach := lerpf(forward*walk,.28,sitting)
 		reach = lerpf(reach,.16 if index==0 else -.20,kneeling)
-		var dance_step := maxf(0.0,side*sin(beat))*stepping
-		plant_leg(index,reach+.09*dance_step,sin(swing*PI)*.076*walk+.055*dance_step)
+		var dance_step := maxf(0.0,side*rock)
+		plant_leg(index,reach+dance_step*(.05*dancing+.08*stepping),sin(swing*PI)*.076*walk+dance_step*(.035*dancing+.045*stepping))
 		if sleeping>.001:
 			thighs[index].rotation.x = lerpf(thighs[index].rotation.x,.11+index*.045,sleeping)
 			knees[index].rotation.x = lerpf(knees[index].rotation.x,.078,sleeping)

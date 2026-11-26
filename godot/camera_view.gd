@@ -247,6 +247,13 @@ const GLIDE_MAX := 1.0
 ## glide; it never jumps to the end.
 const GLIDE_MAX_STEP := 1.0/15.0
 
+## Follow the continuous world position with a bounded step, including after a slow frame.
+static func follow_position(current: Vector3, target: Vector3, delta: float, rate: float, speed: float) -> Vector3:
+	if current == Vector3.INF:
+		return target
+	var dt := minf(delta,GLIDE_MAX_STEP)
+	return current.move_toward(current.lerp(target,1.0-exp(-dt*rate)),speed*dt)
+
 static func glide_length(distance: float) -> float:
 	return clampf(.45+distance*.07,GLIDE_MIN,GLIDE_MAX)
 

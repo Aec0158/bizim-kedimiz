@@ -149,8 +149,52 @@ func run() -> void:
 	check(not house.eye_view,"First person is only for the inside view")
 	check(house.rooms.sleep.items.bed.visible and house.garden.visible,"The plan view draws the whole house")
 
+	await check_door_walk("plan",false)
+	await check_door_walk("inside",false)
+	await check_door_walk("inside",true)
+
 	house.queue_free()
 	await process_frame
 	if failures == 0:
 		print("PASS first person: eye height, own body hidden, damped walk, seat and sleep views, room bounds, unseen rooms skipped")
 	quit(1 if failures else 0)
+
+func check_door_walk(mode: String, eye: bool) -> void:
+	me = player(-3.8,0,-PI*.5)
+	var route := payload(mode,eye)
+	route["motion"] = false
+	route["travelMotion"] = true
+	await send(route,34)
+	if mode == "inside":
+		if eye:
+			house.view.zoom_eye(1.2)
+		else:
+			house.view.zoom_inside(1.2)
+	var start: Vector3 = house.camera.position
+	var last := start
+	var largest_step := 0.0
+	var distance_in_first_room := 0.0
+	var fade := 0.0
+	for frame in 64:
+		var x := -3.8-float(frame)*.078
+		var room := "home" if x >= -6.0 else "sleep"
+		me = player(x if room == "home" else x+12,0,-PI*.5,"room_transition",true,room)
+		me["door"] = "home:left"
+		route = payload(mode,eye)
+		route["motion"] = false
+		route["travelMotion"] = true
+		route.life.doors = ["home:left"]
+		await send(route,1)
+		var current: Vector3 = house.camera.position
+		if room == "home":
+			distance_in_first_room = maxf(distance_in_first_room,current.distance_to(start))
+		largest_step = maxf(largest_step,current.distance_to(last))
+		fade = maxf(fade,house.dip)
+		last = current
+	var label := mode+" eye" if eye else mode
+	check(distance_in_first_room > .42,"%s follows while walking within a room (%.3f m)" % [label,distance_in_first_room])
+	check(house.anchor_room == "sleep" and last.x < start.x-1.65,"%s travels into the next room" % label)
+	check(largest_step < .42 and fade < .01,"%s crosses the doorway without a jump or fade (%.3f m, fade %.3f)" % [label,largest_step,fade])
+	if mode == "inside":
+		var zoom: float = house.view.eye_zoom if eye else house.view.inside_zoom
+		check(is_equal_approx(zoom,1.2),"%s keeps the zoom while crossing a doorway" % label)

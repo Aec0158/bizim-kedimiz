@@ -180,6 +180,27 @@ func check_wardrobe() -> void:
 	current.merge(defaults,true)
 	probe.dress(current,91)
 	check(signature(probe) == before,"A first-version look draws exactly like its defaults")
+	check_player_animation(probe)
 	probe.queue_free()
 	await process_frame
 	quit(1 if failures else 0)
+
+func check_player_animation(probe: Node3D) -> void:
+	var walking := {"state":"walking","moving":true}
+	for step in 12:
+		probe.update_pose(walking,1.0/30.0,false,.04)
+	var thigh: float = probe.thighs[0].rotation.x
+	for step in 6:
+		probe.update_pose(walking,1.0/30.0,false,.04)
+	check(probe.walk > .9 and absf(probe.thighs[0].rotation.x-thigh) > .14,"Walking plants and lifts the feet with room motion disabled")
+	for dance in ["dance","dance_step","dance_spin"]:
+		probe.update_pose({"state":dance,"poseTime":.4},.5,false)
+		var arm: Vector3 = probe.arms[1].rotation
+		var body: float = probe.body.rotation.z
+		var heading: float = probe.model.rotation.y
+		probe.update_pose({"state":dance,"poseTime":1.2},.5,false)
+		check(arm.distance_to(probe.arms[1].rotation) > .24 and absf(probe.body.rotation.z-body) > .20,"%s animates with room motion disabled" % dance)
+		if dance == "dance_spin":
+			check(absf(probe.model.rotation.y-heading) > .9,"The spin turns the rig as well as the arms")
+	probe.update_pose({},1.0,false)
+	check(absf(wrapf(probe.model.rotation.y,-PI,PI)) < .002,"The rig returns to its heading after a dance")

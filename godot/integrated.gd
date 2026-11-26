@@ -1482,18 +1482,21 @@ func update_camera(delta: float, state: Dictionary, journey) -> void:
 		room_anchor = Vector3.INF
 		inside_room = ""
 	var immediate: bool = touches.size() >= 2 or not payload.motion
+	var following_player: bool = is_instance_valid(shared_view) and shared_view.has_player() and not editing
 	if inside:
 		anchor_room = camera_room(state)
 		if inside_room != anchor_room:
-			# The cat walks through the opening. A brief fade carries the viewpoint
-			# to the next room without pointing the camera through a solid wall.
-			if not inside_room.is_empty() and payload.get("travelMotion",payload.motion):
-				dip = 1.0
+			# The player lens travels with the actor through the doorway. Only the fixed
+			# room camera has to be re-framed when it changes rooms.
+			if inside_room.is_empty() or not following_player:
+				if not inside_room.is_empty() and payload.get("travelMotion",payload.motion):
+					dip = 1.0
+				view.reset_inside()
+				view.eye_ready = false
+				if is_instance_valid(shared_view):
+					shared_view.reset_follow()
 			inside_room = anchor_room
 			inside_layout_revision = ""
-			view.reset_inside()
-			if is_instance_valid(shared_view):
-				shared_view.reset_follow()
 		if inside_layout_revision != last_revision:
 			inside_layout_revision = last_revision
 			var room_state: Dictionary = rooms.get(inside_room,{})
@@ -1509,9 +1512,9 @@ func update_camera(delta: float, state: Dictionary, journey) -> void:
 			if payload.get("motion",false):
 				dip = 1.0
 		if eye:
-			shared_view.eye_camera(camera,inside_room,view,delta,not payload.motion)
-		elif is_instance_valid(shared_view) and shared_view.has_player():
-			shared_view.follow_camera(camera,inside_room,view.shown_inside_look,view.shown_inside_zoom,delta,immediate)
+			shared_view.eye_camera(camera,inside_room,view,delta,touches.size() >= 2)
+		elif following_player:
+			shared_view.follow_camera(camera,inside_room,view.shown_inside_look,view.shown_inside_zoom,delta,touches.size() >= 2)
 		else:
 			var angles := CameraView.inside_angles(CameraView.INSIDE_TARGET-inside_eye)+view.shown_inside_look
 			camera.position = room_offset(inside_room)+inside_eye
@@ -1527,7 +1530,7 @@ func update_camera(delta: float, state: Dictionary, journey) -> void:
 			zoomed = false
 		view.step(delta,viewport,base_size,immediate)
 		overview = CameraView.overview_amount(view.shown_zoom,view.min_zoom)
-		update_glide(delta,state)
+		update_glide(delta,state,following_player)
 		camera.size = base_size/view.shown_zoom*(1.0+CameraView.glide_arc_amount(glide_arc,glide_t))
 		camera.position = camera_home+room_anchor.lerp(overview_center,overview)+plan_basis.x*view.shown_pan.x+plan_basis.y*view.shown_pan.y
 	if not inside and eye_view:
@@ -1880,8 +1883,15 @@ func camera_room(state: Dictionary) -> String:
 		return str(player.get("room",active_room))
 	return str(state.get("room",active_room))
 
-func update_glide(delta: float, state: Dictionary) -> void:
+func update_glide(delta: float, state: Dictionary, following_player := false) -> void:
 	anchor_room = camera_room(state)
+	if following_player:
+		var avatar: Node3D = shared_view.actors[shared_view.uid]
+		var floor := Vector3(avatar.position.x,0.0,avatar.position.z)
+		room_anchor = CameraView.follow_position(room_anchor,floor+fit_shift,delta,10.0,3.8)
+		glide_to = room_anchor
+		glide_t = 1.0
+		return
 	var goal := room_offset(anchor_room)+fit_shift
 	if room_anchor == Vector3.INF:
 		room_anchor = goal

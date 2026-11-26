@@ -13,6 +13,7 @@ var timer := 0.0
 var local_normal := Vector3(0,0,1)
 const GLASS_LAYER := 2
 const WALL_LAYER := 4
+const ENCLOSURE_LAYER := 8
 func configure(glass: MeshInstance3D,camera: Camera3D,owner: Node3D,room_id: String) -> void:
  surface=glass;source_camera=camera;house=owner;room=room_id
  local_normal=surface.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL][0]
@@ -39,7 +40,7 @@ func ensure_viewport() -> void:
  if is_instance_valid(viewport):return
  viewport=SubViewport.new();viewport.name="MirrorView";viewport.size=Vector2i(256,256);viewport.world_3d=house.get_world_3d();viewport.render_target_update_mode=SubViewport.UPDATE_DISABLED;viewport.render_target_clear_mode=SubViewport.CLEAR_MODE_ALWAYS
  add_child(viewport)
- reflection_camera=Camera3D.new();reflection_camera.current=true;reflection_camera.cull_mask=source_camera.cull_mask & ~GLASS_LAYER & ~WALL_LAYER
+ reflection_camera=Camera3D.new();reflection_camera.current=true;reflection_camera.cull_mask=source_camera.cull_mask & ~GLASS_LAYER & ~WALL_LAYER & ~ENCLOSURE_LAYER
  viewport.add_child(reflection_camera)
  paint.set_shader_parameter("reflected_scene",viewport.get_texture())
 func _process(delta: float) -> void:
@@ -66,9 +67,13 @@ func _process(delta: float) -> void:
  direction=(direction-2.0*normal.dot(direction)*normal).normalized()
  var up: Vector3=source_camera.global_basis.y
  up=(up-2.0*normal.dot(up)*normal).normalized()
- # Orthographic rays are parallel: center the capture on the glass itself.
- reflection_camera.global_position=center-direction*.08
- reflection_camera.look_at(center+direction,up)
+ # Perspective mirrors use the reflected eye. In plan view the rays are parallel.
+ var eye:=source_camera.global_position
+ if source_camera.projection==Camera3D.PROJECTION_PERSPECTIVE:
+  reflection_camera.global_position=eye-2.0*normal.dot(eye-center)*normal
+ else:
+  reflection_camera.global_position=center-direction*.08
+ reflection_camera.look_at(reflection_camera.global_position+direction,up)
  reflection_camera.projection=source_camera.projection
  reflection_camera.size=maxf((surface.global_basis*surface.mesh.get_aabb().size).length()*1.6,.5)
  reflection_camera.fov=source_camera.fov

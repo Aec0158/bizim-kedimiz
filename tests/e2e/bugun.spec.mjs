@@ -71,7 +71,7 @@ test('Bugün card shows a calm all-done state on a small phone',async({page})=>{
 test('tapping the cat pets it; feed, sleep and play run from the Bugün quick care row',async({page})=>{
  test.setTimeout(150000)
  await page.emulateMedia({reducedMotion:'reduce'})
- await page.addInitScript(()=>localStorage.setItem('bizim-experience',JSON.stringify({lighting:'day',motion:false})))
+ await page.addInitScript(()=>localStorage.setItem('bizim-experience',JSON.stringify({lighting:'day',motion:false,quality:'economy',cameraMode:'plan'})))
  await open(page,seed('BUGUN00003',{joy:25}),{width:390,height:844})
  // The old Sev/Besle/Oyna/Uyut buttons under the house are gone.
  await expect(page.locator('.care-dock')).toHaveCount(0)
@@ -82,9 +82,11 @@ test('tapping the cat pets it; feed, sleep and play run from the Bugün quick ca
  const tapCat=()=>canvas.click({position:{x:scene.width*.41,y:scene.height*.59}})
  const before=(await pet()).careCount||0
  // A tap on the cat is the real Sev care action: cooldown, saved care and a purr with a heart.
- await tapCat()
- await expect(page.locator('.app-toast')).toContainText('Kediyi okşadın')
- await expect(page.locator('.cat-speech')).toContainText('Mırr…')
+ await Promise.all([
+  expect(page.locator('.app-toast')).toContainText('Kediyi okşadın'),
+  expect(page.locator('.cat-speech')).toContainText('Mırr…'),
+  tapCat(),
+ ])
  await expect.poll(async()=>(await pet()).careCount).toBe(before+1)
  expect((await pet()).actions.pet).toBeGreaterThan(Date.now())
  // While Sev cools down a tap only purrs: nothing is spent.

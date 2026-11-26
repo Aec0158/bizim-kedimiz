@@ -8,7 +8,7 @@ async function open(page,motion){
  await page.emulateMedia({reducedMotion:motion?'no-preference':'reduce'})
  await page.addInitScript(()=>{
   localStorage.setItem('bizim-person','Kayma');localStorage.setItem('bizim-room','GLIDETEST1')
-  localStorage.setItem('bizim-experience',JSON.stringify({motion:false,lighting:'day',lamps:'off',quality:'balanced'}))
+  localStorage.setItem('bizim-experience',JSON.stringify({motion:false,lighting:'day',lamps:'off',quality:'balanced',cameraMode:'plan'}))
  })
  await page.goto('/')
  const scene=page.locator('.godot-scene');await scene.scrollIntoViewIfNeeded({timeout:30000})

@@ -1,7 +1,7 @@
 import {useEffect,useRef} from 'react'
 import {Cat,Eye,GearSix,SpeakerHigh,Sun,X} from '@phosphor-icons/react'
 
-export default function ExperienceSettings({value,onChange,onOverview,onFollow,children}){
+export default function ExperienceSettings({value,onChange,onOverview,onFollow,insideView,children}){
  const box=useRef(null)
 
  function close(restoreFocus=false){
@@ -45,7 +45,7 @@ export default function ExperienceSettings({value,onChange,onOverview,onFollow,c
     {children}
     {onOverview&&<section className="room-settings-section">
      <h4><Eye size={17} aria-hidden="true"/> Kamera</h4>
-     <div className="camera-options"><button onClick={onOverview}>Odayı göster</button><button onClick={onFollow}>Kediye yaklaş</button></div>
+     <div className="camera-options"><button onClick={onOverview}>{insideView?'Bakışı sıfırla':'Odayı göster'}</button><button onClick={onFollow}>{insideView?'Kediye dön':'Kediye yaklaş'}</button></div>
     </section>}
     <section className="room-settings-section">
      <h4><Sun size={17} aria-hidden="true"/> Işık ve görüntü</h4>

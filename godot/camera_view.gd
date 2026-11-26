@@ -17,6 +17,15 @@ const MAX_ZOOM := 2.6
 ## Close-up while a signature plays (only when the user is zoomed out further).
 const SIGNATURE_ZOOM := 1.7
 const SMOOTHING := 12.0
+const INSIDE_TARGET := Vector3(0,.32,-.85)
+const INSIDE_SEATS := [
+	Vector3(.4,1.42,2.82),
+	Vector3(-.9,1.42,2.77),
+	Vector3(2.76,1.42,1.7),
+	Vector3(0,1.62,2.78),
+]
+const INSIDE_LOOK_LIMIT := Vector2(1.55,.58)
+const INSIDE_MAX_ZOOM := 1.55
 
 ## Lowest zoom allowed right now (whole house); never above MIN_ZOOM.
 var min_zoom := MIN_ZOOM
@@ -28,6 +37,64 @@ var shown_zoom := 1.0
 var shown_pan := Vector2.ZERO
 ## Signature close-up: camera-plane point to centre on, or null.
 var focus = null
+var inside_look := Vector2.ZERO
+var shown_inside_look := Vector2.ZERO
+var inside_zoom := 1.0
+var shown_inside_zoom := 1.0
+
+## Choose a clear spot at eye height even when a player has moved tall furniture.
+static func inside_eye(items: Dictionary) -> Vector3:
+	for eye: Vector3 in INSIDE_SEATS:
+		var blocked := false
+		for item in items.values():
+			if item.get("wall","floor") != "floor":
+				continue
+			var footprint: Dictionary = item.get("bounds",{})
+			if (float(item.get("y",0))+float(footprint.get("h",0)))*.5 < eye.y-.12:
+				continue
+			if absf(float(item.x)*.5-eye.x) < float(footprint.get("w",0))*.25+.14 and absf(float(item.z)*.5-eye.z) < float(footprint.get("d",0))*.25+.14:
+				blocked = true
+				break
+		if not blocked:
+			return eye
+	return INSIDE_SEATS.back()
+
+## Maintain a useful horizontal view in a portrait viewport.
+static func inside_fov(viewport: Vector2, magnification: float) -> float:
+	var aspect := viewport.x/maxf(viewport.y,1.0)
+	var half_angle := maxf(tan(deg_to_rad(28.0)),tan(deg_to_rad(26.0))/maxf(aspect,.25))
+	return rad_to_deg(2.0*atan(minf(half_angle,tan(deg_to_rad(43.0)))/maxf(magnification,1.0)))
+
+static func inside_angles(direction: Vector3) -> Vector2:
+	var unit := direction.normalized()
+	return Vector2(atan2(-unit.x,-unit.z),asin(unit.y))
+
+func turn_inside(amount: Vector2) -> void:
+	inside_look = (inside_look+amount).clamp(-INSIDE_LOOK_LIMIT,INSIDE_LOOK_LIMIT)
+
+func drag_inside(distance: Vector2, viewport: Vector2) -> void:
+	turn_inside(distance/maxf(viewport.x,1.0)*1.9)
+
+func zoom_inside(factor: float) -> void:
+	if is_finite(factor) and factor > 0.0:
+		inside_zoom = clampf(inside_zoom*factor,MIN_ZOOM,INSIDE_MAX_ZOOM)
+
+func aim_inside(eye: Vector3, point: Vector3) -> void:
+	var offset := inside_angles(point-eye)-inside_angles(INSIDE_TARGET-eye)
+	offset.x = wrapf(offset.x,-PI,PI)
+	inside_look = offset.clamp(-INSIDE_LOOK_LIMIT,INSIDE_LOOK_LIMIT)
+	inside_zoom = 1.0
+
+func reset_inside() -> void:
+	inside_look = Vector2.ZERO
+	shown_inside_look = Vector2.ZERO
+	inside_zoom = 1.0
+	shown_inside_zoom = 1.0
+
+func step_inside(delta: float, immediate: bool) -> void:
+	var k := 1.0 if immediate else 1.0-exp(-maxf(delta,0.0)*SMOOTHING)
+	shown_inside_look = shown_inside_look.lerp(inside_look,k)
+	shown_inside_zoom = lerpf(shown_inside_zoom,inside_zoom,k)
 
 ## Half width/height (world units) of the zoom-1 view.
 static func half_extent(viewport: Vector2, base_size: float) -> Vector2:

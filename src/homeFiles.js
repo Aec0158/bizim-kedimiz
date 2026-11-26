@@ -36,7 +36,7 @@ export async function requestHomePersistence(storage=globalThis.navigator?.stora
 }
 
 export function previewKey(scope,room){return 'bizim-home-preview-v1:'+scope+':'+room}
-export function previewSignature(props){return JSON.stringify([props.room,props.layout,props.pet.coat,props.pet.accessory,props.preferences?.lighting,props.preferences?.lamps,...(props.pet.character&&props.pet.character!=='misket'?[props.pet.character]:[])])}
+export function previewSignature(props){return JSON.stringify([props.room,props.layout,props.pet.coat,props.pet.accessory,props.preferences?.lighting,props.preferences?.lamps,...(props.cameraMode==='inside'?['inside']:[]),...(props.pet.character&&props.pet.character!=='misket'?[props.pet.character]:[])])}
 export function readHomePreview(storage,scope,room,signature){
  try{const record=JSON.parse(storage.getItem(previewKey(scope,room)));return record?.signature===signature&&validPreview(record.image)?record.image:null}catch{return null}
 }

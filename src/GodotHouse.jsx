@@ -33,6 +33,7 @@ export default function GodotHouse(props){
  // The whole house is built once: after the first draw a room switch only moves the camera, so
  // the house stays visible (no loading cover) while the next room is focused.
  const painted=paintedRoom!==null
+ useEffect(()=>{props.onFallback?.(failed)},[failed,props.onFallback])
  useEffect(()=>{startupSceneStart()},[props.room])
  useEffect(()=>{traceStartup('mount');return()=>traceStartup('unmount')},[])
  useEffect(()=>{
@@ -66,7 +67,15 @@ export default function GodotHouse(props){
    // Godot consumed a signature request: stop sending it and hold the cat still while it plays.
    if(action==='signature'){acknowledgeSignature(Number(e.data.at));if(e.data.played)cat.perform(Number(e.data.length));host.current.dataset.signature=`${e.data.id||''}:${e.data.played?'played':'skipped'}`;host.current.dataset.signatureCount=String(Number(host.current.dataset.signatureCount||0)+1);return}
    if(action==='glide'){host.current.dataset.glide=String(e.data.t);host.current.dataset.glideRoom=String(e.data.room||'');return}
-   if(action==='camera'){host.current.dataset.cameraZoom=String(e.data.zoom);host.current.dataset.overview=String(!!e.data.overview);return}
+   if(action==='camera'){
+    const data=host.current.dataset
+    data.cameraMode=e.data.mode||'plan'
+    data.cameraZoom=String(e.data.zoom)
+    data.cameraYaw=String(e.data.yaw||0)
+    data.overview=String(!!e.data.overview)
+    if(e.data.mode==='inside'&&(e.data.yaw||e.data.pitch))data.lookMoved='true'
+    return
+   }
    if(action==='projection'&&Array.isArray(point)){host.current.dataset.selectionScreen=[Number(point[0])*host.current.clientWidth,Number(point[1])*host.current.clientHeight].map(v=>v.toFixed(1)).join(',');return}
    if(p.editing){
     if(action==='select'&&p.layout.items[id]){p.onDragStart?.();p.onSelect(id)}
@@ -140,7 +149,7 @@ export default function GodotHouse(props){
    // Kiler summary rides next to pet/care but stays out of the scene key: stock changes, the storage
    // spots (derived from the layout) and the open door never rebuild the room.
    if(pantrySource!==p.pantry||pantry===undefined){pantrySource=p.pantry;pantry=p.pantryReady?godotPantrySummary(p.pantry):undefined}
-   const data={room:p.room,sceneRevision,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:p.furniture,catMotion:p.preferences?.motion!==false,travelMotion,motion:travelMotion&&p.preferences?.motion!==false,quality:p.preferences?.quality||'balanced',command:p.command}
+   const data={room:p.room,sceneRevision,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,cameraMode:p.cameraMode,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:p.furniture,catMotion:p.preferences?.motion!==false,travelMotion,motion:travelMotion&&p.preferences?.motion!==false,quality:p.preferences?.quality||'balanced',command:p.command}
    frame.current?.contentWindow?.postMessage({type:'bizim-state',payload:data},origin)
    const diagnostics={renderer:'godot-3d',storage:p.storageOpen||'',room:p.room,catRoom:state.room,character:p.pet.character||'misket',catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,catId:state.id,emotion:state.emotion,toy:p.pet.toy||'yarn',toyPlaying:state.toyInteraction?.toy||'',accessory:p.pet.accessory||'none',performance:state.performance?.id||'',performanceToken:state.performance?.token||'',behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length),light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:String(lighting.lampsOn?Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product)).length):0)}
    if(!scenePainted)diagnostics.renderer='godot-loading'

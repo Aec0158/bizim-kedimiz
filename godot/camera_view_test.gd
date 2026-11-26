@@ -107,6 +107,20 @@ func run() -> void:
 	check(CameraView.glide_length(6.0) >= .75 and CameraView.glide_length(6.0) <= .95 and CameraView.glide_length(8.5) <= 1.0,"Neighbour glide ≈0.85 s, diagonal ≤1 s")
 	check(CameraView.glide_arc_amount(CameraView.glide_arc(6.0),.5) > .05 and CameraView.glide_arc_amount(.1,1.0) == 0.0,"Zoom-out arc mid-glide only")
 
+	var portrait := Vector2(390,680)
+	check(CameraView.inside_fov(portrait,1.0)>CameraView.inside_fov(Vector2(1200,680),1.0),"Portrait makes room for the scene horizontally")
+	check(CameraView.inside_fov(portrait,1.5)<CameraView.inside_fov(portrait,1.0),"Indoor pinch narrows the lens")
+	var seat := CameraView.inside_eye({})
+	var occupied := {"cabinet":{"x":seat.x*2,"y":0,"z":seat.z*2,"bounds":{"w":2,"d":2,"h":3.2}}}
+	check(CameraView.inside_eye(occupied)!=seat,"Moves the eye away from tall furniture")
+	v.drag_inside(Vector2(1000,1000),portrait)
+	check(v.inside_look==CameraView.INSIDE_LOOK_LIMIT,"Drag clamps yaw and pitch")
+	v.zoom_inside(100.0)
+	check(near(v.inside_zoom,CameraView.INSIDE_MAX_ZOOM),"Indoor zoom has a useful upper bound")
+	v.reset_inside()
+	v.aim_inside(seat,Vector3(0,.26,1.2))
+	check(v.inside_look.y < 0.0,"Aiming at the cat looks down")
+
 	await integrated_checks()
 	if failures:
 		print("FAIL camera view: %d check(s) failed" % failures)
@@ -194,5 +208,15 @@ func integrated_checks() -> void:
 	house.cat.end_signature()
 	await process_frame
 	check(not house.cat.signature_active,"A rebuild never replays an acknowledged token")
+	house.payload.cameraMode = "inside"
+	await process_frame
+	check(house.camera.projection==Camera3D.PROJECTION_PERSPECTIVE,"Indoor view uses perspective")
+	check(house.rooms.home.enclosure.visible and house.camera.position.z<3.0 and house.camera.position.y<2.3,"Eye is inside the enclosed room")
+	house.payload.editing = true
+	await process_frame
+	check(house.camera.projection==Camera3D.PROJECTION_ORTHOGONAL and not house.rooms.home.enclosure.visible,"Editor keeps the unobstructed plan")
+	house.payload.editing = false
+	await process_frame
+	check(house.camera.projection==Camera3D.PROJECTION_PERSPECTIVE,"Leaving the editor restores indoor view")
 	house.queue_free()
 	await process_frame

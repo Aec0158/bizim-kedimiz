@@ -19,6 +19,7 @@ var press_position := Vector2.ZERO
 var last_command := -1
 var zoomed := false
 var bubble: Label3D
+var cat_contact: MeshInstance3D
 var sun_light: DirectionalLight3D
 ## Aliases of the focused room's state (rooms[active_room]).
 var item_nodes: Dictionary = {}
@@ -48,7 +49,14 @@ var view := CameraView.new()
 var touches: Dictionary = {}
 var multi_touch := false
 var camera_home := Vector3.ZERO
+var plan_basis := Basis.IDENTITY
 var reported_zoom := 1.0
+var reported_look := Vector2.ZERO
+var reported_mode := ""
+var inside := false
+var inside_room := ""
+var inside_layout_revision := ""
+var inside_eye := Vector3.ZERO
 
 const PLAN_PATH := "res://house_plan.json"
 var house_plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PLAN_PATH))
@@ -72,6 +80,13 @@ var overview := 0.0
 var overview_center := Vector3.ZERO
 var wall_shader: Shader
 var wall_materials: Dictionary = {}
+var window_shader: Shader
+var window_materials: Dictionary = {}
+const WINDOW_COLORS := {
+	"day":["9fc2d7","f9e5c1","70978c","fff5d8"],
+	"sunset":["8d739d","f6b08a","686381","fff0bf"],
+	"night":["1e2f51","506d93","374961","dfebf9"],
+}
 ## Room-switch glide (camera_view.gd glide_*): the camera eases from `glide_from`
 ## to `glide_to` over `glide_length` seconds with a slight zoom-out arc. Its
 ## clock advances at most GLIDE_MAX_STEP per frame, so a slow frame pauses the
@@ -209,6 +224,10 @@ func _ready() -> void:
 		INTERIOR_WALLS[door.owner+":"+door.side] = door.neighbor
 	Engine.max_fps = 30
 	setup_world()
+	plan_basis = camera.basis
+	# In plan view this depth offset keeps the garden in front of the clip plane.
+	camera_home = camera.position+plan_basis.z*30
+	camera.far = 200.0
 	if not OS.has_feature("web") and DisplayServer.get_name() != "headless":
 		build_room("Salon")
 	for child in get_children():
@@ -276,6 +295,25 @@ func build_house_cat() -> void:
 	cat.position = room_offset(str(payload.get("room","home")))+Vector3(0,0,1.5)
 	target = cat.position
 	collider(cat,Vector3(.55,.8,.95),Vector3(0,.4,0),"cat","")
+	# Floor contact still reads when the economy setting disables dynamic shadows.
+	cat_contact = MeshInstance3D.new()
+	var contact_mesh := PlaneMesh.new()
+	contact_mesh.size = Vector2(1.05,1.32)
+	cat_contact.mesh = contact_mesh
+	var contact_shader := Shader.new()
+	contact_shader.code = """shader_type spatial;
+render_mode unshaded, depth_draw_never;
+void fragment() {
+	ALBEDO = vec3(0.20,0.13,0.11);
+	ALPHA = 0.26*(1.0-smoothstep(0.1,1.0,length((UV-0.5)*2.0)));
+}"""
+	var contact_paint := ShaderMaterial.new()
+	contact_paint.shader = contact_shader
+	cat_contact.material_override = contact_paint
+	cat_contact.position.y = .023
+	cat_contact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cat_contact.visible = false
+	cat.add_child(cat_contact)
 	bubble = Label3D.new()
 	cat.add_child(bubble)
 	bubble.position.y = 1.1
@@ -450,6 +488,8 @@ func build_wall(state: Dictionary, side: String, segments: Array, look: Dictiona
 		var size: Vector3 = segment[1]
 		add_box(paint,pos,size,Color.WHITE)
 		add_box(trim,Vector3(pos.x,2.32,pos.z),Vector3(size.x+.03,.07,size.z+.03),Color("fff0d9"))
+		if pos.y-size.y*.5 < .02:
+			add_box(trim,Vector3(pos.x,.065,pos.z),Vector3(size.x+.018,.13,size.z+.018),Color("d9bfaa"))
 	for pair in [[paint,wall_material(Color(str(look.wall)),str(look.get("wallpaper","plain")))],[trim,material(Color("fff0d9"))]]:
 		var st: SurfaceTool = pair[0]
 		st.generate_normals()
@@ -494,6 +534,34 @@ func build_room_wall(state: Dictionary, side: String, look: Dictionary) -> void:
 		return
 	build_wall(state,side,[wall_segment(side,-3,3,1.15,2.3)],look)
 
+## Finish the ceiling and the outward-facing walls only visible from inside the room.
+## Shared walls and doorways still belong to their original rooms.
+func build_room_enclosure(root: Node3D, look: Dictionary) -> MeshInstance3D:
+	var mesh := SurfaceTool.new()
+	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+	add_box(mesh,Vector3(0,2.38,0),Vector3(6.1,.10,6.1),Color("f8e4ce"))
+	var color := Color(str(look.wall))
+	var origin := root.position
+	if not ROOM_OFFSETS.values().has(origin+Vector3(6,0,0)):
+		add_box(mesh,Vector3(3,1.15,0),Vector3(.10,2.3,6),color)
+		add_box(mesh,Vector3(2.94,.075,0),Vector3(.035,.15,6),Color("dbc5ac"))
+	if not ROOM_OFFSETS.values().has(origin+Vector3(0,0,6)):
+		add_box(mesh,Vector3(0,1.15,3),Vector3(6,2.3,.10),color)
+		add_box(mesh,Vector3(0,.075,2.94),Vector3(6,.15,.035),Color("dbc5ac"))
+	mesh.generate_normals()
+	var enclosure := MeshInstance3D.new()
+	enclosure.name = "InteriorEnclosure"
+	enclosure.mesh = mesh.commit()
+	var paint := StandardMaterial3D.new()
+	paint.vertex_color_use_as_albedo = true
+	paint.roughness = .95
+	enclosure.material_override = paint
+	enclosure.layers = MirrorReflection.ENCLOSURE_LAYER
+	enclosure.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	enclosure.visible = inside
+	root.add_child(enclosure)
+	return enclosure
+
 func build_room_state(id: String, layout: Dictionary) -> void:
 	if rooms.has(id) and is_instance_valid(rooms[id].root):
 		rooms[id].root.free()
@@ -533,6 +601,7 @@ func build_room_state(id: String, layout: Dictionary) -> void:
 			batch.set_instance_color(row*6+col,color)
 	build_room_wall(state,"left",look)
 	build_room_wall(state,"back",look)
+	state.enclosure = build_room_enclosure(root,look)
 	for item_id in layout.items:
 		make_item(item_id,layout.items[item_id])
 	var ceiling := OmniLight3D.new()
@@ -572,6 +641,7 @@ func make_door(id: String, pos: Vector3, angle: float, side: String) -> void:
 	label.position = Vector3(0,2.2,.07)
 	label.text = {"home":"Salon","sleep":"Yatak Odası","feed":"Mutfak","bath":"Banyo"}[id]
 	label.font_size = 36
+	label.outline_size = 0
 	label.pixel_size = .003
 	label.modulate = Color("5b4537")
 
@@ -951,6 +1021,38 @@ func bookshelf(root: Node3D, size: Vector3, color: Color) -> void:
 	mesh.material_override = paint
 	root.add_child(mesh)
 
+## A small unlit view outside, shared by the window panes for each time of day.
+func window_material(mode: String) -> ShaderMaterial:
+	if window_materials.has(mode):
+		return window_materials[mode]
+	if window_shader == null:
+		window_shader = Shader.new()
+		window_shader.code = """shader_type spatial;
+render_mode unshaded;
+uniform vec4 sky : source_color;
+uniform vec4 horizon : source_color;
+uniform vec4 hills : source_color;
+uniform vec4 light_disc : source_color;
+uniform float light_height = 0.28;
+void fragment() {
+	vec3 color = mix(sky.rgb,horizon.rgb,smoothstep(0.05,0.88,UV.y));
+	float disc = 1.0-smoothstep(0.064,0.085,length((UV-vec2(0.67,light_height))*vec2(1.0,1.03)));
+	color = mix(color,light_disc.rgb,disc*0.92);
+	float ridge = 0.74+0.07*sin(UV.x*9.0-1.0)+0.035*sin(UV.x*17.0);
+	color = mix(color,hills.rgb,smoothstep(ridge-0.015,ridge+0.012,UV.y));
+	ALBEDO = color;
+}"""
+	var colors: Array = WINDOW_COLORS.get(mode,WINDOW_COLORS.day)
+	var paint := ShaderMaterial.new()
+	paint.shader = window_shader
+	paint.set_shader_parameter("sky",Color(colors[0]))
+	paint.set_shader_parameter("horizon",Color(colors[1]))
+	paint.set_shader_parameter("hills",Color(colors[2]))
+	paint.set_shader_parameter("light_disc",Color(colors[3]))
+	paint.set_shader_parameter("light_height",.52 if mode == "sunset" else .29)
+	window_materials[mode] = paint
+	return paint
+
 func custom_product(root: Node3D, product: String, s: Vector3, color: Color) -> void:
 	if product in ["food","water","litter","bath"]:
 		var rim := CylinderMesh.new()
@@ -974,7 +1076,15 @@ func custom_product(root: Node3D, product: String, s: Vector3, color: Color) -> 
 				sphere(root,Vector3(sin(i*2.4)*s.x*.25,s.y+0.02,cos(i*2.4)*s.z*.25),Vector3.ONE*.045,Color("815132"))
 	elif product == "window":
 		box(root,Vector3(0,s.y/2,0),s,Color("f9edd8"))
-		box(root,Vector3(0,s.y/2,s.z*.6),Vector3(s.x*.82,s.y*.82,.015),Color("a7c8d1"))
+		var pane := MeshInstance3D.new()
+		pane.name = "WindowPane"
+		var glass := QuadMesh.new()
+		glass.size = Vector2(s.x,s.y)*.82
+		pane.mesh = glass
+		pane.position = Vector3(0,s.y/2,s.z*.6+.01)
+		pane.material_override = window_material(str(payload.get("lighting",{}).get("mode","day")))
+		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(pane)
 		for x in [-0.45,0.45]:
 			var curtain := box(root,Vector3(x*s.x,s.y/2,s.z),Vector3(s.x*.18,s.y*1.08,.08),Color("b5c5a0"))
 			curtain.name = "CurtainLeft" if x<0 else "CurtainRight"
@@ -1080,17 +1190,19 @@ func house_fit_zoom(visible_size: Vector2, base_size: float) -> float:
 		for z in [-9.7,3.7]:
 			for y in [-.6,2.7]:
 				var p := Vector3(x,y,z)-origin
-				var q := Vector2(p.dot(camera.basis.x),p.dot(camera.basis.y))
+				var q := Vector2(p.dot(plan_basis.x),p.dot(plan_basis.y))
 				lo = lo.min(q)
 				hi = hi.max(q)
 	var mid := (lo+hi)*.5
-	overview_center = HOUSE_CENTER+camera.basis.x*mid.x+camera.basis.y*mid.y
+	overview_center = HOUSE_CENTER+plan_basis.x*mid.x+plan_basis.y*mid.y
 	var half := CameraView.half_extent(visible_size,base_size)
 	var extent := (hi-lo)*.5
 	return clampf(minf(half.x/maxf(extent.x,.1),half.y/maxf(extent.y,.1))*.97,.1,1.0)
 
 ## Height (fraction) a wall should have now.
 func wall_target(owner: String, side: String) -> float:
+	if inside:
+		return 1.0
 	var key := owner+":"+side
 	if not INTERIOR_WALLS.has(key):
 		return 1.0
@@ -1106,6 +1218,8 @@ func update_walls(delta: float) -> void:
 	var k := minf(delta*7,1.0) if payload.get("motion",false) else 1.0
 	for id in rooms:
 		var state: Dictionary = rooms[id]
+		if state.enclosure.visible != inside:
+			state.enclosure.visible = inside
 		for side in state.walls:
 			var goal := wall_target(id,side)
 			var now: float = state.cut[side]
@@ -1133,6 +1247,62 @@ func set_collision(node: Node, enabled: bool) -> void:
 		if child is StaticBody3D:
 			child.collision_layer = 1 if enabled else 0
 
+func update_camera(delta: float, state: Dictionary, journey) -> void:
+	var viewport := get_viewport().get_visible_rect().size
+	var editing: bool = payload.get("editing",false)
+	var requested: bool = payload.get("cameraMode","plan") == "inside" and not editing
+	if requested != inside:
+		inside = requested
+		camera.projection = Camera3D.PROJECTION_PERSPECTIVE if inside else Camera3D.PROJECTION_ORTHOGONAL
+		camera.far = 48.0 if inside else 200.0
+		camera.basis = plan_basis
+		room_anchor = Vector3.INF
+		inside_room = ""
+	var immediate: bool = touches.size() >= 2 or not payload.motion
+	if inside:
+		anchor_room = camera_room(state)
+		if inside_room != anchor_room:
+			# The cat walks through the opening. A brief fade carries the viewpoint
+			# to the next room without pointing the camera through a solid wall.
+			if not inside_room.is_empty() and payload.get("travelMotion",payload.motion):
+				dip = 1.0
+			inside_room = anchor_room
+			inside_layout_revision = ""
+			view.reset_inside()
+		if inside_layout_revision != last_revision:
+			inside_layout_revision = last_revision
+			var room_state: Dictionary = rooms.get(inside_room,{})
+			inside_eye = CameraView.inside_eye(room_state.get("description",{}).get("items",{}))
+		overview = 0.0
+		view.step_inside(delta,immediate)
+		var angles := CameraView.inside_angles(CameraView.INSIDE_TARGET-inside_eye)+view.shown_inside_look
+		camera.position = room_offset(inside_room)+inside_eye
+		camera.rotation = Vector3(angles.y,angles.x,0)
+		camera.fov = CameraView.inside_fov(viewport,view.shown_inside_zoom)
+	else:
+		var base_size := base_camera_size()
+		view.set_min_zoom(1.0 if editing else house_fit_zoom(viewport,base_size))
+		if not cat.signature_active:
+			view.focus = null
+		if journey is Dictionary and not was_traveling:
+			view.reset()
+			zoomed = false
+		view.step(delta,viewport,base_size,immediate)
+		overview = CameraView.overview_amount(view.shown_zoom,view.min_zoom)
+		update_glide(delta,state)
+		camera.size = base_size/view.shown_zoom*(1.0+CameraView.glide_arc_amount(glide_arc,glide_t))
+		camera.position = camera_home+room_anchor.lerp(overview_center,overview)+plan_basis.x*view.shown_pan.x+plan_basis.y*view.shown_pan.y
+	was_traveling = journey is Dictionary
+	var mode := "inside" if inside else "plan"
+	var zoom := view.inside_zoom if inside else view.zoom
+	var look := view.inside_look if inside else Vector2.ZERO
+	if mode != reported_mode or not is_equal_approx(zoom,reported_zoom) or not look.is_equal_approx(reported_look):
+		reported_mode = mode
+		reported_zoom = zoom
+		reported_look = look
+		emit_event({"action":"camera","zoom":snappedf(zoom,.01),"overview":not inside and zoom < .999,"mode":mode,"yaw":snappedf(look.x,.01),"pitch":snappedf(look.y,.01)})
+	update_overlay(delta,viewport)
+
 func _exit_tree() -> void:
 	rooms.clear()
 
@@ -1149,39 +1319,13 @@ func _process(delta: float) -> void:
 	if first_drawn or (not OS.has_feature("web") and rooms.has(active_room)):
 		sync_background()
 	var state: Dictionary = payload.cat
-	var visible_size := get_viewport().get_visible_rect().size
-	var base_size := base_camera_size()
-	if camera_home == Vector3.ZERO:
-		# Orthographic: moving back along the view axis changes nothing on
-		# screen but keeps the garden in front of the near plane when zoomed out.
-		camera_home = camera.position+camera.basis.z*30
-		camera.far = 200
-	var editing: bool = payload.get("editing",false)
-	view.set_min_zoom(1.0 if editing else house_fit_zoom(visible_size,base_size))
-	# The signature close-up (set when it starts, below) ends with it; the
-	# camera then eases back to the user's own view.
-	if not cat.signature_active:
-		view.focus = null
-	# Keep the cat and the destination in frame as each doorway comes up.
 	var journey = state.get("journey")
-	if journey is Dictionary and not was_traveling:
-		view.reset()
-		zoomed = false
-	was_traveling = journey is Dictionary
-	view.step(delta,visible_size,base_size,touches.size() >= 2 or not payload.motion)
-	overview = CameraView.overview_amount(view.shown_zoom,view.min_zoom)
-	if not is_equal_approx(view.zoom,reported_zoom):
-		reported_zoom = view.zoom
-		emit_event({"action":"camera","zoom":snappedf(view.zoom,.01),"overview":view.zoom < .999})
-	update_glide(delta,state)
-	camera.size = base_size/view.shown_zoom*(1.0+CameraView.glide_arc_amount(glide_arc,glide_t))
+	update_camera(delta,state,journey)
 	elapsed += delta
-	camera.position = camera_home+room_anchor.lerp(overview_center,overview)+camera.basis.x*view.shown_pan.x+camera.basis.y*view.shown_pan.y
 	update_walls(delta)
 	for id in eaves:
 		# Eaves over the room being looked at would hide its back walls on a phone.
-		eaves[id].visible = id != anchor_room or overview > .5
-	update_overlay(delta,visible_size)
+		eaves[id].visible = not inside and (id != anchor_room or overview > .5)
 	for id in rooms:
 		for side in rooms[id].doors:
 			var key: String = id+":"+side
@@ -1197,7 +1341,12 @@ func _process(delta: float) -> void:
 	if direction.length() > .001 and not state.route.is_empty():
 		cat.rotation.y = lerp_angle(cat.rotation.y,atan2(direction.x,direction.z),minf(delta*10,1))
 	elif cat.signature_active or state.mode in ["idle","sit","pet","attention","play","excited","signature"]:
-		cat.rotation.y = lerp_angle(cat.rotation.y,.65,minf(delta*3,1))
+		var facing := .65
+		if inside and anchor_room == cat_room and not cat.signature_active and state.mode in ["idle","sit","pet","attention"]:
+			var viewer := camera.position-point
+			if Vector2(viewer.x,viewer.z).length_squared() > .04:
+				facing = atan2(viewer.x,viewer.z)
+		cat.rotation.y = lerp_angle(cat.rotation.y,facing,minf(delta*3,1))
 	cat.position = cat.position.lerp(point, minf(delta * 18.0, 1.0)) if direction.length() < 1.5 else point
 	var sleeping: bool = state.mode == "sleep"
 	# Authored clips include their own posture and vertical motion.
@@ -1211,7 +1360,7 @@ func _process(delta: float) -> void:
 		# Acknowledge the request token so the page stops sending it; `length`
 		# lets the page hold the cat still while the signature plays.
 		emit_event({"action":"signature","at":String.num_int64(int(float(pet.signatureAt))),"id":cat.active_signature_id,"character":cat.character,"played":cat.signature_active,"length":Signatures.length(cat.active_signature_id)})
-		if cat.signature_active and not payload.editing:
+		if cat.signature_active and not payload.editing and not inside:
 			view.focus = camera_plane(cat.position+Vector3(0,.35,0))
 	cat.animate(state,journey is Dictionary or bool(payload.get("catMotion",payload.motion)),delta)
 	bubble.text = "Zzz" if sleeping else str(state.thought)
@@ -1230,13 +1379,17 @@ func _process(delta: float) -> void:
 	if cmd is Dictionary and int(cmd.id) != last_command:
 		last_command = int(cmd.id)
 		if cmd.type == "follow":
-			zoomed = not zoomed
+			if inside:
+				view.aim_inside(inside_eye,cat.position-room_offset(inside_room)+Vector3(0,.26,0))
+			else:
+				zoomed = not zoomed
 		if cmd.type == "overview":
 			zoomed = false
 			view.reset()
-		if cmd.type == "house":
+			view.reset_inside()
+		if cmd.type in ["house","whole-house"]:
 			# Toggle between the focused room and the whole house.
-			if view.zoom < .999:
+			if view.zoom < .999 and cmd.type == "house":
 				view.reset()
 			else:
 				view.reset()
@@ -1268,7 +1421,7 @@ func update_pantry(delta: float) -> void:
 
 func update_visuals() -> void:
 	var whole_house := overview > .15
-	var next := [payload.lighting,payload.get("furniture",{}),payload.get("quality","balanced"),last_revision,anchor_room,rooms.size(),whole_house]
+	var next := [payload.lighting,payload.get("furniture",{}),payload.get("quality","balanced"),last_revision,anchor_room,rooms.size(),whole_house,inside]
 	if next == visual_state:
 		return
 	visual_state = next.duplicate(true)
@@ -1277,6 +1430,7 @@ func update_visuals() -> void:
 	sun_light.light_color = Color(str(lighting.sunColor))
 	sun_light.shadow_enabled = payload.get("quality","balanced") != "economy"
 	var quality: String = str(payload.get("quality","balanced"))
+	cat_contact.visible = inside and quality == "economy"
 	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if quality == "economy" else Viewport.MSAA_4X if quality == "high" else Viewport.MSAA_2X
 	RenderingServer.directional_shadow_atlas_set_size(2048 if quality == "high" else 1024,false)
 	for id in rooms:
@@ -1309,6 +1463,9 @@ func update_visuals() -> void:
 				var curtain := root.get_node_or_null(curtain_name)
 				if curtain:
 					curtain.scale.x = .35 if active else 1.0
+			var pane := root.get_node_or_null("WindowPane") as MeshInstance3D
+			if pane:
+				pane.material_override = window_material(str(lighting.mode))
 	var exterior := Color(str(payload.layout.look.background)) if lighting.mode == "day" else Color(str(lighting.background))
 	if ground_material:
 		# A fixed, natural garden palette (no theme tint: an olive lawn clashed
@@ -1318,6 +1475,8 @@ func update_visuals() -> void:
 	if environment:
 		environment.environment.background_color = exterior
 		var night_ambient := .1 if whole_house and lighting.lampsOn else .055
+		if inside:
+			night_ambient = .12 if lighting.lampsOn else .075
 		environment.environment.ambient_light_energy = .32 if lighting.mode == "day" else .18 if lighting.mode == "sunset" else night_ambient
 
 ## First collider under a screen point. With `only_active`, colliders of the
@@ -1358,7 +1517,7 @@ func place_at(point: Vector2, id: String) -> void:
 ## camera looks at in the focused room (room.gd: look_at(0, .9, 0) + offset).
 func camera_plane(point: Vector3) -> Vector2:
 	var offset := point-(room_offset(active_room)+Vector3(0,.9,0)+fit_shift)
-	return Vector2(offset.dot(camera.basis.x),offset.dot(camera.basis.y))
+	return Vector2(offset.dot(plan_basis.x),offset.dot(plan_basis.y))
 
 ## Zoom-1 framing: the focused room (floor and its walls) fills the view.
 func base_camera_size() -> float:
@@ -1375,11 +1534,11 @@ func update_fit(visible_size: Vector2) -> void:
 	var hi := Vector2(-INF,-INF)
 	var origin := Vector3(0,.9,0)
 	for p in [Vector3(-3,-.15,-3),Vector3(3,-.15,-3),Vector3(-3,-.15,3),Vector3(3,-.15,3),Vector3(-3,2.36,-3),Vector3(3,2.36,-3),Vector3(-3,2.36,3)]:
-		var q := Vector2((p-origin).dot(camera.basis.x),(p-origin).dot(camera.basis.y))
+		var q := Vector2((p-origin).dot(plan_basis.x),(p-origin).dot(plan_basis.y))
 		lo = lo.min(q)
 		hi = hi.max(q)
 	var mid := (lo+hi)*.5
-	fit_shift = camera.basis.x*mid.x+camera.basis.y*mid.y
+	fit_shift = plan_basis.x*mid.x+plan_basis.y*mid.y
 	var aspect := visible_size.x/maxf(visible_size.y,1.0)
 	fit_size = maxf(hi.y-lo.y,(hi.x-lo.x)/maxf(aspect,.1))*FIT_MARGIN
 
@@ -1471,7 +1630,7 @@ func update_overlay(delta: float, visible_size: Vector2) -> void:
 	dip_rect.color = Color(tint,dip*.9)
 	var paint := veil.material as ShaderMaterial
 	var strength := VEIL_STRENGTH*(1.0-smoothstep(.05,.6,overview))
-	veil.visible = strength > .01
+	veil.visible = not inside and strength > .01
 	if not veil.visible:
 		return
 	# Silhouette of the framed room's box, from the camera's current anchor, so
@@ -1519,6 +1678,7 @@ func warm_shaders() -> void:
 		eye.projection = Camera3D.PROJECTION_ORTHOGONAL
 		eye.size = 9.0
 		eye.far = 200
+		eye.cull_mask = camera.cull_mask & ~MirrorReflection.ENCLOSURE_LAYER
 		warm_view.add_child(eye)
 		add_child(warm_view)
 		eye.current = true
@@ -1532,7 +1692,7 @@ func warm_shaders() -> void:
 		return
 	if phase == 0:
 		var eye := warm_view.get_child(0) as Camera3D
-		eye.transform = Transform3D(camera.basis,camera_home+room_offset(ROOM_IDS[step])+fit_shift)
+		eye.transform = Transform3D(plan_basis,camera_home+room_offset(ROOM_IDS[step])+fit_shift)
 		warm_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 ## Ask the page to start a journey after a tap on another room.
@@ -1562,22 +1722,49 @@ func _input(event: InputEvent) -> void:
 			var keys := touches.keys()
 			var before := [touches[keys[0]],touches[keys[1]]]
 			touches[event.index] = event.position
-			view.pinch(before[0],before[1],touches[keys[0]],touches[keys[1]],get_viewport().get_visible_rect().size,base_camera_size())
+			var viewport := get_viewport().get_visible_rect().size
+			var first: Vector2 = touches[keys[0]]
+			var second: Vector2 = touches[keys[1]]
+			if inside:
+				var distance: float = before[0].distance_to(before[1])
+				var next_distance := first.distance_to(second)
+				if distance >= 8.0 and next_distance >= 8.0:
+					view.zoom_inside(next_distance/distance)
+					view.drag_inside((first+second-before[0]-before[1])*.5,viewport)
+			else:
+				view.pinch(before[0],before[1],first,second,viewport,base_camera_size())
 			get_viewport().set_input_as_handled()
 		else:
 			touches[event.index] = event.position
 	elif event is InputEventMagnifyGesture and not payload.is_empty():
-		view.zoom_about(event.factor,event.position,event.position,get_viewport().get_visible_rect().size,base_camera_size())
+		if inside:
+			view.zoom_inside(event.factor)
+		else:
+			view.zoom_about(event.factor,event.position,event.position,get_viewport().get_visible_rect().size,base_camera_size())
 		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if payload.is_empty():
 		return
+	if inside and event is InputEventKey and event.pressed:
+		var turn := Vector2.ZERO
+		match event.keycode:
+			KEY_LEFT: turn.x = .12
+			KEY_RIGHT: turn.x = -.12
+			KEY_UP: turn.y = .08
+			KEY_DOWN: turn.y = -.08
+		if not turn.is_zero_approx():
+			view.turn_inside(turn)
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		# Mouse wheel and Chrome's trackpad pinch (ctrl+wheel) zoom at the cursor.
 		var steps: float = event.factor if event.factor > 0.0 else 1.0
 		var factor := pow(1.12,steps if event.button_index == MOUSE_BUTTON_WHEEL_UP else -steps)
-		view.zoom_about(factor,event.position,event.position,get_viewport().get_visible_rect().size,base_camera_size())
+		if inside:
+			view.zoom_inside(factor)
+		else:
+			view.zoom_about(factor,event.position,event.position,get_viewport().get_visible_rect().size,base_camera_size())
 		return
 	if multi_touch and (event is InputEventMouseButton or event is InputEventMouseMotion):
 		return
@@ -1630,7 +1817,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			var local: Vector3 = point-room_offset(active_room)
 			if absf(local.x)<=2.7 and absf(local.z)<=2.7:
 				emit_event({"action":"walk","point":{"x":local.x*2,"z":local.z*2}})
-	if event is InputEventMouseMotion and drag_id != "" and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
-		if event.position.distance_to(press_position)>5:
+	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		var distance: Vector2 = event.position-press_position
+		if inside and (dragging or distance.length()>5):
+			view.drag_inside(event.relative if dragging else distance,get_viewport().get_visible_rect().size)
+			dragging = true
+		elif drag_id != "" and distance.length()>5:
 			dragging = true
 			place_at(event.position,drag_id)

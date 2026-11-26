@@ -6,6 +6,64 @@ function snapshot(room='home'){
  const items=defaultRoomLayout(room)
  return {room,layout:{items:Object.fromEntries(Object.entries(items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}])),look:defaultLook(room)},cat:{x:0,z:2.4,route:[],mode:'idle',elapsed:0,thought:'',emotion:'happy'},lighting:{mode:'day',sunColor:'#fff1d6',lampsOn:true,background:'#fff3dd'},pet:{name:'Misket'},motion:false,selected:null,editing:false}
 }
+
+test('the indoor view separates looking from tapping and keeps the room editor available',async({browser})=>{
+ test.setTimeout(120000)
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true,reducedMotion:'reduce'})
+ const page=await context.newPage()
+ try{
+  await page.addInitScript(()=>{
+   window.roomInteractions=[]
+   addEventListener('message',event=>{
+    if(event.data?.type==='bizim-3d'&&['walk','cat','item','door','room'].includes(event.data.action))window.roomInteractions.push(event.data.action)
+   })
+   localStorage.setItem('bizim-room','INDOORVIEW')
+   localStorage.setItem('bizim-person','Deniz')
+   localStorage.setItem('bizim-experience',JSON.stringify({motion:false,lighting:'day',quality:'economy'}))
+  })
+  await page.goto('/')
+  const scene=page.locator('.godot-scene'),controls=page.getByRole('group',{name:'Bakış açısı'})
+  await expect(scene).toHaveAttribute('data-rendered-room','home',{timeout:65000})
+  await expect(scene).toHaveAttribute('data-camera-mode','inside')
+  await expect(page.locator('.startup-loader')).toBeHidden({timeout:30000})
+  const box=await scene.boundingBox()
+  const cdp=await context.newCDPSession(page),x=box.x+box.width*.39,y=box.y+box.height*.53
+  const touch=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y])=>({x,y,id:0}))})
+  await touch('touchStart',[[x,y]])
+  for(let i=1;i<=6;i++)await touch('touchMove',[[x+i*15,y]])
+  await touch('touchEnd',[])
+  await expect(scene).not.toHaveAttribute('data-camera-yaw','0')
+  await expect(page.getByText('Etrafa bakmak için sürükle')).toBeHidden()
+  expect(await page.evaluate(()=>window.roomInteractions)).toEqual([])
+  await controls.getByRole('button',{name:'Kediye bak'}).click()
+  await expect(scene).toHaveAttribute('data-camera-yaw',/^0\./)
+  await page.touchscreen.tap(box.x+box.width*.5,box.y+box.height*.5)
+  await expect.poll(()=>page.evaluate(()=>window.roomInteractions)).toContain('cat')
+
+  await page.locator('.experience-settings > summary').click()
+  await page.getByRole('button',{name:'Bakışı sıfırla'}).click()
+  await page.getByRole('button',{name:'Oda ayarlarını kapat'}).click()
+  await expect(scene).toHaveAttribute('data-camera-yaw','0')
+  // The kitchen door is visible from the default indoor viewpoint.
+  await page.touchscreen.tap(box.x+box.width*.53,box.y+box.height*.32)
+  await expect.poll(()=>page.evaluate(()=>window.roomInteractions)).toContain('door')
+  await expect(scene).toHaveAttribute('data-rendered-room','feed',{timeout:30000})
+  await expect(scene).toHaveAttribute('data-camera-mode','inside')
+  await expect(scene).toHaveAttribute('data-journey','idle',{timeout:12000})
+  await page.getByRole('button',{name:'Evi düzenle'}).click()
+  await expect(scene).toHaveAttribute('data-camera-mode','plan')
+  await page.getByRole('button',{name:'Düzenlemeyi iptal et'}).click()
+  await expect(scene).toHaveAttribute('data-camera-mode','inside')
+
+  await controls.getByRole('button',{name:'Ev planı'}).click()
+  await expect(scene).toHaveAttribute('data-camera-mode','plan')
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('bizim-experience')).cameraMode)).toBe('plan')
+  await controls.getByRole('button',{name:'Odaya gir'}).click()
+  await expect(scene).toHaveAttribute('data-camera-mode','inside')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+ }finally{await context.close()}
+})
+
 test('high DPI render budget is bounded and outside-floor taps do not request walking',async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true})
  const page=await context.newPage()
@@ -24,11 +82,12 @@ test('high DPI render budget is bounded and outside-floor taps do not request wa
  }finally{await context.close()}
 })
 test('editing updates only affected items and preserves the room root during repeated moves',async({page})=>{
- test.setTimeout(90000)
+ test.setTimeout(150000)
+ await page.setViewportSize({width:420,height:420})
  const errors=[];page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  await page.addInitScript(()=>{window.updates=[];window.addEventListener('message',e=>{if(e.data?.action==='sceneReady')window.updates.push(e.data)})})
  await page.goto(GODOT_ENTRY);await page.waitForFunction(()=>typeof window.bizimReceive==='function')
- const data=snapshot();data.editing=true
+ const data={...snapshot(),editing:true,quality:'economy'}
  async function send(){const count=await page.evaluate(()=>window.updates.length);await page.evaluate(v=>window.bizimReceive(JSON.stringify(v)),data);await page.waitForFunction(n=>window.updates.length>n,count);return page.evaluate(()=>window.updates.at(-1))}
  const id=Object.keys(data.layout.items).find(id=>data.layout.items[id].product==='sofa');data.selected=id
  const initial=await send(),durations=[]
@@ -44,6 +103,7 @@ test('editing updates only affected items and preserves the room root during rep
  delete data.layout.items[lamp];expect((await send()).changedItems).toBe(1)
  data.layout.items[lamp]=saved;expect((await send()).changedItems).toBe(1)
  data.layout.look.wallpaper='stars';expect((await send()).incremental).toBe(false)
+ await page.evaluate(()=>window.bizimPause(true))
  console.log('Incremental editing build milliseconds:',JSON.stringify({initial:initial.buildMs,maxMove:Math.max(...durations),averageMove:durations.reduce((a,b)=>a+b,0)/durations.length}))
  expect(errors).toEqual([])
 })

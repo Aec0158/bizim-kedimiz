@@ -56,7 +56,7 @@ test('iki hesap oda kurar, eşleşir, mesajlaşır ve üçüncü hesap reddedili
   test.setTimeout(150000)
   const phone = {viewport:{width:390,height:844},isMobile:true,hasTouch:true}
   const ownerContext = await browser.newContext(phone)
-  const partnerContext = await browser.newContext(phone)
+  const partnerContext = await browser.newContext({...phone,serviceWorkers:'block'})
   const outsiderContext = await browser.newContext()
   const owner = await ownerContext.newPage()
   const partner = await partnerContext.newPage()

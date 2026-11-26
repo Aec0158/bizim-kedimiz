@@ -223,6 +223,6 @@ export function useSharedHome({mode,home,uid,layouts,pet,houseCare,personality,v
  const actor=world?.players?.[id]
  const ready=!!actor&&actor.session===live.current.session
  return {id,ready,world,look:actor?.look||defaultAvatar(),notice,send,sceneFrame,
-  ownNotice:world?.notices?.[id],invite:world?.invite?.to===id?world.invite:null,
+  ownNotice:world?.notices?.[id],invite:id&&world?.invite?.to===id?world.invite:null,
   pair:world?.pair, local:actor?poseAt(actor,Date.now()+live.current.clock):null}
 }

@@ -27,6 +27,20 @@ const POSES := {
 	"dozing": {"clip":"Sit","phase":.5,"bones":{"Head":Vector3(.36,0,.14),"Ear_L":Vector3(0,0,-.22),"Ear_R":Vector3(0,0,.22),"Tail_1":Vector3(-.2,0,0)},"lids":1.0},
 	"sleeping": {"clip":"Sleep","phase":.5,"bones":{"Head":Vector3(-.6,0,0)},"lids":1.0},
 	"stretch": {"clip":"Stretch","phase":.85,"bones":{},"lids":1.0},
+	"laugh": {"clip":"Sit","phase":.5,"bones":{"Head":Vector3(-.40,.06,.18),"Jaw":Vector3(.56,0,0),"Tail_1":Vector3(.38,0,0)},"lids":1.0},
+	"paws_up": {"clip":"Play","phase":.19,"bones":{"FrontUpperLeg_L":Vector3(-.47,0,-.15),"FrontUpperLeg_R":Vector3(-.43,0,.10),"Head":Vector3(-.22,0,0)},"lids":0.0},
+	"attention": {"clip":"Sit","phase":.5,"bones":{"Head":Vector3(-.15,0,-.18),"FrontUpperLeg_L":Vector3(-.64,0,-.16),"Ear_L":Vector3(.09,0,-.12)},"lids":0.0},
+	"miss_you": {"clip":"Sit","phase":.5,"bones":{"Head":Vector3(.12,-.16,-.15),"FrontUpperLeg_L":Vector3(0,0,.15),"FrontUpperLeg_R":Vector3(0,0,-.18),"Tail_1":Vector3(-.48,0,0)},"lids":0.0},
+	"hurt": {"clip":"Sit","phase":.5,"bones":{"Head":Vector3(.40,.14,.15),"Ear_L":Vector3(.18,0,-.38),"Ear_R":Vector3(.13,0,.37),"Tail_1":Vector3(-.40,0,0)},"lids":0.0},
+	"blanket": {"clip":"Sleep","phase":.32,"bones":{"Head":Vector3(-.82,0,-.15),"Ear_L":Vector3(0,0,-.14),"Ear_R":Vector3(0,0,.11)},"lids":0.0},
+	"pointing": {"clip":"Sit","phase":.5,"bones":{"Head":Vector3(.12,-.27,.12),"FrontUpperLeg_R":Vector3(-.68,-.1,.23),"Tail_1":Vector3(.18,0,0)},"lids":0.0},
+	"very_hungry": {"clip":"Call","phase":.62,"bones":{"Head":Vector3(.10,-.08,0),"Jaw":Vector3(.37,0,0),"Ear_L":Vector3(0,0,-.20),"Ear_R":Vector3(0,0,.20)},"lids":0.0},
+	"pillow": {"clip":"Sleep","phase":.28,"bones":{"Head":Vector3(-.70,.12,.14),"FrontUpperLeg_R":Vector3(-.32,0,.23),"FrontUpperLeg_L":Vector3(-.32,0,-.22)},"lids":1.0},
+	"wake": {"clip":"Stretch","phase":.52,"bones":{"Head":Vector3(-.16,0,.05),"Ear_L":Vector3(0,0,.20),"Ear_R":Vector3(0,0,-.20)},"lids":0.0},
+	"hungry_sleepy": {"clip":"Sit","phase":.5,"bones":{"Head":Vector3(-.18,-.22,.17),"Jaw":Vector3(.56,0,0),"FrontUpperLeg_L":Vector3(-.35,0,-.17)},"lids":1.0},
+	"hungry_sad": {"clip":"Sit","phase":.5,"bones":{"Head":Vector3(.34,-.31,.03),"Ear_L":Vector3(0,0,-.30),"Ear_R":Vector3(0,0,.30),"FrontUpperLeg_R":Vector3(-.28,0,.14)},"lids":0.0},
+	"happy_sleepy": {"clip":"Sleep","phase":.54,"bones":{"Head":Vector3(-.66,0,-.22),"Jaw":Vector3(.18,0,0),"Tail_1":Vector3(.11,0,0)},"lids":1.0},
+	"welcome": {"clip":"Sit","phase":.5,"bones":{"Head":Vector3(-.23,0,-.11),"FrontUpperLeg_L":Vector3(-1.14,0,-.18),"Tail_1":Vector3(.38,0,0),"Jaw":Vector3(.21,0,0)},"lids":0.0},
 }
 
 func _initialize() -> void:

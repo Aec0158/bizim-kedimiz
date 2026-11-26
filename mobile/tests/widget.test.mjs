@@ -7,6 +7,7 @@ test('widget accepts only expected messages from the game origin and bounds valu
  assert.equal(parseWidgetMessage(message,'https://evil.test/',origin),null);
  assert.equal(parseWidgetMessage('{bad',origin,origin),null);
  assert.equal(parseWidgetMessage(message+' '.repeat(5000),origin,origin),null);
+ assert.equal(parseWidgetMessage(message.replace('"hunger":70,',''),origin,origin),null);
  const parsed=parseWidgetMessage(message,origin,origin);
  assert.equal(parsed.name,'Mağrur');assert.equal(parsed.catId,'cat_ottoman_sultan');assert.equal(parsed.streak,3);
  assert.equal(parseWidgetMessage(message.replace('cat_ottoman_sultan','../not-an-asset'),origin,origin).catId,'misket');

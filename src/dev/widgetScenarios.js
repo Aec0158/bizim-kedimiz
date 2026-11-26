@@ -24,11 +24,14 @@ export const SCENARIOS={
  M05:{joy:20,hunger:30,done:true,hour:12},
  M06:{joy:5,done:true,hour:12},
  F01:{hunger:10,joy:60,done:true,hour:12},
+ F02:{hunger:30,joy:60,done:true,hour:12},
  F03:{hunger:50,done:true,hour:12},
  F04:{hunger:70,done:true,hour:12},
  F05:{hunger:86,done:true,hour:12},
  F06:{hunger:97,done:true,hour:12},
  F07:{hunger:25,fed:true,done:true,hour:12},
+ U01:{sleep:10,joy:80,done:true,hour:15},
+ U02:{sleep:30,joy:60,done:true,hour:15},
  U03:{sleep:50,done:true,hour:15},
  U04:{sleep:70,done:true,hour:15},
  U05:{sleep:86,done:true,hour:15},
@@ -55,5 +58,11 @@ export const SCENARIOS={
  'premium-galaxy':{cat:'cat_galaxy',sleep:72,done:true,hour:22},
  'streak-1000':{streak:1234,best:1234,done:true,joy:80},
  'stale-offline':{stale:30,streak:8,best:8},
+ ...Object.fromEntries([0,1,3,7,14,30,60,100,200,365].map(streak=>[
+  `alev-${streak}`,{streak,best:streak+1,done:streak>0,hour:13},
+ ])),
+ ...Object.fromEntries([['safak',7],['gunduz',13],['gun-batimi',18],['aksam',22],['gece',3]].map(([name,hour])=>[
+  `saat-${name}`,{done:true,hunger:25,sleep:25,joy:65,hour},
+ ])),
 }
 export const scenarioValues=id=>({...base,...(SCENARIOS[id]||{})})

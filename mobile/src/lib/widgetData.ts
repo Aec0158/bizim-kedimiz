@@ -13,6 +13,7 @@ export function parseWidgetMessage(raw:string,source:string,trusted:string):Widg
   if(data.clear)return {name:'Ortak evimiz',hunger:0,joy:0,energy:0,streak:0,streakStatus:'Başlamak için oyunu aç',updatedLabel:'Oturum kapalı',observedAt:0,feedReadyAt:0,ready:false};
   if(!data.summary||typeof data.summary.name!=='string'||!Number.isFinite(data.summary.observedAt))return null;
   const p=data.summary;
+  if(![p.hunger,p.joy,p.energy,p.streak].every(Number.isFinite))return null;
   const extras=typeof p.streakDay==='number'?{streakBest:Math.max(0,Number(p.streakBest)||0),streakReady:!!p.streakReady,streakDone:!!p.streakDone,streakDay:p.streakDay,streakPrevious:Math.max(0,Number(p.streakPrevious)||0),
    restUntil:time(p.restUntil),lastFedAt:time(p.lastFedAt),lastRestAt:time(p.lastRestAt),lastCareAt:time(p.lastCareAt)}:undefined;
   return {name:p.name.slice(0,24),catId:typeof p.catId==='string'&&/^(misket|cat_[a-z_]{1,40})$/.test(p.catId)?p.catId:'misket',hunger:score(p.hunger),joy:score(p.joy),energy:score(p.energy),streak:Math.max(0,Math.min(10000,Number(p.streak)||0)),streakStatus:typeof p.streakStatus==='string'?p.streakStatus.slice(0,80):'',updatedLabel:`Son bilgi: ${new Date(p.observedAt).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`,observedAt:p.observedAt,feedReadyAt:Number.isFinite(p.feedReadyAt)?p.feedReadyAt:0,ready:true,...(extras?{extras}:{})};

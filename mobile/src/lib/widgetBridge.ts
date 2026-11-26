@@ -3,7 +3,7 @@ import {AppState,Platform} from 'react-native';
 import {requireOptionalNativeModule} from 'expo';
 import {File,Paths} from 'expo-file-system';
 import {buildWidgetProps,parseWidgetMessage,visitOnOpen,widgetTimeline,type VisitState,type WidgetSummary} from './widgetData';
-import {POSE_SPRITES} from '../widgets/engine/config';
+import {androidSprites} from '../widgets/engine/androidSprites';
 import type {Codes} from '../widgets/engine/resolver';
 // Expo Go has no widget extension. Loading expo-widgets there throws during module init, and
 // Metro reports that as a fatal red-box even inside try/catch, so check the native module first.
@@ -12,34 +12,17 @@ export const WIDGET_AVAILABLE=Constants.executionEnvironment!==ExecutionEnvironm
  && (Platform.OS==='ios'||Platform.OS==='android')
  && requireOptionalNativeModule('ExpoWidgets')!=null;
 let lastSignature='',lastAt=0,revision=0,lastSummary:WidgetSummary|null=null,lastOrigin='',codes:Codes={};
-const assets=new Map<string,{expires:number;load:Promise<Record<string,string>>}>();
-
-// WidgetAssetManager (device side): downloads the selected cat's pre-rendered pose sprites once and
-// caches them in the shared widget directory. A missing pose falls back (engine/assets.ts) to another
-// pose or the base portrait of the SAME cat; nothing is generated at runtime.
-function spritesFor(catId:string,origin:string){
- const key=origin+'|'+catId;
- const cached=assets.get(key);
- if(cached&&cached.expires>Date.now())return cached.load;
- const pending={expires:Infinity,load:(async()=>{
-  // eslint-disable-next-line @typescript-eslint/no-require-imports -- Keep the widget package behind the native availability guard.
+// Android resolves its bundled sprites by resource name. iOS retains the existing portrait cache.
+async function spritesFor(catId:string,origin:string){
+ if(Platform.OS==='android')return androidSprites(catId);
+ try{
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- Keep native code behind the availability guard.
   const {widgetsDirectory}=require('expo-widgets') as typeof import('expo-widgets');
-  const out:Record<string,string>={};
-  if(!widgetsDirectory)return out;
-  const fetchOnce=async(name:string,path:string)=>{
-   const file=new File(widgetsDirectory,name);
-   if(!file.exists)await File.downloadFileAsync(new URL(path,origin).href,file,{idempotent:true});
-   return file.uri;
-  };
-  const base=await fetchOnce(`head-v1-${catId}.png`,`/widget-cats/${catId}.png`).catch(()=>undefined);
-  if(base)out.base=base;
-  const poses=await Promise.all(POSE_SPRITES.map(id=>fetchOnce(`pose-v2-${catId}-${id}.webp`,`/widget-cats/poses/${catId}/${id}.webp`).then(uri=>[id,uri] as const).catch(()=>null)));
-  for(const pose of poses)if(pose)out[pose[0]]=pose[1];
-  return out;
- })().catch(()=>({}) as Record<string,string>)};
- assets.set(key,pending);
- void pending.load.then(found=>{if(Object.keys(found).length<POSE_SPRITES.length+1)pending.expires=Date.now()+600000;});
- return pending.load;
+  if(!widgetsDirectory)return {};
+  const file=new File(widgetsDirectory,`head-v1-${catId}.png`);
+  if(!file.exists)await File.downloadFileAsync(new URL(`/widget-cats/${catId}.png`,origin).href,file,{idempotent:true});
+  return {base:file.uri};
+ }catch{return {};}
 }
 
 // Per-device visit memory (this player's foreground sessions only).
@@ -50,14 +33,18 @@ function readVisit():VisitState{
 function writeVisit(state:VisitState){try{void visitFile().write(JSON.stringify(state));}catch{/* Widget memory is best-effort. */}}
 let visit:VisitState={};
 let tracking=false;
+let awaitingVisit=true;
 /** Starts foreground tracking once; app open/close also refresh the widget (event-driven). */
 export function trackForeground(){
  if(tracking||!WIDGET_AVAILABLE)return;
  tracking=true;
- visit=visitOnOpen(readVisit(),Date.now());writeVisit(visit);
+ visit=readVisit();
  AppState.addEventListener('change',state=>{
-  if(state==='active'){visit=visitOnOpen(visit,Date.now());writeVisit(visit);}
-  else if(state==='background'){visit={...visit,lastVisitAt:Date.now()};writeVisit(visit);void render(true);}
+  if(state==='active')awaitingVisit=true;
+  else if(state==='background'){
+   if(!awaitingVisit){visit={...visit,lastVisitAt:Date.now()};writeVisit(visit);}
+   void render(true);
+  }
  });
 }
 
@@ -66,7 +53,11 @@ export async function syncWidget(raw:string,source:string,trusted:string){
  const summary=parseWidgetMessage(raw,source,trusted);
  if(!summary)return;
  lastSummary=summary;lastOrigin=new URL(trusted).origin;
- if(summary.ready)visit={...visit,lastVisitAt:Date.now()};
+ if(summary.ready&&awaitingVisit&&AppState.currentState==='active'){
+  visit=visitOnOpen(visit,Date.now());
+  awaitingVisit=false;
+  writeVisit(visit);
+ }
  await render(false);
 }
 

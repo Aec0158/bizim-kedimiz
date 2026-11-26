@@ -14,7 +14,7 @@ for (const id of ids) {
   const [scenario, size] = id.startsWith('size:') ? ['K07', id.slice(5)] : [id, '4x2']
   await page.goto(`${base}/widget-preview.html?scenario=${encodeURIComponent(scenario)}&size=${encodeURIComponent(size)}`)
   await page.waitForSelector('[data-testid=widget]')
-  await page.waitForFunction(() => [...document.images].every(i => i.complete))
+  await page.waitForFunction(() => [...document.images].every(i => i.complete && i.naturalWidth > 0))
   await page.waitForTimeout(150)
   const name = id.replace(/[^a-zA-Z0-9-]+/g, '_')
   await page.locator('#widget-stage').screenshot({path: path.join(out, `${name}.png`)})

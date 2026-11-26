@@ -1,5 +1,5 @@
 import {Box, Button, Column, Image, Row, Text} from '@expo/ui/jetpack-compose';
-import {background, cornerRadius, fillMaxSize, height, padding, size, width} from '@expo/ui/jetpack-compose/modifiers';
+import {background, cornerRadius, fillMaxSize, fillMaxWidth, height, padding, size, width} from '@expo/ui/jetpack-compose/modifiers';
 import {createWidget} from 'expo-widgets';
 import type {CatWidgetProps} from './types';
 
@@ -40,17 +40,17 @@ const layout = (props: CatWidgetProps) => {
   <Image source={{uri: 'wv2_sheen'}} contentScale="crop" modifiers={[fillMaxSize()]}/>
   {f.ov ? <Image source={{uri: f.ov}} contentScale="crop" modifiers={[fillMaxSize()]}/> : null}
   {f.ds ? <Image source={{uri: 'wv2_desat'}} contentScale="crop" modifiers={[fillMaxSize()]}/> : null}
-  <Box modifiers={[fillMaxSize(), padding(64, 4, 112, 4)]} contentAlignment="center">
+  <Box modifiers={[fillMaxSize(), padding(64, 4, 116, 4)]} contentAlignment="center">
    {pr.sky ? <Image source={{uri: pr.sky}} contentScale="crop" modifiers={[fillMaxSize()]}/> : null}
    <Button {...tap('cat')} modifiers={[fillMaxSize()]}>
     <Column horizontalAlignment="center">
-     <Box modifiers={[size(124, 106)]} contentAlignment="bottomCenter">
+     <Box modifiers={[fillMaxWidth(), height(106)]} contentAlignment="bottomCenter">
       {pr.top2 ? <Box modifiers={[fillMaxSize()]} contentAlignment="topStart"><Image source={{uri: pr.top2}} contentScale="fit" modifiers={[size(38, 32)]}/></Box> : null}
       {pr.top ? <Box modifiers={[fillMaxSize()]} contentAlignment="topEnd"><Image source={{uri: pr.top}} contentScale="fit" modifiers={[size(44, 36)]}/></Box> : null}
       {pr.br ? <Box modifiers={[fillMaxSize()]} contentAlignment="bottomEnd"><Image source={{uri: pr.br}} contentScale="fit" modifiers={[size(52, 36)]}/></Box> : null}
-      {cat ? <Image source={{uri: cat}} contentScale="fit" contentDescription={props.name} modifiers={[size(104, 104)]}/> : null}
+      {cat ? <Image source={{uri: cat}} contentScale="fit" contentDescription={props.name} modifiers={[fillMaxWidth(), height(104)]}/> : null}
       {pr.bl ? <Box modifiers={[fillMaxSize()]} contentAlignment="bottomStart"><Image source={{uri: pr.bl}} contentScale="fit" modifiers={[size(46, 32)]}/></Box> : null}
-      {pr.over ? <Box modifiers={[fillMaxSize()]} contentAlignment="bottomCenter"><Image source={{uri: pr.over}} contentScale="fit" modifiers={[size(104, 34)]}/></Box> : null}
+      {pr.over ? <Box modifiers={[fillMaxSize()]} contentAlignment="bottomCenter"><Image source={{uri: pr.over}} contentScale="fit" modifiers={[fillMaxWidth(), height(34)]}/></Box> : null}
      </Box>
      <Text color={f.ink} maxLines={2} style={{fontSize: 11, fontWeight: '700', textAlign: 'center'}}>{f.m}</Text>
     </Column>
@@ -79,7 +79,7 @@ const layout = (props: CatWidgetProps) => {
        <Text color={row[6] === 1 ? '#C0290F' : row[6] === 2 ? '#8A3F6E' : f.ink} maxLines={1} style={{fontSize: 11, fontWeight: '800'}}>{row[2]}</Text>
       </Row>
       <Box modifiers={[width(88), height(7), background(row[5]), cornerRadius(4)]} contentAlignment="centerStart">
-       <Box modifiers={[width(Math.max(4, Math.round(88 * row[3]))), height(7), background(row[4]), cornerRadius(4)]}/>
+       {row[3] > 0 ? <Box modifiers={[width(Math.max(1, Math.round(88 * row[3]))), height(7), background(row[4]), cornerRadius(4)]}/> : null}
       </Box>
      </Column>
     </Button>)}

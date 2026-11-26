@@ -52,6 +52,14 @@ function applyAndroid(projectRoot, androidRoot) {
   const target = path.join(main, 'res/drawable-nodpi');
   fs.mkdirSync(target, {recursive: true});
   for (const file of fs.readdirSync(source).filter(f => /^wv2_[a-z0-9_]+\.png$/.test(f))) fs.copyFileSync(path.join(source, file), path.join(target, file));
+  const cats = path.join(projectRoot, '../public/widget-cats');
+  for (const file of walk(cats)) {
+    const relative = path.relative(cats, file).split(path.sep).join('/');
+    const portrait = relative.match(/^([a-z_]+)\.png$/);
+    const pose = relative.match(/^poses\/([a-z_]+)\/([a-z_]+)\.webp$/);
+    if (portrait) fs.copyFileSync(file, path.join(target, `wv2_cat_${portrait[1]}_base.png`));
+    if (pose) fs.copyFileSync(file, path.join(target, `wv2_cat_${pose[1]}_${pose[2]}.webp`));
+  }
   for (const file of walk(path.join(main, 'res/xml')).filter(f => f.endsWith('_widget_info.xml'))) {
     fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/android:updatePeriodMillis="\d+"/, `android:updatePeriodMillis="${PERIOD}"`));
   }

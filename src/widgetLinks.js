@@ -2,7 +2,7 @@
 const SCREENS={
  cat:{section:'room',room:'home'},
  hunger:{section:'room',room:'feed'},
- joy:{section:'room',room:'home'},
+ joy:{section:'room',room:'home',today:true},
  sleep:{section:'room',room:'sleep'},
  streak:{section:'room',room:'home',today:true},
 }

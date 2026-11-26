@@ -196,23 +196,27 @@ export const WIDGET_CONFIG = {
    * to the SAME cat's base portrait — never to another cat.
    */
   poses: {
-    normal: 'normal', smiling: 'happy', veryHappy: 'joyful', laughing: 'joyful', celebrating: 'celebrate',
-    pawsUp: 'celebrate', energetic: 'celebrate', curious: 'curious', wantsAttention: 'pawout', pawOut: 'pawout',
-    missYou: 'waiting', hurt: 'sad', sad: 'sad', withdrawn: 'sad', blanketWrapped: 'dozing', waiting: 'waiting',
+    normal: 'normal', smiling: 'happy', veryHappy: 'joyful', laughing: 'laugh', celebrating: 'celebrate',
+    pawsUp: 'paws_up', energetic: 'paws_up', curious: 'curious', wantsAttention: 'attention', pawOut: 'pawout',
+    missYou: 'miss_you', hurt: 'hurt', sad: 'sad', withdrawn: 'sad', blanketWrapped: 'blanket', waiting: 'waiting',
     waitingToys: 'waiting', waitingInBed: 'dozing', restingCalm: 'content', askingFood: 'hungry',
-    pointingBowl: 'pawout', veryHungry: 'hungry', eating: 'eating', full: 'content', slightlySleepy: 'sleepy',
-    yawning: 'yawn', verySleepy: 'dozing', dozing: 'dozing', sleeping: 'sleeping', huggingPillow: 'content',
-    justWoke: 'stretch', stretching: 'stretch', hungrySleepy: 'yawn', hungrySad: 'sad', happySleepy: 'content',
-    welcoming: 'pawout',
+    pointingBowl: 'pointing', veryHungry: 'very_hungry', eating: 'eating', full: 'content', slightlySleepy: 'sleepy',
+    yawning: 'yawn', verySleepy: 'dozing', dozing: 'dozing', sleeping: 'sleeping', huggingPillow: 'pillow',
+    justWoke: 'wake', stretching: 'stretch', hungrySleepy: 'hungry_sleepy', hungrySad: 'hungry_sad', happySleepy: 'happy_sleepy',
+    welcoming: 'welcome',
   } as Record<string, string>,
 } as const;
 
 export const POSE_SPRITES = ['normal', 'happy', 'joyful', 'celebrate', 'curious', 'pawout', 'waiting', 'sad', 'hungry',
-  'eating', 'content', 'sleepy', 'yawn', 'dozing', 'sleeping', 'stretch'] as const;
+  'eating', 'content', 'sleepy', 'yawn',  'dozing', 'sleeping', 'stretch', 'laugh', 'paws_up', 'attention', 'miss_you', 'hurt', 'blanket',
+  'pointing', 'very_hungry', 'pillow', 'wake', 'hungry_sleepy', 'hungry_sad', 'happy_sleepy', 'welcome'] as const;
 export const SPRITE_FALLBACK: Record<string, string> = {
   happy: 'normal', joyful: 'happy', celebrate: 'joyful', curious: 'normal', pawout: 'curious', waiting: 'sad',
   sad: 'normal', hungry: 'pawout', eating: 'content', content: 'happy', sleepy: 'content', yawn: 'sleepy',
-  dozing: 'sleepy', sleeping: 'dozing', stretch: 'yawn',
+  dozing: 'sleepy', sleeping: 'dozing', stretch: 'yawn', laugh: 'joyful', paws_up: 'celebrate',
+  attention: 'pawout', miss_you: 'waiting', hurt: 'sad', blanket: 'dozing', pointing: 'pawout',
+  very_hungry: 'hungry', pillow: 'content', wake: 'stretch', hungry_sleepy: 'yawn',
+  hungry_sad: 'sad', happy_sleepy: 'content', welcome: 'pawout',
 };
 /** Every drawable the renderer may reference; the asset test checks each one exists. */
 export const DECOR_DRAWABLES = [...new Set([

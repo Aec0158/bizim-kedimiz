@@ -52,7 +52,7 @@ export default function GodotHouse(props){
   if(failed||!installation.ready||!startup.dataReady)return
   startupEngineStart();setPaintedRoom(null)
   const cat=createCatBehavior(props.room,{walkThrough:true});let ready=false,alive=true,last=performance.now(),elapsed=0,layoutSource=null,layout=null,layoutSignature='',raf=0,nextSend=0,sceneKey='',sceneRevision=0,pantrySource=null,pantry,spots=null,spotsSource=null,roomsSource=null,roomsSignature=''
-  const origin=location.origin;let scenePainted=false
+  const origin=location.origin;let scenePainted=false,resting=false
   function receive(e){
    if(!alive||!host.current||e.origin!==origin||e.source!==frame.current?.contentWindow||e.data?.type!=='bizim-3d')return
    const p=latest.current,{action,id,point}=e.data
@@ -119,6 +119,11 @@ export default function GodotHouse(props){
    if(scenePainted&&toyRequest&&toyRequest.toy===(p.pet.toy||'yarn')&&cat.playToy(toyRequest.toy,toyRequest.token))acknowledgeToyPlay(toyRequest.token)
    let remaining=Math.min(dt,.1),state=cat.state
    while(remaining>0){const step=Math.min(remaining,.05);state=cat.update({...p,motion:travelMotion,animationsReady:scenePainted},step);remaining-=step}
+   const sleeping=state.mode==='sleep'&&state.route.length===0
+   if(scenePainted&&p.onWidgetRest&&sleeping!==resting){
+    resting=sleeping
+    p.onWidgetRest(Date.now()+(sleeping?Math.max(0,state.poseUntil-cat.elapsed)*1000:0))
+   }
    let layoutChanged=false
    if(layoutSource!==p.layout){layoutSource=p.layout;const signature=JSON.stringify([p.room,p.layout]);if(signature!==layoutSignature){layoutSignature=signature;layoutChanged=true;layout={...p.layout,items:Object.fromEntries(Object.entries(p.layout.items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))}}}
    // Kiler lives in the kitchen whichever room is focused (the whole house is drawn).

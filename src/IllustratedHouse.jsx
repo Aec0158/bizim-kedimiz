@@ -7,7 +7,7 @@ export default function IllustratedHouse(props){
  const host=useRef(null),latest=useRef(props);latest.current=props
  useEffect(()=>{
   const el=host.current,canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false}),base=document.createElement('canvas'),baseCtx=base.getContext('2d',{alpha:false}),assets=new IllustratedAssets(),cat=createCatBehavior(props.room,{walkThrough:true})
-  canvas.setAttribute('aria-hidden','true');el.appendChild(canvas);let width=0,height=0,dpr=1,view,frame=0,last=performance.now(),lastPaint=0,alive=true,visible=true,baseKey='',hits=[],drag=null,zoom=1,commandId=0,samples=[],metricsAt=0
+  canvas.setAttribute('aria-hidden','true');el.appendChild(canvas);let width=0,height=0,dpr=1,view,frame=0,last=performance.now(),lastPaint=0,alive=true,visible=true,baseKey='',hits=[],drag=null,zoom=1,commandId=0,samples=[],metricsAt=0,resting=false
   function resize(){
    const nextWidth=el.clientWidth,nextHeight=el.clientHeight,nextDpr=Math.min(devicePixelRatio||1,latest.current.preferences?.quality==='economy'?1:2)
    if(nextWidth===width&&nextHeight===height&&nextDpr===dpr)return
@@ -25,6 +25,11 @@ export default function IllustratedHouse(props){
   function paint(now,dt){if(!alive||!width||!height)return;const p=latest.current
    if(p.command&&p.command.id!==commandId){commandId=p.command.id;if(p.command.type==='follow')zoom=zoom===1?1.25:1;if(p.command.type==='overview')zoom=1}
    const paintStarted=import.meta.env.DEV?performance.now():0;const state=cat.update(p,dt);const scene=state.room===p.room?p:{...p,room:state.room,layout:p.preparedLayouts[state.room]};view=makeView(width,height,zoom,zoom>1?{x:state.x,z:state.z,y:0}:null)
+   const sleeping=state.mode==='sleep'&&state.route.length===0
+   if(p.onWidgetRest&&sleeping!==resting){
+    resting=sleeping
+    p.onWidgetRest(Date.now()+(sleeping?Math.max(0,state.poseUntil-cat.elapsed)*1000:0))
+   }
    const key=JSON.stringify([width,height,scene.room,scene.layout.look,view.cx,view.cy,view.scale,assets.revision]);if(key!==baseKey){baseKey=key;drawRoomBase(baseCtx,view,scene.layout,scene.room,assets)}
    hits=drawScene(ctx,width,height,view,scene,state,cat.elapsed,assets,base);const lighting=lightingFor(p.preferences,p.now)
    const diagnostics={renderer:'canvas-2d',catId:state.id,room:state.room,catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,behavior:state.route.length?'walk':state.mode,emotion:state.emotion,journey:state.journey?.stage||'idle',light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:lighting.lampsOn?String(Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product)).length)):'0',quality:p.preferences?.quality||'balanced',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length)};for(const [key,value] of Object.entries(diagnostics))if(el.dataset[key]!==value)el.dataset[key]=value

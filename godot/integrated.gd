@@ -203,7 +203,7 @@ func patch_room(id: String, layout: Dictionary) -> int:
 		if not care_changed and previous.has(item_id) and item_nodes.has(item_id) and item_shape(previous[item_id]) == item_shape(value):
 			var node: Node3D = item_nodes[item_id]
 			node.position = Vector3(value.x,value.y,value.z)*.5
-			node.rotation.y = PI/2 if value.wall == "left" else deg_to_rad(float(value.rotation))
+			node.rotation.y = item_rotation(value)
 			var contact := node.get_node_or_null("FloorContact") as MeshInstance3D
 			if contact:
 				contact.position.y = CONTACT_HEIGHT-node.position.y
@@ -925,14 +925,15 @@ func first_palette(node: Node) -> String:
 			return found
 	return ""
 
+func item_rotation(value: Dictionary) -> float:
+	return float({"back":0.0,"left":PI/2,"front":PI,"right":-PI/2}.get(value.wall,deg_to_rad(float(value.rotation))))
+
 func make_item(id: String, value: Dictionary) -> void:
 	var root := Node3D.new()
 	room_root.add_child(root)
 	item_nodes[id] = root
 	root.position = Vector3(value.x,value.y,value.z)*0.5
-	root.rotation.y = deg_to_rad(float(value.rotation))
-	if value.wall == "left":
-		root.rotation.y = PI/2
+	root.rotation.y = item_rotation(value)
 	var dims: Dictionary = value.dimensions
 	var size := Vector3(dims.w,dims.h,dims.d)*float(value.scale)*0.5
 	var color := Color(str(value.color))
@@ -995,7 +996,7 @@ func make_item(id: String, value: Dictionary) -> void:
 		lamps.append(light)
 	if product == "painting":
 		var art_id := str(value.get("art","prince-home"))
-		var extension := ".webp" if art_id.begins_with("classic-") else ".png"
+		var extension := ".png" if art_id.begins_with("prince-") else ".webp"
 		var path := "res://assets/art/"+art_id+extension
 		if ResourceLoader.exists(path):
 			var picture := MeshInstance3D.new()
@@ -1248,6 +1249,53 @@ func custom_product(root: Node3D, product: String, s: Vector3, color: Color) -> 
 		box(root,Vector3(0,s.y*.5,s.z*.55),Vector3(s.x*.86,.024,.034),frame)
 		var rail := cylinder(root,Vector3(0,s.y*1.04,s.z*.86),.016,s.x*1.24,material(Color("90775b")),-1.0,12)
 		rail.rotation.z = PI/2
+	elif product in ["sideboard","dresser","kitchenIsland","linenTower"]:
+		var rows := 3 if product == "dresser" else 2 if product == "linenTower" else 1
+		var columns := 2 if product == "sideboard" or product == "kitchenIsland" else 1
+		var wood := Color("947050")
+		for x in [-.39,.39]:
+			for z in [-.35,.35]:
+				box(root,Vector3(x*s.x,.07*s.y,z*s.z),s*Vector3(.09,.14,.12),wood)
+		box(root,Vector3(0,.54*s.y,0),s*Vector3(.95,.84,.93),color)
+		box(root,Vector3(0,.97*s.y,0),s*Vector3(1,.06,1),Color("eee0c7"))
+		for row in rows:
+			for column in columns:
+				var x := ((column+.5)/columns-.5)*s.x*.88
+				var y := (.16+(row+.5)*.75/rows)*s.y
+				var face := Vector3(x,y,s.z*.48)
+				box(root,face,Vector3(s.x*.83/columns,s.y*.71/rows,.022),color.lightened(.12))
+				if product == "sideboard":
+					var arch := cylinder(root,face+Vector3(0,s.y*.10,.017),s.x*.12,.016,material(wood.lightened(.27)),-1,24)
+					arch.rotation.x = PI/2
+				box(root,face+Vector3(0,.04*s.y,.027),Vector3(s.x*.16,.026,.026),Color("b38647"))
+		if product == "kitchenIsland":
+			box(root,Vector3(.20*s.x,s.y+.024,0),s*Vector3(.36,.04,.57),wood)
+		elif product == "linenTower":
+			for y in [.28,.34,.40]:
+				box(root,Vector3(0,s.y*y,s.z*.51),s*Vector3(.53,.045,.12),Color("d9d0b9"))
+	elif product == "recordPlayer":
+		box(root,Vector3(0,s.y*.22,0),s*Vector3(1,.44,1),color)
+		cylinder(root,Vector3(-s.x*.1,s.y*.45,0),s.x*.29,.025,material(Color("323039")),-1,32)
+		cylinder(root,Vector3(-s.x*.1,s.y*.54,0),s.x*.095,.009,material(Color("d9a46d")),-1,20)
+		box(root,Vector3(s.x*.32,s.y*.58,-s.z*.12),s*Vector3(.045,.06,.54),Color("d6cebe"))
+	elif product == "bedThrow":
+		for layer in 3:
+			var cloth := box(root,Vector3(0,s.y*(layer+.5)/3,0),s*Vector3(1,.31,1-layer*.08),color.lightened(layer*.08))
+			cloth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			box(root,Vector3(0,s.y*(layer+.5)/3,s.z*(.51-layer*.04)),s*Vector3(.90,.08,.025),Color("ecdfc4"))
+	elif product == "spiceRack":
+		box(root,Vector3(0,.10*s.y,0),s*Vector3(1,.20,1),color)
+		for index in 4:
+			var x := (index-1.5)*s.x*.21
+			var jar := Color(["b9834d","9eac75","cc8266","d6b575"][index])
+			cylinder(root,Vector3(x,.49*s.y,.05),s.x*.069,s.y*.58,material(jar),-1,12)
+			cylinder(root,Vector3(x,.82*s.y,.05),s.x*.076,s.y*.12,material(Color("dfc8a3")),-1,12)
+	elif product == "towelRail":
+		box(root,Vector3(0,.87*s.y,.07),Vector3(s.x,.035,.045),Color("a38a65"))
+		for x in [-.41,.41]:
+			box(root,Vector3(x*s.x,.87*s.y,.035),Vector3(.035,.045,.12),Color("a38a65"))
+		box(root,Vector3(-.09*s.x,.45*s.y,.085),s*Vector3(.68,.77,.33),color)
+		box(root,Vector3(-.09*s.x,.16*s.y,.10),s*Vector3(.69,.11,.10),Color("dcd9c9"))
 	elif product == "scratchingPost" or product == "catHouse":
 		box(root,Vector3(0,.05,0),Vector3(s.x,.1,s.z),color)
 		box(root,Vector3(0,s.y/2,0),Vector3(s.x*.25,s.y,s.z*.25),Color("bba780"))
@@ -1383,14 +1431,18 @@ func update_room_content() -> void:
 		var state: Dictionary = rooms[id]
 		var shown: bool = not indoors or id == inside_room or door_open_between(id,inside_room)
 		state.shown = shown
-		if state.get("shown_applied") == shown:
+		var visibility := [shown,inside,framing]
+		if state.get("shown_applied") == visibility:
 			continue
-		state.shown_applied = shown
+		state.shown_applied = visibility
 		var items: Dictionary = state.description.get("items",{})
 		for item_id in state.items:
 			var side := str(items[item_id].get("wall","floor")) if items.has(item_id) else "floor"
 			var whole: bool = side == "floor" or float(state.cut.get(side,1.0)) > .9
-			(state.items[item_id] as Node3D).visible = shown and whole
+			var node: Node3D = state.items[item_id]
+			var near_wall := side in ["front","right"]
+			node.visible = shown and whole and (not near_wall or inside or framing)
+			set_collision(node,node.visible)
 		for node in state.get("floor_nodes",[]):
 			node.visible = shown
 		state.enclosure.visible = (inside or framing) and shown
@@ -1430,7 +1482,7 @@ func update_walls(delta: float) -> void:
 				if items.has(item_id) and str(items[item_id].get("wall","floor")) == side:
 					var node: Node3D = state.items[item_id]
 					node.visible = whole and state.get("shown",true)
-					set_collision(node,whole)
+					set_collision(node,node.visible)
 			if state.door_nodes.has(side):
 				var door: Node3D = state.door_nodes[side]
 				door.get_node("Label").visible = whole
@@ -1650,7 +1702,7 @@ func _process(delta: float) -> void:
 	update_visuals()
 	update_pantry(delta)
 	selected_id = str(payload.selected) if payload.selected != null else ""
-	selection.visible = payload.editing and item_nodes.has(selected_id)
+	selection.visible = payload.editing and item_nodes.has(selected_id) and item_nodes[selected_id].visible
 	(selection.material_override as StandardMaterial3D).albedo_color = Color("c45e54") if payload.get("issue","") != "" else Color("5ea7a3")
 	if selection.visible:
 		var item: Node3D = item_nodes[selected_id]
@@ -1826,6 +1878,8 @@ func place_at(point: Vector2, id: String) -> void:
 	if not payload.layout.items.has(id):
 		return
 	var value: Dictionary = payload.layout.items[id]
+	if value.wall in ["front","right"]:
+		return
 	var offset := room_offset(active_room)
 	var plane := Plane(Vector3.UP,float(value.y)*.5)
 	if value.wall == "back":

@@ -4,7 +4,8 @@ export const ARTWORKS=[
  ...[['home','Tilkiyle Dostluk'],['sleep','B-612 ve Yıldızlar'],['feed','Biricik Gül'],['bath','Gün Batımı'],['journey','Yıldızlara Yolculuk'],['garden','Güller Bahçesi'],['comet','Kayan Yıldız'],['baobab','Baobab ve Gezegen']].map(([scene,title])=>({id:`prince-${scene}`,scene,title,collection:'Küçük Prens',aspect:1.6,width:2560,height:1600,credit:'Bizim Kedimiz için özgün Küçük Prens esinli çizim'})),
  {id:'classic-mona',title:'Mona Lisa',artist:'Leonardo da Vinci',collection:'Klasikler',src:'/art/mona.webp',thumb:'/art/mona-thumb.webp',aspect:1692/2560,width:1692,height:2560,source:'https://commons.wikimedia.org/wiki/File:Mona_Lisa.jpg',credit:'Kamu malı · Wikimedia Commons / Louvre'},
  {id:'classic-pearl',title:'İnci Küpeli Kız',artist:'Johannes Vermeer',collection:'Klasikler',src:'/art/pearl.webp',thumb:'/art/pearl-thumb.webp',aspect:2187/2560,width:2187,height:2560,source:'https://commons.wikimedia.org/wiki/File:Meisje_met_de_parel.jpg',credit:'Kamu malı · Wikimedia Commons / Mauritshuis'},
- {id:'classic-wave',title:'Kanagawa Açıklarında Büyük Dalga',artist:'Hokusai’den reprodüksiyon',collection:'Klasikler',src:'/art/wave.webp',thumb:'/art/wave-thumb.webp',aspect:2560/1766,width:2560,height:1766,source:'https://commons.wikimedia.org/wiki/File:The_Great_Wave_off_Kanagawa.jpg',credit:'Kamu malı · Wikimedia Commons'}
+ {id:'classic-wave',title:'Kanagawa Açıklarında Büyük Dalga',artist:'Hokusai’den reprodüksiyon',collection:'Klasikler',src:'/art/wave.webp',thumb:'/art/wave-thumb.webp',aspect:2560/1766,width:2560,height:1766,source:'https://commons.wikimedia.org/wiki/File:The_Great_Wave_off_Kanagawa.jpg',credit:'Kamu malı · Wikimedia Commons'},
+ ...[['terrace','Akşam Terası'],['moon','Ayın Sessizliği'],['citrus','Limonlu Natürmort'],['tide','Kıyının Buluşması']].map(([id,title])=>({id:`home-${id}`,title,collection:'Evden Manzaralar',aspect:1.6,width:960,height:600,src:`/art/home-${id}.webp`,thumb:`/art/home-${id}-thumb.webp`,credit:'Bizim Kedimiz için özgün çizim'}))
 ]
 export const CATEGORIES=[['furniture','🛋️','Mobilya'],['plants','🌿','Bitkiler'],['lights','💡','Aydınlatma'],['textiles','🧶','Halı & Tekstil'],['decor','🏺','Dekor'],['art','🖼️','Tablolar'],['fixtures','🪟','Oda Donanımı']]
 // Dimensions are in room units. Wall pieces use w × h, floor pieces use w × d.
@@ -13,14 +14,24 @@ export const PRODUCTS=[
  ['plant','Yapraklı Saksı','plants',.7,1.5,.7,true],['palm','Salon Palmiyesi','plants',1.1,2.7,1.1,true],['cactus','Kaktüs','plants',.5,1,.5,true],['flowers','Seramik Çiçeklik','decor',.65,.9,.65,true],['catHouse','Ahşap Kedi Evi','decor',1.2,1.2,1.2,true],['clock','Duvar Saati','decor',1,.95,.15,false,'wall'],
  ['lamp','Lambader','lights',.65,2.5,.65,true],['tableLamp','Masa Lambası','lights',.6,.8,.6,false],['stringLights','Sıcak Peri Işıkları','lights',3.2,.55,.1,false,'wall'],['rug','Dokuma Halı','textiles',4,.05,3,false],['cushion','Yumuşak Kedi Yatağı','textiles',1.2,.25,1,false],
  ['bench','Ahşap Dinlenme Bankı','furniture',2.2,.8,1.1,true],['pouf','Kadife Puf','furniture',.95,.65,.95,true],['tv','Retro Televizyon Ünitesi','furniture',2.2,1.9,.7,true],['basket','Örgü Oyuncak Sepeti','decor',.9,.45,.9,true],['scratchingPost','Kedi Tırmalama Ağacı','decor',.9,1.8,.9,true],['starLamp','Yıldız Gece Lambası','lights',.9,1.3,.9,true],
- ['painting','Çerçeveli Tablo','art',2.4,1.5,.12,false,'wall'],['window','Perdeli Pencere','fixtures',2.6,2.7,.25,false,'wall'],['counter','Mutfak Tezgâhı','fixtures',3,1.8,1.3,true],['cabinet','Asma Dolap','fixtures',2.7,1,.55,false,'wall'],['fridge','Buzdolabı','fixtures',1.4,2.8,1.3,true],['vanity','Lavabolu Dolap','fixtures',2,1.8,1,true],['bath','Küvet','fixtures',2.5,1.1,1.5,true],['mirror','Duvar Aynası','fixtures',1.5,1.5,.1,false,'wall'],['food','Mama Kabı','fixtures',.8,.3,.8,false],['water','Su Kabı','fixtures',.8,.3,.8,false],['litter','Kum Kabı','fixtures',1.4,.45,1,false]
+ ['painting','Çerçeveli Tablo','art',2.4,1.5,.12,false,'wall'],['window','Perdeli Pencere','fixtures',2.6,2.7,.25,false,'wall'],['counter','Mutfak Tezgâhı','fixtures',3,1.8,1.3,true],['cabinet','Asma Dolap','fixtures',2.7,1,.55,false,'wall'],['fridge','Buzdolabı','fixtures',1.4,2.8,1.3,true],['vanity','Lavabolu Dolap','fixtures',2,1.8,1,true],['bath','Küvet','fixtures',2.5,1.1,1.5,true],['mirror','Duvar Aynası','fixtures',1.5,1.5,.1,false,'wall'],['food','Mama Kabı','fixtures',.8,.3,.8,false],['water','Su Kabı','fixtures',.8,.3,.8,false],['litter','Kum Kabı','fixtures',1.4,.45,1,false],
+ ['sideboard','Kemerli Konsol','furniture',2.3,1.2,.75,true],['recordPlayer','Plak Çalar','decor',.98,.48,.83,true],
+ ['dresser','Üç Çekmeceli Şifonyer','furniture',1.65,1.48,.92,true],['bedThrow','Katlı Yün Battaniye','textiles',1.25,.25,.8,false],
+ ['kitchenIsland','Hazırlık Adası','fixtures',2,1.75,1.15,true],['spiceRack','Baharat Rafı','decor',1.65,.78,.28,false,'wall'],
+ ['linenTower','Havlu Dolabı','furniture',1.12,2.42,.78,true],['towelRail','Havlu Askısı','decor',1.42,.85,.2,false,'wall']
 ].map(([id,title,category,w,h,d,solid,mount='floor'])=>({id,title,category,w,h,d,solid,mount}))
 for(const i of SHOP_ITEMS.filter(i=>i.product)){const base=PRODUCTS.find(p=>p.id===i.base);PRODUCTS.push({...base,id:i.id,title:i.title,base:i.base,color:i.color})}
+export const WALL_SIDES={back:{axis:'z',at:-5.72,label:'Arka duvar'},left:{axis:'x',at:-5.72,label:'Sol duvar'},front:{axis:'z',at:5.72,label:'Ön duvar'},right:{axis:'x',at:5.72,label:'Sağ duvar'}}
+export const wallAlong=(wall,point)=>point[WALL_SIDES[wall].axis==='x'?'z':'x']
+export function wallPointAt(wall,along,y){
+ const {axis,at}=WALL_SIDES[wall]
+ return {wall,x:axis==='x'?at:along,z:axis==='z'?at:along,y,rotation:0}
+}
 export const COLORS=['#b2d970','#ed9ba4','#f5dbb8','#a9c8db','#b79bc9','#edc76c','#c69569','#76523e','#f0eadc','#7d9d92','#cb7c6e','#343c4c']
 export const MAX_ITEMS=32
 export const productById=id=>PRODUCTS.find(p=>p.id===id)
 export const artworkById=id=>ARTWORKS.find(a=>a.id===id)
-export function productColor(id){return SHOP_INDEX[id]?.color||{window:'#a8bf88',counter:'#b5bc93',cabinet:'#b5bc93',sofa:'#cb7c6e',chair:'#7d9d92',plant:'#7d9d92',palm:'#7d9d92',cactus:'#8ba47c',lamp:'#dfc28e',tableLamp:'#dfc28e',starLamp:'#dfc28e',stringLights:'#edc76c',painting:'#b78259',rug:'#e3d5b8',cushion:'#cb7c6e',water:'#a9c8db',food:'#c69569',bed:'#bd8e89'}[id]||'#bc9a75'}
+export function productColor(id){return SHOP_INDEX[id]?.color||{window:'#a8bf88',counter:'#b5bc93',cabinet:'#b5bc93',sofa:'#cb7c6e',chair:'#7d9d92',plant:'#7d9d92',palm:'#7d9d92',cactus:'#8ba47c',lamp:'#dfc28e',tableLamp:'#dfc28e',starLamp:'#dfc28e',stringLights:'#edc76c',painting:'#b78259',rug:'#e3d5b8',cushion:'#cb7c6e',water:'#a9c8db',food:'#c69569',bed:'#bd8e89',sideboard:'#ac8062',recordPlayer:'#895b65',dresser:'#c39d85',bedThrow:'#ac90a5',kitchenIsland:'#849880',spiceRack:'#a47652',linenTower:'#799d99',towelRail:'#7faaa6'}[id]||'#bc9a75'}
 export function item(product,x,z,extra={}){const p=productById(product);return {product,x,z,y:p?.mount==='wall'?3:0,rotation:0,color:productColor(product),scale:1,art:'prince-home',wall:p?.mount==='wall'?'back':'floor',...extra}}
 export function defaultRoomLayout(room){
  const list=[item('painting',-3.3,-5.72,{y:3.35,art:`prince-${room}`,color:'#c69569'}),item('window',-5.72,-3.5,{y:2.7,wall:'left'}),item('stringLights',-5.72,2.8,{y:4,wall:'left'}),item('plant',4.8,-2.6),item('rug',0,-.7,{color:'#b2d970'})]
@@ -35,17 +46,18 @@ export function defaultRoomLayout(room){
  return accommodateDoors(Object.fromEntries(filtered.map((value,index)=>[String(index),value])),room)
 }
 export function defaultLook(room,interior={},pet={}){return {wallpaper:'panels',wall:{linen:'#f6efdb',sage:'#e1edc9',ink:'#c4d5e5'}[interior.palette||({garden:'sage',night:'ink'}[pet.roomStyle]||'linen')],floor:interior.floor||(['feed','bath'].includes(room)?'stone':'oak'),floorColor:interior.floor==='walnut'?'#76523e':room==='bath'?'#a9c8db':room==='feed'?'#e6d6b9':'#c69569',background:'#e8cbb0'}}
-export function resolveLayout(room,saved,interior,pet){return {items:saved?.revision?accommodateDoors(saved.items||{},room):defaultRoomLayout(room),look:saved?.look||defaultLook(room,interior,pet),revision:saved?.revision||0}}
-export function dimensions(value){const p=productById(value.product);if(p?.id!=='painting')return p;const art=artworkById(value.art),h=art.aspect<1?2.2:1.5;return {...p,h,w:h*art.aspect}}
+export function resolveLayout(room,saved,interior,pet){return {items:saved?.revision?accommodateDoors(Object.fromEntries(Object.entries(saved.items||{}).map(([id,v])=>[id,Object.hasOwn(WALL_SIDES,v.wall)?{...v,...wallPointAt(v.wall,wallAlong(v.wall,v),v.y)}:v])),room):defaultRoomLayout(room),look:saved?.look||defaultLook(room,interior,pet),revision:saved?.revision||0}}
+export function dimensions(value){const p=productById(value.product);if(p?.id!=='painting')return p;const art=artworkById(value.art)||ARTWORKS[0],h=art.aspect<1?2.2:1.5;return {...p,h,w:h*art.aspect}}
 export function bounds(value){const p=dimensions(value),swap=value.rotation%180!==0;return {w:(swap?p.d:p.w)*value.scale,d:(swap?p.w:p.d)*value.scale,h:p.h*value.scale}}
 const overlap=(a,b,padding=0)=>Math.abs(a.x-b.x)<(a.w+b.w)/2+padding&&Math.abs(a.z-b.z)<(a.d+b.d)/2+padding
 function doorPlacementIssue(value,room,zones){
  const p=dimensions(value),b=bounds(value)
  const portals=ROOM_PORTALS[room]||[]
  if(p.mount==='wall'){
-  const along=value.wall==='left'?value.z:value.x
+  if(!Object.hasOwn(WALL_SIDES,value.wall))return 'Bir duvar seç.'
+  const along=wallAlong(value.wall,value)
   if(value.y-b.h/2<4.2&&portals.some(portal=>portal.side===value.wall&&
-    Math.abs(along-(value.wall==='left'?portal.exit.z:portal.exit.x))<p.w*value.scale/2+1.28))return 'Kapı açıklığı boş kalmalı.'
+    Math.abs(along-wallAlong(value.wall,portal.exit))<p.w*value.scale/2+1.28))return 'Kapı açıklığı boş kalmalı.'
  }else if(p.solid||['food','water','litter'].includes(p.id)){
   zones=zones||portals.map(({approach,side})=>['left','right'].includes(side)?
    {...approach,w:1.6,d:3}:{...approach,w:3,d:1.6})
@@ -57,18 +69,19 @@ export function placementIssue(value,all,room,id){
  const p=dimensions(value);if(!p)return 'Bilinmeyen eşya.'
  const b=bounds(value)
  if(p.mount==='wall'){
-  const along=value.wall==='left'?value.z:value.x,width=p.w*value.scale,height=p.h*value.scale
-  if(!['back','left'].includes(value.wall)||Math.abs(along)+width/2>5.8||value.y-height/2<.45||value.y+height/2>4.35)return 'Eşyayı duvarın içinde tut.'
+  if(!Object.hasOwn(WALL_SIDES,value.wall))return 'Bir duvar seç.'
+  const surface=WALL_SIDES[value.wall],along=wallAlong(value.wall,value),width=p.w*value.scale,height=p.h*value.scale
+  if(Math.abs(value[surface.axis]-surface.at)>.02||Math.abs(along)+width/2>5.8||value.y-height/2<.45||value.y+height/2>4.35)return 'Eşyayı duvarın içinde tut.'
   const doorIssue=doorPlacementIssue(value,room)
   if(doorIssue)return doorIssue
-  for(const [key,other] of Object.entries(all)){const op=dimensions(other);if(key===id||op?.mount!=='wall'||other.wall!==value.wall)continue;const oa=other.wall==='left'?other.z:other.x;if(Math.abs(along-oa)<(width+op.w*other.scale)/2+.04&&Math.abs(value.y-other.y)<(height+op.h*other.scale)/2+.04)return 'Burada başka bir duvar eşyası var.'}
-  for(const other of Object.values(all)){const op=productById(other.product);if(!op?.solid||other.wall!=='floor')continue;const ob=bounds(other),near=value.wall==='back'?Math.abs(other.z+5.72)<ob.d/2+.28:Math.abs(other.x+5.72)<ob.w/2+.28,oa=value.wall==='back'?other.x:other.z,ow=value.wall==='back'?ob.w:ob.d;if(near&&Math.abs(along-oa)<(width+ow)/2&&value.y-height/2<other.y+ob.h+.02)return 'Bu duvarın önünde yüksek bir eşya var.'}
+  for(const [key,other] of Object.entries(all)){const op=dimensions(other);if(key===id||op?.mount!=='wall'||other.wall!==value.wall)continue;const oa=wallAlong(other.wall,other);if(Math.abs(along-oa)<(width+op.w*other.scale)/2+.04&&Math.abs(value.y-other.y)<(height+op.h*other.scale)/2+.04)return 'Burada başka bir duvar eşyası var.'}
+  for(const other of Object.values(all)){const op=productById(other.product);if(!op?.solid||other.wall!=='floor')continue;const ob=bounds(other),near=Math.abs(other[surface.axis]-surface.at)<(surface.axis==='z'?ob.d:ob.w)/2+.28,oa=wallAlong(value.wall,other),ow=surface.axis==='z'?ob.w:ob.d;if(near&&Math.abs(along-oa)<(width+ow)/2&&value.y-height/2<other.y+ob.h+.02)return 'Bu duvarın önünde yüksek bir eşya var.'}
   return ''
  }
  if(value.wall!=='floor'||Math.abs(value.x)+b.w/2>5.8||Math.abs(value.z)+b.d/2>5.8)return 'Eşyayı zeminin içinde tut.'
  const doorIssue=doorPlacementIssue(value,room)
  if(doorIssue)return doorIssue
- if(p.solid)for(const other of Object.values(all)){const op=dimensions(other);if(op?.mount!=='wall')continue;const near=other.wall==='back'?Math.abs(value.z+5.72)<b.d/2+.28:Math.abs(value.x+5.72)<b.w/2+.28,along=other.wall==='back'?value.x:value.z,oa=other.wall==='back'?other.x:other.z,w=other.wall==='back'?b.w:b.d;if(near&&Math.abs(along-oa)<(w+op.w*other.scale)/2&&value.y+b.h>other.y-op.h*other.scale/2-.02)return 'Duvar eşyasının önünü açık bırak.'}
+ if(p.solid)for(const other of Object.values(all)){const op=dimensions(other);if(op?.mount!=='wall'||!Object.hasOwn(WALL_SIDES,other.wall))continue;const {axis,at}=WALL_SIDES[other.wall],near=Math.abs(value[axis]-at)<(axis==='z'?b.d:b.w)/2+.28,along=wallAlong(other.wall,value),oa=wallAlong(other.wall,other),w=axis==='z'?b.w:b.d;if(near&&Math.abs(along-oa)<(w+op.w*other.scale)/2&&value.y+b.h>other.y-op.h*other.scale/2-.02)return 'Duvar eşyasının önünü açık bırak.'}
  if(p.solid||['food','water','litter'].includes(p.id))for(const [key,other] of Object.entries(all)){const op=productById(other.product);if(key===id||!(op?.solid||p.solid&&['food','water','litter'].includes(op?.id)))continue;if(overlap({...value,...b},{...other,...bounds(other)},.05))return 'Burada başka bir eşya var.'}
  return ''
 }
@@ -103,8 +116,8 @@ export function accommodateDoors(items,room){
    const p=dimensions(value)
    const points=[]
    if(p.mount==='wall'){
-    for(const wall of ['left','back'])for(let along=-5.5;along<=5.5;along+=.25){
-     for(const y of new Set([value.y,2.5,3.25,3.75]))points.push({wall,y,x:wall==='left'?-5.72:along,z:wall==='back'?-5.72:along})
+    for(const wall of new Set([value.wall,'left','back','front','right'].filter(wall=>Object.hasOwn(WALL_SIDES,wall))))for(let along=-5.5;along<=5.5;along+=.25){
+     for(const y of new Set([value.y,2.5,3.25,3.75]))points.push(wallPointAt(wall,along,y))
     }
    }else{
     for(let x=-5.5;x<=5.5;x+=.25)for(let z=-5.5;z<=5.5;z+=.25){
@@ -146,7 +159,7 @@ export function newPlacement(product,all,room,art,template={},constraints={}){
  // Start at normal size; offer a smaller footprint only when no normal slot fits.
  const scales=template.scale?[template.scale]:[1,.75,.5]
  for(const scale of scales){const base={...original,scale};if(p.mount==='wall'){
-  const h=p.h*scale;for(const wall of ['back','left'])for(const y of [Math.min(4.2,4.34-h/2),3.3,2.5,1.7])for(let along=-5.25;along<=5.25;along+=.25){const candidate={...base,wall,y,x:wall==='left'?-5.72:along,z:wall==='back'?-5.72:along};if(accept(candidate))return {id,value:candidate}}
+  const h=p.h*scale;for(const wall of (constraints.wall?[constraints.wall]:Object.keys(WALL_SIDES)))for(const y of [Math.min(4.2,4.34-h/2),3.3,2.5,1.7])for(let along=-5.25;along<=5.25;along+=.25){const candidate={...base,...wallPointAt(wall,along,y)};if(accept(candidate))return {id,value:candidate}}
  }else{
   const points=[];for(let z=-5.25;z<=5.25;z+=.5)for(let x=-5.25;x<=5.25;x+=.5)points.push({x,z});points.sort((a,b)=>Math.hypot(a.x,a.z-1)-Math.hypot(b.x,b.z-1));
   for(const rotation of [original.rotation,(original.rotation+90)%360])for(const point of points){const candidate={...base,...point,rotation};if(accept(candidate))return {id,value:candidate}}

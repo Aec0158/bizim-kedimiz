@@ -349,9 +349,9 @@
             ".validate": "($area == 'home' || $area == 'sleep' || $area == 'feed' || $area == 'bath') && newData.hasChildren(['look','revision','uid','at']) && newData.child('uid').val() == auth.uid && newData.child('at').val() == now && ((!data.exists() && newData.child('revision').val() == 1) || (data.exists() && newData.child('revision').val() == data.child('revision').val() + 1))",
             "items": {
               "$slot": {
-                ".validate": "$slot.matches(/^(0|[1-9]|[12][0-9]|3[01])$/) && newData.hasChildren(['product','x','y','z','rotation','color','scale','art','wall']) && ((newData.child('product').val().matches(/^(painting|window|clock|cabinet|mirror|stringLights)$/) && (newData.child('wall').val() == 'back' || newData.child('wall').val() == 'left') && newData.child('rotation').val() == 0) || (!newData.child('product').val().matches(/^(painting|window|clock|cabinet|mirror|stringLights)$/) && newData.child('wall').val() == 'floor' && (newData.child('y').val() == 0 || (newData.child('product').val() == 'tableLamp' && newData.child('y').val() <= 1.8))))",
+                ".validate": "$slot.matches(/^(0|[1-9]|[12][0-9]|3[01])$/) && newData.hasChildren(['product','x','y','z','rotation','color','scale','art','wall']) && ((newData.child('product').val().matches(/^(painting|window|clock|cabinet|mirror|stringLights|spiceRack|towelRail)$/) && (newData.child('wall').val() == 'back' || newData.child('wall').val() == 'left' || newData.child('wall').val() == 'front' || newData.child('wall').val() == 'right') && newData.child('rotation').val() == 0 && (newData.child('wall').val() != 'right' || newData.child('x').val() == 5.72) && (newData.child('wall').val() != 'front' || newData.child('z').val() == 5.72)) || (!newData.child('product').val().matches(/^(painting|window|clock|cabinet|mirror|stringLights|spiceRack|towelRail)$/) && newData.child('wall').val() == 'floor' && (newData.child('y').val() == 0 || (newData.child('product').val() == 'tableLamp' && newData.child('y').val() <= 1.8))))",
                 "product": {
-                  ".validate": "(newData.isString() && newData.val().matches(/^(sofa|chair|bed|table|dining|shelf|nightstand|desk|piano|bench|pouf|tv|basket|scratchingPost|starLamp|plant|palm|cactus|flowers|catHouse|clock|lamp|tableLamp|stringLights|rug|cushion|painting|window|counter|cabinet|fridge|vanity|bath|mirror|food|water|litter)$/)) || ((newData.val() == 'velvetSofa' && root.child('rooms').child($roomId).child('shop/owned/velvetSofa').exists()) || (newData.val() == 'moonLamp' && root.child('rooms').child($roomId).child('shop/owned/moonLamp').exists()) || (newData.val() == 'cloudRug' && root.child('rooms').child($roomId).child('shop/owned/cloudRug').exists()) || (newData.val() == 'catCastle' && root.child('rooms').child($roomId).child('shop/owned/catCastle').exists()))"
+                  ".validate": "(newData.isString() && newData.val().matches(/^(sofa|chair|bed|table|dining|shelf|nightstand|desk|piano|bench|pouf|tv|basket|scratchingPost|starLamp|plant|palm|cactus|flowers|catHouse|clock|lamp|tableLamp|stringLights|rug|cushion|painting|window|counter|cabinet|fridge|vanity|bath|mirror|food|water|litter|sideboard|recordPlayer|dresser|bedThrow|kitchenIsland|spiceRack|linenTower|towelRail)$/)) || ((newData.val() == 'velvetSofa' && root.child('rooms').child($roomId).child('shop/owned/velvetSofa').exists()) || (newData.val() == 'moonLamp' && root.child('rooms').child($roomId).child('shop/owned/moonLamp').exists()) || (newData.val() == 'cloudRug' && root.child('rooms').child($roomId).child('shop/owned/cloudRug').exists()) || (newData.val() == 'catCastle' && root.child('rooms').child($roomId).child('shop/owned/catCastle').exists()))"
                 },
                 "x": {
                   ".validate": "newData.isNumber() && newData.val() >= -5.8 && newData.val() <= 5.8"
@@ -372,10 +372,10 @@
                   ".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/)"
                 },
                 "art": {
-                  ".validate": "newData.isString() && newData.val().matches(/^(prince-(home|sleep|feed|bath|journey|garden|comet|baobab)|classic-(mona|pearl|wave))$/)"
+                  ".validate": "newData.isString() && newData.val().matches(/^(prince-(home|sleep|feed|bath|journey|garden|comet|baobab)|classic-(mona|pearl|wave)|home-(terrace|moon|citrus|tide))$/)"
                 },
                 "wall": {
-                  ".validate": "newData.val() == 'floor' || newData.val() == 'left' || newData.val() == 'back'"
+                  ".validate": "newData.val() == 'floor' || newData.val() == 'left' || newData.val() == 'back' || newData.val() == 'front' || newData.val() == 'right'"
                 },
                 "$other": {
                   ".validate": false

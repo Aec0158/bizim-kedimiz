@@ -80,7 +80,7 @@ function drawPlayer(ctx,point,scale,actor,seconds){
 
 export function drawRoomContents(ctx,width,height,view,p,state,time,assets,seconds,interactive=true){
  const lighting=lightingFor(p.editing?{...p.preferences,lighting:'day',lamps:'off'}:p.preferences,p.now),utility=[bowlHasFood(p.pet,p.now),waterNeedsChanging(p.houseCare?.water,p.now),litterNeedsCleaning(p.houseCare?.litter,p.now),lighting.lampsOn],hits=interactive?drawDoors(ctx,view,p.room,state,p.activeDoors):[]
- const entries=Object.entries(p.layout.items).map(([id,v])=>({...assetDescriptor(id,v,p.room),...v,...bounds(v),layer:v.wall!=='floor'?-1:v.product==='rug'?0:1,value:v}));if(state.room===p.room)entries.push({id:'cat',x:state.x,z:state.z,w:.7,d:.7,layer:1,cat:true})
+ const entries=Object.entries(p.layout.items).filter(([,v])=>!['front','right'].includes(v.wall)).map(([id,v])=>({...assetDescriptor(id,v,p.room),...v,...bounds(v),layer:v.wall!=='floor'?-1:v.product==='rug'?0:1,value:v}));if(state.room===p.room)entries.push({id:'cat',x:state.x,z:state.z,w:.7,d:.7,layer:1,cat:true})
  if(!p.editing)for(const [id,actor] of Object.entries(p.actors||{}))if(actor.room===p.room)entries.push({id,actor,x:actor.x,z:actor.z,w:.8,d:.8,layer:1})
  entries.sort(compareDepth)
  for(const e of entries){if(e.cat){const point=project({x:state.x,z:state.z},view);drawIllustratedCat(ctx,point,view.scale,p.pet,state,time,Boolean(state.journey)||p.preferences?.motion!==false);hits.push({type:'cat',x:point.x-view.scale*1.25,y:point.y-view.scale*2.5,w:view.scale*2.5,h:view.scale*2.7});continue}

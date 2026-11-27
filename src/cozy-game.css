@@ -174,3 +174,17 @@
 .cozy-house .house-maintenance>.pantry-count{grid-area:count;margin:0;font-size:11px;color:var(--muted)}
 .cozy-house .house-maintenance>button{grid-area:action;border:1.5px solid var(--accent)!important;background:var(--card)!important;color:var(--accent-ink)!important;border-radius:12px;padding:8px 14px;font-weight:700;font-size:12px}
 .cozy-house .house-maintenance>button:disabled{border-color:var(--line)!important;background:transparent!important;color:var(--muted)!important;font-weight:600}
+
+.wall-editor{position:absolute;inset:0;z-index:4;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.wall-editor nav{position:absolute;inset:8px 8px auto;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;pointer-events:auto;z-index:1}
+.wall-editor nav button{padding:6px 9px;min-height:36px;font-size:12px;border-radius:10px;color:var(--text);background:var(--card);border:1px solid var(--line)}
+.wall-editor nav button[aria-pressed=true]{background:var(--strong);color:var(--on-accent)}
+.wall-editor:has(.wall-editor-stage){background:var(--soft);pointer-events:auto;padding:52px 12px 10px}
+.wall-editor-stage{position:relative;width:min(100%,720px);aspect-ratio:12/4.6;background:repeating-linear-gradient(90deg,transparent 0 8.15%,#57483815 8.15% 8.33%),var(--edited-wall);border-block:5px solid #bc9976;box-shadow:0 8px 18px #33231528}
+.wall-editor-surface{position:absolute;inset:0;width:100%;border:0;background:transparent;border-radius:0}
+.wall-editor-door{position:absolute;bottom:0;height:91.3%;width:20%;transform:translateX(-50%);border:3px solid #a47b55;background:#c9a98a;display:grid;place-items:center;pointer-events:none;font-size:12px;color:#473222}
+.wall-editor-item{position:absolute;transform:translateX(-50%);padding:0;min-height:0;border:1px solid transparent;background:transparent;border-radius:3px}
+.wall-editor-item[aria-pressed=true]{outline:2px dashed var(--strong);outline-offset:2px;z-index:1}
+.wall-editor-item img{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
+.wall-editor-picture{background:var(--frame-color);padding:2px}
+@media(max-width:480px){.wall-editor:has(.wall-editor-stage){padding-top:80px}}

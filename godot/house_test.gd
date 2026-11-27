@@ -233,6 +233,27 @@ func run() -> void:
 		check(room.lamps.all(func(light): return not light.visible) and room.floor_paint.get_shader_parameter("lamp_fill") == 0.0,"Overview follows the lamp toggle")
 		check(room.lamps[1].get_meta("glow").all(func(shade): return not shade.emission_enabled),"The bulb emission switches off")
 
+	# Front and right decorations are cut away in plan view and face the room indoors.
+	var extra := payload("home",45)
+	var frame := plant(1,5.72)
+	var frame_size := {"w":2.4,"h":1.5,"d":.12}
+	frame.merge({"product":"painting","wall":"front","y":2.5,"art":"home-terrace","dimensions":frame_size,"bounds":frame_size},true)
+	var rack := plant(5.72,1)
+	var rack_size := {"w":1.65,"h":.78,"d":.28}
+	rack.merge({"product":"spiceRack","wall":"right","y":2.5,"dimensions":rack_size,"bounds":rack_size},true)
+	extra.layout.items = {"art":frame,"rack":rack}
+	await send(extra,3)
+	var painting: Node3D = house.rooms.home.items.art
+	var shelf: Node3D = house.rooms.home.items.rack
+	check(not painting.visible and not shelf.visible,"The two near sides stay cut away in plan view")
+	extra.cameraMode = "inside"
+	await send(extra,3)
+	check(painting.visible and shelf.visible,"Both new wall mounts appear from inside")
+	check((painting.basis.z as Vector3).is_equal_approx(Vector3.FORWARD) and (shelf.basis.z as Vector3).is_equal_approx(Vector3.LEFT),"Both decorated faces face into the room")
+	check(painting.find_children("*","MeshInstance3D",true,false).any(func(mesh):
+		return mesh.mesh is QuadMesh and mesh.material_override.albedo_texture.resource_path.ends_with("home-terrace.webp")
+	),"The new collection's texture is loaded in the 3D frame")
+
 	house.queue_free()
 	await process_frame
 	if failures:

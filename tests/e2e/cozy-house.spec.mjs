@@ -146,6 +146,7 @@ test('Poly Pizza mobilyası çizgisel odada yüklenir ve yeni tabloyla birlikte 
  })
  await createAccount(page,'PolyPizza')
  await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click()
+ await page.getByRole('button',{name:'Çizgisel görünümü aç'}).click({timeout:65000})
  await expect(page.locator('.illustrated-scene')).toHaveAttribute('data-renderer','canvas-2d')
  await page.getByRole('button',{name:'Evi düzenle',exact:true}).click()
  const chair=page.getByRole('button',{name:'Ahşap Sallanan Koltuk ekle',exact:true})

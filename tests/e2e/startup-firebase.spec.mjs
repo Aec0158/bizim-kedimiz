@@ -22,7 +22,7 @@ test('authenticated Firebase startup and cached reload keep home progress until 
  await context.routeWebSocket(url=>url.host===databaseHost,socket=>socket.close())
  await context.route(url=>url.host===databaseHost,route=>route.abort())
  await page.reload()
- await expect(page.locator('[data-renderer="canvas-2d"] canvas')).toBeVisible()
+ await expect(page.locator('[data-renderer="canvas-2d"]')).toHaveCount(0)
  await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toHaveCount(1,{timeout:60000})
  await expect(page.locator('.startup-loader')).toBeHidden({timeout:20000})
  await loadingHome(page)

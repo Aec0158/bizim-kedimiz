@@ -25,7 +25,7 @@ import {withWaves} from './characterModel.js'
 // only render data, never credentials, tokens, messages or write capabilities.
 export default function GodotHouse(props){
  const startup=useSyncExternalStore(subscribeStartup,startupSnapshot)
- const host=useRef(null),frame=useRef(null),latest=useRef(props),[failed,setFailed]=useState(false),[paintedRoom,setPaintedRoom]=useState(null)
+ const host=useRef(null),frame=useRef(null),latest=useRef(props),[failed,setFailed]=useState(false),[compatible,setCompatible]=useState(false),[paintedRoom,setPaintedRoom]=useState(null)
  const exterior=themedExterior(props.layout?.look?.background,readTheme())
  // "Evde dene" is local-only: the tried cat replaces the room's selected cat on this device until it expires.
  const catPreview=useSyncExternalStore(subscribeCatPreview,catPreviewSnapshot)
@@ -35,13 +35,8 @@ export default function GodotHouse(props){
  // The whole house is built once: after the first draw a room switch only moves the camera, so
  // the house stays visible (no loading cover) while the next room is focused.
  const painted=paintedRoom!==null
- const [show3D,setShow3D]=useState(false)
- const quickView=startup.dataReady&&!show3D
- latest.current={...props,show3D}
- useEffect(()=>{
-  if(paintedRoom===props.room&&!props.editing&&!props.traveling)setShow3D(true)
- },[paintedRoom,props.room,props.editing,props.traveling])
- useEffect(()=>{props.onFallback?.(failed||quickView)},[failed,quickView,props.onFallback])
+ latest.current={...props,show3D:painted}
+ useEffect(()=>{props.onFallback?.(compatible)},[compatible,props.onFallback])
  useEffect(()=>{startupSceneStart()},[props.room])
  useEffect(()=>{traceStartup('mount');return()=>traceStartup('unmount')},[])
  useEffect(()=>{
@@ -271,11 +266,16 @@ export default function GodotHouse(props){
   raf=requestAnimationFrame(tick)
   return()=>{alive=false;stopFrames();cancelAnimationFrame(raf);clearTimeout(timeout);observer.disconnect();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pageshow',pageshow);window.removeEventListener('message',receive)}
  },[failed,installation.ready,startup.dataReady])
- if(failed)return <><IllustratedHouse {...props}/><span role="status" style={{position:'absolute',bottom:4,left:8,fontSize:11,background:'var(--card)',padding:4,borderRadius:6}}>3D açılamadı; uyumlu görünüm etkin.</span></>
- return <div ref={host} className={quickView?'house-webgl godot-scene':'house-webgl illustrated-scene godot-scene'} style={{background:exterior}} data-renderer="godot-loading" role="group" aria-busy={!painted&&!quickView} aria-label={quickView?'Oda':'Düzenlenebilir gerçek 3D oda'}>
-  {quickView&&<div className="home-quick-view"><IllustratedHouse {...props}/></div>}
-  {!painted&&<HomeLoading state={startup} inline={quickView} error={installation.error} onRetry={()=>setRetry(value=>value+1)}/>}
-  {installation.ready&&startup.dataReady&&<iframe ref={frame} src={'/godot/'+bundle.entry} title="Bizim Kedimiz 3D ev" style={{width:'100%',height:'100%',border:0,display:'block',visibility:painted&&show3D?'visible':'hidden',background:exterior}} allow="autoplay"/>}
+ if(compatible)return <IllustratedHouse {...props}/>
+ function retryHome(){
+  setInstallation({ready:false,error:''})
+  setPaintedRoom(null)
+  setFailed(false)
+  setRetry(value=>value+1)
+ }
+ return <div ref={host} className="house-webgl illustrated-scene godot-scene" style={{background:exterior}} data-renderer="godot-loading" role="group" aria-busy={!painted&&!failed&&!installation.error} aria-label="3B oda">
+  {(!painted||failed)&&<HomeLoading state={startup} error={failed?'3B oda açılamadı.':installation.error} onRetry={retryHome} onCompatible={failed?()=>setCompatible(true):undefined}/>}
+  {!failed&&installation.ready&&startup.dataReady&&<iframe ref={frame} src={'/godot/'+bundle.entry} title="Bizim Kedimiz 3D ev" style={{width:'100%',height:'100%',border:0,display:'block',visibility:painted?'visible':'hidden',background:exterior}} allow="autoplay"/>}
   {painted&&installation.persisted===false&&<span role="status" style={{position:'absolute',bottom:8,left:8,right:8,background:'var(--card)',padding:8,borderRadius:8,fontSize:12}}>Cihaz depolaması kullanılamadı; ev dosyaları sonraki açılışta yeniden indirilebilir.</span>}
  </div>
 }

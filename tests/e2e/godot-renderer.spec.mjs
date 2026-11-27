@@ -93,6 +93,7 @@ test('the 2D fallback animates each dance and follows the player across the same
   },defaultAvatar())
   await page.goto('/')
   const scene=page.locator('.illustrated-scene'),canvas=scene.locator('canvas')
+  await page.getByRole('button',{name:'Çizgisel görünümü aç'}).click({timeout:65000})
   await expect(scene).toHaveAttribute('data-renderer','canvas-2d',{timeout:65000})
   await expect(scene).toHaveAttribute('data-life-player-state','idle')
   // Compare the actual canvas around the centered avatar while it dances in place.

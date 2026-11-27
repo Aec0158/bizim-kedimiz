@@ -61,20 +61,22 @@ test('onboarding preserves the theme and does not download the 3D engine',async(
  expect(requests).toEqual([])
 })
 
-test('a failed 3D download leaves the room playable and offers a retry',async({page})=>{
+test('a failed 3D download offers a retry without showing a drawn room',async({page})=>{
  await page.route('**/godot/**',route=>route.abort())
  await page.addInitScript(()=>{localStorage.setItem('bizim-room','ABCDEF');localStorage.setItem('bizim-person','Deneme')})
  await page.goto('/')
- await expect(page.locator('[data-renderer="canvas-2d"] canvas')).toBeVisible()
+ await expect(page.locator('[data-renderer="canvas-2d"]')).toHaveCount(0)
  await expect(page.locator('.startup-loader')).toHaveCount(0)
  await expect(page.getByRole('button',{name:'Yeniden dene'})).toBeVisible()
 })
 
-test('engine failure exposes the compatible room instead of trapping the splash',async({page})=>{
+test('engine failure offers the compatible room only on request',async({page})=>{
  await page.addInitScript(()=>{localStorage.setItem('bizim-room','ABCDEF');localStorage.setItem('bizim-person','Deneme')})
  await page.route('**/godot/launcher-*.html',route=>route.fulfill({contentType:'text/html',body:`<script>parent.postMessage({type:'bizim-3d',action:'error'},location.origin)</script>`}))
  await page.goto('/')
- await expect(page.getByText('3D açılamadı; uyumlu görünüm etkin.')).toBeVisible({timeout:60000})
+ await expect(page.getByRole('button',{name:'Çizgisel görünümü aç'})).toBeVisible({timeout:60000})
+ await expect(page.locator('[data-renderer="canvas-2d"]')).toHaveCount(0)
+ await page.getByRole('button',{name:'Çizgisel görünümü aç'}).click()
  await expect(page.locator('.startup-loader')).toHaveCount(0)
  const scene=page.locator('[data-renderer="canvas-2d"]')
  await expect(scene).toHaveAttribute('data-room','home')
@@ -95,7 +97,7 @@ function autoRecoveryTests(){
   await page.addInitScript(()=>{localStorage.setItem('bizim-room','ABCDEF');localStorage.setItem('bizim-person','Deneme');localStorage.setItem('bizim-theme','lavanta')})
   await page.goto('/')
   await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toHaveCount(1,{timeout:60000})
-  await expect(page.locator('[data-renderer="canvas-2d"] canvas')).toBeVisible()
+  await expect(page.locator('[data-renderer="canvas-2d"]')).toHaveCount(0)
   await page.locator('.mobile-dock button').filter({hasText:'Notlar'}).click()
   await expect(page.getByPlaceholder('Ona küçük bir not bırak…')).toBeVisible()
   await page.locator('.mobile-dock button').filter({hasText:'Kedim'}).click()

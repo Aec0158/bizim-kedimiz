@@ -2,7 +2,7 @@
   "expo": {
     "name": "Bizim Kedimiz",
     "slug": "bizim-kedimiz",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.bizimkedimiz.expo",
-      "versionCode": 3,
+      "versionCode": 4,
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -56,11 +56,63 @@
                 "minHeight": 145,
                 "initialLayout": "./src/widgets/CatWidget.android.tsx"
               }
+            },
+            {
+              "name": "BizimKedimizStreak",
+              "displayName": "Ortak Seri",
+              "description": "Ortak bakım seriniz kaç gündür sürüyor?",
+              "ios": {
+                "supportedFamilies": ["systemSmall"],
+                "initialLayout": "./src/widgets/CareWidgets.ios.tsx"
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "minWidth": 110,
+                "minHeight": 110,
+                "resizeMode": "none",
+                "initialLayout": "./src/widgets/CareWidgets.android.tsx"
+              }
+            },
+            {
+              "name": "BizimKedimizCare",
+              "displayName": "Bakım Nabzı",
+              "description": "Tokluk, mutluluk ve enerjiye göz at.",
+              "ios": {
+                "supportedFamilies": ["systemMedium"],
+                "initialLayout": "./src/widgets/CareWidgets.ios.tsx"
+              },
+              "android": {
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "minWidth": 240,
+                "minHeight": 110,
+                "resizeMode": "none",
+                "initialLayout": "./src/widgets/CareWidgets.android.tsx"
+              }
+            },
+            {
+              "name": "BizimKedimizCalendar",
+              "displayName": "Pati Takvimi",
+              "description": "Son yedi gündeki ortak bakım adımlarınız.",
+              "ios": {
+                "supportedFamilies": ["systemMedium"],
+                "initialLayout": "./src/widgets/CareWidgets.ios.tsx"
+              },
+              "android": {
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "minWidth": 240,
+                "minHeight": 110,
+                "resizeMode": "none",
+                "initialLayout": "./src/widgets/CareWidgets.android.tsx"
+              }
             }
           ]
         }
       ],
-      "./plugins/withWidgetV2"
+      "./plugins/withWidgetV2",
+      ["expo-notifications", {"enableRemoteNotifications": false}]
     ]
   }
 }

@@ -4,7 +4,11 @@ import {BASE_SPRITE,compactFrame} from '../widgets/engine/assets.ts';
 const score=(value:unknown)=>typeof value==='number'&&Number.isFinite(value)?Math.max(0,Math.min(100,Math.round(value))):0;
 const time=(value:unknown)=>typeof value==='number'&&Number.isFinite(value)&&value>0?value:undefined;
 /** Parsed bridge summary: v1 display fields plus the optional V2 extras (older web builds omit them). */
-export type WidgetSummary=CatWidgetProps&{extras?:{streakBest?:number;streakReady?:boolean;streakDone?:boolean;streakDay?:number;streakPrevious?:number;restUntil?:number;lastFedAt?:number;lastRestAt?:number;lastCareAt?:number}};
+export type WidgetSummary=CatWidgetProps&{extras?:{
+ streakBest?:number;streakReady?:boolean;streakDone?:boolean;streakDay?:number;streakPrevious?:number;
+ streakPeopleDone?:number;streakWeek?:number[];restUntil?:number;lastFedAt?:number;lastRestAt?:number;lastCareAt?:number;
+}};
+const careCount=(n:unknown):n is number=>typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<=2;
 export function parseWidgetMessage(raw:string,source:string,trusted:string):WidgetSummary|null{
  try{
   if(raw.length>4096||new URL(source).origin!==new URL(trusted).origin)return null;
@@ -14,7 +18,9 @@ export function parseWidgetMessage(raw:string,source:string,trusted:string):Widg
   if(!data.summary||typeof data.summary.name!=='string'||!Number.isFinite(data.summary.observedAt))return null;
   const p=data.summary;
   if(![p.hunger,p.joy,p.energy,p.streak].every(Number.isFinite))return null;
-  const extras=typeof p.streakDay==='number'?{streakBest:Math.max(0,Number(p.streakBest)||0),streakReady:!!p.streakReady,streakDone:!!p.streakDone,streakDay:p.streakDay,streakPrevious:Math.max(0,Number(p.streakPrevious)||0),
+  const extras=Number.isSafeInteger(p.streakDay)?{streakBest:Math.max(0,Number(p.streakBest)||0),streakReady:!!p.streakReady,streakDone:!!p.streakDone,streakDay:p.streakDay,streakPrevious:Math.max(0,Number(p.streakPrevious)||0),
+   streakPeopleDone:careCount(p.streakPeopleDone)?p.streakPeopleDone:undefined,
+   streakWeek:Array.isArray(p.streakWeek)&&p.streakWeek.length===7&&p.streakWeek.every(careCount)?p.streakWeek as number[]:undefined,
    restUntil:time(p.restUntil),lastFedAt:time(p.lastFedAt),lastRestAt:time(p.lastRestAt),lastCareAt:time(p.lastCareAt)}:undefined;
   return {name:p.name.slice(0,24),catId:typeof p.catId==='string'&&/^(misket|cat_[a-z_]{1,40})$/.test(p.catId)?p.catId:'misket',hunger:score(p.hunger),joy:score(p.joy),energy:score(p.energy),streak:Math.max(0,Math.min(10000,Number(p.streak)||0)),streakStatus:typeof p.streakStatus==='string'?p.streakStatus.slice(0,80):'',updatedLabel:`Son bilgi: ${new Date(p.observedAt).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`,observedAt:p.observedAt,feedReadyAt:Number.isFinite(p.feedReadyAt)?p.feedReadyAt:0,ready:true,...(extras?{extras}:{})};
  }catch{return null;}

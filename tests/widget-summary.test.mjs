@@ -11,6 +11,7 @@ test('widget summary adds streak, rest and last-care facts without account data'
  const s=widgetSummary(data,now)
  assert.equal(s.streak,2);assert.equal(s.streakBest,2);assert.equal(s.streakDone,false);assert.equal(s.streakReady,true)
  assert.equal(s.streakDay,streakDay(now));assert.equal(s.streakPeopleDone,1)
+ assert.deepEqual(s.streakWeek,[0,0,0,0,2,2,1])
  assert.equal(s.restUntil,0,'sleep cooldown is not a sleeping cat');assert.equal(widgetSummary(data,now,now+16000).restUntil,now+16000);assert.equal(s.lastFedAt,now);assert.equal(s.lastCareAt,now);assert.equal(s.lastRestAt,0)
  assert.equal(s.hunger,60,'game semantics are kept; the widget converts')
  assert.ok(!JSON.stringify(s).match(/"a"|"b"|room|uid|email/i))
@@ -25,6 +26,7 @@ test('widget taps map to screens and never to care actions',()=>{
  assert.deepEqual(widgetScreen('hunger'),{section:'room',room:'feed'})
  assert.deepEqual(widgetScreen('sleep'),{section:'room',room:'sleep'})
  assert.equal(widgetScreen('streak').today,true)
+ assert.deepEqual(widgetScreen('care'),{section:'care',room:'home'})
  assert.equal(widgetScreen('feed'),null)
  const events=[],listeners={}
  globalThis.window={__bizimWidgetTarget:'cat',addEventListener:(n,f)=>{listeners[n]=f},removeEventListener:n=>{delete listeners[n]}}

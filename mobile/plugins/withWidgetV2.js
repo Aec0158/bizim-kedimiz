@@ -4,12 +4,12 @@
 //  2. Lets Android refresh the widget every 30 minutes (the platform minimum for updatePeriodMillis).
 //     Each refresh re-runs the layout, which picks the precomputed frame for the current time.
 //  3. Makes widget taps open the app at a screen: the generated provider forwards the tapped
-//     region (cat/hunger/joy/sleep/streak) as bizimkedimiz://widget/<target>. Taps never change data.
+//     region as bizimkedimiz://widget/<target>. Taps never change data.
 const {withFinalizedMod} = require('expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
 
-const TARGETS = ['cat', 'hunger', 'joy', 'sleep', 'streak'];
+const TARGETS = ['cat', 'hunger', 'joy', 'sleep', 'streak', 'care'];
 const PERIOD = 1800000;
 
 function providerSource(pkg, className, widgetName) {

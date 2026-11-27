@@ -1,6 +1,8 @@
 import {useApkUpdates} from '../lib/apkUpdates';
 import {syncWidget,trackForeground,WIDGET_AVAILABLE} from '../lib/widgetBridge';
 import {onWidgetTarget,takeWidgetTarget,widgetOpenScript} from '../lib/widgetLinks';
+import {readReminderCommand} from '../lib/reminderPlan';
+import {useVisitReminder,VISIT_REMINDERS_AVAILABLE} from '../lib/visitReminder';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Image, BackHandler, KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -10,9 +12,12 @@ import { EXPO_WEB_SCRIPT, gameUrl, navigationTarget } from '../lib/game';
 
 const GAME_URL = gameUrl(process.env.EXPO_PUBLIC_GAME_URL, __DEV__);
 const GAME_SOURCE = {uri: GAME_URL};
+const MOBILE_WEB_SCRIPT = EXPO_WEB_SCRIPT
+  + `document.documentElement.dataset.widgetSupport='${WIDGET_AVAILABLE?'native':'expo-go'}';true;`;
 
 export default function GameScreen() {
   const updater = useApkUpdates(GAME_URL);
+  const {status: reminderStatus, apply: applyReminder} = useVisitReminder();
   const web = useRef<WebView<object>>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -25,6 +30,11 @@ export default function GameScreen() {
     web.current?.injectJavaScript(`document.documentElement.dataset.apkUpdateReady='${ready}';window.dispatchEvent(new Event('bizim-apk-state'));true;`);
   }, [updater.version]);
   useEffect(publishUpdate, [publishUpdate]);
+  const publishReminder = useCallback(() => {
+    if (!VISIT_REMINDERS_AVAILABLE || !loaded.current) return;
+    web.current?.injectJavaScript(`document.documentElement.dataset.visitReminders=${JSON.stringify(reminderStatus)};window.dispatchEvent(new Event('bizim-visit-reminder-state'));true;`);
+  }, [reminderStatus]);
+  useEffect(publishReminder, [publishReminder]);
   // Widget taps arrive as deep links; hand the screen to the game once it is loaded.
   const deliverWidgetTarget = useCallback(() => {
     if (!loaded.current) return;
@@ -66,10 +76,15 @@ export default function GameScreen() {
         contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}
         bounces={false} overScrollMode="never" setDisplayZoomControls={false}
         originWhitelist={['*']}
-        injectedJavaScriptBeforeContentLoaded={EXPO_WEB_SCRIPT+`document.documentElement.dataset.widgetSupport='${WIDGET_AVAILABLE?'native':'expo-go'}';true;`} injectedJavaScript={EXPO_WEB_SCRIPT}
+        injectedJavaScriptBeforeContentLoaded={MOBILE_WEB_SCRIPT} injectedJavaScript={MOBILE_WEB_SCRIPT}
         onMessage={({nativeEvent})=>{
           if (nativeEvent.data === 'bizim-install-apk') {
             if (updater.version !== null && nativeEvent.url.startsWith('https:') && navigationTarget(nativeEvent.url,GAME_URL) === 'internal') void updater.install();
+            return;
+          }
+          const reminder = readReminderCommand(nativeEvent.data,nativeEvent.url,GAME_URL);
+          if (reminder) {
+            applyReminder(reminder);
             return;
           }
           void syncWidget(nativeEvent.data,nativeEvent.url,GAME_URL);
@@ -81,7 +96,7 @@ export default function GameScreen() {
         }}
         onOpenWindow={({nativeEvent}) => openExternal(nativeEvent.targetUrl)}
         // Android also emits onLoadStart for history changes inside the running game.
-        onLoad={() => {setLoading(false);loaded.current=true;publishUpdate();setTimeout(deliverWidgetTarget,1500);}}
+        onLoad={() => {setLoading(false);loaded.current=true;publishUpdate();publishReminder();setTimeout(deliverWidgetTarget,1500);}}
         onError={() => {setLoading(false);setError('Oyuna bağlanamadık. İnternet bağlantını kontrol edip tekrar dene.');}}
         onHttpError={({nativeEvent}) => {if (navigationTarget(nativeEvent.url,GAME_URL)==='internal' && nativeEvent.url === GAME_URL) {setLoading(false);setError(`Sunucu şu anda yanıt veremiyor (${nativeEvent.statusCode}).`);}}}
         onContentProcessDidTerminate={() => {setLoading(false);setError('Oyun görünümü kapandı. Yeniden açabilirsin.');}}

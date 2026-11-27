@@ -1,5 +1,5 @@
 // Widget taps open the app at a screen; they never act on the cat (no feeding, no petting, no spending).
-export const WIDGET_TARGETS=['cat','hunger','joy','sleep','streak'] as const;
+export const WIDGET_TARGETS=['cat','hunger','joy','sleep','streak','care'] as const;
 export type WidgetTarget=typeof WIDGET_TARGETS[number];
 export const isWidgetTarget=(value:unknown):value is WidgetTarget=>typeof value==='string'&&(WIDGET_TARGETS as readonly string[]).includes(value);
 let pending:WidgetTarget|null=null;

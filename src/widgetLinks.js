@@ -5,6 +5,7 @@ const SCREENS={
  joy:{section:'room',room:'home',today:true},
  sleep:{section:'room',room:'sleep'},
  streak:{section:'room',room:'home',today:true},
+ care:{section:'care',room:'home'},
 }
 export const widgetScreen=target=>SCREENS[target]||null
 /** Calls `open(screen)` for widget taps; also consumes one tap stashed before the app mounted. */

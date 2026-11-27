@@ -825,6 +825,13 @@ export default function App() {
   const widgetPayload = useRef('')
   const widgetMinute = Math.floor(now / 60000)
   const {pet: widgetPet, members: widgetMembers, careLog: widgetCareLog, catNames: widgetCatNames} = data
+  const reminderInHome = Boolean(room && person && (!firebaseReady ||
+    (authUser && [widgetMembers?.ownerUid, widgetMembers?.partnerUid].includes(authUser.uid))))
+  useEffect(() => {
+    if (authReady && !roomRestorePending) {
+      window.ReactNativeWebView?.postMessage(`bizim-visit-reminder:${reminderInHome ? 'enter' : 'leave'}`)
+    }
+  }, [authReady, roomRestorePending, reminderInHome, room])
   useEffect(() => {
     const bridge = window.ReactNativeWebView
     if (!bridge?.postMessage || !authReady || roomRestorePending) return

@@ -105,7 +105,7 @@ export default function GodotHouse(props){
    if(action==='peerProjection'&&Array.isArray(point)){host.current.dataset.peerScreen=point.length===2?point.join(','):'';host.current.dataset.peerProjectionMode=e.data.mode;return}
    if(p.editing){
     if(action==='select'&&p.layout.items[id]){p.onDragStart?.();p.onSelect(id)}
-    if(action==='place'&&p.layout.items[id]&&point&&['x','y','z'].every(k=>Number.isFinite(point[k]))){p.onPlace(id,point)}
+    if(action==='place'&&p.layout.items[id]&&point&&['x','y','z'].every(k=>Number.isFinite(point[k]))){p.onPlace(id,point,e.data.drag===true)}
     return
    }
    if(p.life){
@@ -208,7 +208,7 @@ export default function GodotHouse(props){
    // Every other room's layout, sent only when one changes; Godot keeps them all built.
    let rooms
    if(roomsSource!==p.preparedLayouts||layoutChanged){roomsSource=p.preparedLayouts;const others=Object.entries(p.preparedLayouts||{}).filter(([id])=>id!==p.room),signature=JSON.stringify([p.room,others]);if(signature!==roomsSignature){roomsSignature=signature;rooms=Object.fromEntries(others.map(([room,value])=>[room,{...value,look:{...value.look,background:themedExterior(value.look?.background,readTheme())},items:Object.fromEntries(Object.entries(value.items||{}).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}]))}]))}}
-   const lighting=lightingFor(p.preferences,p.now)
+   const lighting=lightingFor(p.editing?{...p.preferences,lighting:'day',lamps:'off'}:p.preferences,p.now)
    // character: selected (or locally tried) cat id; effects: graphics setting; signatureAt: pending one-shot
    // signature request, sent only once this room is painted and visible (see catPreview.pendingSignature).
    const pet={name:p.pet.name,coat:p.pet.coat,accessory:p.pet.accessory,toy:p.pet.toy,character:p.pet.character,effects:catEffectsEnabled(p.preferences),signatureVariant:catPreviewSnapshot().signatureVariant||0,signatureAt:scenePainted?pendingSignature():0},care={food:bowlHasFood(p.pet,p.now),waterDue:waterNeedsChanging(p.houseCare?.water,p.now),litterDue:litterNeedsCleaning(p.houseCare?.litter,p.now)},key=JSON.stringify([p.room,{...pet,signatureAt:0,signatureVariant:0},care])
@@ -235,7 +235,7 @@ export default function GodotHouse(props){
     const players=life?.players||(online?{...posed,[online.id]:online.player}:posed)
     avatars={players,focus,doors:online?.doors||[]}
    }
-   const data={room:p.room,sceneRevision,avatars,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,cameraMode:p.cameraMode,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed:life?state.elapsed:elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:life?.objects||p.furniture,life:life?{uid:life.uid,players:life.players,doors:life.doors,marker:life.marker,photo:life.photo}:null,catMotion:p.preferences?.motion!==false,travelMotion,motion:travelMotion&&p.preferences?.motion!==false,quality:render.quality,renderScale:render.renderScale,perfLevel:render.perfLevel,firstPerson:!!p.firstPerson,command:p.command}
+   const data={room:p.room,sceneRevision,avatars,...(rooms?{rooms}:{}),...(layoutChanged?{layout}:{}),editing:p.editing,editorEye:p.editorEye,editorTarget:p.editorTarget,cameraMode:p.cameraMode,selected:p.selected,issue:p.placementIssue||'',cat:{...state,elapsed:life?state.elapsed:elapsed},lighting,pet,care,...(pantry?{pantry:{...pantry,spot:spots,open:p.storageOpen||''}}:{}),furniture:life?.objects||p.furniture,life:life?{uid:life.uid,players:life.players,doors:life.doors,marker:life.marker,photo:life.photo}:null,catMotion:p.preferences?.motion!==false,travelMotion,motion:travelMotion&&p.preferences?.motion!==false,quality:render.quality,renderScale:render.renderScale,perfLevel:render.perfLevel,firstPerson:!!p.firstPerson,command:p.command}
    frame.current?.contentWindow?.postMessage({type:'bizim-state',payload:data},origin)
    const diagnostics={renderer:'godot-3d',storage:p.storageOpen||'',room:p.room,catRoom:state.room,character:p.pet.character||'misket',catPosition:`${state.x.toFixed(2)},${state.z.toFixed(2)}`,catId:state.id,emotion:state.emotion,toy:p.pet.toy||'yarn',toyPlaying:state.toyInteraction?.toy||'',accessory:p.pet.accessory||'none',performance:state.performance?.id||'',performanceToken:state.performance?.token||'',behavior:state.route.length?'walk':state.mode,journey:state.journey?.stage||'idle',selected:p.selected??'',itemCount:String(Object.keys(p.layout.items).length),light:lighting.mode,lamps:lighting.lampsOn?'on':'off',activeLights:String(lighting.lampsOn?Math.max(1,Object.values(p.layout.items).filter(v=>['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(v.product)).length):0),quality:render.quality,renderScale:String(render.renderScale),autoQuality:String(renderLevel)}
    if(!scenePainted)diagnostics.renderer='godot-loading'

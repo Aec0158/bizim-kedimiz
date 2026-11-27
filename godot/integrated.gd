@@ -65,6 +65,10 @@ var inside_layout_revision := ""
 var inside_eye := Vector3.ZERO
 ## First person at your character's eyes ("Göz hizası", payload.firstPerson, inside view only).
 var eye_view := false
+var editor_eye := false
+var editor_focus_token := -1
+var editor_eye_position := Vector3.INF
+var editor_eye_goal := Vector3.ZERO
 var reported_view := ""
 
 const PLAN_PATH := "res://house_plan.json"
@@ -372,11 +376,16 @@ func build_house_cat() -> void:
 	bubble.pixel_size = .003
 	selection = MeshInstance3D.new()
 	house_root.add_child(selection)
-	var ring := TorusMesh.new()
-	ring.inner_radius = .42
-	ring.outer_radius = .46
-	selection.mesh = ring
-	selection.material_override = material(Color("5ea7a3"))
+	var outline := ImmediateMesh.new()
+	outline.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
+	for corner in [Vector3(-.5,0,-.5),Vector3(.5,0,-.5),Vector3(.5,0,.5),Vector3(-.5,0,.5),Vector3(-.5,0,-.5)]:
+		outline.surface_add_vertex(corner)
+	outline.surface_end()
+	selection.mesh = outline
+	var outline_paint := material(Color("5ea7a3"))
+	outline_paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	selection.material_override = outline_paint
+	selection.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	selection.visible = false
 
 ## A matte floor contact under the actual prop that stays put while the camera turns.
@@ -573,44 +582,51 @@ func build_wall(state: Dictionary, side: String, segments: Array, look: Dictiona
 	state.walls[side] = {"group":group,"body":body}
 	state.cut[side] = 1.0
 
-func wall_segment(side: String, start: float, end: float, y: float, height: float) -> Array:
+func wall_segment(side: String, start: float, end: float, y: float, height: float, skin := false) -> Array:
 	var along := (start+end)*.5
 	var span := end-start
-	if side == "left":
-		return [Vector3(-3,y,along),Vector3(.1,height,span)]
-	return [Vector3(along,y,-3),Vector3(span,height,.1)]
+	var edge := 2.92 if skin else 3.0
+	var depth := .018 if skin else .1
+	var at := -edge if side in ["left","back"] else edge
+	if side in ["left","right"]:
+		return [Vector3(at,y,along),Vector3(depth,height,span)]
+	return [Vector3(along,y,at),Vector3(span,height,depth)]
+
+func doorway_segments(side: String, center: float, skin := false) -> Array:
+	return [wall_segment(side,-3,center-.6,1.15,2.3,skin),
+		wall_segment(side,center+.6,3,1.15,2.3,skin),
+		wall_segment(side,center-.6,center+.6,2.17,.26,skin)]
 
 func build_room_wall(state: Dictionary, side: String, look: Dictionary) -> void:
 	for door in house_plan.doors:
 		if door.owner != state.id or door.side != side:
 			continue
 		var center := float(door.center)*.5
-		build_wall(state,side,[
-			wall_segment(side,-3,center-.6,1.15,2.3),
-			wall_segment(side,center+.6,3,1.15,2.3),
-			wall_segment(side,center-.6,center+.6,2.17,.26)],look)
+		build_wall(state,side,doorway_segments(side,center),look)
 		var position := Vector3(-3,0,center) if side == "left" else Vector3(center,0,-3)
 		make_door(door.neighbor,position,PI/2 if side == "left" else 0.0,side)
 		return
 	build_wall(state,side,[wall_segment(side,-3,3,1.15,2.3)],look)
 
-## Finish the ceiling and the outward-facing walls only visible from inside the room.
-## Shared walls and doorways still belong to their original rooms.
-func build_room_enclosure(root: Node3D, look: Dictionary) -> Node3D:
+## Finish the ceiling and both near walls with this room's own paint. A shared
+## wall keeps its structural wall and door in the neighbouring room.
+func build_room_enclosure(root: Node3D, id: String, look: Dictionary) -> Node3D:
 	var enclosure := Node3D.new()
 	enclosure.name = "InteriorEnclosure"
 	root.add_child(enclosure)
 	var ceiling := box(enclosure,Vector3(0,2.38,0),Vector3(6.1,.10,6.1),Color("ede0ce"))
 	ceiling.layers = MirrorReflection.ENCLOSURE_LAYER
 	ceiling.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var origin := root.position
 	var sides: Array = []
-	if not ROOM_OFFSETS.values().has(origin+Vector3(6,0,0)):
-		sides.append([Vector3(3,1.15,0),Vector3(.10,2.3,6)])
-	if not ROOM_OFFSETS.values().has(origin+Vector3(0,0,6)):
-		sides.append([Vector3(0,1.15,3),Vector3(6,2.3,.10)])
-	if not sides.is_empty():
-		build_wall_surfaces(enclosure,sides,look,true)
+	for side in ["right","front"]:
+		var opposite := "left" if side == "right" else "back"
+		var segments := [wall_segment(side,-3,3,1.15,2.3,true)]
+		for door in house_plan.doors:
+			if door.neighbor == id and door.side == opposite:
+				segments = doorway_segments(side,float(door.center)*.5,true)
+				break
+		sides.append_array(segments)
+	build_wall_surfaces(enclosure,sides,look,true)
 	enclosure.visible = inside
 	return enclosure
 
@@ -645,7 +661,7 @@ func build_room_state(id: String, layout: Dictionary) -> void:
 	state.floor_nodes = [slab,boards]
 	build_room_wall(state,"left",look)
 	build_room_wall(state,"back",look)
-	state.enclosure = build_room_enclosure(root,look)
+	state.enclosure = build_room_enclosure(root,id,look)
 	for item_id in layout.items:
 		make_item(item_id,layout.items[item_id])
 	var ceiling := OmniLight3D.new()
@@ -1505,9 +1521,51 @@ func avatar_focus() -> Dictionary:
 	var focus: Dictionary = avatars.focus
 	return focus if shared_view.actors.has(str(focus.get("id",""))) else {}
 
+func update_editor_eye(delta: float, viewport: Vector2, immediate: bool) -> void:
+	var focus: Dictionary = payload.editorTarget if payload.get("editorTarget") is Dictionary else {}
+	var token := int(focus.get("token",0))
+	if token != editor_focus_token or not view.eye_ready:
+		editor_focus_token = token
+		var items: Dictionary = payload.layout.get("items",{})
+		var pose := CameraView.editor_pose(items,str(focus.get("wall","")),str(focus.get("item","")))
+		editor_eye_goal = room_offset(active_room)+pose[0]
+		var angles := CameraView.inside_angles(pose[1]-pose[0])
+		if not view.eye_ready:
+			view.reset_eye(angles.x)
+			view.shown_eye_pitch = angles.y
+		view.eye_yaw = angles.x
+		view.eye_pitch = angles.y
+		view.eye_zoom = 1.0
+		view.eye_moved = false
+	editor_eye_position = editor_eye_goal if immediate else CameraView.follow_position(editor_eye_position,editor_eye_goal,delta,13.0,15.0)
+	view.step_eye(delta,immediate)
+	camera.position = editor_eye_position
+	camera.rotation = Vector3(view.shown_eye_pitch,view.shown_eye_yaw,0)
+	camera.fov = CameraView.eye_fov(viewport,view.shown_eye_zoom)
+
 func update_camera(delta: float, state: Dictionary, journey) -> void:
 	var viewport := get_viewport().get_visible_rect().size
 	var editing: bool = payload.get("editing",false)
+	var next_editor_eye: bool = editing and payload.get("editorEye",false)
+	if next_editor_eye != editor_eye:
+		var keep_angle: bool = next_editor_eye and eye_view and view.eye_ready and inside_room == active_room and payload.get("editorTarget") == null
+		editor_eye = next_editor_eye
+		cat.visible = not editor_eye
+		set_collision(cat,cat.visible)
+		if keep_angle:
+			editor_eye_position = camera.position
+			editor_eye_goal = camera.position
+			editor_focus_token = 0
+			# The avatar's forward direction is +Z, while the editor lens faces -Z.
+			view.eye_yaw = camera.rotation.y
+			view.shown_eye_yaw = view.eye_yaw
+			view.eye_pitch = camera.rotation.x
+			view.shown_eye_pitch = view.eye_pitch
+		else:
+			editor_eye_position = Vector3.INF
+			view.eye_ready = false
+		if is_instance_valid(shared_view):
+			shared_view.reset_follow()
 	# "Karakterim" open: a portrait camera on the member's own character, in the band of the house
 	# the editor sheet leaves visible. Leaving it restores the chosen view with a short fade.
 	var focus := avatar_focus()
@@ -1529,7 +1587,7 @@ func update_camera(delta: float, state: Dictionary, journey) -> void:
 		camera.basis = plan_basis
 		room_anchor = Vector3.INF
 		inside_room = ""
-	var requested: bool = payload.get("cameraMode","plan") == "inside" and not editing
+	var requested: bool = editor_eye or (payload.get("cameraMode","plan") == "inside" and not editing)
 	if requested != inside:
 		inside = requested
 		camera.projection = Camera3D.PROJECTION_PERSPECTIVE if inside else Camera3D.PROJECTION_ORTHOGONAL
@@ -1553,13 +1611,13 @@ func update_camera(delta: float, state: Dictionary, journey) -> void:
 					shared_view.reset_follow()
 			inside_room = anchor_room
 			inside_layout_revision = ""
-		if inside_layout_revision != last_revision:
+		if not editor_eye and inside_layout_revision != last_revision:
 			inside_layout_revision = last_revision
 			var room_state: Dictionary = rooms.get(inside_room,{})
 			inside_eye = CameraView.inside_eye(room_state.get("description",{}).get("items",{}))
 		overview = 0.0
 		view.step_inside(delta,immediate)
-		var eye := eye_requested()
+		var eye := editor_eye or eye_requested()
 		if eye != eye_view:
 			eye_view = eye
 			view.eye_ready = false
@@ -1567,7 +1625,9 @@ func update_camera(delta: float, state: Dictionary, journey) -> void:
 				shared_view.reset_follow()
 			if payload.get("motion",false):
 				dip = 1.0
-		if eye:
+		if editor_eye:
+			update_editor_eye(delta,viewport,immediate)
+		elif eye:
 			shared_view.eye_camera(camera,inside_room,view,delta,touches.size() >= 2)
 		elif following_player:
 			shared_view.follow_camera(camera,inside_room,view.shown_inside_look,view.shown_inside_zoom,delta,touches.size() >= 2)
@@ -1600,7 +1660,7 @@ func update_camera(delta: float, state: Dictionary, journey) -> void:
 	if eye_view:
 		zoom = snappedf(view.eye_zoom,.01)
 		look = Vector2(1.0 if view.eye_moved else 0.0,0.0)
-	var lens := "eye" if eye_view else "follow" if inside and is_instance_valid(shared_view) and shared_view.has_player() else "room" if inside else "plan"
+	var lens := "edit-eye" if editor_eye else "eye" if eye_view else "follow" if inside and is_instance_valid(shared_view) and shared_view.has_player() else "room" if inside else "plan"
 	if mode != reported_mode or lens != reported_view or not is_equal_approx(zoom,reported_zoom) or not look.is_equal_approx(reported_look):
 		reported_mode = mode
 		reported_view = lens
@@ -1710,8 +1770,15 @@ func _process(delta: float) -> void:
 	(selection.material_override as StandardMaterial3D).albedo_color = Color("c45e54") if payload.get("issue","") != "" else Color("5ea7a3")
 	if selection.visible:
 		var item: Node3D = item_nodes[selected_id]
-		selection.global_position = item.global_position + Vector3(0,.03,0)
-		var screen := camera.unproject_position(item.global_position+Vector3(0,.4,0))
+		var value: Dictionary = payload.layout.items[selected_id]
+		var dims: Dictionary = value.dimensions
+		var size := Vector3(dims.w,dims.h,dims.d)*float(value.scale)*.5
+		var floor: bool = value.wall == "floor"
+		selection.rotation = Vector3(0 if floor else PI/2,item.rotation.y,0)
+		selection.scale = Vector3(size.x+.06,1,(size.z if floor else size.y)+.06)
+		selection.global_position = item.global_position + (Vector3.UP*.028 if floor else item.basis.z*(size.z*.5+.024))
+		var projection := item.global_position+Vector3.UP*(size.y*.5 if floor else 0.0)
+		var screen := camera.unproject_position(projection)
 		var viewport_size := get_viewport().get_visible_rect().size
 		emit_event({"action":"projection","point":[screen.x/viewport_size.x,screen.y/viewport_size.y]})
 	var cmd = payload.get("command")
@@ -1878,24 +1945,25 @@ func pick(point: Vector2, only_active := false) -> Dictionary:
 		exclude.append(hit.rid)
 	return {}
 
-func place_at(point: Vector2, id: String) -> void:
+func place_at(point: Vector2, id: String, drag := false) -> void:
 	if not payload.layout.items.has(id):
 		return
 	var value: Dictionary = payload.layout.items[id]
-	if value.wall in ["front","right"]:
+	if not editor_eye and value.wall in ["front","right"]:
 		return
 	var offset := room_offset(active_room)
 	var plane := Plane(Vector3.UP,float(value.y)*.5)
-	if value.wall == "back":
-		plane = Plane(Vector3.BACK,offset.z-2.86)
-	elif value.wall == "left":
-		plane = Plane(Vector3.RIGHT,offset.x-2.86)
+	if CameraView.WALL_DIRECTIONS.has(value.wall):
+		var normal: Vector3 = CameraView.WALL_DIRECTIONS[value.wall]
+		plane = Plane(normal,offset.dot(normal)+2.86)
 	var result = plane.intersects_ray(camera.project_ray_origin(point),camera.project_ray_normal(point))
 	if result != null:
 		var pos: Vector3 = (result-offset)*2
-		if value.wall == "floor":
-			pos.y = value.y
-		emit_event({"action":"place","id":id,"point":{"x":snappedf(pos.x,.1),"y":snappedf(pos.y,.1),"z":snappedf(pos.z,.1)}})
+		if editor_eye and (absf(pos.x)>5.8 or absf(pos.z)>5.8 or pos.y<-.01 or pos.y>4.6):
+			return
+		var step := .25 if editor_eye else .1
+		var y := float(value.y) if value.wall == "floor" else snappedf(pos.y,step)
+		emit_event({"action":"place","id":id,"drag":drag,"point":{"x":snappedf(pos.x,step),"y":y,"z":snappedf(pos.z,step)}})
 
 ## Camera-plane (right, up) offset of a world point from the point the zoom-1
 ## camera looks at in the focused room (room.gd: look_at(0, .9, 0) + offset).
@@ -2182,7 +2250,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			press_position = event.position
 			dragging = false
 			drag_id = ""
-			if payload.editing:
+			if payload.editing and not editor_eye:
 				var hit := pick(event.position,true)
 				if not hit.is_empty() and hit.collider.get_meta("kind","") == "item":
 					drag_id = str(hit.collider.get_meta("id"))
@@ -2247,4 +2315,4 @@ func _unhandled_input(event: InputEvent) -> void:
 			dragging = true
 		elif drag_id != "" and distance.length()>5:
 			dragging = true
-			place_at(event.position,drag_id)
+			place_at(event.position,drag_id,true)

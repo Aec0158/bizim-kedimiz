@@ -15,7 +15,6 @@
 .cozy-game-mode .care-overview small{font-size:11px}.cozy-game-mode .care-overview b{font-size:14px}.cozy-game-mode .care-overview em{font-size:10px}
 .cozy-game-mode .mobile-dock button{font-size:11px;color:var(--text)}.cozy-game-mode .mobile-dock button.active{color:var(--text)}
 .illustrated-drawer button{font-size:12px}.drawer-content .catalog-grid b{font-size:11px}.drawer-content .catalog-tabs button{font-size:11px}
-.catalog-category-picker{display:flex;align-items:center;gap:9px;font-size:11px;font-weight:650;color:var(--text);margin:0 0 8px}.catalog-category-picker select{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);padding:8px;color:var(--text)}.catalog-category-picker small{font-size:10px;font-weight:500;white-space:nowrap}
 .drawer-content .catalog-grid article{padding:0;overflow:hidden}.drawer-content .catalog-grid article>.catalog-product-button{padding:5px!important;width:100%;height:100%;display:grid;gap:3px;text-align:left;border:0!important;background:var(--card)!important;border-radius:11px}.catalog-product-button .product-thumb{width:100%;height:64px!important}.catalog-product-button span{display:flex;align-items:center;justify-content:center;min-height:30px;background:var(--soft);border-radius:7px;color:var(--text);font-size:11px;font-weight:650}.catalog-product-button:active{background:var(--soft)!important}.add-another-product{width:100%;margin:0 0 10px;background:var(--soft)!important;font-weight:650}
 /* HUD lives in the clear area above each 3D board; it never captures a tap. */
 .game-scene-stage{position:relative;isolation:isolate}.game-live-score{position:absolute;z-index:3;top:3%;left:0;right:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;color:var(--text);text-shadow:0 2px 0 #fff8;line-height:1;font-variant-numeric:tabular-nums}.game-live-score .score-digits{font-size:clamp(72px,25vw,132px);font-weight:850;letter-spacing:-.06em;display:block;transform-origin:center;}.game-live-score.floor-counter{color:var(--text)}.game-live-score .score-unit{text-transform:uppercase;font-size:11px;letter-spacing:.24em;font-weight:750;margin-top:8px}.game-live-score .score-gain{position:absolute;top:20%;left:calc(50% + 64px);font-size:20px;font-weight:800;color:var(--text);animation:game-score-gain .7s ease-out both}.perfect-streak{color:var(--text);font-weight:650}.perfect-streak.growth-active{color:var(--text)}.tower-growth-effect{position:absolute;z-index:4;top:28%;left:0;right:0;pointer-events:none;text-align:center;color:var(--text);font-weight:800;font-size:15px;animation:game-score-gain .9s ease-out both}
@@ -174,17 +173,3 @@
 .cozy-house .house-maintenance>.pantry-count{grid-area:count;margin:0;font-size:11px;color:var(--muted)}
 .cozy-house .house-maintenance>button{grid-area:action;border:1.5px solid var(--accent)!important;background:var(--card)!important;color:var(--accent-ink)!important;border-radius:12px;padding:8px 14px;font-weight:700;font-size:12px}
 .cozy-house .house-maintenance>button:disabled{border-color:var(--line)!important;background:transparent!important;color:var(--muted)!important;font-weight:600}
-
-.wall-editor{position:absolute;inset:0;z-index:4;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column}
-.wall-editor nav{position:absolute;inset:8px 8px auto;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;pointer-events:auto;z-index:1}
-.wall-editor nav button{padding:6px 9px;min-height:36px;font-size:12px;border-radius:10px;color:var(--text);background:var(--card);border:1px solid var(--line)}
-.wall-editor nav button[aria-pressed=true]{background:var(--strong);color:var(--on-accent)}
-.wall-editor:has(.wall-editor-stage){background:var(--soft);pointer-events:auto;padding:52px 12px 10px}
-.wall-editor-stage{position:relative;width:min(100%,720px);aspect-ratio:12/4.6;background:repeating-linear-gradient(90deg,transparent 0 8.15%,#57483815 8.15% 8.33%),var(--edited-wall);border-block:5px solid #bc9976;box-shadow:0 8px 18px #33231528}
-.wall-editor-surface{position:absolute;inset:0;width:100%;border:0;background:transparent;border-radius:0}
-.wall-editor-door{position:absolute;bottom:0;height:91.3%;width:20%;transform:translateX(-50%);border:3px solid #a47b55;background:#c9a98a;display:grid;place-items:center;pointer-events:none;font-size:12px;color:#473222}
-.wall-editor-item{position:absolute;transform:translateX(-50%);padding:0;min-height:0;border:1px solid transparent;background:transparent;border-radius:3px}
-.wall-editor-item[aria-pressed=true]{outline:2px dashed var(--strong);outline-offset:2px;z-index:1}
-.wall-editor-item img{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
-.wall-editor-picture{background:var(--frame-color);padding:2px}
-@media(max-width:480px){.wall-editor:has(.wall-editor-stage){padding-top:80px}}

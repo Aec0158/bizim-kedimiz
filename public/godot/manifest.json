@@ -17,18 +17,18 @@
       "bytes": 2973,
       "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
     },
-    "home-17e32c8b88a80f25.pck": {
-      "bytes": 5467664,
-      "sha256": "17e32c8b88a80f259876c5755bb085bf4e8ea2f71c5929877a2b21df54bd6232"
+    "home-0b6a843e8855baa3.pck": {
+      "bytes": 5481952,
+      "sha256": "0b6a843e8855baa34a57ce5b01381b1b9e798ffd9e53243897d7b0d7cc013742"
     },
-    "launcher-f6858b9f6f67fc47.html": {
+    "launcher-6b3400b29eec53be.html": {
       "bytes": 9148,
-      "sha256": "013c99650e528bd450b4a3daab898265caa644e32fa60f508d6823a851cafdd3"
+      "sha256": "e08775594312ea6fed11600d743b7b23e690f7d79ff015c238809064046f6bc6"
     }
   },
   "sources": {
     "godot/room.gd": "a5f3952621e1c77352efc83b368212bed508f3a8b0e8eba23ab33f281f1fbb18",
-    "godot/integrated.gd": "a4d4e9f90a2a8a21cab1f0c167a568070ecb4849dbe0405254836573ee034427",
+    "godot/integrated.gd": "92143d1a2a1b86e99c0da19e1fa1f82ac8636252c530c97641e45f7616f16152",
     "godot/house_plan.json": "d400a5ad10330c4b06a78775feb544a787bad030e1f421e863af9791d866ece3",
     "godot/pantry.gd": "c7f8d4843c9be5a4af69a56ce81a4bddae2825ef5dd616810fb22df92981ee68",
     "godot/animated_cat.gd": "1d4f4a6476f6f250390507c6d2fd34e752bed49a4d7e2249c8f46ba9e2ff04b5",
@@ -101,7 +101,7 @@
     "godot/cat_signatures.gd": "e231a2e3d8f2dbbf6a0ba3b722b75a1f5054895c27d56fef5c853ee01f18957b",
     "godot/cat_effects.gd": "0978a14d43991933d438d91d450e052d946e243e983e6043e028a72580437640",
     "godot/cat_pose_modifier.gd": "4f43da2d76aed4a9a8974f0b0b2babd0d08abf99f57d086d3c7ea4c3814e0130",
-    "godot/camera_view.gd": "1857cebcbfc46c56bfe86ef367c2d652ffcc9e587ce8425d1771afa1a42fc33b",
+    "godot/camera_view.gd": "90f4a966eb5b1e828147224bad70217ef094c13991d881051299d6ab665e47ea",
     "godot/cat_coat.gdshader": "69ba7edcf6cd396a26dc268b1ce3dd2d89d9d3c0fcbd2f836e0620136015bcf9",
     "godot/assets/generated/cat/character_regions.png": "b5e85bf541ed88c20f7a59f6375f1c1b343974e4087e84f6c3ff5c00011001cc",
     "godot/assets/generated/cat/character_patterns.png": "17a35dc323eb3411e24c931baca8f399fd4352c8fe1e35d91b436db8e981bc35",
@@ -180,6 +180,6 @@
     "functions/shared/house_plan.json": "d400a5ad10330c4b06a78775feb544a787bad030e1f421e863af9791d866ece3"
   },
   "integration": {
-    "src/godotBundle.json": "51c7b9c0e66f36a95d88d71fd4a905f4e0905c5f8ffd8d4d131326afbc452d5c"
+    "src/godotBundle.json": "1e6d538498bdf21f8c7e4d85e41bf6f39908a5fcb429ca11d0df96f79f43987d"
   }
 }

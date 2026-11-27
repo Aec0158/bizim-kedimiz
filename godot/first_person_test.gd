@@ -149,6 +149,7 @@ func run() -> void:
 	check(not house.eye_view,"First person is only for the inside view")
 	check(house.rooms.sleep.items.bed.visible and house.garden.visible,"The plan view draws the whole house")
 
+	await check_eye_editor()
 	await check_door_walk("plan",false)
 	await check_door_walk("inside",false)
 	await check_door_walk("inside",true)
@@ -156,8 +157,35 @@ func run() -> void:
 	house.queue_free()
 	await process_frame
 	if failures == 0:
-		print("PASS first person: eye height, own body hidden, damped walk, seat and sleep views, room bounds, unseen rooms skipped")
+		print("PASS first person: eye height, own body hidden, damped walk, seat and sleep views, room bounds, unseen rooms skipped, eye-level editor")
 	quit(1 if failures else 0)
+
+func check_eye_editor() -> void:
+	me = player(-1.2,-.8,.7)
+	var playing := payload()
+	playing["motion"] = false
+	await send(playing,8)
+	var position: Vector3 = house.camera.position
+	var heading := forward_yaw()
+	var editing := playing.duplicate(true)
+	editing.merge({"editing":true,"editorEye":true,"cameraMode":"plan","firstPerson":false},true)
+	await send(editing)
+	check(house.editor_eye and not house.cat.visible,"Editing at eye level keeps the room visible and leaves the foreground clear")
+	check(house.camera.position.is_equal_approx(position) and is_equal_approx(forward_yaw(),heading),"Opening the editor keeps the player's eye position and heading")
+
+	editing["life"] = {}
+	var directions := {"front":Vector3.BACK,"left":Vector3.LEFT,"back":Vector3.FORWARD,"right":Vector3.RIGHT}
+	var token := 0
+	for wall in directions:
+		token += 1
+		editing["editorTarget"] = {"wall":wall,"token":token}
+		await send(editing)
+		var direction: Vector3 = directions[wall]
+		var forward: Vector3 = -house.camera.global_basis.z
+		check(house.editor_eye and absf(house.camera.position.y-1.42)<.01 and forward.dot(direction)>.96,"The editor can frame the %s wall at eye height without a player" % wall)
+
+	await send(playing,8)
+	check(not house.editor_eye and house.eye_view and house.cat.visible,"Leaving the editor restores first person and the cat")
 
 func check_door_walk(mode: String, eye: bool) -> void:
 	me = player(-3.8,0,-PI*.5)

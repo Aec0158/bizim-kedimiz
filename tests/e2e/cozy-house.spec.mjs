@@ -5,8 +5,12 @@ async function createAccount(page,name,url='/'){
  await page.goto(url);await page.waitForURL(/app-/)
  await page.getByRole('tab',{name:'Hesap oluştur',exact:true}).click();await page.getByLabel('E-posta adresin').fill(`cozy-${name}-${Date.now()}@example.com`);await page.getByLabel('Şifren').fill('Test12345!');await expect(page.getByLabel('E-posta adresin')).not.toHaveValue('');await expect(page.getByLabel('Şifren')).toHaveValue('Test12345!');await page.getByRole('button',{name:'Ücretsiz hesap oluştur',exact:true}).click();await page.getByLabel('Sana nasıl seslenelim?').fill(name)
 }
-async function addCactus(page){await page.getByRole('button',{name:'Evi düzenle',exact:true}).click();await page.getByLabel('Eşya kategorisi').selectOption('plants');await page.getByRole('button',{name:'Kaktüs ekle',exact:true}).click()}
+async function addCactus(page){await page.getByRole('button',{name:'Evi düzenle',exact:true}).click();await page.getByRole('group',{name:'Eşya kategorisi'}).getByRole('button',{name:'Bitkiler',exact:true}).click();await page.getByRole('button',{name:'Kaktüs ekle',exact:true}).click()}
 async function cachedLayout(page){return page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('bizim-home-cache-'));return key?JSON.parse(localStorage.getItem(key)).roomLayouts?.home:null})}
+async function chooseWall(page,label){
+ await page.locator('.editor-walls summary').click()
+ await page.getByRole('navigation',{name:'Duvar görünümü'}).getByRole('button',{name:label,exact:true}).click()
+}
 test('çizgisel oda ve alttan katalog: yerleştir, döndür, geri al, kaydet ve yeniden yükle',async({page})=>{
  test.setTimeout(90000);const errors=[];page.on('pageerror',e=>errors.push(e.message))
  await createAccount(page,'Sahne');await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click();const scene=page.locator('.illustrated-scene');await expect(scene).toHaveAttribute('data-renderer','godot-3d',{timeout:45000});await expect(scene).toHaveAttribute('data-emotion','happy');const count=Number(await scene.getAttribute('data-item-count'))
@@ -32,9 +36,9 @@ test('her odada ürün kartına dokunarak farklı eşyalar ve aksesuarlar ekleni
  for(const area of ['home','sleep','feed','bath']){
   if(area!=='home'){if(await scene.getAttribute('data-room')!=='home'){await page.locator('.house-compass button').filter({hasText:'Salon'}).click();await expect(scene).toHaveAttribute('data-room','home',{timeout:20000});await expect(scene).toHaveAttribute('data-journey','idle',{timeout:15000})}await page.locator('.house-compass button').filter({hasText:({sleep:'Yatak Odası',feed:'Mutfak',bath:'Banyo'})[area]}).click();await expect(scene).toHaveAttribute('data-room',area,{timeout:20000});await expect(scene).toHaveAttribute('data-journey','idle',{timeout:15000})}
   const count=Number(await scene.getAttribute('data-item-count'));await page.getByRole('button',{name:'Evi düzenle',exact:true}).click()
-  await page.getByLabel('Eşya kategorisi').selectOption('plants');const card=page.getByRole('button',{name:'Kaktüs ekle',exact:true});await card.locator('img').click();await expect(scene).toHaveAttribute('data-item-count',String(count+1));await expect(page.getByRole('button',{name:'Düzeni kaydet',exact:true})).toBeEnabled()
-  await page.getByRole('button',{name:'＋ Başka eşya ekle',exact:true}).click();await page.getByLabel('Eşya kategorisi').selectOption('cat');await page.getByRole('button',{name:'Örgü Oyuncak Sepeti ekle',exact:true}).click();await expect(scene).toHaveAttribute('data-item-count',String(count+2));await expect(page.getByRole('button',{name:'Düzeni kaydet',exact:true})).toBeEnabled()
-  await page.getByRole('button',{name:'＋ Başka eşya ekle',exact:true}).click();await page.getByLabel('Eşya kategorisi').selectOption('decor');await page.getByRole('button',{name:'Tilkiyle Dostluk tablosunu ekle',exact:true}).click();await expect(scene).toHaveAttribute('data-item-count',String(count+3));await expect(page.getByRole('button',{name:'Düzeni kaydet',exact:true})).toBeEnabled()
+  await page.getByRole('group',{name:'Eşya kategorisi'}).getByRole('button',{name:'Bitkiler',exact:true}).click();const card=page.getByRole('button',{name:'Kaktüs ekle',exact:true});await card.locator('img').click();await expect(scene).toHaveAttribute('data-item-count',String(count+1));await expect(page.getByRole('button',{name:'Düzeni kaydet',exact:true})).toBeEnabled()
+  await page.getByRole('button',{name:'Başka eşya ekle',exact:true}).click();await page.getByRole('group',{name:'Eşya kategorisi'}).getByRole('button',{name:'Kedi eşyaları',exact:true}).click();await page.getByRole('button',{name:'Örgü Oyuncak Sepeti ekle',exact:true}).click();await expect(scene).toHaveAttribute('data-item-count',String(count+2));await expect(page.getByRole('button',{name:'Düzeni kaydet',exact:true})).toBeEnabled()
+  await page.getByRole('button',{name:'Başka eşya ekle',exact:true}).click();await page.getByRole('group',{name:'Eşya kategorisi'}).getByRole('button',{name:'Dekor',exact:true}).click();await page.getByRole('button',{name:'Tilkiyle Dostluk tablosunu ekle',exact:true}).click();await expect(scene).toHaveAttribute('data-item-count',String(count+3));await expect(page.getByRole('button',{name:'Düzeni kaydet',exact:true})).toBeEnabled()
   await page.getByRole('button',{name:'Düzeni kaydet',exact:true}).click();await expect(page.getByRole('dialog',{name:'Oda düzenleme',exact:true})).toHaveCount(0)
  }
  await page.reload();await expect(scene).toHaveAttribute('data-room','home');const saved=await page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>k.startsWith('bizim-home-cache-'));return JSON.parse(localStorage.getItem(key)).roomLayouts});for(const area of ['home','sleep','feed','bath']){expect(saved[area].revision).toBe(1);expect(Object.values(saved[area].items).some(v=>v.product==='cactus')).toBe(true)}
@@ -44,7 +48,7 @@ test('katalog yukarı sürüklenince büyür, ev küçülür; eşya seçince sta
  const drawer=page.locator('.illustrated-drawer'),view=page.locator('.house-view'),grip=page.locator('.drawer-grip'),normal=await drawer.boundingBox(),house=await view.boundingBox(),handle=await grip.boundingBox()
  await page.mouse.move(handle.x+handle.width/2,handle.y+20);await page.mouse.down();await page.mouse.move(handle.x+handle.width/2,handle.y-60,{steps:4});expect((await drawer.boundingBox()).height).toBeGreaterThan(normal.height+40);await page.mouse.move(handle.x+handle.width/2,handle.y-130,{steps:4});await page.mouse.up()
  await expect(grip).toHaveAttribute('aria-expanded','true');await expect.poll(async()=>(await drawer.boundingBox()).height).toBeGreaterThan(normal.height+100);expect((await view.boundingBox()).height).toBeLessThan(house.height-100)
- await page.getByLabel('Eşya kategorisi').selectOption('plants');await page.getByRole('button',{name:'Kaktüs ekle',exact:true}).click();await expect(grip).toHaveAttribute('aria-expanded','false');await expect.poll(async()=>Math.abs((await drawer.boundingBox()).height-normal.height)).toBeLessThan(2)
+ await page.getByRole('group',{name:'Eşya kategorisi'}).getByRole('button',{name:'Bitkiler',exact:true}).click();await page.getByRole('button',{name:'Kaktüs ekle',exact:true}).click();await expect(grip).toHaveAttribute('aria-expanded','false');await expect.poll(async()=>Math.abs((await drawer.boundingBox()).height-normal.height)).toBeLessThan(2)
  for(const [width,height] of [[360,800],[390,844],[412,915],[1280,900]]){await page.setViewportSize({width,height});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.waitForTimeout(300);await page.screenshot({path:`test-results/editor-${width}.png`})}
  await page.setViewportSize({width:390,height:844});const toolbar=await page.getByRole('group',{name:'Düzenleme işlemleri'}).boundingBox(),room=await view.boundingBox();expect(toolbar.y+toolbar.height).toBeLessThanOrEqual(room.y);await expect(page.locator('.drawer-footer button')).toHaveCount(0);await expect(page.getByRole('button',{name:'Düzeni kaydet',exact:true})).toBeEnabled()
 })
@@ -109,19 +113,18 @@ test('ön ve sağ duvarda yeni tablo ve eşyalar yerleştirilir, kaydedilir ve t
  await createAccount(page,'DortDuvar')
  await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click()
  await page.getByRole('button',{name:'Evi düzenle',exact:true}).click()
- const walls=page.getByRole('navigation',{name:'Duvar görünümü'})
  const stage=page.locator('.wall-editor-stage')
- await expect(walls.getByRole('button')).toHaveCount(5)
  await page.getByRole('button',{name:'Kemerli Konsol ekle',exact:true}).click()
- await page.getByRole('button',{name:'＋ Başka eşya ekle',exact:true}).click()
- await walls.getByRole('button',{name:'Ön duvar',exact:true}).click()
- await page.getByLabel('Eşya kategorisi').selectOption('decor')
+ await page.getByRole('button',{name:'Başka eşya ekle',exact:true}).click()
+ await chooseWall(page,'Ön duvar')
+ await expect(page.getByRole('button',{name:'Keten Kanepe ekle',exact:true})).toHaveCount(0)
+ await page.getByRole('group',{name:'Eşya kategorisi'}).getByRole('button',{name:'Tablolar',exact:true}).click()
  await page.getByRole('button',{name:'Evden Manzaralar',exact:true}).click()
  await page.getByRole('button',{name:'Akşam Terası tablosunu ekle',exact:true}).click()
  await expect(stage.getByRole('button',{name:'Çerçeveli Tablo',exact:true})).toBeVisible()
  const changes=page.getByRole('group',{name:'Düzenleme işlemleri'})
  await page.locator('.designer-selection').getByRole('button',{name:'Sağ duvar',exact:true}).click()
- await expect(walls.getByRole('button',{name:'Sağ duvar',exact:true})).toHaveAttribute('aria-pressed','true')
+ await expect(page.locator('.editor-walls summary')).toHaveText('Sağ duvar')
  await expect(stage.getByRole('button',{name:'Çerçeveli Tablo',exact:true}).getByRole('img')).toHaveAttribute('alt','Akşam Terası')
  await changes.getByRole('button',{name:'Düzeni kaydet',exact:true}).click()
  await expect.poll(()=>cachedLayout(page).then(v=>v?.revision)).toBe(1)
@@ -129,7 +132,7 @@ test('ön ve sağ duvarda yeni tablo ve eşyalar yerleştirilir, kaydedilir ve t
  expect(values).toEqual(expect.arrayContaining([expect.objectContaining({product:'sideboard'}),expect.objectContaining({art:'home-terrace',wall:'right',x:5.72})]))
  await page.reload()
  await page.getByRole('button',{name:'Evi düzenle',exact:true}).click()
- await walls.getByRole('button',{name:'Sağ duvar',exact:true}).click()
+ await chooseWall(page,'Sağ duvar')
  await expect(stage.getByRole('img',{name:'Akşam Terası',exact:true})).toBeVisible()
 })
 
@@ -151,8 +154,8 @@ test('Poly Pizza mobilyası çizgisel odada yüklenir ve yeni tabloyla birlikte 
  await chair.click()
  await sprite
  await page.getByRole('button',{name:'Eşya #ed9ba4',exact:true}).click()
- await page.getByRole('button',{name:'＋ Başka eşya ekle',exact:true}).click()
- await page.getByLabel('Eşya kategorisi').selectOption('art')
+ await page.getByRole('button',{name:'Başka eşya ekle',exact:true}).click()
+ await page.getByRole('group',{name:'Eşya kategorisi'}).getByRole('button',{name:'Tablolar',exact:true}).click()
  await page.getByRole('button',{name:'Poly Pizza',exact:true}).click()
  await page.getByRole('button',{name:'Mavi Siluet tablosunu ekle',exact:true}).click()
  await page.getByRole('button',{name:'Düzeni kaydet',exact:true}).click()
@@ -161,4 +164,56 @@ test('Poly Pizza mobilyası çizgisel odada yüklenir ve yeni tabloyla birlikte 
   expect.objectContaining({product:'rockingChair',color:'#ed9ba4'}),
   expect.objectContaining({product:'painting',art:'poly-silhouette'})
  ]))
+})
+
+test.describe('Dokunmatik oda düzenleme',()=>{
+ test.use({hasTouch:true,isMobile:true})
+ test('göz hizasında katalog, duvara dokunarak yerleştirme ve yüzey düzenleme birlikte çalışır',async({page},testInfo)=>{
+  test.setTimeout(95000)
+  await createAccount(page,'GozHizasi')
+  await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click()
+  const scene=page.locator('.illustrated-scene')
+  await expect(scene).toHaveAttribute('data-renderer','godot-3d',{timeout:45000})
+  await page.getByRole('button',{name:'Evi düzenle',exact:true}).click()
+  const editor=page.getByRole('dialog',{name:'Oda düzenleme'})
+  const modes=page.getByRole('group',{name:'Düzenleme görünümü'})
+  await modes.getByRole('button',{name:'Göz hizası',exact:true}).click()
+  await expect(scene).toHaveAttribute('data-camera-view','edit-eye')
+  await expect(editor).toHaveAttribute('data-editor-view','eye')
+  await expect(page.locator('.wall-editor-stage')).toHaveCount(0)
+  await page.screenshot({path:testInfo.outputPath('eye-catalog.png')})
+
+  const cdp=await page.context().newCDPSession(page)
+  const frame=scene.locator('iframe')
+  const view=await frame.boundingBox()
+  const start={x:view.x+view.width*.4,y:view.y+view.height*.46,id:0}
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]})
+  for(let i=1;i<=5;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...start,x:start.x+i*12}]})
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+  await expect(scene).toHaveAttribute('data-look-moved','true')
+
+  await chooseWall(page,'Sağ duvar')
+  const search=page.getByRole('searchbox',{name:'Katalogda ara'})
+  await search.fill('koltuk')
+  await expect(page.getByText('Aramana uygun eşya bulunamadı.')).toBeVisible()
+  await search.fill('mavi siluet')
+  await page.getByRole('button',{name:'Mavi Siluet tablosunu ekle',exact:true}).click()
+  await expect(scene).toHaveAttribute('data-selection-screen',/^[\d.]+,[\d.]+$/)
+  const point=await scene.getAttribute('data-selection-screen')
+  const canvas=await frame.boundingBox()
+  await page.touchscreen.tap(canvas.x+canvas.width*.72,canvas.y+canvas.height*.56)
+  await expect(scene).not.toHaveAttribute('data-selection-screen',point)
+  await page.getByRole('navigation',{name:'Düzenleme bölümleri'}).getByRole('button',{name:'Yüzeyler',exact:true}).click()
+  await page.getByRole('button',{name:'Duvar #a9c8db',exact:true}).click()
+  await page.getByRole('button',{name:'Puantiyeler',exact:true}).click()
+  await expect(scene).toHaveAttribute('data-camera-view','edit-eye')
+  await page.screenshot({path:testInfo.outputPath('eye-wall.png')})
+  await page.getByRole('button',{name:'Düzeni kaydet',exact:true}).click()
+  await expect.poll(()=>cachedLayout(page).then(v=>v?.revision)).toBe(1)
+  const saved=await cachedLayout(page)
+  expect(saved.look).toMatchObject({wall:'#a9c8db',wallpaper:'dots'})
+  expect(Object.values(saved.items)).toEqual(expect.arrayContaining([
+   expect.objectContaining({product:'painting',art:'poly-silhouette',wall:'right',x:5.72})
+  ]))
+ })
 })

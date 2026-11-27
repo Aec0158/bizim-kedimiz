@@ -84,7 +84,7 @@ export default function IllustratedHouse(props){
    const online=p.onlineActor?.()
    const actors={...p.avatars?.players,...(online?{[online.id]:online.player}:{}),...life?.players}
    if(player)actors[life.uid]={...player,...p.avatars?.own}
-   const baseScene=life||state.room===p.room?p:{...p,room:state.room,layout:p.preparedLayouts[state.room]}
+   const baseScene=p.editing||life||state.room===p.room?p:{...p,room:state.room,layout:p.preparedLayouts[state.room]}
    const scene={...baseScene,actors,activeDoors:[...(life?.doors||[]),...(online?.doors||[])]}
    const sleeping=state.mode==='sleep'&&state.route.length===0
    if(p.onWidgetRest&&sleeping!==resting){
@@ -112,7 +112,7 @@ export default function IllustratedHouse(props){
   function active(){if(document.hidden||(!visible&&!latest.current.editing)){cancelAnimationFrame(frame);frame=0}else if(!frame){last=performance.now();frame=requestAnimationFrame(animate)}}
   const intersection=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;active()},{rootMargin:'40px'});intersection.observe(el);document.addEventListener('visibilitychange',active)
   const local=e=>{const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
-  function place(point,id){const p=latest.current,v=p.layout.items[id];if(!v||['front','right'].includes(v.wall))return;const world=v.wall==='floor'?unproject(point,view,v.y):wallPoint(point,view,v.wall),offset=drag?.offset||{x:0,y:0,z:0},value={x:world.x+offset.x,y:world.y+offset.y,z:world.z+offset.z};p.onPlace(id,snapPosition(value,v.wall))}
+  function place(point,id){const p=latest.current,v=p.layout.items[id];if(!v||['front','right'].includes(v.wall))return;const world=v.wall==='floor'?unproject(point,view,v.y):wallPoint(point,view,v.wall),offset=drag?.offset||{x:0,y:0,z:0},value={x:world.x+offset.x,y:world.y+offset.y,z:world.z+offset.z};p.onPlace(id,snapPosition(value,v.wall),!!drag?.moved)}
   function down(e){if(!view)return;const point=local(e),hit=hitTest(point,hits),p=latest.current;drag={point,hit,pointer:e.pointerId,moved:false};if(p.editing){p.onDragStart?.();if(hit?.type==='item'){p.onSelect(hit.id);const v=p.layout.items[hit.id];if(!v){drag=null;return}const world=v.wall==='floor'?unproject(point,view,v.y):wallPoint(point,view,v.wall);drag.offset={x:v.x-world.x,y:v.y-world.y,z:v.z-world.z};canvas.setPointerCapture(e.pointerId)}}}
   function move(e){if(!drag||!view)return;const point=local(e);if(Math.hypot(point.x-drag.point.x,point.y-drag.point.y)>5)drag.moved=true;if(drag.moved&&latest.current.editing&&drag.hit?.type==='item')place(point,drag.hit.id)}
   function up(e){if(!drag||!view)return;const p=latest.current,point=local(e),record=drag;drag=null;if(record.moved)return;const hit=hitTest(point,hits);if(p.editing){if(hit?.type==='item'&&p.layout.items[hit.id])p.onSelect(hit.id);else if(p.selected!=null)place(point,p.selected);return}

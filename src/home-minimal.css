@@ -393,8 +393,6 @@
  font-weight:700;
 }
 .editing-house .drawer-content{padding:8px 10px}
-.editing-house .catalog-category-picker{gap:8px}
-.editing-house .catalog-category-picker small{color:var(--muted)}
 .editing-house .catalog-grid{gap:8px}
 .editing-house .catalog-grid article>.catalog-product-button{
  grid-template-rows:auto 1fr auto;

@@ -27,6 +27,7 @@ const INSIDE_SEATS := [
 const INSIDE_LOOK_LIMIT := Vector2(1.55,.32)
 const INSIDE_LOOK_MIN := Vector2(-1.55,-.76)
 const INSIDE_MAX_ZOOM := 1.55
+const WALL_DIRECTIONS := {"back":Vector3.FORWARD,"front":Vector3.BACK,"left":Vector3.LEFT,"right":Vector3.RIGHT}
 
 ## Lowest zoom allowed right now (whole house); never above MIN_ZOOM.
 var min_zoom := MIN_ZOOM
@@ -116,19 +117,43 @@ static func eye_fov(viewport: Vector2, magnification: float) -> float:
 ## Choose a clear spot at eye height even when a player has moved tall furniture.
 static func inside_eye(items: Dictionary) -> Vector3:
 	for eye: Vector3 in INSIDE_SEATS:
-		var blocked := false
-		for item in items.values():
-			if item.get("wall","floor") != "floor":
-				continue
-			var footprint: Dictionary = item.get("bounds",{})
-			if (float(item.get("y",0))+float(footprint.get("h",0)))*.5 < eye.y-.12:
-				continue
-			if absf(float(item.x)*.5-eye.x) < float(footprint.get("w",0))*.25+.14 and absf(float(item.z)*.5-eye.z) < float(footprint.get("d",0))*.25+.14:
-				blocked = true
-				break
-		if not blocked:
+		if clear_eye(eye,items):
 			return eye
 	return INSIDE_SEATS.back()
+
+static func clear_eye(eye: Vector3, items: Dictionary) -> bool:
+	for item in items.values():
+		if item.get("wall","floor") != "floor":
+			continue
+		var footprint: Dictionary = item.get("bounds",{})
+		if (float(item.get("y",0))+float(footprint.get("h",0)))*.5 < eye.y-.12:
+			continue
+		if absf(float(item.x)*.5-eye.x) < float(footprint.get("w",0))*.25+.14 and absf(float(item.z)*.5-eye.z) < float(footprint.get("d",0))*.25+.14:
+			return false
+	return true
+
+## A stationary editor lens faces the chosen wall or item from a clear spot.
+static func editor_pose(items: Dictionary, wall: String, item_id: String) -> Array[Vector3]:
+	var eye := inside_eye(items)
+	var target := INSIDE_TARGET
+	var outward: Vector3 = WALL_DIRECTIONS.get(wall,Vector3.ZERO)
+	if not outward.is_zero_approx():
+		target = outward*2.86+Vector3.UP*1.15
+	var item: Dictionary = items.get(item_id,{})
+	if not item.is_empty():
+		target = Vector3(item.x,item.y,item.z)*.5
+		if item.wall == "floor":
+			target.y += float(item.bounds.h)*.25
+			if Vector2(eye.x-target.x,eye.z-target.z).length() < 2.0:
+				outward = Vector3(target.x,0,target.z).normalized()
+	if not outward.is_zero_approx():
+		var lateral := outward.cross(Vector3.UP)
+		var opposite := -outward*2.57+Vector3.UP*1.42
+		for shift in [0.0,.8,-.8,1.55,-1.55]:
+			var candidate := (opposite+lateral*float(shift)).clamp(Vector3(-2.67,1.42,-2.67),Vector3(2.67,1.42,2.67))
+			if clear_eye(candidate,items):
+				return [candidate,target]
+	return [eye,target]
 
 ## Maintain a useful horizontal view in a portrait viewport.
 static func inside_fov(viewport: Vector2, magnification: float) -> float:

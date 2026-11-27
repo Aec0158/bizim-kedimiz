@@ -1,4 +1,5 @@
 import {useApkUpdates} from '../lib/apkUpdates';
+import GameBanner from '../components/GameBanner';
 import {syncWidget,trackForeground,WIDGET_AVAILABLE} from '../lib/widgetBridge';
 import {onWidgetTarget,takeWidgetTarget,widgetOpenScript} from '../lib/widgetLinks';
 import {readReminderCommand} from '../lib/reminderPlan';
@@ -22,6 +23,7 @@ export default function GameScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
+  const [gameEntered, setGameEntered] = useState(false);
   const loaded = useRef(false);
   useEffect(() => { trackForeground(); }, []);
   const publishUpdate = useCallback(() => {
@@ -84,6 +86,7 @@ export default function GameScreen() {
           }
           const reminder = readReminderCommand(nativeEvent.data,nativeEvent.url,GAME_URL);
           if (reminder) {
+            if (reminder === 'enter' || reminder === 'leave') setGameEntered(reminder === 'enter');
             applyReminder(reminder);
             return;
           }
@@ -102,9 +105,10 @@ export default function GameScreen() {
         onContentProcessDidTerminate={() => {setLoading(false);setError('Oyun görünümü kapandı. Yeniden açabilirsin.');}}
         onRenderProcessGone={() => {setLoading(false);setError('Oyun görünümü kapandı. Yeniden açabilirsin.');}}
       />
+      <GameBanner visible={gameEntered && !loading && !error}/>
       {(loading || error) && <View style={styles.cover} accessibilityLiveRegion="polite">
         <Image source={require('../../assets/misket.png')} style={styles.cat} accessibilityLabel="Misket"/><Text style={styles.title}>Bizim Kedimiz</Text>
-        {error ? <><Text style={styles.description}>{error}</Text><Pressable accessibilityRole="button" style={styles.button} onPress={() => {setError('');setLoading(true);setRevision(n=>n+1);}}><Text style={styles.buttonText}>Yeniden dene</Text></Pressable>{updateButton}</>
+        {error ? <><Text style={styles.description}>{error}</Text><Pressable accessibilityRole="button" style={styles.button} onPress={() => {setError('');setLoading(true);setGameEntered(false);setRevision(n=>n+1);}}><Text style={styles.buttonText}>Yeniden dene</Text></Pressable>{updateButton}</>
           : <><ActivityIndicator size="large" color="#934455"/><Text style={styles.description}>Ortak evimiz açılıyor…</Text></>}
       </View>}
     </KeyboardAvoidingView>

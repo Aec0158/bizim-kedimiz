@@ -4,7 +4,7 @@ traceStartup('data',0);traceStartup('files',0)
 // remain at their last known byte count until their response finishes.
 export const weights={data:10,files:55,engine:15,scene:20,rooms:0}
 const listeners=new Set(),stages=Object.fromEntries(Object.keys(weights).map(key=>[key,0]))
-let state={percent:0,label:'Evimiz hazırlanıyor',complete:false,onboarding:false,dataReady:false}
+let state={percent:0,label:'Evimiz hazırlanıyor',complete:false,dataReady:false}
 export const startupSnapshot=()=>state
 export function subscribeStartup(listener){listeners.add(listener);return()=>listeners.delete(listener)}
 function publish(update){if(Object.entries(update).every(([key,value])=>Object.is(state[key],value)))return;state={...state,...update};for(const listener of listeners)listener()}
@@ -17,7 +17,6 @@ export function startupStage(stage,value){
  const label=stages.data<1?'Evimiz hazırlanıyor':stages.files<1?'Evimiz hazırlanıyor':stages.engine<1?'Misket uyanıyor':stages.scene<1?'Oda hazırlanıyor':'Evimiz hazır'
  publish({percent:Math.max(state.percent,percent),label,complete:percent===100})
 }
-export function startupOnboarding(value){publish({onboarding:value})}
 
 export function startupEngineStart(countBoot=false){
  stages.engine=0;stages.scene=0;stages.rooms=0

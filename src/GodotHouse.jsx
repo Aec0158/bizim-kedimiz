@@ -30,19 +30,24 @@ export default function GodotHouse(props){
  // "Evde dene" is local-only: the tried cat replaces the room's selected cat on this device until it expires.
  const catPreview=useSyncExternalStore(subscribeCatPreview,catPreviewSnapshot)
  props={...props,pet:{...props.pet,character:presentedCharacter(selectedCat(props.pet),catPreview)},layout:{...props.layout,look:{...props.layout?.look,background:exterior}}}
- latest.current=props
  const [installation,setInstallation]=useState({ready:false,done:0,total:bundle.files.length,error:''}),[retry,setRetry]=useState(0),[captureVersion,setCaptureVersion]=useState(0)
  const signature=previewSignature(props),scope=props.storageScope||'demo'
  // The whole house is built once: after the first draw a room switch only moves the camera, so
  // the house stays visible (no loading cover) while the next room is focused.
  const painted=paintedRoom!==null
- useEffect(()=>{props.onFallback?.(failed)},[failed,props.onFallback])
+ const [show3D,setShow3D]=useState(false)
+ const quickView=startup.dataReady&&!show3D
+ latest.current={...props,show3D}
+ useEffect(()=>{
+  if(paintedRoom===props.room&&!props.editing&&!props.traveling)setShow3D(true)
+ },[paintedRoom,props.room,props.editing,props.traveling])
+ useEffect(()=>{props.onFallback?.(failed||quickView)},[failed,quickView,props.onFallback])
  useEffect(()=>{startupSceneStart()},[props.room])
  useEffect(()=>{traceStartup('mount');return()=>traceStartup('unmount')},[])
  useEffect(()=>{
   let alive=true
   setInstallation({ready:false,done:0,total:bundle.files.length,error:''})
-  prepareHomeFiles(bundle,{onProgress:progress=>{if(alive){setInstallation(previous=>({...previous,...progress}));startupStage('files',progress.totalBytes?progress.loadedBytes/progress.totalBytes:progress.done/progress.total)}}}).then(result=>{if(alive){startupStage('files',1);setInstallation(previous=>({...previous,ready:true,persisted:result.persisted}))}}).catch(()=>{if(alive)setInstallation(previous=>({...previous,error:'Ev dosyaları alınamadı. Bağlantını kontrol edip yeniden dene.'}))})
+  prepareHomeFiles(bundle,{onProgress:progress=>{if(alive){setInstallation(previous=>({...previous,...progress}));startupStage('files',progress.totalBytes?progress.loadedBytes/progress.totalBytes:progress.done/progress.total)}}}).then(result=>{if(alive){startupStage('files',1);setInstallation(previous=>({...previous,ready:true,persisted:result.persisted}))}}).catch(()=>{if(alive)setInstallation(previous=>({...previous,error:'3B ev indirilemedi.'}))})
   const persist=()=>{requestHomePersistence()}
   window.addEventListener('pointerdown',persist,{once:true})
   return()=>{alive=false;window.removeEventListener('pointerdown',persist)}
@@ -60,7 +65,8 @@ export default function GodotHouse(props){
  useEffect(()=>{
   if(failed||!installation.ready||!startup.dataReady)return
   startupEngineStart();setPaintedRoom(null)
-  const cat=createCatBehavior(props.room,{walkThrough:true});let ready=false,alive=true,last=performance.now(),elapsed=0,layoutSource=null,layout=null,layoutSignature='',raf=0,nextSend=0,sceneKey='',sceneRevision=0,pantrySource=null,pantry,spots=null,spotsSource=null,roomsSource=null,roomsSignature=''
+  let cat=createCatBehavior(props.room,{walkThrough:true})
+  let ready=false,alive=true,last=performance.now(),elapsed=0,layoutSource=null,layout=null,layoutSignature='',raf=0,nextSend=0,sceneKey='',sceneRevision=0,pantrySource=null,pantry,spots=null,spotsSource=null,roomsSource=null,roomsSignature=''
   const origin=location.origin;let scenePainted=false,resting=false,lastTravel=false,lastLifeToy=''
   // Automatic quality steps (autoQuality.js): judged from the engine's own frame pacing once the
   // whole house is built and visible; while it is not, the controller keeps settling.
@@ -103,6 +109,7 @@ export default function GodotHouse(props){
    // Members' characters in the normal house: which looks Godot has actually dressed.
    if(action==='avatars'){host.current.dataset.avatarsDressed=String(e.data.dressed||'');return}
    if(action==='peerProjection'&&Array.isArray(point)){host.current.dataset.peerScreen=point.length===2?point.join(','):'';host.current.dataset.peerProjectionMode=e.data.mode;return}
+   if(!p.show3D)return
    if(p.editing){
     if(action==='select'&&p.layout.items[id]){p.onDragStart?.();p.onSelect(id)}
     if(action==='place'&&p.layout.items[id]&&point&&['x','y','z'].every(k=>Number.isFinite(point[k]))){p.onPlace(id,point,e.data.drag===true)}
@@ -183,20 +190,24 @@ export default function GodotHouse(props){
    let state
    if(life){
     const player=life.players[life.uid]
-    if(player.traveling!==lastTravel){lastTravel=player.traveling;p.onTravel?.(lastTravel)}
-    if(player.room!==p.room&&!p.editing)p.onRoomChange?.(player.room)
-    if(scenePainted&&toyRequest&&String(toyRequest.token)!==lastLifeToy){
+    if(p.show3D&&player.traveling!==lastTravel){lastTravel=player.traveling;p.onTravel?.(lastTravel)}
+    if(p.show3D&&player.room!==p.room&&!p.editing)p.onRoomChange?.(player.room)
+    if(p.show3D&&scenePainted&&toyRequest&&String(toyRequest.token)!==lastLifeToy){
      lastLifeToy=String(toyRequest.token)
      p.life.send('toy').then(ok=>{if(ok)acknowledgeToyPlay(toyRequest.token)})
     }
     state=life.cat
    }else{
-    if(scenePainted&&toyRequest&&toyRequest.toy===(p.pet.toy||'yarn')&&cat.playToy(toyRequest.toy,toyRequest.token))acknowledgeToyPlay(toyRequest.token)
-    let remaining=Math.min(dt,.1);state=cat.state
-    while(remaining>0){const step=Math.min(remaining,.05);state=cat.update({...p,motion:travelMotion,animationsReady:scenePainted},step);remaining-=step}
+    if(p.show3D&&scenePainted&&toyRequest&&toyRequest.toy===(p.pet.toy||'yarn')&&cat.playToy(toyRequest.toy,toyRequest.token))acknowledgeToyPlay(toyRequest.token)
+    if(!p.show3D&&cat.state.room!==p.room)cat=createCatBehavior(p.room,{walkThrough:true})
+    state=cat.state
+    if(p.show3D){
+     let remaining=Math.min(dt,.1)
+     while(remaining>0){const step=Math.min(remaining,.05);state=cat.update({...p,motion:travelMotion,animationsReady:scenePainted},step);remaining-=step}
+    }
    }
    const sleeping=state.mode==='sleep'&&state.route.length===0
-   if(scenePainted&&p.onWidgetRest&&sleeping!==resting){
+   if(p.show3D&&scenePainted&&p.onWidgetRest&&sleeping!==resting){
     resting=sleeping
     p.onWidgetRest(sleeping?(life?state.restUntil:Date.now()+Math.max(0,state.poseUntil-cat.elapsed)*1000):Date.now())
    }
@@ -261,9 +272,10 @@ export default function GodotHouse(props){
   return()=>{alive=false;stopFrames();cancelAnimationFrame(raf);clearTimeout(timeout);observer.disconnect();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pageshow',pageshow);window.removeEventListener('message',receive)}
  },[failed,installation.ready,startup.dataReady])
  if(failed)return <><IllustratedHouse {...props}/><span role="status" style={{position:'absolute',bottom:4,left:8,fontSize:11,background:'var(--card)',padding:4,borderRadius:6}}>3D açılamadı; uyumlu görünüm etkin.</span></>
- return <div ref={host} className="house-webgl illustrated-scene godot-scene" style={{background:exterior}} data-renderer="godot-loading" role="group" aria-busy={!painted} aria-label="Düzenlenebilir gerçek 3D oda">
-  {!painted&&<HomeLoading state={startup} error={installation.error} onRetry={()=>setRetry(value=>value+1)}/>}
-  {installation.ready&&startup.dataReady&&<iframe ref={frame} src={'/godot/'+bundle.entry} title="Bizim Kedimiz 3D ev" style={{width:'100%',height:'100%',border:0,display:'block',visibility:painted?'visible':'hidden',background:exterior}} allow="autoplay"/>}
+ return <div ref={host} className={quickView?'house-webgl godot-scene':'house-webgl illustrated-scene godot-scene'} style={{background:exterior}} data-renderer="godot-loading" role="group" aria-busy={!painted&&!quickView} aria-label={quickView?'Oda':'Düzenlenebilir gerçek 3D oda'}>
+  {quickView&&<div className="home-quick-view"><IllustratedHouse {...props}/></div>}
+  {!painted&&<HomeLoading state={startup} inline={quickView} error={installation.error} onRetry={()=>setRetry(value=>value+1)}/>}
+  {installation.ready&&startup.dataReady&&<iframe ref={frame} src={'/godot/'+bundle.entry} title="Bizim Kedimiz 3D ev" style={{width:'100%',height:'100%',border:0,display:'block',visibility:painted&&show3D?'visible':'hidden',background:exterior}} allow="autoplay"/>}
   {painted&&installation.persisted===false&&<span role="status" style={{position:'absolute',bottom:8,left:8,right:8,background:'var(--card)',padding:8,borderRadius:8,fontSize:12}}>Cihaz depolaması kullanılamadı; ev dosyaları sonraki açılışta yeniden indirilebilir.</span>}
  </div>
 }

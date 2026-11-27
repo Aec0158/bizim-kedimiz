@@ -17,7 +17,7 @@ export async function prepareHomeFiles(bundle,{storage=globalThis.caches,fetchFi
    let existing
    try{existing=await cache?.match(url,{ignoreVary:true})}catch{persisted=false}
    if(!existing){
-    const response=await fetchFile(url)
+    const response=await fetchFile(url,{cache:'force-cache',priority:'low'})
     if(!response.ok)throw Error('Ev dosyası indirilemedi')
     if(response.body){const reader=response.clone().body.getReader();let bytes=0;while(true){const part=await reader.read();if(part.done)break;bytes+=part.value.byteLength;report(path,bytes)}}
     if(cache){try{if(!await cache.match(url,{ignoreVary:true}))await cache.put(url,response.clone())}catch{persisted=false}}

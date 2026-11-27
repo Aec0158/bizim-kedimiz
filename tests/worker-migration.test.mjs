@@ -17,7 +17,7 @@ function storage() {
    return {
     match: async request => entries.get(key(request))?.clone(),
     put: async (request, response) => entries.set(key(request), response.clone()),
-    addAll: async paths => paths.forEach(path => entries.set(key(path), new Response(path)))
+    addAll: async requests => requests.forEach(request => entries.set(key(request), new Response(key(request))))
    }
   },
   keys: async () => [...stores.keys()],
@@ -38,7 +38,7 @@ function worker({release='new', clients=[], caches=storage(), fetch=async()=>{th
  const code = source.replace(/const RELEASE = '[^']+'/,`const RELEASE = '${release}'`)
   .replace("const APP_ENTRY = '/index.html'",`const APP_ENTRY = '/app-${release}.html'`)
   .replace('const GODOT_PRELOAD = []',"const GODOT_PRELOAD = ['/godot/home-0123456789abcdef.pck']")
- vm.runInNewContext(code,{self, URL, Response, caches, fetch, AbortController, setTimeout, clearTimeout})
+ vm.runInNewContext(code,{self, URL, Request, Response, caches, fetch, AbortController, setTimeout, clearTimeout})
  function dispatch(name, data) {
   let result
   const respond = value => { result = value }

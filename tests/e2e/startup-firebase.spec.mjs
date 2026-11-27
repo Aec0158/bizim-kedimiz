@@ -18,7 +18,11 @@ test('authenticated Firebase startup and cached reload keep home progress until 
  await loadingHome(page)
  await frameAction(page,'start');await frameAction(page,'draw')
  await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toBeVisible()
+ const databaseHost=process.env.FIREBASE_DATABASE_EMULATOR_HOST||'127.0.0.1:9000'
+ await context.routeWebSocket(url=>url.host===databaseHost,socket=>socket.close())
+ await context.route(url=>url.host===databaseHost,route=>route.abort())
  await page.reload()
+ await expect(page.locator('[data-renderer="canvas-2d"] canvas')).toBeVisible()
  await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toHaveCount(1,{timeout:60000})
  await expect(page.locator('.startup-loader')).toBeHidden({timeout:20000})
  await loadingHome(page)

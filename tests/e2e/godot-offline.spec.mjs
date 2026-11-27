@@ -47,7 +47,7 @@ test('closing the entire browser preserves the installed home, preview and offli
   await context.setOffline(true)
   page=await context.newPage()
   await page.goto('/',{waitUntil:'domcontentloaded'})
-  await expect(page.getByRole('dialog',{name:'Evimiz yükleniyor'})).toBeVisible({timeout:15000})
+  await expect(page.getByRole('navigation',{name:'Ana menü'})).toBeVisible({timeout:15000})
   await page.screenshot({path:'test-results/home-reopen-preview.png'})
   const scene=page.locator('.godot-scene')
   await expect(scene).toHaveAttribute('data-renderer','godot-3d',{timeout:45000})

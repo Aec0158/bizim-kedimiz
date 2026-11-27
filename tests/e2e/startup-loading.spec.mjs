@@ -61,13 +61,11 @@ test('onboarding preserves the theme and does not download the 3D engine',async(
  expect(requests).toEqual([])
 })
 
-test('stalled download offers escape and a retry',async({page})=>{
- await page.clock.install()
+test('a failed 3D download leaves the room playable and offers a retry',async({page})=>{
  await page.route('**/godot/**',route=>route.abort())
  await page.addInitScript(()=>{localStorage.setItem('bizim-room','ABCDEF');localStorage.setItem('bizim-person','Deneme')})
  await page.goto('/')
- await expect(page.locator('.startup-loader')).toBeVisible()
- await page.clock.fastForward(11000)
+ await expect(page.locator('[data-renderer="canvas-2d"] canvas')).toBeVisible()
  await expect(page.locator('.startup-loader')).toHaveCount(0)
  await expect(page.getByRole('button',{name:'Yeniden dene'})).toBeVisible()
 })
@@ -89,7 +87,7 @@ autoRecoveryTests()
 function autoRecoveryTests(){
  test.describe('controlled renderer',()=>{
  test.use({serviceWorkers:'block'})
- test('slow engine escape keeps measured home progress; tab return keeps the engine, resume requires another draw',async({page,context})=>{
+ test('slow engine leaves the room and navigation usable; resume requires another draw',async({page,context})=>{
   test.setTimeout(120000)
   const {controlledEngine,frameAction,loadingHome}=await import('./startup-recovery-helper.mjs')
   const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:6})
@@ -97,9 +95,10 @@ function autoRecoveryTests(){
   await page.addInitScript(()=>{localStorage.setItem('bizim-room','ABCDEF');localStorage.setItem('bizim-person','Deneme');localStorage.setItem('bizim-theme','lavanta')})
   await page.goto('/')
   await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toHaveCount(1,{timeout:60000})
-  // Fast 3G on an installed/warm engine; hold engine startup beyond the escape threshold.
-  await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:1.6*1024*1024/8,uploadThroughput:750*1024/8})
-  await page.getByRole('button',{name:'Bağlantı yavaş, yine de devam et'}).click({timeout:40000}).catch(async e=>{console.log(await page.evaluate(()=>({body:document.body.innerText.slice(-2000),logs:localStorage.getItem('bizim-startup-log')})));throw e})
+  await expect(page.locator('[data-renderer="canvas-2d"] canvas')).toBeVisible()
+  await page.locator('.mobile-dock button').filter({hasText:'Notlar'}).click()
+  await expect(page.getByPlaceholder('Ona küçük bir not bırak…')).toBeVisible()
+  await page.locator('.mobile-dock button').filter({hasText:'Kedim'}).click()
   await loadingHome(page)
   await frameAction(page,'start');await expect(page.locator('.home-loading [role=progressbar]')).toHaveAttribute('aria-valuenow','80')
   await frameAction(page,'draw');await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toBeVisible()
@@ -114,7 +113,6 @@ function autoRecoveryTests(){
   await frameAction(page,'draw');await expect(page.getByTitle('Bizim Kedimiz 3D ev')).toBeVisible()
   const logs=await page.evaluate(()=>JSON.parse(localStorage.getItem('bizim-startup-log')))
   expect(logs.at(-1).events.filter(e=>e.event==='mount').length).toBe(1)
-  expect(logs.at(-1).events.some(e=>e.event==='continue')).toBe(true)
  })
  })
 }

@@ -195,6 +195,15 @@ function AuthGate({ invite, mode, setMode, email, setEmail, password, setPasswor
   return <main className="welcome-page auth-page"><div className="welcome-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="welcome-cat"><img src="/brand/misket.png" alt="Oyundaki Misket" width="260" height="260"/></div><span className="float-heart">♥</span><span className="float-star">✦</span><span className="art-caption">İki insan, bir pati.<br/>Birlikte kurulan bir ev.</span></div><section className="welcome-card auth-card"><div className="brand-mark"><PawPrint size={18}/></div><span className="eyebrow">UZAKLAR YAKIN OLSUN</span><h1>Bizim Kedimiz</h1><p>{invite?'Oda davetini açtın. Katılmak için giriş yap veya hesap oluştur.':'Ortak dünyanıza hesabınla giriş yap.'}</p><div className="auth-tabs" role="tablist" aria-label="Hesap işlemi"><button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'selected' : ''} onClick={() => setMode('login')}>Giriş yap</button><button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'selected' : ''} onClick={() => setMode('register')}>Hesap oluştur</button></div><form onSubmit={onSubmit} className="auth-form"><label htmlFor="account-email">E-posta adresin</label><input id="account-email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="ornek@eposta.com" required/><label htmlFor="account-password">Şifren</label><input id="account-password" type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={event => setPassword(event.target.value)} placeholder="En az 6 karakter" minLength={6} required/>{error && <div className="auth-error" role="alert">{error}</div>}{notice && <div className="auth-notice" role="status">{notice}</div>}<button className="primary-button full" disabled={busy}>{busy ? 'Bekle…' : mode === 'register' ? 'Ücretsiz hesap oluştur' : 'Giriş yap'}<LogIn size={16}/></button></form><div className="auth-divider"><span>veya</span></div><button type="button" className="google-button" disabled={busy} onClick={onGoogleSignIn}><span className="google-mark" aria-hidden="true">G</span>Google ile devam et</button>{mode === 'login' && <button type="button" className="text-button auth-reset" onClick={onForgotPassword}>Şifremi unuttum</button>}<div className="welcome-foot"><span className="online-dot"/> Ücretsiz hesap · Güvenli Google girişi</div></section></main>
 }
 
+function readCachedHome(room,uid){
+ if(!room||!uid)return null
+ try{
+  const cached=JSON.parse(localStorage.getItem(`bizim-home-cache-${room}-${uid}`))
+  if(cached?.pet&&[cached.members?.ownerUid,cached.members?.partnerUid].includes(uid))return cached
+ }catch{}
+ return null
+}
+
 function AccountLoading({label}){
  const [slow,setSlow]=useState(false)
  useEffect(()=>{
@@ -292,11 +301,12 @@ export default function App() {
 
   const restoreRoomFromAccount = async (user) => {
     const generation = ++restoreGeneration.current
-    setRoomRestorePending(true)
+    const requestedRoom = normalizeRoomCode(new URLSearchParams(location.search).get('room'))
+    const storedRoom = normalizeRoomCode(localStorage.getItem('bizim-room') || '')
+    const allowRegistryFallback = !requestedRoom || requestedRoom === storedRoom
+    const cached = allowRegistryFallback && localStorage.getItem('bizim-person') && readCachedHome(storedRoom,user.uid)
+    setRoomRestorePending(!cached)
     try {
-      const requestedRoom = normalizeRoomCode(new URLSearchParams(location.search).get('room'))
-      const storedRoom = localStorage.getItem('bizim-room') || ''
-      const allowRegistryFallback = !requestedRoom || requestedRoom === normalizeRoomCode(storedRoom)
       const [client, database] = await Promise.all([Promise.resolve(firebaseClient), import('firebase/database')])
       const restored = await resolveRoomRestore(database, client.db, user, requestedRoom || storedRoom, allowRegistryFallback)
       if (generation !== restoreGeneration.current || client.auth.currentUser?.uid !== user.uid) return false
@@ -340,10 +350,14 @@ export default function App() {
   useEffect(() => {
     if (!firebaseReady) return
     let unsubscribe
+    let alive = true
     Promise.resolve(firebaseClient).then(client => {
+      if (!alive) return
       unsubscribe = client.onAuthStateChanged(client.auth, async user => {
+        if (!alive) return
         if (user?.isAnonymous) {
           await client.signOut(client.auth)
+          if (!alive) return
           setAuthUser(null)
         } else {
           if (user && lastAuthUid.current && lastAuthUid.current !== user.uid) {
@@ -373,12 +387,14 @@ export default function App() {
         setAuthReady(true)
       })
       client.getRedirectResult(client.auth).then(result => {
+        if (!alive) return
         if (result?.user) setAuthUser(result.user)
         if (sessionStorage.getItem('bizim-google-redirect')) {
           sessionStorage.removeItem('bizim-google-redirect')
           if (!result?.user && !client.auth.currentUser) setAuthError('Google hesabı seçildi ancak oturum tamamlanmadı. Tekrar deneyin veya açılır pencere engelini kontrol edin.')
         }
       }).catch(error => {
+        if (!alive) return
         sessionStorage.removeItem('bizim-google-redirect')
         const messages = {
           'auth/account-exists-with-different-credential': 'Bu e-posta başka bir giriş yöntemiyle kayıtlı. E-posta ve şifreyle giriş yapın.',
@@ -388,14 +404,15 @@ export default function App() {
         }
         setAuthError(messages[error.code] || 'Google ile giriş tamamlanamadı. Yeniden deneyin.')
       })
-    }).catch(() => { setAuthReady(true); setAuthError('Hesap bağlantısı kurulamadı. Firebase ayarlarını kontrol edin.') })
-    return () => unsubscribe?.()
+    }).catch(() => { if(alive){setAuthReady(true);setAuthError('Hesap bağlantısı kurulamadı. Firebase ayarlarını kontrol edin.')} })
+    return () => {alive=false;unsubscribe?.()}
   }, [])
   useEffect(() => {
     if (!room || !person || !firebaseReady || !authUser) return
     setWidgetSyncedRoom('')
     const cachedKey=`bizim-home-cache-${room}-${authUser.uid}`
-    try{const cached=JSON.parse(localStorage.getItem(cachedKey));if(cached?.pet&&Object.values(cached.members||{}).includes(authUser.uid)){setData({...initial,...Object.fromEntries(Object.entries(cached).filter(([,value])=>value!=null))});setStartupRoomReady(true)}}catch{}
+    const cached=readCachedHome(room,authUser.uid)
+    if(cached){setData({...initial,...Object.fromEntries(Object.entries(cached).filter(([,value])=>value!=null))});setStartupRoomReady(true)}
     let off
     let cancelled = false
     Promise.all([Promise.resolve(firebaseClient), import('firebase/database')]).then(async ([client, database]) => {

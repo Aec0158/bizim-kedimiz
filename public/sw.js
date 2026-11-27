@@ -22,7 +22,8 @@ self.addEventListener('install', event => {
     if (PRELOAD.length && !assets.some(asset => asset.endsWith('.js') && PRELOAD.includes(asset))) {
       throw new Error('Uygulama sürümü değişti')
     }
-    await cache.addAll([...new Set([...SHELL, ...assets, ...PRELOAD])])
+    const preload = [...new Set([...SHELL, ...assets, ...PRELOAD])]
+    await cache.addAll(preload.map(path => new Request(new URL(path, self.location.origin), {priority:'low'})))
     // A first visit already downloads the home. For an update, stage the changed 3D files too.
     if (self.registration.active) await stageHome()
     await cache.put(APP_ENTRY, response)

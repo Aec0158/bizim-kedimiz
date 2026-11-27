@@ -208,7 +208,7 @@ test('interior is shared by members and rejects unknown values or forged actors'
 })
 
 test('room layouts are shared, bounded and require a fresh revision',async()=>{
- const {defaultRoomLayout,defaultLook,item}=await import('../../src/roomCatalog.js')
+ const {defaultRoomLayout,defaultLook,item,PRODUCTS,wallPointAt}=await import('../../src/roomCatalog.js')
  const target=`${path}/roomLayouts/home`,value={items:defaultRoomLayout('home'),look:defaultLook('home'),revision:1,uid:owner,at:{'.sv':'timestamp'}}
  await assertFails(db('outsider').ref(target).set({...value,uid:'outsider'}))
  await assertFails(db(owner).ref(target).set({...value,uid:partner}))
@@ -236,6 +236,13 @@ test('room layouts are shared, bounded and require a fresh revision',async()=>{
  for(const [product,wall,x,z] of [['spiceRack','right',5.72,1],['towelRail','front',1,5.72],['painting','front',2,5.72]]){
   await assertSucceeds(db(owner).ref(target).set({...value,revision:revision++,items:{'0':item(product,x,z,{wall,art:'home-citrus'})}}))
  }
+ const polyItems=Object.fromEntries(PRODUCTS.filter(p=>p.model).map((p,slot)=>{
+  const placement=p.mount==='wall'?wallPointAt('right',1,3):{}
+  return [slot,item(p.id,0,1,placement)]
+ }))
+ polyItems[Object.keys(polyItems).length]=item('painting',2,5.72,{wall:'front',art:'poly-silhouette'})
+ await assertSucceeds(db(owner).ref(target).set({...value,revision:revision++,items:polyItems}))
+ await assertSucceeds(db(partner).ref(target).once('value'))
  await assertFails(db(owner).ref(target).set({...value,revision,items:{'0':item('painting',1,2,{wall:'front'})}}))
  await assertFails(db(owner).ref(target).set({...value,revision,items:{'0':{...item('stringLights',0,1),wall:'floor',y:0}}}))
  await assertFails(db(owner).ref(target).set({...value,revision,items:{'0':{...item('bench',0,1),product:'unknown'}}}))

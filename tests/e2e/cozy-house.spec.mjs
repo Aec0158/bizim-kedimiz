@@ -132,3 +132,33 @@ test('ön ve sağ duvarda yeni tablo ve eşyalar yerleştirilir, kaydedilir ve t
  await walls.getByRole('button',{name:'Sağ duvar',exact:true}).click()
  await expect(stage.getByRole('img',{name:'Akşam Terası',exact:true})).toBeVisible()
 })
+
+test('Poly Pizza mobilyası çizgisel odada yüklenir ve yeni tabloyla birlikte kaydedilir',async({page})=>{
+ test.setTimeout(90000)
+ await page.addInitScript(()=>{
+  const getContext=HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext=function(type,...args){
+   return type.startsWith('webgl')?null:getContext.call(this,type,...args)
+  }
+ })
+ await createAccount(page,'PolyPizza')
+ await page.getByRole('button',{name:'Ortak oda oluştur',exact:true}).click()
+ await expect(page.locator('.illustrated-scene')).toHaveAttribute('data-renderer','canvas-2d')
+ await page.getByRole('button',{name:'Evi düzenle',exact:true}).click()
+ const chair=page.getByRole('button',{name:'Ahşap Sallanan Koltuk ekle',exact:true})
+ await expect.poll(()=>chair.locator('img').evaluate(img=>img.naturalWidth)).toBe(192)
+ const sprite=page.waitForResponse(r=>r.ok()&&r.url().endsWith('/catalog-sprites/rockingChair.webp'))
+ await chair.click()
+ await sprite
+ await page.getByRole('button',{name:'Eşya #ed9ba4',exact:true}).click()
+ await page.getByRole('button',{name:'＋ Başka eşya ekle',exact:true}).click()
+ await page.getByLabel('Eşya kategorisi').selectOption('art')
+ await page.getByRole('button',{name:'Poly Pizza',exact:true}).click()
+ await page.getByRole('button',{name:'Mavi Siluet tablosunu ekle',exact:true}).click()
+ await page.getByRole('button',{name:'Düzeni kaydet',exact:true}).click()
+ await expect.poll(()=>cachedLayout(page).then(v=>v?.revision)).toBe(1)
+ expect(Object.values((await cachedLayout(page)).items)).toEqual(expect.arrayContaining([
+  expect.objectContaining({product:'rockingChair',color:'#ed9ba4'}),
+  expect.objectContaining({product:'painting',art:'poly-silhouette'})
+ ]))
+})

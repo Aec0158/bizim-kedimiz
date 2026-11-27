@@ -129,8 +129,8 @@ self.addEventListener('fetch', event => {
     event.respondWith(openApp(requestUrl))
     return
   }
-  if (requestUrl.search || !(requestUrl.pathname.startsWith('/assets/') || requestUrl.pathname.startsWith('/fonts/') || requestUrl.pathname.startsWith('/catalog/') || requestUrl.pathname.startsWith('/catalog-illustrated/') || requestUrl.pathname.startsWith('/models/games/') || requestUrl.pathname.startsWith('/art/') || SHELL.includes(requestUrl.pathname))) return
-  const artwork=requestUrl.pathname.startsWith('/art/')||requestUrl.pathname.startsWith('/catalog/')||requestUrl.pathname.startsWith('/catalog-illustrated/') || requestUrl.pathname.startsWith('/models/games/')
+  const artwork=requestUrl.pathname.startsWith('/art/')||requestUrl.pathname.startsWith('/catalog/')||requestUrl.pathname.startsWith('/catalog-illustrated/')||requestUrl.pathname.startsWith('/catalog-sprites/')||requestUrl.pathname.startsWith('/models/games/')
+  if (requestUrl.search || !(artwork || requestUrl.pathname.startsWith('/assets/') || requestUrl.pathname.startsWith('/fonts/') || SHELL.includes(requestUrl.pathname))) return
   if(artwork){event.respondWith((async()=>{const cache=await caches.open(CACHE),cached=await cache.match(request);if(cached)return cached;const response=await fetch(request);if(response.ok){await cache.put(request,response.clone());const keys=(await cache.keys()).filter(r=>new URL(r.url).pathname.startsWith('/art/'));while(keys.length>16)await cache.delete(keys.shift())}return response})().catch(()=>Response.error()));return}
   // Code and local fonts are precached in this build-scoped cache. A new
   // release refreshes both; reopening must not redownload the preloaded font.

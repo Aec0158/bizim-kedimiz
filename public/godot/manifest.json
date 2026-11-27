@@ -17,18 +17,18 @@
       "bytes": 2973,
       "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
     },
-    "home-0320f3477eb8831a.pck": {
-      "bytes": 5462008,
-      "sha256": "0320f3477eb8831a4021d111c668c9513b5ea804c39a06502adf1de1da35c808"
+    "home-17e32c8b88a80f25.pck": {
+      "bytes": 5467664,
+      "sha256": "17e32c8b88a80f259876c5755bb085bf4e8ea2f71c5929877a2b21df54bd6232"
     },
-    "launcher-264d86c2793c5651.html": {
+    "launcher-f6858b9f6f67fc47.html": {
       "bytes": 9148,
-      "sha256": "a374c762e59df91e9209ca7821164e1197fb905b97679f5dbcbd612789404193"
+      "sha256": "013c99650e528bd450b4a3daab898265caa644e32fa60f508d6823a851cafdd3"
     }
   },
   "sources": {
     "godot/room.gd": "a5f3952621e1c77352efc83b368212bed508f3a8b0e8eba23ab33f281f1fbb18",
-    "godot/integrated.gd": "fa79406f21c7cb000e87c8ca2d339ba0c47aa77c9f7555d6dd51c8de4421b40d",
+    "godot/integrated.gd": "a4d4e9f90a2a8a21cab1f0c167a568070ecb4849dbe0405254836573ee034427",
     "godot/house_plan.json": "d400a5ad10330c4b06a78775feb544a787bad030e1f421e863af9791d866ece3",
     "godot/pantry.gd": "c7f8d4843c9be5a4af69a56ce81a4bddae2825ef5dd616810fb22df92981ee68",
     "godot/animated_cat.gd": "1d4f4a6476f6f250390507c6d2fd34e752bed49a4d7e2249c8f46ba9e2ff04b5",
@@ -41,7 +41,7 @@
     "godot/main.tscn": "b2bc88c53ef870e019b1a4a15786d6996efe44159ba41623aa02b7a5846d7fb6",
     "godot/project.godot": "891a3c63aeec5376a78af52d02112a1172fc05540aa1d730bb6d68cd52e2396c",
     "godot/export_presets.cfg": "d00bc8fe298021842b7b9023928fe2b867fd3c8a2a8e4192adc011f16d8b9502",
-    "scripts/export-godot.mjs": "7081831c62d06e4471b63f8e037e0fc2d68cb9ff6dcb466f0fa038ae5af0c907",
+    "scripts/export-godot.mjs": "fc0ed38ae513a133615c0c2f456aef55955244c2c159b66c1fc2e5433c637aea",
     "godot/assets/generated/furniture/sofa.glb": "5433f010c6c7cd387eea9dbe05cda59fb982b99da857bb93c88627dd7a75f792",
     "godot/assets/generated/furniture/chair.glb": "c2622b29be2e09ae9b1d1e633095392639865c9bca19cebbb83a8994fac77dba",
     "godot/assets/generated/furniture/bed.glb": "05ade427eb08351322af484d734aad46a6ddce39bbb24454b5a55f6712cd4389",
@@ -137,11 +137,49 @@
     "godot/assets/home/sofa.glb.import": "4de9bcc51302d589fa1d01187663cc61c2dc0bc35193d69d4df653bf783d882d",
     "godot/assets/home/table.glb": "6b58024e491f8cc9d6c3bb2d0e1f0b45d2b2c77c0197623a0c15a647047af73c",
     "godot/assets/home/table.glb.import": "2efe2e938f5904440dc5a8b3184db62efd5eabbc57193f512668cd04566c3db9",
+    "godot/assets/generated/polypizza/alarmStand.glb": "cc9f9328723ff8f4cb263f2d57397dae9718e747e73850b0612917040a444c90",
+    "godot/assets/generated/polypizza/alarmStand.glb.import": "5d9488bf18a11b63fdbe1629e24dc6b26d7a5b0c8b0c88d9d23fb15b338df6c7",
+    "godot/assets/generated/polypizza/artEasel.glb": "c84da3cbb9f2a5081b675b30c44f0cbe362c064414d62753c841c7a96971520a",
+    "godot/assets/generated/polypizza/artEasel.glb.import": "cf7f454f218c6f27e9565d806f13f2fa91d434f0963fdd115f5fd76158cdb9a9",
+    "godot/assets/generated/polypizza/barStool.glb": "ebc967ad515322d8bd1988760b6b82d752358ec0b3be062f7f7dee081e9cb743",
+    "godot/assets/generated/polypizza/barStool.glb.import": "16bd5115d8ffa9fd308a880aa96702d80a4c6cc5589d7b56fb33f6f18c85a5da",
+    "godot/assets/generated/polypizza/bathOrganizer.glb": "df0511df68ad6d0ec8fcd6bdc73f05aca0625bc80288dad207a626a3bf07c2d1",
+    "godot/assets/generated/polypizza/bathOrganizer.glb.import": "8486119ed29970a82104534a835be4b0f643f04376d5f36715bc2d8ed3cd01f4",
+    "godot/assets/generated/polypizza/breakfastStation.glb": "a3cddd415a458caf64d84baeb408e6bdbe8790873a0d347ea3599e00215fb526",
+    "godot/assets/generated/polypizza/breakfastStation.glb.import": "3b092a235e99c3fcfc321964a02b10a34499f6f3cbcba56c671479584db77996",
+    "godot/assets/generated/polypizza/coffeeStation.glb": "65ab1e64dfdd591744f237ecf2f3ae2ec8a1bcc32807e1832c474bed08d91469",
+    "godot/assets/generated/polypizza/coffeeStation.glb.import": "2ea03e0204aaa8d37b4414e3a5a78428f24c29f9a909eca75e0434f451164c9e",
+    "godot/assets/generated/polypizza/corkboard.glb": "2dd3d5add0c2ba097f7fbfc956475caf603a6074107bb0345581b23d210ab8c9",
+    "godot/assets/generated/polypizza/corkboard.glb.import": "92ef3287d91b00c012a8e5c50fcbad63d9de9967e8b943bdbf49beb6c492915b",
+    "godot/assets/generated/polypizza/kitchenBar.glb": "5bd5e57a6bd121a4f7b1c855864a0559274af2d7f165b5e0f521ab532274d742",
+    "godot/assets/generated/polypizza/kitchenBar.glb.import": "6cf47628c900eef80f8ea711176e370fa51289e5432c413673225124816331f7",
+    "godot/assets/generated/polypizza/radioStand.glb": "df9699d7c428b7955c068642e5525f8bc77811409305cc3d9b74c7e19b41cdce",
+    "godot/assets/generated/polypizza/radioStand.glb.import": "3be1d758921310d8d90a99433f84341fffbaed79198d4c676495956ec25315d1",
+    "godot/assets/generated/polypizza/rockingChair.glb": "367f9cfbab27d7750a9b6b88a8cc8b458dec7ba816a83ffe65aa0b02e6f0a21b",
+    "godot/assets/generated/polypizza/rockingChair.glb.import": "421953e0fe6889280c6651be7f554098cf0fb16264d77591b9760e21f249b473",
+    "godot/assets/generated/polypizza/roundShower.glb": "c87cd48de3d8594916b95ac7b97d9688b91e1b053a8d0637873cd6b655c22785",
+    "godot/assets/generated/polypizza/roundShower.glb.import": "83ff83057ca3a225f71875598f474278c2b4bfb44271554bc93f050b6dca4a42",
+    "godot/assets/generated/polypizza/singleBed.glb": "2f1c219d3a65a1a866b392fb9ebbbd449479fb4b3aa916c6786ff3f7328e55c5",
+    "godot/assets/generated/polypizza/singleBed.glb.import": "442b62c75d7d88f8e31297be887acc147b87a608f2d2eefb1565b87ef9b66fe4",
+    "godot/assets/generated/polypizza/towelShelf.glb": "28e3f3091d402acab0d3add0fb4e5c46ad239b01ee7bd2a4b9c4aced444d79c9",
+    "godot/assets/generated/polypizza/towelShelf.glb.import": "f83ce53875b413265a5eda619a583e3d09ac880417e9a3139b25f8265cd1570a",
+    "godot/assets/generated/polypizza/wallShelf.glb": "0259766225bb69a6bcdc9c784369048be1a385c6a83b0d7e6c14868ef71f7867",
+    "godot/assets/generated/polypizza/wallShelf.glb.import": "3ba77e2dda5e2c9e0ccc0fe2da26c5f2d01617dd12095a58472470e7ac8d9c49",
+    "godot/assets/generated/polypizza/wardrobe.glb": "af61f41da49eb1242c9f25cccc5b75e4b2a31e058dd28ca4c0f427d8a4b04c9d",
+    "godot/assets/generated/polypizza/wardrobe.glb.import": "a28ed604a235918b8dff99808ef983f96afcc135775e973deeb8f72562fad7d0",
+    "godot/assets/generated/polypizza/washer.glb": "f54eb7d24e8f6f3b58a010c68cd612911690285a4ac81d83ded827db1905d4fa",
+    "godot/assets/generated/polypizza/washer.glb.import": "7237c19a756784f93de70e45b4c7faae9c4d28d179d8093bfe5680daf141aeda",
+    "godot/assets/art/poly-silhouette.webp": "53043049a890a76b9bd545c534c17818a67639dddca096e6ee780877ea9e3362",
+    "godot/assets/art/poly-silhouette.webp.import": "6027b70171b59343fd6bb7e72c23981faa182c7fdefd72c9c9d0486b51826bfb",
+    "godot/assets/art/home-terrace.webp.import": "c7b81d48b3a528cb4ce8138c7f260383593be57ba57af0fa93c504fd27b530a5",
+    "godot/assets/art/home-moon.webp.import": "faa421e314e34a17238d5c46049642774e1adbae1620ba1001cc6baf6b87e764",
+    "godot/assets/art/home-citrus.webp.import": "11377f235d0411d85b376f0a4475a8bd16f53efcf5aa34436ce2147ae46c188c",
+    "godot/assets/art/home-tide.webp.import": "f5cd5996ab21907bc022af589a8a569698217dd2c4528cdd69761df6d643818b",
     "godot/player_avatar.gd": "12f3e0e0803c5c7c1621d05ff3a2ba71679d721253fd95162aa15ac90db50a53",
     "godot/shared_world_view.gd": "2f67f9c53b3de99ba7ea55f48cdc4661588f5f560ede136bbab8cf14d6a1256a",
     "functions/shared/house_plan.json": "d400a5ad10330c4b06a78775feb544a787bad030e1f421e863af9791d866ece3"
   },
   "integration": {
-    "src/godotBundle.json": "916b9a0850ffa502b2857ebccf96825d03386e59eee20541a7341ba114b80f04"
+    "src/godotBundle.json": "51c7b9c0e66f36a95d88d71fd4a905f4e0905c5f8ffd8d4d131326afbc452d5c"
   }
 }

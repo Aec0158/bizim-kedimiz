@@ -5,6 +5,7 @@ export const ARTWORKS=[
  {id:'classic-mona',title:'Mona Lisa',artist:'Leonardo da Vinci',collection:'Klasikler',src:'/art/mona.webp',thumb:'/art/mona-thumb.webp',aspect:1692/2560,width:1692,height:2560,source:'https://commons.wikimedia.org/wiki/File:Mona_Lisa.jpg',credit:'Kamu malı · Wikimedia Commons / Louvre'},
  {id:'classic-pearl',title:'İnci Küpeli Kız',artist:'Johannes Vermeer',collection:'Klasikler',src:'/art/pearl.webp',thumb:'/art/pearl-thumb.webp',aspect:2187/2560,width:2187,height:2560,source:'https://commons.wikimedia.org/wiki/File:Meisje_met_de_parel.jpg',credit:'Kamu malı · Wikimedia Commons / Mauritshuis'},
  {id:'classic-wave',title:'Kanagawa Açıklarında Büyük Dalga',artist:'Hokusai’den reprodüksiyon',collection:'Klasikler',src:'/art/wave.webp',thumb:'/art/wave-thumb.webp',aspect:2560/1766,width:2560,height:1766,source:'https://commons.wikimedia.org/wiki/File:The_Great_Wave_off_Kanagawa.jpg',credit:'Kamu malı · Wikimedia Commons'},
+ {id:'poly-silhouette',title:'Mavi Siluet',artist:'CreativeTrio',collection:'Poly Pizza',src:'/art/poly-silhouette.webp',thumb:'/art/poly-silhouette-thumb.webp',aspect:272/382,width:272,height:382,source:'https://poly.pizza/m/Pi6oReAizt',credit:'CC0 1.0 · Poly Pizza'},
  ...[['terrace','Akşam Terası'],['moon','Ayın Sessizliği'],['citrus','Limonlu Natürmort'],['tide','Kıyının Buluşması']].map(([id,title])=>({id:`home-${id}`,title,collection:'Evden Manzaralar',aspect:1.6,width:960,height:600,src:`/art/home-${id}.webp`,thumb:`/art/home-${id}-thumb.webp`,credit:'Bizim Kedimiz için özgün çizim'}))
 ]
 export const CATEGORIES=[['furniture','🛋️','Mobilya'],['plants','🌿','Bitkiler'],['lights','💡','Aydınlatma'],['textiles','🧶','Halı & Tekstil'],['decor','🏺','Dekor'],['art','🖼️','Tablolar'],['fixtures','🪟','Oda Donanımı']]
@@ -20,6 +21,26 @@ export const PRODUCTS=[
  ['kitchenIsland','Hazırlık Adası','fixtures',2,1.75,1.15,true],['spiceRack','Baharat Rafı','decor',1.65,.78,.28,false,'wall'],
  ['linenTower','Havlu Dolabı','furniture',1.12,2.42,.78,true],['towelRail','Havlu Askısı','decor',1.42,.85,.2,false,'wall']
 ].map(([id,title,category,w,h,d,solid,mount='floor'])=>({id,title,category,w,h,d,solid,mount}))
+// Dimensions match the bounds of the imported models in both house renderers.
+const POLY_PIZZA_PRODUCTS=[
+ ['rockingChair','Ahşap Sallanan Koltuk','home','seating','furniture',1.03,1.43,1.33,'#b58563'],
+ ['radioStand','Radyo Sehpası','home','tables','furniture',1.34,1.34,.58,'#a77e62'],
+ ['artEasel','Ressamın Şövalesi','home','art','decor',1.10,2.62,1.55,'#b08864'],
+ ['corkboard','Not Panosu','home','decor','decor',1.55,1.07,.07,'#a47a57','wall'],
+ ['singleBed','Tek Kişilik Yatak','sleep','seating','furniture',1.8,1.17,3.45,'#ab829d'],
+ ['wardrobe','Çift Kapılı Gardırop','sleep','storage','furniture',1.53,2.9,.86,'#b69a81'],
+ ['alarmStand','Saatli Komodin','sleep','storage','furniture',.9,1.44,.78,'#9eaf9b'],
+ ['wallShelf','Ahşap Duvar Rafı','sleep','storage','decor',1.45,.37,.5,'#b58e65','wall'],
+ ['kitchenBar','Kahvaltı Barı','feed','tables','fixtures',1.76,1.7,.86,'#91a58b'],
+ ['barStool','Minderli Bar Taburesi','feed','seating','furniture',.71,1.16,.62,'#bf8c7f'],
+ ['coffeeStation','Kahve Köşesi','feed','storage','fixtures',.97,1.96,.78,'#a0aca0'],
+ ['breakfastStation','Çay ve Tost Köşesi','feed','storage','fixtures',1.55,1.82,.76,'#b79872'],
+ ['washer','Çamaşır Makinesi','bath','storage','fixtures',1.24,1.41,1.27,'#b3cbd0'],
+ ['roundShower','Kavisli Duşakabin','bath','storage','fixtures',1.55,3.02,1.55,'#c8d9d2'],
+ ['towelShelf','Katlı Havlu Rafı','bath','storage','textiles',1.45,.69,.53,'#a88ca2','wall'],
+ ['bathOrganizer','Açık Banyo Rafı','bath','storage','furniture',1.24,1.87,.49,'#a5b4a4']
+].map(([id,title,room,group,category,w,h,d,color,mount='floor'])=>({id,title,room,group,category,w,h,d,color,mount,solid:mount==='floor',model:`polypizza/${id}`,sprite:`/catalog-sprites/${id}.webp`}))
+PRODUCTS.push(...POLY_PIZZA_PRODUCTS)
 for(const i of SHOP_ITEMS.filter(i=>i.product)){const base=PRODUCTS.find(p=>p.id===i.base);PRODUCTS.push({...base,id:i.id,title:i.title,base:i.base,color:i.color})}
 export const WALL_SIDES={back:{axis:'z',at:-5.72,label:'Arka duvar'},left:{axis:'x',at:-5.72,label:'Sol duvar'},front:{axis:'z',at:5.72,label:'Ön duvar'},right:{axis:'x',at:5.72,label:'Sağ duvar'}}
 export const wallAlong=(wall,point)=>point[WALL_SIDES[wall].axis==='x'?'z':'x']
@@ -31,7 +52,7 @@ export const COLORS=['#b2d970','#ed9ba4','#f5dbb8','#a9c8db','#b79bc9','#edc76c'
 export const MAX_ITEMS=32
 export const productById=id=>PRODUCTS.find(p=>p.id===id)
 export const artworkById=id=>ARTWORKS.find(a=>a.id===id)
-export function productColor(id){return SHOP_INDEX[id]?.color||{window:'#a8bf88',counter:'#b5bc93',cabinet:'#b5bc93',sofa:'#cb7c6e',chair:'#7d9d92',plant:'#7d9d92',palm:'#7d9d92',cactus:'#8ba47c',lamp:'#dfc28e',tableLamp:'#dfc28e',starLamp:'#dfc28e',stringLights:'#edc76c',painting:'#b78259',rug:'#e3d5b8',cushion:'#cb7c6e',water:'#a9c8db',food:'#c69569',bed:'#bd8e89',sideboard:'#ac8062',recordPlayer:'#895b65',dresser:'#c39d85',bedThrow:'#ac90a5',kitchenIsland:'#849880',spiceRack:'#a47652',linenTower:'#799d99',towelRail:'#7faaa6'}[id]||'#bc9a75'}
+export function productColor(id){return productById(id)?.color||{window:'#a8bf88',counter:'#b5bc93',cabinet:'#b5bc93',sofa:'#cb7c6e',chair:'#7d9d92',plant:'#7d9d92',palm:'#7d9d92',cactus:'#8ba47c',lamp:'#dfc28e',tableLamp:'#dfc28e',starLamp:'#dfc28e',stringLights:'#edc76c',painting:'#b78259',rug:'#e3d5b8',cushion:'#cb7c6e',water:'#a9c8db',food:'#c69569',bed:'#bd8e89',sideboard:'#ac8062',recordPlayer:'#895b65',dresser:'#c39d85',bedThrow:'#ac90a5',kitchenIsland:'#849880',spiceRack:'#a47652',linenTower:'#799d99',towelRail:'#7faaa6'}[id]||'#bc9a75'}
 export function item(product,x,z,extra={}){const p=productById(product);return {product,x,z,y:p?.mount==='wall'?3:0,rotation:0,color:productColor(product),scale:1,art:'prince-home',wall:p?.mount==='wall'?'back':'floor',...extra}}
 export function defaultRoomLayout(room){
  const list=[item('painting',-3.3,-5.72,{y:3.35,art:`prince-${room}`,color:'#c69569'}),item('window',-5.72,-3.5,{y:2.7,wall:'left'}),item('stringLights',-5.72,2.8,{y:4,wall:'left'}),item('plant',4.8,-2.6),item('rug',0,-.7,{color:'#b2d970'})]

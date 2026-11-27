@@ -953,6 +953,10 @@ func make_item(id: String, value: Dictionary) -> void:
 		cat_bed(root,size,color)
 	elif product == "scratchingPost":
 		cat_tree(root,size,color,str(value.product) == "catCastle")
+	elif dims.has("model"):
+		model(str(dims.model),root,size)
+		if color != Color(str(dims.color)):
+			paint_model(root,"catalog_accent",color,2)
 	elif GENERATED_MODELS.has(product):
 		model(GENERATED_MODELS[product],root,size)
 		var palette := str({"basket":"linen","pouf":"linen","painting":"oak"}.get(product,""))

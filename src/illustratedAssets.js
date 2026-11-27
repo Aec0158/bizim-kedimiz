@@ -3,10 +3,44 @@ import {dimensions,productById,bounds} from './roomCatalog.js'
 export const INK='#49382b',WOOD='#b78259',CREAM='#f6ecd7'
 export function shade(hex,amount){const n=parseInt(hex.replace('#',''),16);return '#'+[16,8,0].map(shift=>Math.max(0,Math.min(255,((n>>shift)&255)+amount)).toString(16).padStart(2,'0')).join('')}
 export function roundPath(ctx,x,y,w,h,r=.1){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath()}
+
+function softCatalogColor(hex){
+ const rgb=[1,3,5].map(offset=>parseInt(hex.slice(offset,offset+2),16))
+ const high=Math.max(...rgb),range=high-Math.min(...rgb)
+ if(range<high*.25||range===0)return rgb
+ const value=Math.min(high,255*.82),saturation=Math.min(range/high,.42)
+ return rgb.map(channel=>value*(1-saturation*(high-channel)/range))
+}
+
+// Four quarter turns across the top row, with their editable material masks below.
+function drawCatalogSprite(ctx,image,value,meta,view){
+ if(!image?.complete||!image.naturalWidth)return
+ const tile=image.naturalHeight/2
+ const angle={back:0,left:90,front:180,right:270}[value.wall]??value.rotation??0
+ let sx=tile*angle/90,source=image
+ if(value.color&&value.color!==meta.color){
+  const canvas=document.createElement('canvas')
+  canvas.width=tile;canvas.height=tile*2
+  const paint=canvas.getContext('2d',{willReadFrequently:true})
+  paint.drawImage(image,sx,0,tile,tile*2,0,0,tile,tile*2)
+  const colors=paint.getImageData(0,0,tile,tile),mask=paint.getImageData(0,tile,tile,tile).data
+  const tint=softCatalogColor(value.color).map((channel,i)=>channel/parseInt(meta.color.slice(1+i*2,3+i*2),16))
+  for(let pixel=0;pixel<mask.length;pixel+=4){
+   const strength=mask[pixel]*mask[pixel+3]/65025
+   for(let channel=0;channel<3;channel++)colors.data[pixel+channel]*=1+(tint[channel]-1)*strength
+  }
+  paint.putImageData(colors,0,0)
+  source=canvas;sx=0
+ }
+ const anchor=project(value,view),scale=view.scale*(value.scale||1)/35
+ ctx.drawImage(source,sx,0,tile,tile,anchor.x-tile/2*scale,anchor.y-156*scale,tile*scale,tile*scale)
+}
+
 export function assetDescriptor(id,value,room){const p=dimensions(value);return {...p,id,assetId:value.product,roomId:room,position:{x:value.x,y:value.y,z:value.z},footprint:bounds(value),rotation:value.rotation,surface:value.wall,renderAnchor:value.wall==='floor'?'floor-center':'wall-center',collision:productById(value.product).solid,interaction:['food','water','litter'].includes(value.product)?value.product:['lamp','tableLamp','starLamp','stringLights','moonLamp'].includes(value.product)?'light':value.product==='painting'?'art':null}}
 export function drawIllustratedAsset(ctx,value,view,images={}){
  value={...value,product:productById(value.product)?.base||value.product}
  const inkScale=Math.max(2.3,Math.min(4,view.scale/15));const meta=dimensions(value),c=value.color||'#7d9d92',r=value.rotation||0,scale=value.scale||1
+ if(meta.sprite){drawCatalogSprite(ctx,images.catalog?.(meta.sprite),value,meta,view);return}
  const p=(x,y,z)=>{const t=rotatePoint(x*scale,z*scale,r);return project({x:value.x+t.x,y:value.y+y*scale,z:value.z+t.z},view)}
  const path=(pts,fill,stroke=INK,width=1.2)=>{ctx.beginPath();pts.forEach((v,i)=>{const a=p(...v);i?ctx.lineTo(a.x,a.y):ctx.moveTo(a.x,a.y)});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width*inkScale;ctx.stroke()}}
  const line=(pts,color=INK,width=1,alpha=1)=>{ctx.save();ctx.globalAlpha*=alpha;ctx.beginPath();pts.forEach((v,i)=>{const a=p(...v);i?ctx.lineTo(a.x,a.y):ctx.moveTo(a.x,a.y)});ctx.strokeStyle=color;ctx.lineWidth=width*inkScale;ctx.stroke();ctx.restore()}

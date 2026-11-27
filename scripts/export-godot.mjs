@@ -80,6 +80,9 @@ sources.push(...['misket','beyaz','kara','kiremit','sari'].map(name=>`godot/asse
 sources.push(...['mona','pearl','wave'].map(name=>`godot/assets/art/classic-${name}.webp.import`))
 sources.push('scripts/build-home-furniture.py','godot/home_floor.gdshader','godot/home_wall.gdshader','godot/home_rug.gdshader','godot/floor_contact.gdshader',
  ...(await readdir('godot/assets/home')).filter(name=>name.endsWith('.glb')||name.endsWith('.glb.import')).map(name=>'godot/assets/home/'+name))
+const catalogDir='godot/assets/generated/polypizza'
+sources.push(...(await readdir(catalogDir)).filter(name=>/\.glb(?:\.import)?$/.test(name)).map(name=>`${catalogDir}/${name}`),
+ ...['poly-silhouette.webp','poly-silhouette.webp.import',...['terrace','moon','citrus','tide'].map(name=>`home-${name}.webp.import`)].map(name=>`godot/assets/art/${name}`))
 sources.push('godot/player_avatar.gd','godot/shared_world_view.gd','functions/shared/house_plan.json')
 if(!(await readFile('godot/house_plan.json')).equals(await readFile('functions/shared/house_plan.json'))){
  throw Error('World navigation and Godot must use the same doorway geometry.')

@@ -12,7 +12,17 @@ import {COLLECTIONS} from './homeExperience.js'
 import {drawPrinceArt} from './princeArt.js'
 export function ArtImage({art,large=false}){const src=useMemo(()=>art.src?(large?art.src:art.thumb):drawPrinceArt(art.scene,large?2560:320).toDataURL('image/webp',.94),[art.id,large]);return <img src={src} alt={art.title} loading={large?'eager':'lazy'} decoding="async"/>}
 export function ArtPreview({id,onClose}){const art=artworkById(id),[zoom,setZoom]=useState(false);useBackLayer(true,onClose,100);useEffect(()=>{const old=document.body.style.overflow;document.body.style.overflow='hidden';const close=e=>{if(e.key==='Escape')onClose()};document.addEventListener('keydown',close);return()=>{document.body.style.overflow=old;document.removeEventListener('keydown',close)}},[]);if(!art)return null;return createPortal(<div className="art-viewer" role="dialog" aria-modal="true" aria-label={art.title}><header><div><h2>{art.title}</h2><p>{art.artist||art.collection} · {art.width} × {art.height} px</p></div><button autoFocus onClick={onClose}>✕ Kapat</button></header><div className={`art-viewer-image ${zoom?'zoomed':''}`}><ArtImage art={art} large/></div><footer><button onClick={()=>setZoom(v=>!v)}>{zoom?'Tamamını göster':'Ayrıntıya yaklaş'}</button><p>{art.credit}</p>{art.source&&<a href={art.source} target="_blank" rel="noreferrer">Eser bilgisi ve kaynak ↗</a>}</footer></div>,document.body)}
-const catalogGroups=[['seating','Oturma',['sofa','chair','bench','pouf','bed']],['tables','Masalar',['table','dining','desk','nightstand']],['storage','Depolama',['sideboard','dresser','linenTower','kitchenIsland','shelf','cabinet','fridge','counter','vanity','piano','tv']],['lights','Aydınlatma',['lamp','tableLamp','starLamp']],['plants','Bitkiler',['plant','palm','cactus','flowers']],['decor','Dekor',['recordPlayer','bedThrow','spiceRack','towelRail','painting','clock','mirror','window','rug']],['cat','Kedi eşyaları',['cushion','catHouse','food','water','litter','basket','scratchingPost']],['surfaces','Duvar ve zemin',[]]]
+const catalogGroups=[
+ ['seating','Oturma',['sofa','chair','bench','pouf','bed']],
+ ['tables','Masalar',['table','dining','desk','nightstand']],
+ ['storage','Depolama',['sideboard','dresser','linenTower','kitchenIsland','shelf','cabinet','fridge','counter','vanity','piano','tv','bath']],
+ ['lights','Aydınlatma',['lamp','tableLamp','starLamp']],
+ ['plants','Bitkiler',['plant','palm','cactus','flowers']],
+ ['decor','Dekor',['recordPlayer','bedThrow','spiceRack','towelRail','painting','clock','mirror','window','rug']],
+ ['art','Tablolar',['painting']],
+ ['cat','Kedi eşyaları',['cushion','catHouse','food','water','litter','basket','scratchingPost']],
+ ['surfaces','Duvar ve zemin',[]]
+]
 export default function RoomDesigner({room,onWall,layout,selected,onSelect,onAdd,onPatch,onMove,onMoveStart,onRemove,onLook,onReset,onPreview,issue,saving,dirty,notice,onUndo,onRedo,canUndo,canRedo,onDuplicate,onCollection,stars=0,shop,premium=false,onShop,expanded=false,onExpandedChange}){
  const [category,setCategory]=useState('room'),[artCollection,setArtCollection]=useState('Küçük Prens'),[section,setSection]=useState('catalog')
  useBackLayer(section!=='catalog',()=>setSection('catalog'),90)
@@ -27,7 +37,8 @@ export default function RoomDesigner({room,onWall,layout,selected,onSelect,onAdd
  useEffect(()=>{if(selected!=null)setSection('selection')},[selected])
  const roomItems={home:['sideboard','recordPlayer','sofa','chair'],sleep:['dresser','bedThrow','bed','nightstand'],feed:['kitchenIsland','spiceRack','counter','dining'],bath:['linenTower','towelRail','vanity','bath']}
  const ids=category==='room'?(roomItems[room]||[]):catalogGroups.find(v=>v[0]===category)?.[2]||[]
- const products=PRODUCTS.filter(p=>ids.includes(p.id)||ids.includes(p.base)&&p.id!=='painting')
+ const featured=PRODUCTS.filter(p=>category==='room'?p.room===room:p.group===category)
+ const products=[...featured,...PRODUCTS.filter(p=>ids.includes(p.id)||ids.includes(p.base)&&p.id!=='painting')]
  const DrawerCaret=expanded?CaretDown:CaretUp
  return <aside ref={drawer} className={`room-designer illustrated-drawer ${expanded?'drawer-expanded':''}`} aria-label="Oda düzenleme kataloğu">
  <header className="drawer-heading"><button className="drawer-grip" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={()=>finishDrag()} onPointerCancel={()=>finishDrag(true)} onClick={()=>{if(drag.current?.suppressClick){drag.current=null;return}onExpandedChange(!expanded)}} aria-expanded={expanded} aria-label={expanded?'Kataloğu küçült':'Kataloğu büyüt'}><span className="drawer-handle"/><b>{value?product.title:'Oda düzeni'}</b><small>{Object.keys(layout.items).length}/32 eşya</small><DrawerCaret size={16} aria-hidden="true"/></button><button onClick={onUndo} disabled={!canUndo||saving} aria-label="Geri al"><ArrowArcLeft size={20} aria-hidden="true"/></button><button onClick={onRedo} disabled={!canRedo||saving} aria-label="İleri al"><ArrowArcRight size={20} aria-hidden="true"/></button></header>

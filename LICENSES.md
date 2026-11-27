@@ -1,4 +1,10 @@
 
+## Poly Pizza room catalog
+
+The room catalog includes CC0 models adapted from Poly Pizza. The item-by-item
+sources and authors for the models, previews and framed artwork are listed in
+[the catalog source inventory](godot/assets/generated/polypizza/SOURCES.md).
+
 ## Tooling
 
 - `.claude/agents/art-director.md` and `.claude/docs/art-bible-template.md` are adapted from [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) by Donchitos, MIT License.

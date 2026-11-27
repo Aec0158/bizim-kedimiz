@@ -12,13 +12,19 @@ const GAME_URL = gameUrl(process.env.EXPO_PUBLIC_GAME_URL, __DEV__);
 const GAME_SOURCE = {uri: GAME_URL};
 
 export default function GameScreen() {
-  const updater = useApkUpdates();
+  const updater = useApkUpdates(GAME_URL);
   const web = useRef<WebView<object>>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
   const loaded = useRef(false);
   useEffect(() => { trackForeground(); }, []);
+  const publishUpdate = useCallback(() => {
+    if (!loaded.current) return;
+    const ready = updater.version === null ? 'false' : 'true';
+    web.current?.injectJavaScript(`document.documentElement.dataset.apkUpdateReady='${ready}';window.dispatchEvent(new Event('bizim-apk-state'));true;`);
+  }, [updater.version]);
+  useEffect(publishUpdate, [publishUpdate]);
   // Widget taps arrive as deep links; hand the screen to the game once it is loaded.
   const deliverWidgetTarget = useCallback(() => {
     if (!loaded.current) return;
@@ -61,7 +67,13 @@ export default function GameScreen() {
         bounces={false} overScrollMode="never" setDisplayZoomControls={false}
         originWhitelist={['*']}
         injectedJavaScriptBeforeContentLoaded={EXPO_WEB_SCRIPT+`document.documentElement.dataset.widgetSupport='${WIDGET_AVAILABLE?'native':'expo-go'}';true;`} injectedJavaScript={EXPO_WEB_SCRIPT}
-        onMessage={({nativeEvent})=>{void syncWidget(nativeEvent.data,nativeEvent.url,GAME_URL);}}
+        onMessage={({nativeEvent})=>{
+          if (nativeEvent.data === 'bizim-install-apk') {
+            if (updater.version !== null && nativeEvent.url.startsWith('https:') && navigationTarget(nativeEvent.url,GAME_URL) === 'internal') void updater.install();
+            return;
+          }
+          void syncWidget(nativeEvent.data,nativeEvent.url,GAME_URL);
+        }}
         onShouldStartLoadWithRequest={request => {
           const target = navigationTarget(request.url, GAME_URL);
           if (target === 'external' && request.isTopFrame !== false) openExternal(request.url);
@@ -69,16 +81,12 @@ export default function GameScreen() {
         }}
         onOpenWindow={({nativeEvent}) => openExternal(nativeEvent.targetUrl)}
         // Android also emits onLoadStart for history changes inside the running game.
-        onLoad={() => {setLoading(false);loaded.current=true;setTimeout(deliverWidgetTarget,1500);}}
+        onLoad={() => {setLoading(false);loaded.current=true;publishUpdate();setTimeout(deliverWidgetTarget,1500);}}
         onError={() => {setLoading(false);setError('Oyuna bağlanamadık. İnternet bağlantını kontrol edip tekrar dene.');}}
         onHttpError={({nativeEvent}) => {if (navigationTarget(nativeEvent.url,GAME_URL)==='internal' && nativeEvent.url === GAME_URL) {setLoading(false);setError(`Sunucu şu anda yanıt veremiyor (${nativeEvent.statusCode}).`);}}}
         onContentProcessDidTerminate={() => {setLoading(false);setError('Oyun görünümü kapandı. Yeniden açabilirsin.');}}
         onRenderProcessGone={() => {setLoading(false);setError('Oyun görünümü kapandı. Yeniden açabilirsin.');}}
       />
-      {!loading && !error && updater.version !== null && <View style={styles.update} accessibilityLiveRegion="polite">
-        <Text style={styles.updateText}>Güncelleme indirildi.</Text>
-        {updateButton}
-      </View>}
       {(loading || error) && <View style={styles.cover} accessibilityLiveRegion="polite">
         <Image source={require('../../assets/misket.png')} style={styles.cat} accessibilityLabel="Misket"/><Text style={styles.title}>Bizim Kedimiz</Text>
         {error ? <><Text style={styles.description}>{error}</Text><Pressable accessibilityRole="button" style={styles.button} onPress={() => {setError('');setLoading(true);setRevision(n=>n+1);}}><Text style={styles.buttonText}>Yeniden dene</Text></Pressable>{updateButton}</>
@@ -88,8 +96,6 @@ export default function GameScreen() {
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
-  update:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',padding:10,gap:8,backgroundColor:'#f7f0e8'},
-  updateText:{color:'#594536',flexShrink:1},
   root:{flex:1,backgroundColor:'#f7f0e8'}, web:{flex:1,backgroundColor:'#f7f0e8'},
   cover:{position:'absolute',top:0,bottom:0,left:0,right:0,backgroundColor:'#f7f0e8',alignItems:'center',justifyContent:'center',padding:28,gap:16},
   cat:{width:210,height:210,resizeMode:'contain'},title:{fontSize:26,fontWeight:'700',color:'#594536'},

@@ -1,5 +1,7 @@
 package com.bizimkedimiz.updates
 
+import android.app.Activity
+import android.app.ActivityManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -47,40 +49,46 @@ class ApkInstallReceiver : BroadcastReceiver() {
 
 class ApkUpdatesModule : Module() {
   private val context get() = requireNotNull(appContext.reactContext)
+
+  override fun definition() = ModuleDefinition {
+    Name("BizimApkUpdates")
+    AsyncFunction("schedule") { gameUrl: String -> GameUpdateJob.schedule(context, gameUrl) }
+    AsyncFunction("prepare") { ApkUpdater.from(context).prepare() }
+    AsyncFunction("applyAutomatically") { ApkUpdater.from(context).applyAutomatically() }
+    AsyncFunction("install") {
+      val activity = requireNotNull(appContext.currentActivity)
+      ApkUpdater.from(context).install(activity)
+    }.runOnQueue(Queues.MAIN)
+  }
+}
+
+internal class ApkUpdater private constructor(private val context: Context) {
   private val directory get() = File(context.cacheDir, "apk-updates").apply { mkdirs() }
   private val apk get() = File(directory, "update.apk")
   @Volatile private var readyVersion: Int? = null
 
-  override fun definition() = ModuleDefinition {
-    Name("BizimApkUpdates")
-    AsyncFunction("prepare") { prepare() }
-    AsyncFunction("applyAutomatically") { applyAutomatically() }
-    AsyncFunction("install") {
-      val activity = requireNotNull(appContext.currentActivity)
-      check(readyVersion != null && apk.isFile)
-      val state = context.getSharedPreferences(INSTALL_STATE, Context.MODE_PRIVATE)
-      val pending = state.getInt(ACTIVE_SESSION, -1)
-      if (pending >= 0 && context.packageManager.packageInstaller.getSessionInfo(pending) != null) {
-        return@AsyncFunction false
-      }
-      if (Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
-        activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")))
-        false
-      } else {
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.apkupdates", apk)
-        activity.startActivity(Intent(Intent.ACTION_VIEW).apply {
-          setDataAndType(uri, "application/vnd.android.package-archive")
-          addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        })
-        true
-      }
-    }.runOnQueue(Queues.MAIN)
+  fun install(activity: Activity): Boolean {
+    check(readyVersion != null && apk.isFile)
+    val state = context.getSharedPreferences(INSTALL_STATE, Context.MODE_PRIVATE)
+    val pending = state.getInt(ACTIVE_SESSION, -1)
+    if (pending >= 0 && context.packageManager.packageInstaller.getSessionInfo(pending) != null) return false
+    if (Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
+      activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")))
+      return false
+    }
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.apkupdates", apk)
+    activity.startActivity(Intent(Intent.ACTION_VIEW).apply {
+      setDataAndType(uri, "application/vnd.android.package-archive")
+      addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    })
+    return true
   }
 
   @Synchronized
-  private fun applyAutomatically() {
+  fun applyAutomatically() {
     val version = readyVersion ?: return
     if (Build.VERSION.SDK_INT < 31 || !context.packageManager.canRequestPackageInstalls() || !apk.isFile) return
+    if (gameVisible() || Thread.currentThread().isInterrupted) return
 
     val state = context.getSharedPreferences(INSTALL_STATE, Context.MODE_PRIVATE)
     if (state.getInt(ATTEMPTED_VERSION, 0) >= version) return
@@ -97,6 +105,10 @@ class ApkUpdatesModule : Module() {
           apk.inputStream().use { it.copyTo(output) }
           session.fsync(output)
         }
+        if (gameVisible() || Thread.currentThread().isInterrupted) {
+          installer.abandonSession(id)
+          return
+        }
         val receiver = PendingIntent.getBroadcast(
           context, id, Intent(context, ApkInstallReceiver::class.java),
           PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
@@ -111,8 +123,14 @@ class ApkUpdatesModule : Module() {
     }
   }
 
+  private fun gameVisible(): Boolean {
+    val process = ActivityManager.RunningAppProcessInfo()
+    ActivityManager.getMyMemoryState(process)
+    return process.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
+  }
+
   @Synchronized
-  private fun prepare(): Int? {
+  fun prepare(): Int? {
     if ((context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) return null
     val manifest = JSONObject(String(fetch("latest.json", 8192), Charsets.UTF_8))
     val payload = Base64.decode(manifest.getString("payload"), Base64.DEFAULT)
@@ -150,6 +168,7 @@ class ApkUpdatesModule : Module() {
           var count = 0L
           val buffer = ByteArray(32 * 1024)
           while (true) {
+            if (Thread.currentThread().isInterrupted) throw IOException("Update paused")
             val length = stream.read(buffer)
             if (length == -1) break
             count += length
@@ -215,6 +234,11 @@ class ApkUpdatesModule : Module() {
   }
 
   companion object {
+    private var instance: ApkUpdater? = null
+
+    @Synchronized
+    fun from(context: Context): ApkUpdater = instance ?: ApkUpdater(context.applicationContext).also { instance = it }
+
     private const val PUBLIC_KEY = "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAskNzemoVcyQsxZFufY929b035EP15m/JXD/eU5oXZfwHge/iqHe8pYP0zvxpVjJ1YXefPWM2U8Xk7fvxL86oJNfN7Ub9WypX9NVSISPHlBzN3VQakPw7qWgGZxlI9yEEVyIieeAXuYVkt+3NCUxuMW4lThFg323A0PRn89rpbYPKGxOWXpCIzj2bhCSCt49d3L+cvgL5u2kj8HfpWgReO4zU/Dr5yU7DRhaCLlpQln45EuYvyh0Ydaoodp+oIqwOHRe2dgNIQYNccB1c+6H2wTCaRJh+umkO0aXERDsoqEzBf27/O0LWzn7393Z9ayR2L7fQn/omv06NCzdXaQ/N2mrwqGZcoGIBvX8GzwgFFISg0fU+4lm0lyZLCtJ4FQcGE7ex7YzCEdwd4PB5ybKSP6sb7k/lsLyhn8A/WOZu/0xJ6BqqASVddj0q8v9LuZNhjbxR87ZVS/4v60COOSTFlY5HCfQjWswHaBT/n8x/4dgAYtou25j/O8/qkQokuwCzAgMBAAE="
   }
 }

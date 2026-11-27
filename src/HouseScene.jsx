@@ -102,7 +102,7 @@ export default function HouseScene({active=true,room,onRoomChange,shop,premium=f
  const preparedLayouts=useMemo(()=>Object.fromEntries(Object.keys(rooms).map(id=>[id,resolveLayout(id,roomLayouts?.[id],interior||{},pet)])),[roomLayouts,interior,pet.roomStyle])
  const personal=worldConfig.mode==='personal'
  const character=worldConfig.character
- const life=useSharedHome({mode:usingFallback&&!personal?null:worldConfig.mode,home:worldConfig.home,uid:worldConfig.uid,layouts:preparedLayouts,
+ const life=useSharedHome({mode:worldConfig.mode,home:worldConfig.home,uid:worldConfig.uid,layouts:preparedLayouts,
   pet,houseCare,personality,visible:active,person:worldConfig.person,localRoom:worldConfig.localRoom,onLocalCare:worldConfig.onLocalCare,
   startRoom:room,appearance:character?.own?{look:character.own,version:character.scene?.avatars?.[worldConfig.uid]?.version}:null,
   onPersonalCare:worldConfig.onPersonalCare})

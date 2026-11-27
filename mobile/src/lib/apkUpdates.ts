@@ -3,6 +3,7 @@ import {Alert,AppState,Platform} from 'react-native';
 import {requireOptionalNativeModule} from 'expo';
 
 type NativeUpdates = {
+  schedule?(url: string): Promise<void>;
   prepare(): Promise<number|null>;
   applyAutomatically(): Promise<void>;
   install(): Promise<boolean>;
@@ -11,10 +12,11 @@ const updates = Platform.OS === 'android'
   ? requireOptionalNativeModule<NativeUpdates>('BizimApkUpdates')
   : null;
 
-export function useApkUpdates() {
+export function useApkUpdates(gameUrl: string) {
   const [version, setVersion] = useState<number|null>(null);
   useEffect(() => {
     if (!updates) return;
+    void updates.schedule?.(gameUrl).catch(() => {});
     let mounted = true;
     let lastCheck = 0;
     let checking = false;
@@ -22,7 +24,7 @@ export function useApkUpdates() {
     const applyInBackground = () => {
       if (readyVersion !== null && AppState.currentState === 'background') {
         void updates.applyAutomatically().catch(() => {
-          // The install button remains available if Android declines the automatic session.
+          // Installation can still be requested from preferences if Android needs approval.
         });
       }
     };
@@ -49,7 +51,7 @@ export function useApkUpdates() {
     });
     const interval = setInterval(() => { if (AppState.currentState === 'active') void check(); }, 30 * 60000);
     return () => { mounted = false; foreground.remove(); clearInterval(interval); };
-  }, []);
+  }, [gameUrl]);
   return {version, install: async () => {
     try {
       await updates?.install();

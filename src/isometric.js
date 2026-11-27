@@ -4,6 +4,13 @@ export function project({x=0,y=0,z=0},view){return {x:view.cx+(x-z)*ISO_X*view.s
 export function unproject(point,view,y=0){const a=(point.x-view.cx)/(ISO_X*view.scale),b=(point.y-view.cy)/view.scale+y;return {x:b+a/2,z:b-a/2,y}}
 export function wallPoint(point,view,wall){const a=(point.x-view.cx)/(ISO_X*view.scale);if(wall==='back'){const z=-5.72,x=a+z;return {x,z,y:(x+z)*ISO_Y-(point.y-view.cy)/view.scale}}const x=-5.72,z=x-a;return {x,z,y:(x+z)*ISO_Y-(point.y-view.cy)/view.scale}}
 export function makeView(width,height,zoom=1,focus=null){const scale=Math.min((width-24)/(24*ISO_X),(height-30)/17.4)*zoom;const view={scale,cx:width/2,cy:(height+5.2*scale)/2};if(focus){const p=project(focus,view);view.cx+=width/2-p.x;view.cy+=height*.6-p.y}return view}
+export function followFloor(previous,target,delta){
+ if(!previous)return target
+ const dx=target.x-previous.x,dz=target.z-previous.z,distance=Math.hypot(dx,dz)
+ if(distance<.001)return target
+ const time=Math.min(delta,.06),amount=Math.min(1-Math.exp(-time*10),7.6*time/distance)
+ return {x:previous.x+dx*amount,z:previous.z+dz*amount}
+}
 export function polygonContains(point,vertices){let inside=false;for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){const a=vertices[i],b=vertices[j];if(((a.y>point.y)!==(b.y>point.y))&&point.x<(b.x-a.x)*(point.y-a.y)/(b.y-a.y)+a.x)inside=!inside}return inside}
 export function rotatePoint(x,z,degrees){const angle=degrees*Math.PI/180;return {x:x*Math.cos(angle)+z*Math.sin(angle),z:-x*Math.sin(angle)+z*Math.cos(angle)}}
 export function snapPosition(point,wall='floor'){const snap=n=>Math.round(n*4)/4;if(wall==='floor')return {x:snap(point.x),z:snap(point.z)};return wall==='left'?{z:snap(point.z),y:snap(point.y)}:{x:snap(point.x),y:snap(point.y)}}

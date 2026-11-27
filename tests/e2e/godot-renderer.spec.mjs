@@ -2,10 +2,132 @@ import {test,expect} from '@playwright/test'
 import {readFileSync} from 'node:fs'
 const GODOT_ENTRY='/godot/'+JSON.parse(readFileSync('src/godotBundle.json','utf8')).entry
 import {defaultRoomLayout,defaultLook,dimensions,bounds,PRODUCTS,item} from '../../src/roomCatalog.js'
+import {avatarPalette,defaultAvatar} from '../../functions/world/appearance.js'
 function snapshot(room='home'){
  const items=defaultRoomLayout(room)
  return {room,layout:{items:Object.fromEntries(Object.entries(items).map(([id,v])=>[id,{...v,dimensions:dimensions(v),bounds:bounds(v)}])),look:defaultLook(room)},cat:{x:0,z:2.4,route:[],mode:'idle',elapsed:0,thought:'',emotion:'happy'},lighting:{mode:'day',sunColor:'#fff1d6',lampsOn:true,background:'#fff3dd'},pet:{name:'Misket'},motion:false,selected:null,editing:false}
 }
+
+test('the exported 3D model visibly walks and performs each dance with motion effects off',async({page})=>{
+ test.setTimeout(180000)
+ await page.setViewportSize({width:390,height:540})
+ await page.addInitScript(()=>{
+  window.auditFrames={}
+  window.addEventListener('message',event=>{
+   if(event.data?.action==='preview')window.auditFrames[event.data.captureId]=event.data.image
+  })
+ })
+ await page.goto(GODOT_ENTRY)
+ await page.waitForFunction(()=>typeof window.bizimReceive==='function')
+ const frame={...snapshot(),cameraMode:'plan',quality:'economy',sceneRevision:1}
+ frame.layout.items={}
+ frame.cat.room='bath'
+ frame.rooms={sleep:snapshot('sleep').layout,feed:snapshot('feed').layout,bath:snapshot('bath').layout}
+ const actor={room:'home',x:1,z:0,y:0,rotation:-Math.PI/2,state:'idle',moving:false,poseTime:0,appearanceVersion:1,
+  look:{...avatarPalette(defaultAvatar()),top:'hoodie',topColorPaint:'#e92dc5',shoesPaint:'#2ff64b'}}
+ frame.life={uid:'test',players:{test:actor},doors:[]}
+ const send=()=>page.evaluate(data=>window.bizimReceive(JSON.stringify(data)),frame)
+ await send()
+ await page.waitForTimeout(650)
+ let next=0
+ async function paintedPose(color){
+  const id=String(++next)
+  await page.evaluate(id=>window.bizimCapture(id),id)
+  await page.waitForFunction(id=>window.auditFrames[id],id)
+  return page.evaluate(async({id,color})=>{
+   const bitmap=await createImageBitmap(await (await fetch(window.auditFrames[id])).blob())
+   const canvas=new OffscreenCanvas(bitmap.width,bitmap.height),context=canvas.getContext('2d')
+   context.drawImage(bitmap,0,0)
+   const {data}=context.getImageData(0,0,bitmap.width,bitmap.height),pixels=[]
+   for(let i=0;i<data.length;i+=4){
+    const red=data[i],green=data[i+1],blue=data[i+2]
+    const match=color==='shoes'?green>red+40&&green>blue+22:red>green+45&&blue>green+30
+    if(match)pixels.push([i/4%bitmap.width,Math.floor(i/4/bitmap.width)])
+   }
+   bitmap.close()
+   if(pixels.length<6)return []
+   const x=Math.min(...pixels.map(([x])=>x)),y=Math.min(...pixels.map(([,y])=>y))
+   return pixels.map(([px,py])=>`${px-x},${py-y}`)
+  },{id,color})
+ }
+ const strides=[]
+ for(let i=0;i<8;i++){
+  Object.assign(actor,{moving:true,state:'walking',x:1-i*.25,poseTime:i*.10})
+  await send()
+  await page.waitForTimeout(90)
+  strides.push((await paintedPose('shoes')).join('|'))
+ }
+ expect(strides.every(Boolean)).toBe(true)
+ expect(new Set(strides).size).toBeGreaterThan(4)
+ const styles=[]
+ for(const pose of ['dance','dance_step','dance_spin']){
+  Object.assign(actor,{moving:false,state:pose})
+  const poses=[]
+  for(const t of [.18,.55,1.1]){
+   actor.poseTime=t
+   await send()
+   await page.waitForTimeout(175)
+   poses.push((await paintedPose('top')).join('|'))
+  }
+  expect(poses.every(Boolean)).toBe(true)
+  expect(new Set(poses).size).toBeGreaterThan(2)
+  styles.push(poses.join(';'))
+ }
+ expect(new Set(styles).size).toBe(3)
+})
+
+test('the 2D fallback animates each dance and follows the player across the same doorway',async({browser})=>{
+ test.setTimeout(120000)
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true,reducedMotion:'reduce'})
+ const page=await context.newPage()
+ try{
+  await page.addInitScript(look=>{
+   const getContext=HTMLCanvasElement.prototype.getContext
+   HTMLCanvasElement.prototype.getContext=function(type,...args){
+    return type.startsWith('webgl')?null:getContext.call(this,type,...args)
+   }
+   localStorage.setItem('bizim-room','FALLBACK01')
+   localStorage.setItem('bizim-person','Deneme')
+   localStorage.setItem('bizim-avatars-FALLBACK01',JSON.stringify({Deneme:{...look,version:1}}))
+   localStorage.setItem('bizim-experience',JSON.stringify({motion:false,lighting:'day',lamps:'off',quality:'economy',cameraMode:'plan'}))
+  },defaultAvatar())
+  await page.goto('/')
+  const scene=page.locator('.illustrated-scene'),canvas=scene.locator('canvas')
+  await expect(scene).toHaveAttribute('data-renderer','canvas-2d',{timeout:65000})
+  await expect(scene).toHaveAttribute('data-life-player-state','idle')
+  // Compare the actual canvas around the centered avatar while it dances in place.
+  const sample=()=>canvas.evaluate(c=>Array.from(c.getContext('2d').getImageData(c.width/2-17,c.height*.6-40,34,42).data))
+  const styles=[]
+  for(const [label,pose] of [['Ritim tut','dance'],['Yan adım dansı','dance_step'],['Dönerek dans et','dance_spin']]){
+   await page.getByRole('button',{name:'Karakter hareketleri'}).click()
+   await page.getByRole('button',{name:label,exact:true}).click()
+   await expect(scene).toHaveAttribute('data-life-player-state',pose)
+   const first=await sample()
+   await expect.poll(async()=>{const next=await sample();return next.filter((channel,i)=>Math.abs(channel-first[i])>25).length}).toBeGreaterThan(25)
+   styles.push(first.join(','))
+  }
+  expect(new Set(styles).size).toBe(3)
+
+  await scene.evaluate(el=>{
+   window.cameraSamples=[]
+   window.cameraProbe=setInterval(()=>window.cameraSamples.push({
+    room:el.dataset.lifePlayerRoom,
+    floor:el.dataset.cameraFloor.split(',').map(Number),
+    player:el.dataset.lifePlayerState,
+   }),30)
+  })
+  await page.locator('.house-compass').getByRole('button',{name:'Yatak Odası',exact:true}).click()
+  await expect(scene).toHaveAttribute('data-life-player-room','sleep',{timeout:20000})
+  await expect(scene).toHaveAttribute('data-life-player-state','idle')
+  const samples=await page.evaluate(()=>{clearInterval(window.cameraProbe);return window.cameraSamples})
+  const edge=samples.findIndex(item=>item.room==='sleep')
+  expect(edge).toBeGreaterThan(4)
+  const [x,z]=samples[0].floor
+  expect(Math.hypot(samples[edge-1].floor[0]-x,samples[edge-1].floor[1]-z)).toBeGreaterThan(1)
+  expect(Math.hypot(samples[edge].floor[0]-samples[edge-1].floor[0],samples[edge].floor[1]-samples[edge-1].floor[1])).toBeLessThan(.5)
+  expect(samples.some(item=>['walking','room_transition'].includes(item.player))).toBe(true)
+ }finally{await context.close()}
+})
 
 test('the indoor view separates looking from tapping and keeps the room editor available',async({browser})=>{
  test.setTimeout(120000)

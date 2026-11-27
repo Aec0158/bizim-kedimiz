@@ -6,12 +6,13 @@ state="${XDG_STATE_HOME:-$HOME/.local/state}/bizim-kedimiz-updates"
 sdk="${ANDROID_HOME:-$HOME/Android}/build-tools/37.0.0"
 mkdir -p "$state/public"
 test -r "$state/signing.pem"
-test -r "$state/apk-cert.txt"
+test -s "$state/apk-cert.txt"
 exec 9>"$state/publish.lock"
 flock -x 9
 
 badging=$("$sdk/aapt2" dump badging "$apk")
-cert=$("$sdk/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+cert=$("$sdk/apksigner" verify --print-certs "$apk" | sed -nE 's/^(Signer #[0-9]+|V[0-9]+ Signer:)[[:space:]]+certificate SHA-256 digest: ([a-f0-9]{64})$/\2/p' | sort -u)
+[[ "$cert" =~ ^[a-f0-9]{64}$ ]]
 test "$cert" = "$(cat "$state/apk-cert.txt")"
 version=$(sed -n "s/^package: name='com\.bizimkedimiz\.expo' versionCode='\([0-9]*\)'.*/\1/p" <<< "$badging")
 [[ "$version" =~ ^[1-9][0-9]*$ ]]

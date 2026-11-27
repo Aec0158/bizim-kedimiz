@@ -152,9 +152,12 @@ test('two accounts create characters, see each other in the house and keep edits
   await godot.locator('canvas').evaluate(()=>parent.postMessage({type:'bizim-3d',action:'walk',point:{x:.75,z:1.25}},location.origin))
   await expect(second).toHaveAttribute('data-life-player-position','0.75,1.25',{timeout:12000})
   await expect(first).toHaveAttribute('data-partner-position','0.75,1.25')
-  await guest.getByRole('button',{name:'Karakter hareketleri'}).click()
-  await guest.getByRole('button',{name:'Yan adım dansı',exact:true}).click()
-  await expect(first).toHaveAttribute('data-partner-action','dance_step',{timeout:6000})
+  for(const [label,pose] of [['Ritim tut','dance'],['Yan adım dansı','dance_step'],['Dönerek dans et','dance_spin']]){
+   await guest.getByRole('button',{name:'Karakter hareketleri'}).click()
+   await guest.getByRole('button',{name:label,exact:true}).click()
+   await expect(second).toHaveAttribute('data-life-player-state',pose,{timeout:6000})
+   await expect(first).toHaveAttribute('data-partner-action',pose,{timeout:6000})
+  }
   await expect(first).toHaveAttribute('data-life-player-room','sleep')
 
   // Editing from the profile menu; the partner's house updates live.

@@ -120,6 +120,15 @@ test('an incomplete 3D download leaves the running release active',async()=>{
  assert.equal(await cache.match('/app-new.html'),undefined)
 })
 
+test('the Android maintenance page can stage game files without any open game client',async()=>{
+ const app=worker({fetch:async path=>new Response(path)})
+ const replies=[]
+ const message={data:{type:'CACHE_GAME_FILES'},ports:[{postMessage:value=>replies.push(value.ready)}]}
+ assert.equal(app.dispatch('message',{...message,source:{url:origin+'/app-new.html'}}),undefined)
+ await app.dispatch('message',{...message,source:{url:origin+'/game-sync.html'}})
+ assert.deepEqual(replies,[true])
+})
+
 test('local fonts use the installed cache but a new release fetches the updated font',async()=>{
  const caches = storage()
  let downloads = 0, font = 'font-v1'

@@ -75,14 +75,16 @@ Uygulama ikonu ve açılış karakteri oyundaki gerçek Misket modelinden `scrip
 
 ## Tailscale üzerinden Android güncellemeleri
 
-1.0.1 ve sonraki Android derlemeleri uygulama açılırken, tekrar öne
-geldiğinde ve ön planda 30 dakikada bir özel Tailscale sunucusunu kontrol
-eder. Daha yeni APK uygulama içinde indirilir ve imzalı sürüm kaydındaki
-SHA-256 ile doğrulanır. İzin verildikten sonra Android 12 ve üstünde
-oyun arka plana geçtiğinde otomatik kurulum denenir. Android ek onay
-isterse **Güncellemeyi kur** düğmesi indirilmiş paketi açar. İlk kullanımda
-Android, Bizim Kedimiz için bilinmeyen uygulama yükleme iznini açmayı
-isteyebilir.
+1.0.2 ve sonraki Android derlemeleri, açılış ve ön plana dönüşe ek olarak
+Android'in zamanladığı bir arka plan göreviyle güncellemeleri kontrol eder.
+Görev, oyun ekranı açıkken bir bildirim veya yazı göstermeden oyunun web
+dosyalarını hazırlar. Yeni oyun sürümü bir sonraki açılışta kullanılır.
+Daha yeni APK özel Tailscale sunucusundan indirilir ve imzalı sürüm
+kaydındaki SHA-256 ile doğrulanır. Android 12 ve üstünde izin varsa
+otomatik kurulum oyun arka plandayken denenir. Android ek onay isterse
+**Diğer → Tercihler → Uygulama güncellemesini kur** düğmesi indirilmiş
+paketi açar. Zorla durdurmadan sonra zamanlama uygulama yeniden açılınca
+devam eder.
 
 Sonraki Android paketlerinde `mobile/app.json` dosyasındaki
 `android.versionCode` değerini artır. Önceki APK ile aynı sertifikayla

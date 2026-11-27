@@ -58,6 +58,17 @@ self.addEventListener('periodicsync', event => {
   if (event.tag === 'app-release') event.waitUntil(checkRelease())
 })
 
+self.addEventListener('message', event => {
+  if (event.data?.type !== 'CACHE_GAME_FILES' || !event.source?.url || !event.ports[0]) return
+  const source = new URL(event.source.url)
+  if (source.origin !== self.location.origin || source.pathname !== '/game-sync.html') return
+  const reply = event.ports[0]
+  event.waitUntil(stageHome().then(
+    () => reply.postMessage({ ready: true }),
+    () => reply.postMessage({ ready: false })
+  ))
+})
+
 async function stageHome() {
   await Promise.all(GODOT_PRELOAD.map(path => godotFile(path, { cache: 'force-cache', priority: 'low' })))
   const cache = await caches.open(GODOT_CACHE)

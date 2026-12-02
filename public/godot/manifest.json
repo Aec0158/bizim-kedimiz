@@ -17,13 +17,13 @@
       "bytes": 2973,
       "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
     },
-    "home-0b6a843e8855baa3.pck": {
-      "bytes": 5481952,
-      "sha256": "0b6a843e8855baa34a57ce5b01381b1b9e798ffd9e53243897d7b0d7cc013742"
+    "home-7dd2464ecb5de20b.pck": {
+      "bytes": 5492100,
+      "sha256": "7dd2464ecb5de20b121e5b26ce85ed805a8d89af8909be956062da275741582e"
     },
-    "launcher-6b3400b29eec53be.html": {
+    "launcher-c497ee35876e8461.html": {
       "bytes": 9148,
-      "sha256": "e08775594312ea6fed11600d743b7b23e690f7d79ff015c238809064046f6bc6"
+      "sha256": "2f0170b7c4b9bc57ab38fa92347ea7648cb769c54c5f0cf00dc3d3428968c94a"
     }
   },
   "sources": {
@@ -101,7 +101,7 @@
     "godot/cat_signatures.gd": "e231a2e3d8f2dbbf6a0ba3b722b75a1f5054895c27d56fef5c853ee01f18957b",
     "godot/cat_effects.gd": "0978a14d43991933d438d91d450e052d946e243e983e6043e028a72580437640",
     "godot/cat_pose_modifier.gd": "4f43da2d76aed4a9a8974f0b0b2babd0d08abf99f57d086d3c7ea4c3814e0130",
-    "godot/camera_view.gd": "90f4a966eb5b1e828147224bad70217ef094c13991d881051299d6ab665e47ea",
+    "godot/camera_view.gd": "480802a89ca004aa76e10845f17bef2fd4fb8c099019dfa929e03a4ad077fa34",
     "godot/cat_coat.gdshader": "69ba7edcf6cd396a26dc268b1ce3dd2d89d9d3c0fcbd2f836e0620136015bcf9",
     "godot/assets/generated/cat/character_regions.png": "b5e85bf541ed88c20f7a59f6375f1c1b343974e4087e84f6c3ff5c00011001cc",
     "godot/assets/generated/cat/character_patterns.png": "17a35dc323eb3411e24c931baca8f399fd4352c8fe1e35d91b436db8e981bc35",
@@ -175,11 +175,11 @@
     "godot/assets/art/home-moon.webp.import": "faa421e314e34a17238d5c46049642774e1adbae1620ba1001cc6baf6b87e764",
     "godot/assets/art/home-citrus.webp.import": "11377f235d0411d85b376f0a4475a8bd16f53efcf5aa34436ce2147ae46c188c",
     "godot/assets/art/home-tide.webp.import": "f5cd5996ab21907bc022af589a8a569698217dd2c4528cdd69761df6d643818b",
-    "godot/player_avatar.gd": "12f3e0e0803c5c7c1621d05ff3a2ba71679d721253fd95162aa15ac90db50a53",
-    "godot/shared_world_view.gd": "2f67f9c53b3de99ba7ea55f48cdc4661588f5f560ede136bbab8cf14d6a1256a",
+    "godot/player_avatar.gd": "2116c8705fbc54c6b8f68873af82679450dd688bac5aa6ae139f166335cb158e",
+    "godot/shared_world_view.gd": "cfe491ff45f6517f629aa6c6c3a55a1c58c1aea8d6f074e5eddf7e2ecda36413",
     "functions/shared/house_plan.json": "d400a5ad10330c4b06a78775feb544a787bad030e1f421e863af9791d866ece3"
   },
   "integration": {
-    "src/godotBundle.json": "1e6d538498bdf21f8c7e4d85e41bf6f39908a5fcb429ca11d0df96f79f43987d"
+    "src/godotBundle.json": "8dd4e69262f29830b67bcb7b515446f89eec61515fd7f6585873a2e48ee7d8a8"
   }
 }

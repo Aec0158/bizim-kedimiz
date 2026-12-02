@@ -4,7 +4,11 @@ extends SceneTree
 ## chibi scale, looking where the character faces, your own body hidden (the partner and Misket
 ## stay), damped turns while walking, the seat's view when seated, a soft look up when asleep, the
 ## lens kept inside the room, and the other rooms' contents skipped while you are inside one.
+## The lens is about 90 degrees across on a portrait phone, and your own forearms and hands (skin
+## and sleeve colours from your look) sit in the lower corners, posed for walking, petting, sitting
+## and sleeping.
 
+const CameraView := preload("res://camera_view.gd")
 var failures := 0
 var house
 
@@ -72,7 +76,11 @@ func run() -> void:
 	check(absf(wrapf(forward_yaw()-avatar.rotation.y,-PI,PI)) < .08,"It looks where the character faces (yaw %.2f vs %.2f)" % [forward_yaw(),avatar.rotation.y])
 	check(house.camera.rotation.x < 0 and house.camera.rotation.x > -.4,"A slight downward look shows the floor ahead")
 	var fov: float = house.camera.fov
-	check(fov > 50 and fov < 92,"A comfortable field of view (got %.1f)" % fov)
+	var screen: Vector2 = house.get_viewport().get_visible_rect().size
+	var across: float = CameraView.across_of(fov,screen)
+	check(absf(across-CameraView.eye_fov_across(1.0)) < 1.0 and across >= 88.0,"A wide lens, about 90 degrees across (got %.1f across, %.1f tall)" % [across,fov])
+	check(house.camera.near <= .035,"The near plane is close so walls never cut into the wide lens")
+	await check_arms(avatar)
 
 	# Other rooms' furniture, floors and ceilings are skipped inside; the room you are in is drawn.
 	check(house.rooms.home.items.plant.visible,"The room you are in keeps its furniture")
@@ -93,10 +101,10 @@ func run() -> void:
 	check(absf(wrapf(forward_yaw()-before,-PI,PI)) > .3,"A drag turns the view")
 	house.view.zoom_eye(10.0)
 	await send(payload(),20)
-	check(house.camera.fov < fov and house.camera.fov >= 34.0,"Pinch narrows the lens, within limits")
+	check(house.camera.fov < fov and CameraView.across_of(house.camera.fov,screen) >= 74.5,"Pinch narrows the lens, within limits")
 	house.view.zoom_eye(.01)
 	await send(payload(),20)
-	check(house.camera.fov > fov and house.camera.fov <= 92.0,"Pinch widens the lens, within limits")
+	check(house.camera.fov > fov and CameraView.across_of(house.camera.fov,screen) <= 110.5,"Pinch widens the lens, within limits")
 	house.view.zoom_eye(1.0/house.view.eye_zoom)
 
 	# Walking: the view eases to the walking direction without a jerk in any frame.
@@ -131,6 +139,9 @@ func run() -> void:
 	await send(payload(),40)
 	check(house.camera.global_position.y < standing-.08,"Seated, the view is at the seat (%.2f < %.2f)" % [house.camera.global_position.y,standing])
 	check(not avatar.visible,"Seated, your own body still does not fill the view")
+	var arms: Node3D = view.arms
+	var lap := screen_spot(arms,1)
+	check(arms.visible and lap.y > .72 and absf(lap.x-.5) < .25,"Seated, the hands rest on the lap, low and together (%s)" % lap)
 	check(absf(wrapf(forward_yaw()-avatar.rotation.y,-PI,PI)) < .1,"Seated, the view looks out from the seat (yaw %.2f vs %.2f)" % [forward_yaw(),avatar.rotation.y])
 
 	# Asleep: a soft look up towards the ceiling.
@@ -139,11 +150,13 @@ func run() -> void:
 	await send(payload(),90)
 	check(house.camera.rotation.x > .18,"Asleep the view drifts up towards the ceiling (pitch %.2f)" % house.camera.rotation.x)
 	check(house.camera.global_position.y < 2.2,"Below the ceiling")
+	check(not view.arms.get_node("RightArm").visible,"Asleep the hands are tucked away")
 
 	# Off again: the follow camera returns and your character is drawn.
 	me = player(0,1.0,0)
 	await send(payload("inside",false),8)
 	check(not house.eye_view and avatar.visible,"The follow view shows your character again")
+	check(not view.arms.visible and house.camera.near >= .05,"The follow view has no first-person hands and the usual near plane")
 	# Plan view: every room is drawn again, with the garden.
 	await send(payload("plan",true),8)
 	check(not house.eye_view,"First person is only for the inside view")
@@ -159,6 +172,80 @@ func run() -> void:
 	if failures == 0:
 		print("PASS first person: eye height, own body hidden, damped walk, seat and sleep views, room bounds, unseen rooms skipped, eye-level editor")
 	quit(1 if failures else 0)
+
+func hand_spot(arms: Node3D, index: int) -> Vector3:
+	return (arms.get_child(index) as Node3D).position
+
+## Where a wrist is on the screen, as fractions of the width and height.
+func screen_spot(arms: Node3D, index: int) -> Vector2:
+	var arm := arms.get_child(index) as Node3D
+	return house.camera.unproject_position(arm.global_position)/house.get_viewport().get_visible_rect().size
+
+## Your forearms and hands: children of the lens, in the lower corners, dressed in your look.
+func check_arms(avatar: Node3D) -> void:
+	var arms: Node3D = house.shared_view.arms
+	check(is_instance_valid(arms) and arms.visible and arms.get_parent() == house.camera,"Your own hands are drawn with the eye lens")
+	if not is_instance_valid(arms):
+		return
+	var left := screen_spot(arms,0)
+	var right := screen_spot(arms,1)
+	check(left.x < .35 and right.x > .65 and left.y > .6 and right.y > .6 and left.y < .9 and hand_spot(arms,0).z < -.2,"The hands sit in the lower corners, ahead of the lens (%s, %s)" % [left,right])
+	for index in 2:
+		check(house.camera.is_position_in_frustum((arms.get_child(index) as Node3D).global_position),"Each hand is in view")
+	var palm := (arms.get_child(1).get_node("Hand").get_child(2) as MeshInstance3D).material_override as StandardMaterial3D
+	var sleeve := (arms.get_child(1).get_node("Sleeve") as MeshInstance3D).material_override as StandardMaterial3D
+	check(palm.albedo_color.is_equal_approx(Color("#f2c5a7")) and sleeve.albedo_color.is_equal_approx(Color("#7d9b80")),"Skin and the hoodie's sleeve colour come from your look")
+	check(palm.no_depth_test and sleeve.no_depth_test,"The hands are drawn over the room so they never cut into a wall")
+	var pieces := arms.find_children("*","MeshInstance3D",true,false)
+	check(pieces.size() <= 14,"A handful of low-poly pieces (%d)" % pieces.size())
+	# A jacket over the top: the sleeves take the coat colour; a tee shows bare forearms.
+	var dressed := me.duplicate(true)
+	dressed.look.merge({"outer":"coat","outerPaint":"#a8805f"},true)
+	dressed.appearanceVersion = 2
+	me = dressed
+	await send(payload(),2)
+	sleeve = (arms.get_child(1).get_node("Sleeve") as MeshInstance3D).material_override as StandardMaterial3D
+	check(sleeve.albedo_color.is_equal_approx(Color("#a8805f")),"A coat's sleeve covers the forearm")
+	dressed.look.erase("outer")
+	dressed.look.erase("outerPaint")
+	dressed.look.top = "tee"
+	dressed.appearanceVersion = 3
+	me = dressed
+	await send(payload(),2)
+	sleeve = (arms.get_child(1).get_node("Sleeve") as MeshInstance3D).material_override as StandardMaterial3D
+	check(sleeve.albedo_color.is_equal_approx(Color("#f2c5a7")),"Short sleeves leave the forearm bare")
+	# Walking bobs the hands in step; reduced motion keeps them still.
+	var rest := hand_spot(arms,1)
+	var lowest := INF
+	var highest := -INF
+	for i in 16:
+		var stepping := me.duplicate(true)
+		stepping.merge({"x":me.x+.06,"state":"walking","moving":true},true)
+		me = stepping
+		await send(payload(),1)
+		lowest = minf(lowest,hand_spot(arms,1).z)
+		highest = maxf(highest,hand_spot(arms,1).z)
+	check(highest-lowest > .01,"The hands swing with the stride (%.3f)" % (highest-lowest))
+	# Petting Misket: the hands reach forward and down.
+	var petting := me.duplicate(true)
+	petting.merge({"state":"petting","moving":false},true)
+	me = petting
+	await send(payload(),40)
+	var pat := hand_spot(arms,1)
+	check(pat.z < rest.z-.05,"Petting reaches forward (%s vs %s)" % [pat,rest])
+	check(house.camera.rotation.x < -.4,"Petting tips the view down to the hands (pitch %.2f)" % house.camera.rotation.x)
+	var still := payload()
+	still["motion"] = false
+	await send(still,30)
+	var b := hand_spot(arms,1)
+	await send(still,5)
+	check(b.distance_to(hand_spot(arms,1)) < .002,"Reduced motion holds the hands still")
+	var idle := me.duplicate(true)
+	idle.merge({"state":"idle","x":0,"z":1.0,"rotation":PI},true)
+	idle.look = look("curls")
+	idle.appearanceVersion = 1
+	me = idle
+	await send(payload(),40)
 
 func check_eye_editor() -> void:
 	me = player(-1.2,-.8,.7)

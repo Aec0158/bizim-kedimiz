@@ -4,6 +4,7 @@ extends Node3D
 
 const Avatar := preload("res://player_avatar.gd")
 const CameraView := preload("res://camera_view.gd")
+const FirstPersonArms := preload("res://first_person_arms.gd")
 const FRONT_DISTANCE := 2.86
 # Half the visible height at the character: the whole body plus the floor and furniture around it.
 const FRAME_HALF_HEIGHT := 1.78
@@ -30,7 +31,11 @@ var eye_view := false
 var eye_position := Vector3.INF
 var eye_heading := INF
 var eye_asleep := false
+var eye_kneeling := false
 var eye_moving := false
+## Your own forearms and hands at eye level (a child of the camera), shown on frames that ran eye_camera().
+var arms: Node3D
+var arms_frame := -1
 
 func setup(owner: Node3D) -> void:
 	house = owner
@@ -132,6 +137,7 @@ func frame_avatar(camera: Camera3D, id: String, band: Vector2, delta: float, imm
 	else:
 		frame_position = frame_position.lerp(desired,minf(delta*6.0,1.0))
 	camera.projection = Camera3D.PROJECTION_FRUSTUM
+	camera.near = .05
 	camera.position = frame_position
 	camera.look_at(center)
 	# Height of the whole picture at the near plane, so the 1.5 m figure fills ~80% of the band.
@@ -167,6 +173,8 @@ func reset_follow() -> void:
 	looking_at_cat = false
 
 func set_eye_view(active: bool, editing: bool) -> void:
+	if is_instance_valid(arms):
+		arms.visible = active and not editing and arms_frame == Engine.get_process_frames()
 	if active == eye_view:
 		return
 	eye_view = active
@@ -190,6 +198,7 @@ func eye_camera(camera: Camera3D, room: String, view, delta: float, immediate: b
 		eye_heading = heading
 		eye_position = Vector3.INF
 		eye_asleep = false
+		eye_kneeling = false
 		eye_moving = false
 	var turning := absf(wrapf(heading-eye_heading,-PI,PI)) > .002
 	eye_heading = heading
@@ -201,18 +210,29 @@ func eye_camera(camera: Camera3D, room: String, view, delta: float, immediate: b
 			view.eye_moved = false
 		else:
 			view.eye_following = true
+	# Kneeling at a bowl or petting Misket tips the view down to the hands once, like falling asleep.
+	var kneel: float = avatar.posed if avatar.pose_kind in ["kneeling","petting","pet"] else 0.0
+	if (kneel > .5) != eye_kneeling:
+		eye_kneeling = kneel > .5
+		if eye_kneeling:
+			view.eye_moved = false
+		else:
+			view.eye_following = true
 	# Walking or turning (to sit, to lie down): ease to the heading and keep easing until the view
 	# has arrived, so a seated character looks out from the seat.
 	var moving: bool = avatar.walk > .08 or turning
 	if moving and not eye_moving:
 		view.eye_following = true
 	eye_moving = moving
+	var rest: float = CameraView.EYE_KNEEL_PITCH if kneel > .5 else CameraView.EYE_PITCH
 	if view.eye_following:
-		view.follow_heading(heading,delta)
-		if not moving and absf(wrapf(view.eye_yaw-heading,-PI,PI)) < .01 and absf(view.eye_pitch-CameraView.EYE_PITCH) < .01:
+		view.follow_heading(heading,delta,rest)
+		if not moving and absf(wrapf(view.eye_yaw-heading,-PI,PI)) < .01 and absf(view.eye_pitch-rest) < .01:
 			view.eye_following = false
 	elif asleep > .5 and not view.eye_moved:
 		view.follow_heading(heading,delta,CameraView.EYE_SLEEP_PITCH,1.1)
+	elif kneel > .5 and not view.eye_moved:
+		view.follow_heading(heading,delta,CameraView.EYE_KNEEL_PITCH,3.2)
 	view.step_eye(delta,immediate or eye_position == Vector3.INF)
 	var yaw: float = view.shown_eye_yaw
 	var forward := Vector3(sin(yaw),0,cos(yaw))
@@ -232,7 +252,15 @@ func eye_camera(camera: Camera3D, room: String, view, delta: float, immediate: b
 	camera.position = eye_position
 	camera.rotation = Vector3(view.shown_eye_pitch,yaw+PI,0)
 	camera.fov = CameraView.eye_fov(get_viewport().get_visible_rect().size,view.shown_eye_zoom)
+	camera.near = CameraView.EYE_NEAR
 	avatar.face_camera_yaw = 0.0
+	if not is_instance_valid(arms):
+		arms = FirstPersonArms.new()
+		arms.name = "FirstPersonArms"
+		camera.add_child(arms)
+	arms_frame = Engine.get_process_frames()
+	arms.visible = true
+	arms.update_arms(avatar,delta,bool(house.payload.get("motion",false)))
 
 func clear_eye(avatar: Node3D, head: Vector3, target: Vector3, room: String) -> Vector3:
 	var center: Vector3 = house.room_offset(room)
@@ -325,6 +353,7 @@ func follow_camera(camera: Camera3D, room: String, look: Vector2, zoom: float, d
 	var first := follow_eye == Vector3.INF
 	follow_eye = CameraView.follow_position(follow_eye,desired,delta,13.0,6.0)
 	camera.position = follow_eye
+	camera.near = .05
 	var lens := clampf(rad_to_deg(2.0*atan2(FRAME_HALF_HEIGHT/zoom,maxf(follow_eye.distance_to(aim),.25))),33.0,105.0)
 	camera.fov = lens if first or immediate else lerpf(camera.fov,lens,response)
 	var view := follow_eye-aim

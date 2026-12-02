@@ -48,13 +48,27 @@ var shown_inside_zoom := 1.0
 ## same convention as the avatar's rotation.y), so the body turning towards a tap never turns the
 ## view twice; while the character walks or turns, the view eases to its heading. Drags and
 ## pinches change the target, the shown view follows it with light damping (no jerks).
-const EYE_PITCH := -.17
+const EYE_PITCH := -.26
 const EYE_PITCH_MIN := -.95
 const EYE_PITCH_MAX := .62
 ## Asleep the view drifts up softly: over your feet to the top of the walls and the ceiling.
 const EYE_SLEEP_PITCH := .26
-const EYE_MIN_ZOOM := .82
-const EYE_MAX_ZOOM := 1.7
+## Kneeling at a bowl or petting Misket the view tips down to your hands and what they reach.
+const EYE_KNEEL_PITCH := -.65
+## Pinch range: 110 degrees across (zoomed out) to 75 degrees across (zoomed in), see eye_fov.
+const EYE_MIN_ZOOM := .7
+const EYE_MAX_ZOOM := 1.3
+## About 90 degrees across at the default zoom, whatever the screen shape (a portrait phone gets
+## the same width as a laptop, with a taller picture). The near plane is pulled in so a lens that
+## stands close to a wall or a cupboard never cuts into it at this width.
+const EYE_FOV_ACROSS := 90.0
+const EYE_FOV_ACROSS_MIN := 75.0
+const EYE_FOV_ACROSS_MAX := 110.0
+## Caps on the vertical angle: very tall screens stop stretching the top and bottom edges and
+## very wide ones keep enough floor and ceiling in view.
+const EYE_FOV_TALL := 136.0
+const EYE_FOV_FLAT := 46.0
+const EYE_NEAR := .03
 const EYE_FOLLOW := 2.6
 const EYE_SMOOTHING := 9.0
 var eye_yaw := 0.0
@@ -107,12 +121,22 @@ func step_eye(delta: float, immediate: bool) -> void:
 	shown_eye_pitch = lerpf(shown_eye_pitch,eye_pitch,k)
 	shown_eye_zoom = lerpf(shown_eye_zoom,eye_zoom,k)
 
-## Vertical field of view at eye height: about 62 degrees across in landscape, and in a portrait
-## phone a taller (not wider) picture, capped so the edges do not stretch. Pinch narrows/widens it.
+## Horizontal field of view at eye height (degrees): about 90 across at zoom 1, 110 to 75 over the
+## pinch range.
+static func eye_fov_across(magnification: float) -> float:
+	var half := tan(deg_to_rad(EYE_FOV_ACROSS*.5))/clampf(magnification,EYE_MIN_ZOOM,EYE_MAX_ZOOM)
+	return clampf(rad_to_deg(2.0*atan(half)),EYE_FOV_ACROSS_MIN,EYE_FOV_ACROSS_MAX)
+
+## Camera3D.fov (vertical, Godot keeps the height) that shows eye_fov_across() across the screen.
 static func eye_fov(viewport: Vector2, magnification: float) -> float:
+	var aspect := clampf(viewport.x/maxf(viewport.y,1.0),.2,5.0)
+	var half := tan(deg_to_rad(eye_fov_across(magnification)*.5))/aspect
+	return clampf(rad_to_deg(2.0*atan(half)),EYE_FOV_FLAT,EYE_FOV_TALL)
+
+## The horizontal angle a vertical Camera3D.fov shows on this screen.
+static func across_of(fov: float, viewport: Vector2) -> float:
 	var aspect := viewport.x/maxf(viewport.y,1.0)
-	var half := clampf(tan(deg_to_rad(31.0))/maxf(aspect,.25),tan(deg_to_rad(31.0)),tan(deg_to_rad(42.0)))
-	return clampf(rad_to_deg(2.0*atan(half/clampf(magnification,EYE_MIN_ZOOM,EYE_MAX_ZOOM))),34.0,92.0)
+	return rad_to_deg(2.0*atan(tan(deg_to_rad(fov)*.5)*aspect))
 
 ## Choose a clear spot at eye height even when a player has moved tall furniture.
 static func inside_eye(items: Dictionary) -> Vector3:

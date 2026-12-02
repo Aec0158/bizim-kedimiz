@@ -54,6 +54,9 @@ var moved := false
 var rig_scale := 1.0
 var hatted := false
 var hair_reach := Vector3(.273,.261,.254)
+## Colours of the lower arms for the first-person hands (first_person_arms.gd): skin, sleeve
+## (the coat over the top, or the top), whether the sleeve stops above the elbow, and the wrist.
+var arm_look: Dictionary = {}
 
 func material_for(color: Color, double_sided := false) -> StandardMaterial3D:
 	var key := color.to_html()+("2" if double_sided else "")
@@ -410,6 +413,8 @@ func dress(look: Dictionary, revision: int) -> void:
 			flare(body,.178*wide,.25*wide,.42,-.16,material_for(trousers))
 		else:
 			flare(body,.18*wide,.265*wide,.25,-.085,material_for(trousers))
+	arm_look = {"skin":skin,"sleeve":sleeve_plain,"short":short_sleeves,"wrist":option("wrist","none"),"limb":limb,
+		"puffer":outer == "puffer","version":revision,"key":hash([skin,sleeve_plain,short_sleeves,option("wrist","none"),limb,outer,rig_scale])}
 	var arm_x := (.19 if masculine else .177)*(1.0+(wide-1.0)*.8)
 	for side in [-1,1]:
 		var arm := joint(body,Vector3(side*arm_x,.336,.008))

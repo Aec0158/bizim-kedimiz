@@ -120,6 +120,7 @@ func run() -> void:
 	v.reset_inside()
 	v.aim_inside(seat,Vector3(0,.26,1.2))
 	check(v.inside_look.y < 0.0,"Aiming at the cat looks down")
+	eye_fov_checks()
 
 	await integrated_checks()
 	if failures:
@@ -220,3 +221,24 @@ func integrated_checks() -> void:
 	check(house.camera.projection==Camera3D.PROJECTION_PERSPECTIVE,"Leaving the editor restores indoor view")
 	house.queue_free()
 	await process_frame
+
+## First person ("Göz hizası"): the lens is set by its width, so a portrait phone sees as much of
+## the room across as a laptop does; the pinch stays within 75 to 110 degrees across.
+func eye_fov_checks() -> void:
+	var phone := Vector2(390,844)
+	var across := CameraView.across_of(CameraView.eye_fov(phone,1.0),phone)
+	check(across >= 88.0 and across <= 100.0,"A portrait phone sees about 90 degrees across (got %.1f)" % across)
+	var tall := CameraView.eye_fov(phone,1.0)
+	check(tall > 120.0 and tall <= CameraView.EYE_FOV_TALL,"Portrait height follows from the width, capped (got %.1f)" % tall)
+	var wide := CameraView.across_of(CameraView.eye_fov(phone,CameraView.EYE_MIN_ZOOM),phone)
+	var close := CameraView.across_of(CameraView.eye_fov(phone,CameraView.EYE_MAX_ZOOM),phone)
+	check(wide > across+5.0 and wide <= 110.5,"Pinching out widens towards 110 degrees (got %.1f)" % wide)
+	check(close < across and close >= 74.5 and close <= 78.0,"Pinching in narrows to about 75 degrees (got %.1f)" % close)
+	check(is_equal_approx(CameraView.eye_fov(phone,100.0),CameraView.eye_fov(phone,CameraView.EYE_MAX_ZOOM)),"Zoom is clamped")
+	for screen in [Vector2(1280,720),Vector2(1440,900),Vector2(844,390)]:
+		var fov := CameraView.eye_fov(screen,1.0)
+		var sideways := CameraView.across_of(fov,screen)
+		check(fov >= 46.0 and fov <= 75.0 and absf(sideways-90.0) < 1.0,"Landscape %s keeps a natural lens (%.1f tall, %.1f across)" % [screen,fov,sideways])
+	var tablet := Vector2(768,1024)
+	check(absf(CameraView.across_of(CameraView.eye_fov(tablet,1.0),tablet)-90.0) < 1.0,"A portrait tablet sees 90 degrees across too")
+	check(CameraView.EYE_NEAR <= .05 and CameraView.EYE_NEAR >= .02,"The eye lens has a close near plane")

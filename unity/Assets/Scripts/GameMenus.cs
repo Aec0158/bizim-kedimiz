@@ -1,168 +1,340 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using BizimKedimiz.Editing;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace BizimKedimiz
 {
     internal sealed class GameMenus : IDisposable
     {
+        private const string NotesKey = "home-journal";
+        private const string SoundKey = "home-sound-muted";
+
+        private static readonly (string Id, string Label, string Subtitle)[] Tabs =
+        {
+            ("cat", "Kedim", ""),
+            ("games", "Oyunlar", "Kısa bir oyun molası ver."),
+            ("notes", "Notlar", "Aklında kalanları evinin defterine yaz."),
+            ("us", "Biz", "Evimizin adı ve biriktirdiğimiz anılar."),
+            ("shop", "Mağaza", "Evine uygun eşyaları keşfet."),
+            ("more", "Diğer", "Oyun ayarlarını düzenle.")
+        };
+
+        [Serializable]
+        private sealed class Journal { public List<string> notes = new(); }
+
         private readonly HouseView house;
-        private readonly VisualElement overlay;
+        private readonly GameObject pageObject;
+        private readonly VisualElement page;
+        private readonly VisualElement safeArea;
         private readonly ScrollView content;
         private readonly Label title;
+        private readonly Label subtitle;
+        private readonly Button back;
+        private readonly Button[] mainTabs = new Button[Tabs.Length];
+        private readonly IVisualElementScheduledItem updateInsets;
         private string section;
-        private const string NotesKey = "home-journal";
-        [Serializable] private sealed class Journal { public System.Collections.Generic.List<string> notes = new(); }
         public bool IsOpen => section != null;
 
-        public GameMenus(VisualElement root, VisualElement navigation, HouseView house)
+        public GameMenus(VisualElement navigation, HouseView house)
         {
             this.house = house;
-            var dock = new VisualElement { name = "game-menu" };
-            dock.Add(new Button(Close) { text = "Kedim", name = "game-menu-cat" });
-            foreach (var (label, id) in new[] { ("Oyunlar", "games"), ("Notlar", "notes"),
-                     ("Biz", "us"), ("Mağaza", "shop"), ("Diğer", "more") })
-                dock.Add(new Button(() => Open(id, label)) { text = label, name = "game-menu-" + id });
-            navigation.Add(dock);
+            AudioListener.pause = PlayerPrefs.GetInt(SoundKey) != 0;
+            navigation.Add(BuildDock("game-menu", false));
 
-            overlay = new VisualElement { name = "menu-overlay" };
-            var sheet = new VisualElement { name = "menu-sheet" };
+            // Keep the page above the house, editing, pantry and cat documents.
+            var houseDocument = house.GetComponent<UIDocument>();
+            pageObject = new GameObject("Ana menü sayfaları");
+            SceneManager.MoveGameObjectToScene(pageObject, house.gameObject.scene);
+            var document = pageObject.AddComponent<UIDocument>();
+            document.panelSettings = houseDocument.panelSettings;
+            document.sortingOrder = houseDocument.sortingOrder + 4;
+            var root = document.rootVisualElement;
+            root.pickingMode = PickingMode.Ignore;
+            root.styleSheets.Add(Resources.Load<StyleSheet>("GameMenus"));
+
+            page = new VisualElement { name = "menu-page" };
+            root.Add(page);
+
+            safeArea = new VisualElement { name = "menu-safe-area" };
+            page.Add(safeArea);
             var header = new VisualElement { name = "menu-header" };
-            title = new Label { name = "menu-title" };
-            header.Add(title);
-            header.Add(new Button(Close) { text = "Eve dön", name = "menu-close" });
-            sheet.Add(header);
+            var heading = new VisualElement { name = "menu-heading" };
+            back = ActionButton("Eve dön", Close, "menu-secondary");
+            back.name = "menu-close";
+            heading.Add(back);
+            title = Text("", "menu-title");
+            heading.Add(title);
+            subtitle = Text("", "menu-subtitle");
+            heading.Add(subtitle);
+            header.Add(heading);
+            safeArea.Add(header);
+
             content = new ScrollView { name = "menu-content" };
-            sheet.Add(content);
-            overlay.Add(sheet);
-            root.Add(overlay);
+            content.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            content.contentContainer.AddToClassList("menu-content-column");
+            safeArea.Add(content);
+            var footer = new VisualElement { name = "menu-footer" };
+            footer.Add(BuildDock("menu-page-dock", true));
+            safeArea.Add(footer);
+
+            page.RegisterCallback<GeometryChangedEvent>(_ => SetSafeArea());
+            page.RegisterCallback<KeyDownEvent>(evt =>
+            {
+                if (evt.keyCode != KeyCode.Escape || evt.target is TextField) return;
+                Close();
+                evt.StopPropagation();
+            });
+            updateInsets = page.schedule.Execute(SetSafeArea).Every(250);
             Close();
         }
 
-        private void Open(string id, string label)
+        private VisualElement BuildDock(string name, bool onPage)
         {
-            section = id;
-            title.text = label;
-            overlay.style.display = DisplayStyle.Flex;
+            var dock = new VisualElement { name = name };
+            for (var i = 0; i < Tabs.Length; i++)
+            {
+                var index = i;
+                var tab = Tabs[i];
+                var button = new Button(() => Open(index))
+                {
+                    text = tab.Label,
+                    name = (onPage ? "menu-tab-" : "game-menu-") + tab.Id
+                };
+                if (onPage)
+                    mainTabs[i] = button;
+                dock.Add(button);
+            }
+            return dock;
+        }
+
+        private void SetSafeArea()
+        {
+            if (page.panel == null || !IsOpen) return;
+            var safe = Screen.safeArea;
+            var min = RuntimePanelUtils.ScreenToPanel(page.panel, new Vector2(safe.xMin, Screen.height - safe.yMax));
+            var max = RuntimePanelUtils.ScreenToPanel(page.panel, new Vector2(safe.xMax, Screen.height - safe.yMin));
+            var bounds = page.worldBound;
+            safeArea.style.paddingLeft = Mathf.Max(0, min.x - bounds.xMin);
+            safeArea.style.paddingTop = Mathf.Max(0, min.y - bounds.yMin);
+            safeArea.style.paddingRight = Mathf.Max(0, bounds.xMax - max.x);
+            safeArea.style.paddingBottom = Mathf.Max(0, bounds.yMax - max.y);
+        }
+
+        private void Open(int index)
+        {
+            var tab = Tabs[index];
+            if (index == 0)
+            {
+                Close();
+                return;
+            }
+            section = tab.Id;
+            title.text = tab.Label;
+            subtitle.text = tab.Subtitle;
+            for (var i = 0; i < mainTabs.Length; i++)
+                mainTabs[i].EnableInClassList("menu-tab-selected", i == index);
+            page.style.display = DisplayStyle.Flex;
+            updateInsets.Resume();
+            SetSafeArea();
+            ResetContent();
+            switch (section)
+            {
+                case "games": ShowGames(); break;
+                case "notes": ShowNotes(); break;
+                case "us": ShowHouse(); break;
+                case "shop": ShowShop(); break;
+                case "more": ShowSettings(); break;
+            }
+            // Focus the visible page control so hidden house buttons cannot receive keys.
+            back.Focus();
+        }
+
+        private void ResetContent()
+        {
             content.Clear();
             content.scrollOffset = Vector2.zero;
-            switch (id)
+        }
+
+        private void ShowGames()
+        {
+            var memory = Card("Hafıza oyunu", "Kartları aç ve dört çifti eşleştir.", "menu-card-berry");
+            memory.Add(ActionButton("Hafıza oyna", CreateMemoryGame));
+
+            var toy = Card("Oyuncağı yakala", "20 saniyede olabildiğince çok oyuncak yakala.", "menu-card-sage");
+            toy.Add(ActionButton("Oyuncağı yakala", PlayToyGame));
+        }
+
+        private void StartGame(string name)
+        {
+            ResetContent();
+            content.Add(ActionButton("Oyunlara dön", () =>
             {
-                case "games":
-                    Card("Hafıza oyunu", "Eşleşen kartları bul.", () => CreateMemoryGame());
-                    Card("Oyuncağı yakala", "20 saniye oyna", PlayToyGame);
-                    break;
-                case "notes":
-                    ShowNotes();
-                    break;
-                case "us":
-                    ShowHouse();
-                    break;
-                case "shop":
-                    Card("Mobilya kataloğu", "Eşyaları seçip evinde dene.", () =>
-                    {
-                        var editor = UnityEngine.Object.FindFirstObjectByType<EditModeController>();
-                        if (editor == null) return;
-                        if (house.ActiveLevel < 0) house.SelectLevel(0);
-                        Close();
-                        editor.Enter();
-                    });
-                    break;
-                case "more":
-                    Card("Ses", AudioListener.pause ? "Sesi aç" : "Sesi kapat", () =>
-                    {
-                        AudioListener.pause = !AudioListener.pause;
-                        Open(id, label);
-                    });
-                    break;
-            }
+                ResetContent();
+                ShowGames();
+            }, "menu-secondary"));
+            content.Add(Text(name, "menu-card-title"));
         }
 
         private void ShowHouse()
         {
-            var name = new TextField("Evimizin adı") { value = PlayerPrefs.GetString("home-name", "Bizim Evimiz"), maxLength = 32 };
-            content.Add(name);
-            content.Add(new Button(() =>
+            var houseCard = Card("Evimizin adı", null, "menu-card-sage");
+            var name = new TextField { value = PlayerPrefs.GetString("home-name", "Bizim Evimiz"), maxLength = 32 };
+            houseCard.Add(name);
+            var nameStatus = Text("", "menu-status");
+            var saveName = ActionButton("Ev adını kaydet", () =>
             {
-                var value = name.value.Trim();
-                if (value.Length == 0) return;
-                PlayerPrefs.SetString("home-name", value);
+                PlayerPrefs.SetString("home-name", name.value.Trim());
                 PlayerPrefs.Save();
-                ShowCurrentHouse();
-            }) { text = "Ev adını kaydet" });
-            var answer = new TextField("Bugün evde en çok neyi sevdin?") { multiline = true, maxLength = 300,
-                value = PlayerPrefs.GetString("home-reflection") };
-            content.Add(answer);
-            var status = Text("");
-            content.Add(new Button(() =>
+                nameStatus.text = "Ev adı kaydedildi.";
+            });
+            houseCard.Add(saveName);
+            houseCard.Add(nameStatus);
+            RequireText(name, saveName);
+
+            var memoryCard = Card("Günün anısı", "Bugün evde en çok neyi sevdin?", "menu-card-berry");
+            var answer = new TextField { value = PlayerPrefs.GetString("home-reflection"), multiline = true, maxLength = 300 };
+            memoryCard.Add(answer);
+            var answerStatus = Text("", "menu-status");
+            memoryCard.Add(ActionButton("Anıyı kaydet", () =>
             {
                 PlayerPrefs.SetString("home-reflection", answer.value.Trim());
                 PlayerPrefs.Save();
-                status.text = "Anı kaydedildi.";
-            }) { text = "Anıyı kaydet" });
-            content.Add(status);
+                answerStatus.text = "Anı kaydedildi.";
+            }));
+            memoryCard.Add(answerStatus);
         }
-
-        private void ShowCurrentHouse() => Open("us", "Biz");
 
         private void ShowNotes()
         {
             var journal = JsonUtility.FromJson<Journal>(PlayerPrefs.GetString(NotesKey, "{}")) ?? new Journal();
-            journal.notes ??= new System.Collections.Generic.List<string>();
-            var input = new TextField("Yeni not") { maxLength = 300, multiline = true };
-            content.Add(input);
-            var status = Text("");
-            content.Add(new Button(() =>
+            journal.notes ??= new List<string>();
+            var composer = Card("Yeni not", null, "menu-card-berry");
+            var input = new TextField { maxLength = 300, multiline = true };
+            composer.Add(input);
+            var status = Text("", "menu-status");
+            var add = ActionButton("Notu ekle", () =>
             {
-                var value = input.value.Trim();
-                if (value.Length == 0) return;
-                if (journal.notes.Count >= 100) { status.text = "Not sınırı dolu. Yeni bir not için birini kaldır."; return; }
-                journal.notes.Insert(0, value);
+                if (journal.notes.Count >= 100)
+                {
+                    status.text = "Not sınırı dolu. Yeni bir not için birini sil.";
+                    return;
+                }
+                journal.notes.Insert(0, input.value.Trim());
                 SaveNotes(journal);
-            }) { text = "Notu ekle" });
-            content.Add(status);
+            });
+            composer.Add(add);
+            composer.Add(status);
+            RequireText(input, add);
+
+            content.Add(Text("Kaydedilen notlar", "menu-section-title"));
+            if (journal.notes.Count == 0)
+            {
+                Card("Defterin boş", "İlk notunu yukarıdaki alana yaz.");
+                return;
+            }
             for (var index = 0; index < journal.notes.Count; index++)
             {
                 var position = index;
+                var card = Card();
                 var field = new TextField { value = journal.notes[index], maxLength = 300, multiline = true };
-                var card = new VisualElement();
-                card.AddToClassList("menu-card");
                 card.Add(field);
-                card.Add(new Button(() =>
+                var actions = new VisualElement();
+                actions.AddToClassList("menu-row");
+                var saved = Text("", "menu-status");
+                var save = ActionButton("Kaydet", () =>
                 {
-                    var value = field.value.Trim();
-                    if (value.Length == 0) return;
-                    journal.notes[position] = value;
-                    SaveNotes(journal);
-                }) { text = "Kaydet" });
-                var remove = new Button { text = "Sil" };
+                    journal.notes[position] = field.value.Trim();
+                    PlayerPrefs.SetString(NotesKey, JsonUtility.ToJson(journal));
+                    PlayerPrefs.Save();
+                    saved.text = "Not güncellendi.";
+                });
+                RequireText(field, save);
+                actions.Add(save);
+                var remove = ActionButton("Sil", null, "menu-secondary");
                 remove.clicked += () =>
                 {
-                    if (remove.text != "Silinsin") { remove.text = "Silinsin"; return; }
+                    if (remove.text == "Sil")
+                    {
+                        remove.text = "Silmeyi onayla";
+                        saved.text = "Notu silmek için tekrar dokun.";
+                        return;
+                    }
                     journal.notes.RemoveAt(position);
                     SaveNotes(journal);
                 };
-                card.Add(remove);
-                content.Add(card);
+                save.clicked += () => remove.text = "Sil";
+                actions.Add(remove);
+                card.Add(actions);
+                card.Add(saved);
             }
+        }
+
+        private static void RequireText(TextField field, Button button)
+        {
+            button.SetEnabled(!string.IsNullOrWhiteSpace(field.value));
+            field.RegisterValueChangedCallback(evt => button.SetEnabled(!string.IsNullOrWhiteSpace(evt.newValue)));
         }
 
         private void SaveNotes(Journal journal)
         {
             PlayerPrefs.SetString(NotesKey, JsonUtility.ToJson(journal));
             PlayerPrefs.Save();
-            Open("notes", "Notlar");
+            ResetContent();
+            ShowNotes();
+        }
+
+        private void ShowShop()
+        {
+            var featured = Card("Ev dekorasyonu", "Kategoriyi seç, eşyaları odanda dene.", "menu-card-sage");
+            var catalog = new VisualElement();
+            catalog.AddToClassList("menu-category-grid");
+            foreach (var (id, label) in ItemCatalog.Categories)
+            {
+                var button = ActionButton(label, () =>
+                {
+                    var editor = UnityEngine.Object.FindFirstObjectByType<EditModeController>();
+                    if (editor == null) return;
+                    if (house.ActiveLevel < 0) house.SelectLevel(0);
+                    Close();
+                    editor.Enter();
+                    editor.GetComponent<EditHud>().OpenCategory(id);
+                }, "menu-secondary");
+                catalog.Add(button);
+            }
+            featured.Add(catalog);
+        }
+
+        private void ShowSettings()
+        {
+            var sound = Card("Oyun sesi", null, "menu-card-sage");
+            var state = Text(AudioListener.pause ? "Ses kapalı" : "Ses açık");
+            sound.Add(state);
+            var toggle = ActionButton(AudioListener.pause ? "Sesi aç" : "Sesi kapat", null);
+            toggle.clicked += () =>
+            {
+                AudioListener.pause = !AudioListener.pause;
+                PlayerPrefs.SetInt(SoundKey, AudioListener.pause ? 1 : 0);
+                PlayerPrefs.Save();
+                state.text = AudioListener.pause ? "Ses kapalı" : "Ses açık";
+                toggle.text = AudioListener.pause ? "Sesi aç" : "Sesi kapat";
+            };
+            sound.Add(toggle);
+            Card("Bizim Kedimiz", $"Sürüm {Application.version}");
         }
 
         private void PlayToyGame()
         {
-            content.Clear();
+            StartGame("Oyuncağı yakala");
             var score = 0;
             var end = Time.realtimeSinceStartup + 20f;
             var status = Text("20 sn · 0 puan");
-            var grid = new VisualElement { name = "menu-memory" };
+            var grid = new VisualElement();
+            grid.AddToClassList("menu-game-grid");
+            status.AddToClassList("menu-game-score");
             content.Add(status);
             content.Add(grid);
             var targets = new Button[6];
@@ -174,31 +346,42 @@ namespace BizimKedimiz
                 {
                     if (active != index || Time.realtimeSinceStartup >= end) return;
                     targets[active].text = "·";
+                    targets[active].RemoveFromClassList("menu-tile-active");
                     active = (active + UnityEngine.Random.Range(1, targets.Length)) % targets.Length;
                     targets[active].text = "Oyuncak";
-                    score++;
+                    targets[active].AddToClassList("menu-tile-active");
+                    status.text = $"{Mathf.CeilToInt(end - Time.realtimeSinceStartup)} sn · {++score} puan";
                 }) { text = active == i ? "Oyuncak" : "·" };
+                button.EnableInClassList("menu-tile-active", active == i);
                 grid.Add(button);
                 targets[i] = button;
             }
-            var timer = grid.schedule.Execute(() =>
+            IVisualElementScheduledItem timer = null;
+            timer = grid.schedule.Execute(() =>
             {
                 var remaining = Mathf.Max(0, Mathf.CeilToInt(end - Time.realtimeSinceStartup));
-                status.text = $"{remaining} sn · {score} puan";
-                if (remaining == 0) grid.SetEnabled(false);
+                var summary = remaining > 0 ? $"{remaining} sn · {score} puan" : $"Süre doldu · {score} puan";
+                if (status.text != summary) status.text = summary;
+                if (remaining == 0)
+                {
+                    grid.SetEnabled(false);
+                    timer.Pause();
+                }
             }).Every(100);
             grid.RegisterCallback<DetachFromPanelEvent>(_ => timer.Pause());
-            content.Add(new Button(PlayToyGame) { text = "Yeniden oyna" });
+            content.Add(ActionButton("Yeniden oyna", PlayToyGame));
         }
 
         private void CreateMemoryGame()
         {
-            content.Clear();
+            StartGame("Hafıza oyunu");
             var status = Text("0 / 4 eşleşme");
+            status.AddToClassList("menu-game-score");
             content.Add(status);
             var values = new[] { "Ev", "Pati", "Mama", "Top", "Ev", "Pati", "Mama", "Top" }
                 .OrderBy(_ => UnityEngine.Random.value).ToArray();
-            var grid = new VisualElement { name = "menu-memory" };
+            var grid = new VisualElement();
+            grid.AddToClassList("menu-game-grid");
             content.Add(grid);
             Button first = null;
             int firstIndex = -1, pairs = 0;
@@ -227,39 +410,47 @@ namespace BizimKedimiz
                 };
                 grid.Add(card);
             }
-            content.Add(new Button(CreateMemoryGame) { text = "Yeniden oyna" });
+            content.Add(ActionButton("Yeniden oyna", CreateMemoryGame));
         }
 
-        private static Label Text(string text)
+        private static Label Text(string text, string style = "menu-copy")
         {
             var label = new Label(text) { enableRichText = false };
-            label.AddToClassList("menu-copy");
+            label.AddToClassList(style);
             return label;
         }
 
-        private void Card(string heading, string detail, Action action = null)
+        private static Button ActionButton(string text, Action action, string style = "menu-primary")
+        {
+            var button = new Button(action) { text = text };
+            button.AddToClassList(style);
+            return button;
+        }
+
+        private VisualElement Card(string heading = null, string detail = null, string accent = null)
         {
             var card = new VisualElement();
             card.AddToClassList("menu-card");
-            var label = Text(heading);
-            label.AddToClassList("menu-card-title");
-            card.Add(label);
-            if (action == null) card.Add(Text(detail));
-            else card.Add(new Button(action) { text = detail });
+            if (accent != null) card.AddToClassList(accent);
+            if (heading != null) card.Add(Text(heading, "menu-card-title"));
+            if (detail != null) card.Add(Text(detail));
             content.Add(card);
+            return card;
         }
 
         private void Close()
         {
             section = null;
+            updateInsets.Pause();
             content.Clear();
-            overlay.style.display = DisplayStyle.None;
+            page.style.display = DisplayStyle.None;
         }
 
         public void Dispose()
         {
             Close();
-            overlay.RemoveFromHierarchy();
+            page.RemoveFromHierarchy();
+            UnityEngine.Object.Destroy(pageObject);
         }
     }
 }

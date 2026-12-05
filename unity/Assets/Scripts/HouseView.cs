@@ -106,7 +106,7 @@ namespace BizimKedimiz
             navigation.Add(roomPicker);
             SetRoomPicker(false);
             navigation.Add(catStatus);
-            gameMenus = new GameMenus(root, navigation, this);
+            gameMenus = new GameMenus(navigation, this);
             lighting = cameraRig.GetComponent<HouseLighting>();
             viewControls = new VisualElement { name = "view-controls" };
             root.Add(viewControls);
@@ -289,7 +289,7 @@ namespace BizimKedimiz
         {
             if (roomToggle == null) return;
             var place = ActiveRoom?.title ?? (ActiveLevel < 0 ? "Dış alan" : ActiveLevel == 0 ? "Zemin kat" : "Üst kat");
-            roomToggle.text = place + (pickerOpen ? "   −" : "   +");
+            roomToggle.text = $"{(pickerOpen ? "Odaları gizle" : "Oda değiştir")}  ·  {place}";
         }
 
         private static void AddButton(VisualElement parent, string title, bool selected, System.Action action)

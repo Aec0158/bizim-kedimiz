@@ -1,0 +1,234 @@
+#menu-page {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: #f8f1e8;
+    color: #382822;
+    font-size: 17px;
+}
+
+#menu-safe-area {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+#menu-header,
+#menu-footer {
+    flex-shrink: 0;
+    align-items: center;
+    background-color: #fffaf3;
+    border-color: #e8d9cb;
+}
+
+#menu-header { border-bottom-width: 1px; }
+#menu-footer { border-top-width: 1px; }
+
+#menu-heading,
+.menu-content-column,
+#menu-page-dock {
+    width: 100%;
+    max-width: 680px;
+}
+
+#menu-heading {
+    padding: 14px 20px 20px;
+}
+
+#menu-title,
+#menu-subtitle,
+.menu-copy,
+.menu-card-title,
+.menu-section-title,
+.menu-status,
+.menu-game-score {
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+}
+
+#menu-title {
+    margin-top: 8px;
+    font-size: 38px;
+    -unity-font-style: bold;
+}
+
+#menu-subtitle {
+    margin-top: 4px;
+    color: #6e5548;
+}
+
+#menu-content {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+#menu-content .unity-scroll-view__content-container {
+    align-self: center;
+    padding: 18px 18px 26px;
+}
+
+.menu-card {
+    padding: 17px;
+    margin-bottom: 12px;
+    border-radius: 18px;
+    border-width: 1px;
+    border-color: #eadccd;
+    background-color: #fffaf3;
+}
+
+.menu-card-berry {
+    background-color: #f5e3e5;
+    border-color: #e9cfd3;
+}
+
+.menu-card-sage {
+    background-color: #e8ede0;
+    border-color: #d5dfcd;
+}
+
+.menu-card-title {
+    margin-bottom: 7px;
+    font-size: 23px;
+    -unity-font-style: bold;
+}
+
+.menu-copy {
+    margin-bottom: 10px;
+    color: #6e5548;
+}
+
+.menu-section-title {
+    margin: 10px 0;
+    font-size: 19px;
+    -unity-font-style: bold;
+}
+
+.menu-status {
+    color: #514335;
+    font-size: 14px;
+}
+
+#menu-page Button {
+    min-height: 44px;
+    margin: 0;
+    padding: 5px 10px;
+    border-radius: 12px;
+    border-width: 1px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+#menu-page .menu-primary,
+#menu-page .menu-tab-selected,
+#menu-page .menu-tile-active {
+    border-color: #843a50;
+    background-color: #843a50;
+    color: #fffaf3;
+}
+
+#menu-page .menu-primary:active,
+#menu-page .menu-tab-selected:active,
+#menu-page .menu-tile-active:active {
+    background-color: #64273a;
+}
+
+#menu-page .menu-secondary,
+#menu-page-dock Button,
+.menu-game-grid Button {
+    border-color: #e5d4c5;
+    background-color: #fffaf3;
+    color: #594136;
+}
+
+#menu-page .menu-secondary:active,
+#menu-page-dock Button:active,
+.menu-game-grid Button:active {
+    background-color: #f0e2d5;
+}
+
+#menu-page .menu-primary:disabled {
+    border-color: #e5d4c5;
+    background-color: #e5d4c5;
+    color: #654d44;
+}
+
+#menu-close,
+.menu-content-column > .menu-secondary {
+    align-self: flex-start;
+}
+
+.menu-content-column > .menu-secondary { margin-bottom: 12px; }
+#menu-page #menu-close { min-width: 98px; }
+
+#menu-page-dock {
+    flex-direction: row;
+    padding: 7px 8px 9px;
+}
+
+#menu-page #menu-page-dock Button {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    min-height: 49px;
+    margin: 0 2px;
+    padding: 4px 0;
+    font-size: 14px;
+    white-space: nowrap;
+    border-width: 0;
+}
+
+#menu-page .unity-text-field {
+    margin: 0 0 10px;
+}
+
+#menu-page .unity-text-field__input {
+    min-height: 45px;
+    padding: 9px;
+    border-width: 1px;
+    border-color: #ceb9ac;
+    border-radius: 10px;
+    background-color: #fffdf9;
+    color: #382822;
+    font-size: 17px;
+}
+
+#menu-page .unity-text-field__input:focus { border-color: #843a50; }
+#menu-page .unity-base-text-field__input--multiline { min-height: 86px; }
+
+.menu-row {
+    flex-direction: row;
+}
+
+#menu-page .menu-row Button {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: 4px;
+}
+
+.menu-category-grid,
+.menu-game-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+#menu-page .menu-category-grid Button {
+    width: 48%;
+    margin-bottom: 8px;
+}
+
+.menu-game-score {
+    margin-bottom: 10px;
+    color: #6e5548;
+    -unity-font-style: bold;
+}
+
+#menu-page .menu-game-grid Button {
+    width: 23%;
+    min-height: 74px;
+    margin-bottom: 10px;
+    font-size: 15px;
+}

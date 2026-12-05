@@ -1,13 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
+using Newtonsoft.Json;
+using UnityEngine;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 
 namespace BizimKedimiz.Data
 {
     /// <summary>
-    /// Giriş yokken kiler için bellekte çalışan sahte veritabanı. Gerçek <see cref="CareService"/> ve
+    /// Çevrimdışı evin cihazda saklanan veri kaynağı. Gerçek <see cref="CareService"/> ve
     /// <see cref="PantryStore"/> aynı yama mantığıyla bunun üstünde çalışır; ilk bakımda web'deki başlangıç
     /// paketi (starterPatch) verilir.
     /// </summary>
@@ -20,11 +23,33 @@ namespace BizimKedimiz.Data
         private readonly Func<long> clock;
         private readonly bool persistent;
         private const string CountKey = "bizim-cat-care-count-v1";
+        private const string RoomPath = "rooms/" + RoomId;
+        private readonly string savePath;
 
         public LocalPantryDatabase(Func<long> clock = null, bool persistent = false)
         {
             this.persistent = persistent;
             this.clock = clock ?? (() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            if (persistent)
+            {
+                savePath = Path.Combine(Application.persistentDataPath, "unity-local-house.json");
+                if (File.Exists(savePath))
+                {
+                    try
+                    {
+                        var saved = JObject.Parse(File.ReadAllText(savePath));
+                        if (saved["pet"] is JObject && saved["pantry"] is JObject)
+                        {
+                            Set(RoomPath, saved);
+                            return;
+                        }
+                    }
+                    catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
+                    {
+                        Debug.LogWarning("Yerel ev kaydı okunamadı: " + error.Message);
+                    }
+                }
+            }
             var now = this.clock();
             Set($"rooms/{RoomId}/pet", new JObject
             {
@@ -60,12 +85,24 @@ namespace BizimKedimiz.Data
 
         public Task Update(string path, Dictionary<string, object> values)
         {
-            foreach (var pair in values)
-                Set(path + "/" + pair.Key, pair.Value == null ? null : Resolve(JToken.FromObject(pair.Value)));
-            if (persistent && path == "rooms/" + RoomId && values.ContainsKey("pet"))
+            var previous = persistent ? Get(RoomPath)?.DeepClone() : null;
+            try
             {
-                UnityEngine.PlayerPrefs.SetInt(CountKey, (int?)Get(path + "/pet/careCount") ?? 0);
-                UnityEngine.PlayerPrefs.Save();
+                foreach (var pair in values)
+                    Set(path + "/" + pair.Key, pair.Value == null ? null : Resolve(JToken.FromObject(pair.Value)));
+                if (persistent)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(savePath));
+                    var staging = savePath + ".tmp";
+                    File.WriteAllText(staging, Get(RoomPath).ToString(Formatting.None));
+                    if (File.Exists(savePath)) File.Replace(staging, savePath, null);
+                    else File.Move(staging, savePath);
+                }
+            }
+            catch (Exception error)
+            {
+                if (persistent) Set(RoomPath, previous);
+                return Task.FromException(error);
             }
             foreach (var watcher in watchers.ToArray())
                 watcher.Changed(Get(watcher.Path)?.DeepClone());

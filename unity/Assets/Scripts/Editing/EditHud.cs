@@ -114,6 +114,13 @@ namespace BizimKedimiz.Editing
             }
         }
 
+        public void OpenCategory(string id)
+        {
+            catalogOpen = true;
+            RefreshCatalogVisibility();
+            SetCategory(id);
+        }
+
         public void SetCategory(string id)
         {
             category = id;

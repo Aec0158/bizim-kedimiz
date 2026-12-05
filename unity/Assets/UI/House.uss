@@ -88,16 +88,17 @@
 }
 
 #rooms {
-    background-color: #fff5e8;
+    background-color: #fffaf3;
     padding: 8px;
     border-radius: 20px;
 }
 #rooms #room-toggle {
-    background-color: #fffaf3;
-    color: #58362e;
+    background-color: #f1e5d8;
+    color: #594136;
     -unity-text-align: middle-left;
     padding-left: 14px;
-    font-size: 17px;
+    font-size: 16px;
+    white-space: normal;
 }
 #room-picker { max-height: 240px; }
 #room-list { max-height: 184px; }
@@ -106,47 +107,8 @@
     -unity-text-align: middle-left;
     padding-left: 13px;
 }
-#rooms Button.selected { background-color: #894c49; }
+#rooms Button.selected { background-color: #843a50; }
 #rooms #game-menu-cat {
-    background-color: #894c49;
+    background-color: #843a50;
     color: #fff7eb;
 }
-#menu-overlay {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    justify-content: flex-end;
-    background-color: rgba(43, 30, 28, 0.42);
-}
-#menu-sheet {
-    max-height: 84%;
-    min-height: 38%;
-    margin: 10px;
-    padding: 16px;
-    border-radius: 22px;
-    background-color: #fff5e8;
-}
-#menu-header {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-}
-#menu-title { font-size: 24px; color: #55332b; -unity-font-style: bold; }
-#menu-content { flex-shrink: 1; }
-#menu-sheet Button {
-    min-height: 42px;
-    margin: 3px;
-    border-width: 0;
-    border-radius: 10px;
-    background-color: #ead5bf;
-    color: #58362e;
-    white-space: normal;
-}
-.menu-card { margin-bottom: 9px; padding: 10px; border-radius: 12px; background-color: #fffaf3; }
-.menu-copy { white-space: normal; color: #58362e; margin-bottom: 6px; }
-.menu-card-title { font-size: 17px; -unity-font-style: bold; }
-#menu-memory { flex-direction: row; flex-wrap: wrap; }
-#menu-memory Button { width: 43%; }

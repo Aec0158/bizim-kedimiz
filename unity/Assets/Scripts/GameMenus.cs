@@ -1,11 +1,7 @@
 using System;
 using System.Linq;
-using BizimKedimiz.Data;
 using BizimKedimiz.Editing;
-using Firebase.Auth;
-using Firebase.Database;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace BizimKedimiz
@@ -17,8 +13,8 @@ namespace BizimKedimiz
         private readonly ScrollView content;
         private readonly Label title;
         private string section;
-        private Query notes;
-        private EventHandler<ValueChangedEventArgs> notesListener;
+        private const string NotesKey = "home-journal";
+        [Serializable] private sealed class Journal { public System.Collections.Generic.List<string> notes = new(); }
         public bool IsOpen => section != null;
 
         public GameMenus(VisualElement root, VisualElement navigation, HouseView house)
@@ -43,12 +39,10 @@ namespace BizimKedimiz
             overlay.Add(sheet);
             root.Add(overlay);
             Close();
-            HouseServices.Changed += RefreshAccount;
         }
 
         private void Open(string id, string label)
         {
-            StopNotes();
             section = id;
             title.text = label;
             overlay.style.display = DisplayStyle.Flex;
@@ -58,15 +52,13 @@ namespace BizimKedimiz
             {
                 case "games":
                     Card("Hafıza oyunu", "Eşleşen kartları bul.", () => CreateMemoryGame());
-                    Legacy("Ortak oyunları aç", id);
+                    Card("Oyuncağı yakala", "20 saniye oyna", PlayToyGame);
                     break;
                 case "notes":
                     ShowNotes();
-                    Legacy("Sohbeti ve medyayı aç", id);
                     break;
                 case "us":
                     ShowHouse();
-                    Legacy("Partner ve anı araçlarını aç", id);
                     break;
                 case "shop":
                     Card("Mobilya kataloğu", "Eşyaları seçip evinde dene.", () =>
@@ -77,7 +69,6 @@ namespace BizimKedimiz
                         Close();
                         editor.Enter();
                     });
-                    Legacy("Ortak mağazayı aç", id);
                     break;
                 case "more":
                     Card("Ses", AudioListener.pause ? "Sesi aç" : "Sesi kapat", () =>
@@ -85,57 +76,119 @@ namespace BizimKedimiz
                         AudioListener.pause = !AudioListener.pause;
                         Open(id, label);
                     });
-                    Card("Hesap", FirebaseAuth.DefaultInstance.CurrentUser == null ? "Giriş yap" : "Çıkış yap", () =>
-                    {
-                        FirebaseAuth.DefaultInstance.SignOut();
-                        Close();
-                        SceneManager.LoadScene("Boot");
-                    });
-                    Legacy("Diğer hesap araçlarını aç", id);
                     break;
             }
         }
 
         private void ShowHouse()
         {
-            var session = HouseServices.Session;
-            Card("Ortak ev", session?.RoomId == null ? "Bu hesapta henüz bağlı bir ortak ev yok."
-                : $"Ev kodu   {session.RoomId}\n{(session.PartnerUid == null ? "Partner bekleniyor" : "Partner bağlı")}\n{(session.IsConnected ? "Firebase bağlantısı açık" : "Çevrimdışı")}");
+            var name = new TextField("Evimizin adı") { value = PlayerPrefs.GetString("home-name", "Bizim Evimiz"), maxLength = 32 };
+            content.Add(name);
+            content.Add(new Button(() =>
+            {
+                var value = name.value.Trim();
+                if (value.Length == 0) return;
+                PlayerPrefs.SetString("home-name", value);
+                PlayerPrefs.Save();
+                ShowCurrentHouse();
+            }) { text = "Ev adını kaydet" });
+            var answer = new TextField("Bugün evde en çok neyi sevdin?") { multiline = true, maxLength = 300,
+                value = PlayerPrefs.GetString("home-reflection") };
+            content.Add(answer);
+            var status = Text("");
+            content.Add(new Button(() =>
+            {
+                PlayerPrefs.SetString("home-reflection", answer.value.Trim());
+                PlayerPrefs.Save();
+                status.text = "Anı kaydedildi.";
+            }) { text = "Anıyı kaydet" });
+            content.Add(status);
         }
+
+        private void ShowCurrentHouse() => Open("us", "Biz");
 
         private void ShowNotes()
         {
-            var list = new VisualElement();
-            content.Add(list);
-            var session = HouseServices.Session;
-            if (session?.RoomId == null)
+            var journal = JsonUtility.FromJson<Journal>(PlayerPrefs.GetString(NotesKey, "{}")) ?? new Journal();
+            journal.notes ??= new System.Collections.Generic.List<string>();
+            var input = new TextField("Yeni not") { maxLength = 300, multiline = true };
+            content.Add(input);
+            var status = Text("");
+            content.Add(new Button(() =>
             {
-                list.Add(Text("Notlarını görmek için Unity girişinden ortak evine bağlan."));
-                return;
-            }
-            list.Add(Text("Son notlar yükleniyor…"));
-            notes = FirebaseDatabase.DefaultInstance.GetReference($"rooms/{session.RoomId}/messages")
-                .OrderByChild("at").LimitToLast(12);
-            notesListener = (_, args) =>
+                var value = input.value.Trim();
+                if (value.Length == 0) return;
+                if (journal.notes.Count >= 100) { status.text = "Not sınırı dolu. Yeni bir not için birini kaldır."; return; }
+                journal.notes.Insert(0, value);
+                SaveNotes(journal);
+            }) { text = "Notu ekle" });
+            content.Add(status);
+            for (var index = 0; index < journal.notes.Count; index++)
             {
-                if (section != "notes" || list.parent == null) return;
-                list.Clear();
-                if (args.DatabaseError != null)
+                var position = index;
+                var field = new TextField { value = journal.notes[index], maxLength = 300, multiline = true };
+                var card = new VisualElement();
+                card.AddToClassList("menu-card");
+                card.Add(field);
+                card.Add(new Button(() =>
                 {
-                    list.Add(Text("Notlar okunamadı. Bağlantını kontrol et."));
-                    return;
-                }
-                var messages = args.Snapshot?.Children.Reverse().ToArray();
-                if (messages == null || messages.Length == 0) list.Add(Text("Henüz not yok."));
-                else foreach (var message in messages)
-                    list.Add(Text($"{message.Child("sender").Value}\n{message.Child("text").Value}"));
-            };
-            notes.ValueChanged += notesListener;
+                    var value = field.value.Trim();
+                    if (value.Length == 0) return;
+                    journal.notes[position] = value;
+                    SaveNotes(journal);
+                }) { text = "Kaydet" });
+                var remove = new Button { text = "Sil" };
+                remove.clicked += () =>
+                {
+                    if (remove.text != "Silinsin") { remove.text = "Silinsin"; return; }
+                    journal.notes.RemoveAt(position);
+                    SaveNotes(journal);
+                };
+                card.Add(remove);
+                content.Add(card);
+            }
         }
 
-        private void RefreshAccount()
+        private void SaveNotes(Journal journal)
         {
-            if (section == "us" || section == "notes") Open(section, title.text);
+            PlayerPrefs.SetString(NotesKey, JsonUtility.ToJson(journal));
+            PlayerPrefs.Save();
+            Open("notes", "Notlar");
+        }
+
+        private void PlayToyGame()
+        {
+            content.Clear();
+            var score = 0;
+            var end = Time.realtimeSinceStartup + 20f;
+            var status = Text("20 sn · 0 puan");
+            var grid = new VisualElement { name = "menu-memory" };
+            content.Add(status);
+            content.Add(grid);
+            var targets = new Button[6];
+            var active = UnityEngine.Random.Range(0, targets.Length);
+            for (var i = 0; i < targets.Length; i++)
+            {
+                var index = i;
+                var button = new Button(() =>
+                {
+                    if (active != index || Time.realtimeSinceStartup >= end) return;
+                    targets[active].text = "·";
+                    active = (active + UnityEngine.Random.Range(1, targets.Length)) % targets.Length;
+                    targets[active].text = "Oyuncak";
+                    score++;
+                }) { text = active == i ? "Oyuncak" : "·" };
+                grid.Add(button);
+                targets[i] = button;
+            }
+            var timer = grid.schedule.Execute(() =>
+            {
+                var remaining = Mathf.Max(0, Mathf.CeilToInt(end - Time.realtimeSinceStartup));
+                status.text = $"{remaining} sn · {score} puan";
+                if (remaining == 0) grid.SetEnabled(false);
+            }).Every(100);
+            grid.RegisterCallback<DetachFromPanelEvent>(_ => timer.Pause());
+            content.Add(new Button(PlayToyGame) { text = "Yeniden oyna" });
         }
 
         private void CreateMemoryGame()
@@ -196,36 +249,15 @@ namespace BizimKedimiz
             content.Add(card);
         }
 
-        private void Legacy(string label, string page)
-        {
-#if UNITY_ANDROID && !UNITY_EDITOR
-            content.Add(new Button(() =>
-            {
-                using var unity = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
-                using var activity = unity.GetStatic<AndroidJavaObject>("currentActivity");
-                using var menus = new AndroidJavaClass("com.bizimkedimiz.menus.GameMenuActivity");
-                menus.CallStatic("open", activity, page);
-            }) { text = label });
-#endif
-        }
-
-        private void StopNotes()
-        {
-            if (notes != null) notes.ValueChanged -= notesListener;
-            notes = null;
-            notesListener = null;
-        }
-
         private void Close()
         {
             section = null;
-            StopNotes();
+            content.Clear();
             overlay.style.display = DisplayStyle.None;
         }
 
         public void Dispose()
         {
-            HouseServices.Changed -= RefreshAccount;
             Close();
             overlay.RemoveFromHierarchy();
         }

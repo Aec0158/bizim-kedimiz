@@ -4,7 +4,6 @@ set -euo pipefail
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 project="$root/unity"
 editor="${UNITY_EDITOR:-$HOME/Unity/Hub/Editor/6000.3.29f1/Editor/Unity}"
-"$root/scripts/unity-packages.sh"
 mkdir -p "$project/Builds" "$project/Logs"
 
 apk="$project/Builds/bizim-kedimiz-debug.apk"

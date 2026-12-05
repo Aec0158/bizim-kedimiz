@@ -3,13 +3,8 @@
     <ui:ScrollView class="screen">
         <ui:VisualElement class="content">
             <ui:Label text="Bizim Kedimiz" class="title" />
-            <ui:Label name="firebase-status" text="Firebase başlatılıyor…" class="status" />
-            <ui:Label text="E-posta" />
-            <ui:TextField name="email" keyboard-type="EmailAddress" class="field" />
-            <ui:Label text="Şifre" />
-            <ui:TextField name="password" password="true" class="field" />
-            <ui:Button name="sign-in" text="Giriş yap" class="submit" />
-            <ui:Label name="result" class="result" />
+            <ui:Label text="Kedinin seni beklediği eve dön." class="status" />
+            <ui:Button name="enter-house" text="Eve gir" class="submit" />
         </ui:VisualElement>
     </ui:ScrollView>
 </ui:UXML>

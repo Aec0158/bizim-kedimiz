@@ -1,6 +1,6 @@
 # Bizim Kedimiz · Unity
 
-Proje Unity 6.3 LTS (6000.3.29f1) ve URP 3D kullanır. Unity Hub’a `unity/` klasörünü eklemeden önce depo kökünde `./scripts/unity-packages.sh` çalıştır. Bu betik Google’ın resmî UPM arşivlerinden Firebase App, Auth ve Realtime Database 14.2.0 ile EDM4U 1.2.190’ı indirir ve özetlerini doğrular. [Google UPM kurulum kılavuzu](https://developers.google.com/unity/instructions)
+Proje Unity 6.3 LTS (6000.3.29f1) ve URP 3D kullanır. Unity Hub’a `unity/` klasörünü ekle.
 
 Android modülü, SDK, NDK ve OpenJDK kurulu olmalı. Aşağıdaki komutları depo kökünden çalıştır.
 
@@ -10,9 +10,9 @@ export PATH="$HOME/.local/bin:$PATH"
 unity test ./unity --mode EditMode --output ./unity/Logs/editmode.xml -- -nographics -buildTarget Android
 ```
 
-Derleme EDM4U ile Android bağımlılıklarını çözer ve `unity/Builds/bizim-kedimiz-debug.apk` üretir. Editör farklı bir konuma kuruluysa `UNITY_EDITOR` ile çalıştırılabilir dosyanın yolunu ver. Derleme günlüğü `unity/Logs/android-build.log` dosyasına yazılır.
+Derleme `unity/Builds/bizim-kedimiz-debug.apk` üretir. Editör farklı bir konuma kuruluysa `UNITY_EDITOR` ile çalıştırılabilir dosyanın yolunu ver. Derleme günlüğü `unity/Logs/android-build.log` dosyasına yazılır.
 
-Android için URP Mobile kalite profili ve Forward renderer seçili. `Boot` mevcut Firebase oturumuyla veya e-posta girişinden sonra `Room` sahnesini açar. Geliştirme derlemelerinde **Odayı önizle** düğmesi odayı girişsiz açar.
+Android için URP Mobile kalite profili ve Forward renderer seçili. **Eve gir** düğmesi oyunu yerel kayıtla açar. Android paket kimliği `com.bizimkedimiz.unity`; ev düzeni, notlar ve ev profili cihazda bu paketin alanına kaydedilir.
 
 ### Ev görünümü ve Misket
 

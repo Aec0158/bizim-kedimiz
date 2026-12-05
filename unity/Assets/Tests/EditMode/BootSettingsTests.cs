@@ -13,7 +13,7 @@ namespace BizimKedimiz.Tests
         public void AndroidPlayerUsesTheExpectedSettings()
         {
             Assert.That(PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android),
-                Is.EqualTo("com.bizimkedimiz.app"));
+                Is.EqualTo("com.bizimkedimiz.unity"));
             Assert.That(PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android),
                 Is.EqualTo(ScriptingImplementation.IL2CPP));
             Assert.That(PlayerSettings.Android.targetArchitectures, Is.EqualTo(AndroidArchitecture.ARM64));
@@ -23,7 +23,7 @@ namespace BizimKedimiz.Tests
         }
 
         [Test]
-        public void BootPrecedesRoomAndTheFormCanBeCloned()
+        public void BootPrecedesRoomAndOpensWithoutAnAccount()
         {
             Assert.That(EditorBuildSettings.scenes.Length, Is.EqualTo(2));
             Assert.That(EditorBuildSettings.scenes[0].enabled, Is.True);
@@ -38,9 +38,8 @@ namespace BizimKedimiz.Tests
                 var document = boot.GetComponent<UIDocument>();
                 Assert.That(document.panelSettings.themeStyleSheet, Is.Not.Null);
                 var form = document.visualTreeAsset.CloneTree();
-                Assert.That(form.Q<TextField>("email"), Is.Not.Null);
-                Assert.That(form.Q<TextField>("password").isPasswordField, Is.True);
-                Assert.That(form.Q<Button>("sign-in").text, Is.EqualTo("Giriş yap"));
+                Assert.That(form.Q<Button>("enter-house").text, Is.EqualTo("Eve gir"));
+                Assert.That(form.Query<TextField>().ToList(), Is.Empty);
             }
             finally
             {

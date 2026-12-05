@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Firebase.Database;
 using Newtonsoft.Json.Linq;
 
 namespace BizimKedimiz.Data
@@ -12,45 +11,6 @@ namespace BizimKedimiz.Data
         Task<JToken> Read(string path);
         IDisposable Watch(string path, Action<JToken> changed, Action<string> failed);
         Task Update(string path, Dictionary<string, object> values);
-    }
-
-    internal sealed class FirebaseHouseDatabase : IHouseDatabase
-    {
-        private readonly FirebaseDatabase database;
-
-        public FirebaseHouseDatabase(FirebaseDatabase database) => this.database = database;
-
-        private DatabaseReference Reference(string path) => database.RootReference.Child(path);
-
-        public async Task<JToken> Read(string path) => Parse(await Reference(path).GetValueAsync());
-
-        public IDisposable Watch(string path, Action<JToken> changed, Action<string> failed)
-        {
-            var reference = Reference(path);
-            EventHandler<ValueChangedEventArgs> listener = (_, args) =>
-            {
-                if (args.DatabaseError != null)
-                    failed(args.DatabaseError.Message);
-                else
-                    changed(Parse(args.Snapshot));
-            };
-            reference.ValueChanged += listener;
-            return new Subscription(() => reference.ValueChanged -= listener);
-        }
-
-        public Task Update(string path, Dictionary<string, object> values) =>
-            Reference(path).UpdateChildrenAsync(values);
-
-        private static JToken Parse(DataSnapshot snapshot) => snapshot.Exists
-            ? JToken.Parse(snapshot.GetRawJsonValue())
-            : null;
-
-        private sealed class Subscription : IDisposable
-        {
-            private readonly Action unsubscribe;
-            public Subscription(Action unsubscribe) => this.unsubscribe = unsubscribe;
-            public void Dispose() => unsubscribe();
-        }
     }
 
     internal static class HouseJson

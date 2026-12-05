@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using BizimKedimiz.Editing;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -8,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace BizimKedimiz
 {
-    internal sealed class GameMenus : IDisposable
+    internal sealed partial class GameMenus : IDisposable
     {
         private const string NotesKey = "home-journal";
         private const string SoundKey = "home-sound-muted";
@@ -42,6 +41,7 @@ namespace BizimKedimiz
         public GameMenus(VisualElement navigation, HouseView house)
         {
             this.house = house;
+            ItemCatalog.OwnedProducts = OwnsDecoration;
             AudioListener.pause = PlayerPrefs.GetInt(SoundKey) != 0;
             navigation.Add(BuildDock("game-menu", false));
 
@@ -73,6 +73,7 @@ namespace BizimKedimiz
             header.Add(heading);
             safeArea.Add(header);
 
+            ApplyDevicePreferences();
             content = new ScrollView { name = "menu-content" };
             content.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             content.contentContainer.AddToClassList("menu-content-column");
@@ -159,27 +160,7 @@ namespace BizimKedimiz
             content.scrollOffset = Vector2.zero;
         }
 
-        private void ShowGames()
-        {
-            var memory = Card("Hafıza oyunu", "Kartları aç ve dört çifti eşleştir.", "menu-card-berry");
-            memory.Add(ActionButton("Hafıza oyna", CreateMemoryGame));
-
-            var toy = Card("Oyuncağı yakala", "20 saniyede olabildiğince çok oyuncak yakala.", "menu-card-sage");
-            toy.Add(ActionButton("Oyuncağı yakala", PlayToyGame));
-        }
-
-        private void StartGame(string name)
-        {
-            ResetContent();
-            content.Add(ActionButton("Oyunlara dön", () =>
-            {
-                ResetContent();
-                ShowGames();
-            }, "menu-secondary"));
-            content.Add(Text(name, "menu-card-title"));
-        }
-
-        private void ShowHouse()
+        private void ShowHomeJournal()
         {
             var houseCard = Card("Evimizin adı", null, "menu-card-sage");
             var name = new TextField { value = PlayerPrefs.GetString("home-name", "Bizim Evimiz"), maxLength = 32 };
@@ -206,10 +187,13 @@ namespace BizimKedimiz
                 answerStatus.text = "Anı kaydedildi.";
             }));
             memoryCard.Add(answerStatus);
+            ShowDailyEntry();
         }
 
         private void ShowNotes()
         {
+            Card("Ortak notlar", "Ortak evde partnerinle yazış.")
+                .Add(ActionButton("Ortak notları aç", ShowSharedNotes, "menu-secondary"));
             var journal = JsonUtility.FromJson<Journal>(PlayerPrefs.GetString(NotesKey, "{}")) ?? new Journal();
             journal.notes ??= new List<string>();
             var composer = Card("Yeni not", null, "menu-card-berry");
@@ -289,6 +273,7 @@ namespace BizimKedimiz
 
         private void ShowShop()
         {
+            AddWallet();
             var featured = Card("Ev dekorasyonu", "Kategoriyi seç, eşyaları odanda dene.", "menu-card-sage");
             var catalog = new VisualElement();
             catalog.AddToClassList("menu-category-grid");
@@ -310,6 +295,8 @@ namespace BizimKedimiz
 
         private void ShowSettings()
         {
+            Card("Hesap ve ortak ev", cloud?.SignedIn == true ? cloud.Email : "Hesap oluştur veya giriş yap.")
+                .Add(ActionButton("Hesabı aç", ShowAccount, "menu-secondary"));
             var sound = Card("Oyun sesi", null, "menu-card-sage");
             var state = Text(AudioListener.pause ? "Ses kapalı" : "Ses açık");
             sound.Add(state);
@@ -323,94 +310,35 @@ namespace BizimKedimiz
                 toggle.text = AudioListener.pause ? "Sesi aç" : "Sesi kapat";
             };
             sound.Add(toggle);
+            var volume = new SliderInt("Ses düzeyi", 0, 100) { value = Mathf.RoundToInt(AudioListener.volume * 100) };
+            volume.showInputField = true;
+            volume.RegisterValueChangedCallback(evt =>
+            {
+                AudioListener.volume = evt.newValue / 100f;
+                PlayerPrefs.SetInt(VolumeKey, evt.newValue);
+            });
+            volume.RegisterCallback<DetachFromPanelEvent>(_ => PlayerPrefs.Save());
+            sound.Add(volume);
+            Card("Bakım geçmişi", "Bakım, günlük görev ve gelişim kayıtları.")
+                .Add(ActionButton("Bakım geçmişini aç", ShowCareHistory));
+            Card("Anı albümü", "Evden fotoğraf çek ve anılarını sakla.")
+                .Add(ActionButton("Albümü aç", () => ShowAlbum(0)));
+            var performance = Card("Performans", "Kare hızı sınırını seç.");
+            var speeds = new VisualElement();
+            speeds.AddToClassList("menu-row");
+            foreach (var limit in new[] { 24, 30, 60 })
+            {
+                speeds.Add(ActionButton($"{limit} FPS", () =>
+                {
+                    PlayerPrefs.SetInt(FrameRateKey, limit);
+                    PlayerPrefs.Save();
+                    ApplyDevicePreferences();
+                    ResetContent();
+                    ShowSettings();
+                }, Application.targetFrameRate == limit ? "menu-primary" : "menu-secondary"));
+            }
+            performance.Add(speeds);
             Card("Bizim Kedimiz", $"Sürüm {Application.version}");
-        }
-
-        private void PlayToyGame()
-        {
-            StartGame("Oyuncağı yakala");
-            var score = 0;
-            var end = Time.realtimeSinceStartup + 20f;
-            var status = Text("20 sn · 0 puan");
-            var grid = new VisualElement();
-            grid.AddToClassList("menu-game-grid");
-            status.AddToClassList("menu-game-score");
-            content.Add(status);
-            content.Add(grid);
-            var targets = new Button[6];
-            var active = UnityEngine.Random.Range(0, targets.Length);
-            for (var i = 0; i < targets.Length; i++)
-            {
-                var index = i;
-                var button = new Button(() =>
-                {
-                    if (active != index || Time.realtimeSinceStartup >= end) return;
-                    targets[active].text = "·";
-                    targets[active].RemoveFromClassList("menu-tile-active");
-                    active = (active + UnityEngine.Random.Range(1, targets.Length)) % targets.Length;
-                    targets[active].text = "Oyuncak";
-                    targets[active].AddToClassList("menu-tile-active");
-                    status.text = $"{Mathf.CeilToInt(end - Time.realtimeSinceStartup)} sn · {++score} puan";
-                }) { text = active == i ? "Oyuncak" : "·" };
-                button.EnableInClassList("menu-tile-active", active == i);
-                grid.Add(button);
-                targets[i] = button;
-            }
-            IVisualElementScheduledItem timer = null;
-            timer = grid.schedule.Execute(() =>
-            {
-                var remaining = Mathf.Max(0, Mathf.CeilToInt(end - Time.realtimeSinceStartup));
-                var summary = remaining > 0 ? $"{remaining} sn · {score} puan" : $"Süre doldu · {score} puan";
-                if (status.text != summary) status.text = summary;
-                if (remaining == 0)
-                {
-                    grid.SetEnabled(false);
-                    timer.Pause();
-                }
-            }).Every(100);
-            grid.RegisterCallback<DetachFromPanelEvent>(_ => timer.Pause());
-            content.Add(ActionButton("Yeniden oyna", PlayToyGame));
-        }
-
-        private void CreateMemoryGame()
-        {
-            StartGame("Hafıza oyunu");
-            var status = Text("0 / 4 eşleşme");
-            status.AddToClassList("menu-game-score");
-            content.Add(status);
-            var values = new[] { "Ev", "Pati", "Mama", "Top", "Ev", "Pati", "Mama", "Top" }
-                .OrderBy(_ => UnityEngine.Random.value).ToArray();
-            var grid = new VisualElement();
-            grid.AddToClassList("menu-game-grid");
-            content.Add(grid);
-            Button first = null;
-            int firstIndex = -1, pairs = 0;
-            bool waiting = false;
-            for (int i = 0; i < values.Length; i++)
-            {
-                int index = i;
-                var card = new Button { text = "?" };
-                card.clicked += () =>
-                {
-                    if (waiting || card == first) return;
-                    card.text = values[index];
-                    if (first == null) { first = card; firstIndex = index; return; }
-                    var previous = first;
-                    first = null;
-                    if (values[index] == values[firstIndex])
-                    {
-                        previous.SetEnabled(false);
-                        card.SetEnabled(false);
-                        status.text = ++pairs == 4 ? "Tüm çiftleri buldun!" : $"{pairs} / 4 eşleşme";
-                        return;
-                    }
-                    waiting = true;
-                    grid.schedule.Execute(() => { previous.text = "?"; card.text = "?"; waiting = false; })
-                        .StartingIn(650);
-                };
-                grid.Add(card);
-            }
-            content.Add(ActionButton("Yeniden oyna", CreateMemoryGame));
         }
 
         private static Label Text(string text, string style = "menu-copy")
@@ -449,6 +377,8 @@ namespace BizimKedimiz
         public void Dispose()
         {
             Close();
+            localAlbum?.Dispose();
+            cloud?.SignOut();
             page.RemoveFromHierarchy();
             UnityEngine.Object.Destroy(pageObject);
         }

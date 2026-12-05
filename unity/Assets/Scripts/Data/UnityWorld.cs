@@ -1,0 +1,291 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+using UnityEngine.Networking;
+
+namespace BizimKedimiz.Data
+{
+    internal sealed class UnityWorld
+    {
+        [Serializable]
+        private sealed class Config
+        {
+            public string apiKey;
+            public string databaseUrl;
+        }
+
+        private readonly Config config;
+        private readonly SemaphoreSlim refreshGate = new(1);
+        private string token, refresh;
+        private DateTimeOffset expiry;
+        private int generation;
+
+        public string UserId { get; private set; }
+        public string Email { get; private set; }
+        public string Room { get; private set; }
+        public bool Configured => config != null && !string.IsNullOrWhiteSpace(config.apiKey) &&
+            Uri.TryCreate(config.databaseUrl, UriKind.Absolute, out var uri) && uri.Scheme == "https";
+        public bool SignedIn => UserId != null;
+
+        internal UnityWorld()
+        {
+            var asset = Resources.Load<TextAsset>("UnityCloud");
+            if (asset != null) config = JsonUtility.FromJson<Config>(asset.text);
+        }
+
+        internal async Task SignIn(string email, string password, bool register)
+        {
+            var run = ++generation;
+            var data = await Auth(register ? "signUp" : "signInWithPassword", new JObject
+            {
+                ["email"] = email.Trim(), ["password"] = password, ["returnSecureToken"] = true
+            });
+            CheckSession(run);
+            UserId = (string)data["localId"];
+            Email = (string)data["email"];
+            ReadTokens(data, "idToken", "refreshToken", "expiresIn");
+            try
+            {
+                Room = (string)await Read($"worldByUser/{UserId}");
+                CheckSession(run);
+            }
+            catch
+            {
+                if (run == generation) SignOut();
+                throw;
+            }
+        }
+
+        internal Task ResetPassword(string email) => Auth("sendOobCode", new JObject
+        {
+            ["email"] = email.Trim(), ["requestType"] = "PASSWORD_RESET"
+        });
+
+        internal void SignOut()
+        {
+            generation++;
+            UserId = Email = Room = token = refresh = null;
+        }
+
+        internal async Task CreateWorld()
+        {
+            var run = generation;
+            // A random 48-bit code avoids guessable invites and room-name collisions.
+            var bytes = new byte[6];
+            using (var random = RandomNumberGenerator.Create()) random.GetBytes(bytes);
+            const string alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            ulong value = 0;
+            foreach (var b in bytes) value = (value << 8) | b;
+            var code = new char[10];
+            for (var i = code.Length - 1; i >= 0; i--)
+            {
+                code[i] = alphabet[(int)(value & 31)];
+                value >>= 5;
+            }
+            var room = new string(code);
+            await Write($"worlds/{room}", new JObject { ["owner"] = UserId });
+            CheckSession(run);
+            await RememberRoom(room);
+        }
+
+        internal async Task AskToJoin(string code, string displayName)
+        {
+            var run = generation;
+            await Write($"worlds/{code}/requests/{UserId}", new JValue(displayName));
+            CheckSession(run);
+            await RememberRoom(code);
+        }
+
+        private async Task RememberRoom(string room)
+        {
+            var run = generation;
+            var uid = UserId;
+            await Write($"worldByUser/{uid}", new JValue(room));
+            CheckSession(run);
+            Room = room;
+        }
+
+        internal async Task ClearRequest()
+        {
+            var room = Room;
+            var uid = UserId;
+            if (!string.IsNullOrEmpty(room))
+                await Write($"worlds/{room}/requests/{uid}", null);
+            await RememberRoom(null);
+        }
+
+        internal async Task<string> Owner()
+        {
+            try { return (string)await Read($"worlds/{Room}/owner"); }
+            catch (CloudError error) when (error.Code is 401 or 403) { return null; }
+        }
+
+        internal Task<JToken> Partner() => Read($"worlds/{Room}/partner");
+        internal Task<JToken> Requests() => Read($"worlds/{Room}/requests");
+        internal Task Approve(string partner) => Write($"worlds/{Room}/partner", new JValue(partner));
+        internal Task Decline(string user) => Write($"worlds/{Room}/requests/{user}", null);
+
+        internal Task<JToken> Notes() => Read($"worlds/{Room}/notes", "orderBy=%22at%22&limitToLast=50");
+
+        internal Task SendNote(string text) => Write($"worlds/{Room}/notes/{Guid.NewGuid():N}", new JObject
+        {
+            ["uid"] = UserId,
+            ["text"] = text,
+            ["at"] = new JObject { [".sv"] = "timestamp" }
+        });
+
+        internal Task EditNote(string id, string text) => Write($"worlds/{Room}/notes/{id}/text", new JValue(text));
+        internal Task DeleteNote(string id) => Write($"worlds/{Room}/notes/{id}", null);
+
+        internal Task<JToken> DailyAnswer(string day, string user) => Read($"worlds/{Room}/daily/{day}/{user}");
+        internal Task SaveDailyAnswer(string day, string text) => Write($"worlds/{Room}/daily/{day}/{UserId}", new JValue(text));
+        internal Task<JToken> Plans() => Read($"worlds/{Room}/plans");
+        internal Task AddPlan(string text) => Write($"worlds/{Room}/plans/{Guid.NewGuid():N}", new JObject
+        {
+            ["text"] = text, ["uid"] = UserId, ["done"] = false
+        });
+        internal Task TogglePlan(string id, bool complete) => Write($"worlds/{Room}/plans/{id}/done", new JValue(complete));
+        internal Task<JToken> Reunion() => Read($"worlds/{Room}/reunion");
+        internal Task SetReunion(string date) => Write($"worlds/{Room}/reunion", date == null ? null : new JValue(date));
+        internal Task<JToken> Moods(string day) => Read($"worlds/{Room}/moods/{day}");
+        internal Task SetMood(string day, string mood) => Write($"worlds/{Room}/moods/{day}/{UserId}", new JValue(mood));
+
+        internal Task<JToken> LiveList() => Read($"worlds/{Room}/live", "orderBy=%22createdAt%22&limitToLast=12");
+        internal Task<JToken> LiveSession(string id) => Read($"worlds/{Room}/live/{id}");
+        internal async Task<string> Invite(string game, string guest)
+        {
+            var id = Guid.NewGuid().ToString("N");
+            await Write($"worlds/{Room}/live/{id}", new JObject
+            {
+                ["kind"] = game, ["host"] = UserId, ["guest"] = guest,
+                ["seed"] = UnityEngine.Random.Range(0, 1000000), ["createdAt"] = ServerTimestamp()
+            });
+            return id;
+        }
+
+        internal Task StartLive(string id) => Write($"worlds/{Room}/live/{id}/startedAt", ServerTimestamp());
+        internal Task CloseLive(string id) => Write($"worlds/{Room}/live/{id}/closed",
+            new JObject { ["uid"] = UserId, ["at"] = ServerTimestamp() });
+        internal Task MoveLive(string id, int index, JObject move)
+        {
+            move["uid"] = UserId;
+            move["at"] = ServerTimestamp();
+            return Write($"worlds/{Room}/live/{id}/moves/{index}", move);
+        }
+        internal Task ReactLive(string id, string emoji) => Write($"worlds/{Room}/live/{id}/reactions/{UserId}",
+            new JObject { ["emoji"] = emoji, ["at"] = ServerTimestamp() });
+        internal Task<JToken> LiveRecords() => Read($"worlds/{Room}/liveRecords");
+        internal Task SaveLiveRecord(string id, string user, int score) =>
+            Write($"worlds/{Room}/liveRecords/{user}", new JObject { ["session"] = id, ["score"] = score });
+
+        private static JObject ServerTimestamp() => new() { [".sv"] = "timestamp" };
+
+        private Task<JToken> Auth(string command, JObject payload)
+        {
+            if (!Configured) throw new InvalidOperationException("Çevrimiçi yapılandırma yüklenemedi.");
+            return Request($"https://identitytoolkit.googleapis.com/v1/accounts:{command}?key={config.apiKey}",
+                "POST", payload.ToString(Newtonsoft.Json.Formatting.None));
+        }
+
+        private Task<JToken> Read(string path, string query = null) => Database(path, "GET", null, query);
+
+        private Task<JToken> Write(string path, JToken payload) =>
+            Database(path, "PUT", (payload ?? JValue.CreateNull()).ToString(Newtonsoft.Json.Formatting.None));
+
+        private async Task<JToken> Database(string path, string method, string body, string query = null)
+        {
+            var run = generation;
+            var idToken = await Token();
+            CheckSession(run);
+            var url = $"{config.databaseUrl.TrimEnd('/')}/{path}.json?auth={UnityWebRequest.EscapeURL(idToken)}";
+            if (query != null) url += "&" + query;
+            var result = await Request(url, method, body);
+            CheckSession(run);
+            return result;
+        }
+
+        private async Task<string> Token()
+        {
+            await refreshGate.WaitAsync();
+            try
+            {
+                if (!SignedIn) throw new InvalidOperationException("Önce giriş yap.");
+                if (DateTimeOffset.UtcNow < expiry) return token;
+                var run = generation;
+                var data = await Request($"https://securetoken.googleapis.com/v1/token?key={config.apiKey}", "POST",
+                    "grant_type=refresh_token&refresh_token=" + UnityWebRequest.EscapeURL(refresh),
+                    "application/x-www-form-urlencoded");
+                CheckSession(run);
+                ReadTokens(data, "id_token", "refresh_token", "expires_in");
+                return token;
+            }
+            finally { refreshGate.Release(); }
+        }
+
+        private void ReadTokens(JToken result, string idName, string refreshName, string secondsName)
+        {
+            token = (string)result[idName];
+            refresh = (string)result[refreshName];
+            if (!int.TryParse((string)result[secondsName], NumberStyles.None, CultureInfo.InvariantCulture, out var seconds))
+                seconds = 3600;
+            expiry = DateTimeOffset.UtcNow.AddSeconds(Math.Max(1, seconds - 90));
+        }
+
+        private void CheckSession(int run)
+        {
+            if (run != generation) throw new OperationCanceledException();
+        }
+
+        private static async Task<JToken> Request(string url, string method, string body,
+            string contentType = "application/json")
+        {
+            using var request = new UnityWebRequest(url, method) { downloadHandler = new DownloadHandlerBuffer(), timeout = 15 };
+            if (body != null)
+            {
+                request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
+                request.SetRequestHeader("Content-Type", contentType);
+            }
+            var pending = request.SendWebRequest();
+            while (!pending.isDone) await Task.Yield();
+            var raw = request.downloadHandler.text;
+            if (request.result != UnityWebRequest.Result.Success)
+            {
+                var message = "Bağlantı kurulamadı. Tekrar dene.";
+                if (!string.IsNullOrWhiteSpace(raw))
+                {
+                    try
+                    {
+                        var obj = JObject.Parse(raw);
+                        if (obj["error"] is JObject error)
+                            message = (string)error["message"] switch
+                            {
+                                "INVALID_LOGIN_CREDENTIALS" or "INVALID_PASSWORD" or "EMAIL_NOT_FOUND" => "E-posta veya şifre hatalı.",
+                                "EMAIL_EXISTS" => "Bu e-posta zaten kayıtlı.",
+                                "INVALID_EMAIL" => "Geçerli bir e-posta yaz.",
+                                "WEAK_PASSWORD : Password should be at least 6 characters" => "En az 6 karakterli bir şifre yaz.",
+                                _ => message
+                            };
+                        else if (request.responseCode is 401 or 403)
+                            message = "Bu işlem için oda iznin yok veya davet kodu geçersiz.";
+                    }
+                    catch (Newtonsoft.Json.JsonException) { }
+                }
+                throw new CloudError(request.responseCode, message);
+            }
+            var data = JToken.Parse(raw);
+            return data.Type == JTokenType.Null ? null : data;
+        }
+
+        private sealed class CloudError : InvalidOperationException
+        {
+            public long Code { get; }
+            public CloudError(long code, string message) : base(message) => Code = code;
+        }
+    }
+}

@@ -232,3 +232,34 @@
     margin-bottom: 10px;
     font-size: 15px;
 }
+
+#menu-page .arcade-grid-three Button { width: 31%; }
+.arcade-tower {
+    height: 260px;
+    margin-bottom: 9px;
+    border-radius: 12px;
+    background-color: #f9f6ee;
+    overflow: hidden;
+}
+.arcade-block,
+.arcade-moving-block {
+    position: absolute;
+    height: 7%;
+    border-radius: 5px;
+    background-color: #8a5c55;
+}
+.arcade-block-perfect { background-color: #647454; }
+.arcade-moving-block { background-color: #d68d48; }
+
+#together-tabs { margin-bottom: 12px; }
+
+.menu-album-photo {
+    height: 220px;
+    margin-bottom: 10px;
+    background-color: #f1e5d8;
+}
+
+#menu-page .arcade-yarn-target {
+    position: absolute;
+    width: 80px;
+}

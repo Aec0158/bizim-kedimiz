@@ -9,7 +9,7 @@ namespace BizimKedimiz
     {
         private void Start()
         {
-            Application.targetFrameRate = Application.isMobilePlatform ? 30 : 60;
+            GameMenus.ApplyDevicePreferences();
             GetComponent<UIDocument>().rootVisualElement.Q<Button>("enter-house").clicked +=
                 () => SceneManager.LoadScene("Room");
         }

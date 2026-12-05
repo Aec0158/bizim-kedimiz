@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="PantryHud.uss"/>
+    <ui:VisualElement name="pantryRoot" picking-mode="Ignore">
+        <ui:VisualElement name="pantryPills" picking-mode="Ignore"/>
+        <ui:Label name="pantryToast" picking-mode="Ignore"/>
+        <ui:VisualElement name="pantrySheet" class="sheet">
+            <ui:VisualElement name="sheetHead">
+                <ui:Label name="pantryTitle" text="Kiler"/>
+                <ui:Button name="pantryClose" text="Kapat"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="pantrySummary"/>
+            <ui:ScrollView name="pantryList" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden"/>
+            <ui:VisualElement name="sheetFoot">
+                <ui:Button name="pantryBuy" text="Satın al" enabled="false"/>
+                <ui:Label name="pantrySoon" text="Yakında" picking-mode="Ignore"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

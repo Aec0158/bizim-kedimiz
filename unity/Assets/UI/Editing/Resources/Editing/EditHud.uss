@@ -1,0 +1,210 @@
+#editRoot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.card {
+    background-color: rgb(244, 232, 213);
+    border-radius: 18px;
+    padding: 6px;
+}
+
+Button {
+    height: 40px;
+    min-width: 40px;
+    margin: 2px;
+    padding-left: 10px;
+    padding-right: 10px;
+    border-width: 0;
+    border-radius: 12px;
+    background-color: rgb(234, 220, 199);
+    color: rgb(77, 54, 41);
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+
+Button.primary {
+    background-color: rgb(111, 143, 92);
+    color: rgb(255, 245, 226);
+}
+
+Button.danger {
+    background-color: rgb(181, 88, 74);
+    color: rgb(255, 245, 226);
+}
+
+Button.selected {
+    background-color: rgb(115, 66, 53);
+    color: rgb(255, 245, 226);
+}
+
+Button:disabled {
+    opacity: 0.4;
+}
+
+.pill {
+    position: absolute;
+    left: 3%;
+    top: 4%;
+    height: 44px;
+    border-radius: 22px;
+    background-color: rgb(244, 232, 213);
+}
+
+.pill.active {
+    display: none;
+}
+
+#editTop {
+    position: absolute;
+    left: 3%;
+    top: 4%;
+    right: 40%;
+    flex-direction: row;
+    align-items: center;
+    padding: 4px;
+}
+
+#editHint {
+    display: none;
+}
+
+#editTop Button {
+    flex-grow: 1;
+}
+
+.row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+#editBottom {
+    position: absolute;
+    left: 3%;
+    right: 3%;
+    bottom: 1.2%;
+    max-height: 38%;
+}
+
+#editTray {
+    min-height: 0;
+}
+
+#editToast {
+    align-self: center;
+    margin-bottom: 4px;
+    padding: 5px 12px;
+    border-radius: 14px;
+    background-color: rgb(77, 54, 41);
+    color: rgb(255, 245, 226);
+    font-size: 14px;
+    -unity-text-align: middle-center;
+}
+
+#selectionBar {
+    margin-bottom: 4px;
+    align-items: center;
+}
+
+#selectionName {
+    color: rgb(77, 54, 41);
+    font-size: 14px;
+    -unity-font-style: bold;
+    margin-bottom: 2px;
+}
+
+#selectionButtons Button {
+    flex-grow: 1;
+}
+
+.swatch {
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    margin: 3px;
+    padding: 0;
+    border-radius: 15px;
+    border-width: 2px;
+    border-color: rgb(234, 220, 199);
+}
+
+.swatch.selected {
+    border-color: rgb(115, 66, 53);
+}
+
+#catalogHeader {
+    height: 28px;
+    background-color: transparent;
+    -unity-text-align: middle-left;
+    font-size: 13px;
+}
+
+#catalogTabs {
+    height: 36px;
+    flex-shrink: 0;
+}
+
+#catalogTabs Button {
+    height: 30px;
+    font-size: 13px;
+    border-radius: 15px;
+}
+
+#catalogGrid {
+    height: 108px;
+    flex-shrink: 0;
+}
+
+.item-card {
+    width: 84px;
+    height: 100px;
+    margin: 2px 3px;
+    padding: 4px;
+    border-radius: 12px;
+    background-color: rgb(234, 220, 199);
+    align-items: center;
+}
+
+.item-card.locked {
+    opacity: 0.6;
+}
+
+.item-card.picked {
+    background-color: rgb(209, 187, 154);
+}
+
+.item-thumb {
+    width: 64px;
+    height: 56px;
+    border-radius: 8px;
+    background-color: rgb(247, 240, 227);
+}
+
+.item-title {
+    color: rgb(77, 54, 41);
+    font-size: 11px;
+    -unity-text-align: upper-center;
+    white-space: normal;
+    margin-top: 2px;
+}
+
+.item-note {
+    color: rgb(115, 66, 53);
+    font-size: 10px;
+}
+
+#catalog.compact #catalogGrid {
+    height: 76px;
+}
+
+#catalog.compact .item-card {
+    height: 70px;
+}
+
+#catalog.compact .item-thumb {
+    height: 34px;
+}

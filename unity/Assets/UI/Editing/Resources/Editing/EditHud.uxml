@@ -1,0 +1,31 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="EditHud.uss"/>
+    <ui:VisualElement name="editRoot" picking-mode="Ignore">
+        <ui:Button name="editToggle" text="Düzenle" class="pill"/>
+        <ui:VisualElement name="editTop" class="card">
+            <ui:Label name="editHint" text="Eşyaya dokun, sürükle"/>
+            <ui:Button name="undoButton" text="Geri al"/>
+            <ui:Button name="doneButton" text="Bitti" class="primary"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="editBottom" picking-mode="Ignore">
+            <ui:Label name="editToast" picking-mode="Ignore"/>
+            <ui:ScrollView name="editTray" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden">
+                <ui:VisualElement name="selectionBar" class="card">
+                    <ui:Label name="selectionName"/>
+                    <ui:VisualElement name="selectionButtons" class="row">
+                        <ui:Button name="rotateButton" text="Döndür"/>
+                        <ui:Button name="colorButton" text="Renk"/>
+                        <ui:Button name="removeButton" text="Kaldır" class="danger"/>
+                        <ui:Button name="closeButton" text="Kapat"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="swatches" class="row"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="catalog" class="card">
+                    <ui:Button name="catalogHeader" text="Katalog"/>
+                    <ui:ScrollView name="catalogTabs" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden"/>
+                    <ui:ScrollView name="catalogGrid" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden"/>
+                </ui:VisualElement>
+            </ui:ScrollView>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

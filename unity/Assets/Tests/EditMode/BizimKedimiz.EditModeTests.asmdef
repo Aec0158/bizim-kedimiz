@@ -1,0 +1,6 @@
+{
+  "name": "BizimKedimiz.EditModeTests",
+  "references": ["BizimKedimiz"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

@@ -1,0 +1,45 @@
+{
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Bizim Kedimiz",
+        "supportEmail": "cankalahmeteren26@gmail.com",
+        "authorizedRedirectUris": [
+          "https://bizim-kedimiz.onrender.com/__/auth/handler",
+          "http://localhost/__/auth/handler"
+        ]
+      }
+    }
+  },
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "emulators": {
+    "auth": {
+      "port": 9196
+    },
+    "database": {
+      "port": 9197
+    },
+    "functions": {
+      "port": 5196
+    },
+    "hub": {
+      "port": 4496
+    },
+    "logging": {
+      "port": 4596
+    },
+    "ui": {
+      "enabled": false
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "pet-life",
+      "runtime": "nodejs22"
+    }
+  ]
+}

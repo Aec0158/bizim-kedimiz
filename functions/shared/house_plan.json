@@ -1,0 +1,9 @@
+{
+  "rooms": {"home": [0, 0], "sleep": [-12, 0], "feed": [0, -12], "bath": [-12, -12]},
+  "doors": [
+    {"owner": "home", "side": "left", "neighbor": "sleep", "center": 0},
+    {"owner": "home", "side": "back", "neighbor": "feed", "center": 0},
+    {"owner": "sleep", "side": "back", "neighbor": "bath", "center": 2},
+    {"owner": "feed", "side": "left", "neighbor": "bath", "center": 0}
+  ]
+}

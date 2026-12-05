@@ -1,0 +1,106 @@
+{
+ "packing": "ORM: R=AO G=Roughness B=Metallic (glTF); normal OpenGL; BC sRGB; GLB harici URI ../textures/*.png",
+ "materials": {
+  "M_PaintTrim": {
+   "textures": "T_PaintTrim_{BC,N,ORM}",
+   "tile_m": 1.0,
+   "res": 512,
+   "color": "#E6D5BB",
+   "notes": "boyalı pervaz/kapı ahşabı, damar ince"
+  },
+  "M_Oak": {
+   "textures": "T_Oak_{BC,N,ORM}",
+   "tile_m": 1.0,
+   "res": 512,
+   "color": "#C9965F"
+  },
+  "M_WoodDark": {
+   "textures": "T_WoodDark_{BC,N,ORM}",
+   "tile_m": 1.0,
+   "res": 512,
+   "color": "#7A5236"
+  },
+  "M_DoorTerra": {
+   "textures": "T_DoorTerra_{BC,N,ORM}",
+   "tile_m": 1.0,
+   "res": 512,
+   "color": "#B5584A"
+  },
+  "M_SagePaint": {
+   "textures": "T_SagePaint_{BC,N,ORM}",
+   "tile_m": 1.0,
+   "res": 512,
+   "color": "#7E9B6E"
+  },
+  "M_Plaster": {
+   "textures": "T_Plaster_{BC,N,ORM}",
+   "tile_m": 1.0,
+   "res": 512,
+   "color": "#E8DCC6"
+  },
+  "M_StoneWarm": {
+   "textures": "T_StoneWarm_{BC,N,ORM}",
+   "tile_m": 2.0,
+   "res": 1024,
+   "color": "#B9A387",
+   "notes": "yatay sıralı kesme taş, derzli (5 sıra / 2 m)"
+  },
+  "M_Tile": {
+   "textures": "T_Tile_{BC,N,ORM}",
+   "tile_m": 1.0,
+   "res": 512,
+   "color": "#F1EADF",
+   "notes": "25 cm seramik fayans, derzli"
+  },
+  "M_Leaf": {
+   "textures": "T_Leaf_{BC,N,ORM}",
+   "tile_m": null,
+   "res": 512,
+   "color": "#6F8F5C",
+   "notes": "4 yeşil ton, tabana doğru AO geçişi"
+  },
+  "M_Bark": {
+   "textures": "T_Bark_{BC,N,ORM}",
+   "tile_m": 1.0,
+   "res": 512,
+   "color": "#7A5A40"
+  },
+  "M_Gravel": {
+   "textures": "T_Gravel_{BC,N,ORM}",
+   "tile_m": 1.0,
+   "res": 512,
+   "color": "#B9A98E"
+  },
+  "M_Terra": {
+   "textures": "T_Terra_{BC,N,ORM}",
+   "tile_m": 1.0,
+   "res": 512,
+   "color": "#B5584A"
+  },
+  "M_Curtain": {
+   "textures": "T_Curtain_{BC,N,ORM}",
+   "tile_m": null,
+   "res": "512x1024",
+   "alpha": "BC.a (tül bölgesi 0.45–0.69)",
+   "notes": "üst yarı = fon perde, alt yarı = tül; UV bölge-fit"
+  },
+  "M_Pal": {
+   "textures": "T_Pal_{BC,N,ORM}",
+   "tile_m": null,
+   "res": 1024,
+   "notes": "4×4 palet atlası (256 px): Brass, FrameAlu, Steel, Chrome, Marble, Ceramic, Rubber, SageLight, Cream, Terracotta, Coir, Charcoal, StoneLight, SoilDark, OakSw, WalnutSw. Hücre UV = merkez (düz renk), Marble/OakSw/WalnutSw = bbox-fit"
+  },
+  "M_Glass": {
+   "textures": null,
+   "color": "#8ABCC4",
+   "alpha": 0.28,
+   "rough": 0.06,
+   "notes": "tek katman transparent (art-bible 3.2)"
+  },
+  "M_Glow": {
+   "textures": null,
+   "emission": "#FFD1A0 x2.0",
+   "notes": "bahçe lambası/bolard emissive; bloom eşiği 1.1 altında"
+  }
+ }
+}

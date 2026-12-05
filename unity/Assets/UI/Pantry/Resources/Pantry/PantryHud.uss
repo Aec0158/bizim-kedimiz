@@ -1,0 +1,218 @@
+#pantryRoot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+#pantryPills {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.pill {
+    position: absolute;
+    height: 40px;
+    padding-left: 14px;
+    padding-right: 14px;
+    border-width: 0;
+    border-radius: 20px;
+    background-color: rgb(244, 232, 213);
+    color: rgb(77, 54, 41);
+    font-size: 14px;
+    -unity-font-style: bold;
+}
+
+.pill.alert {
+    background-color: rgb(181, 88, 74);
+    color: rgb(255, 245, 226);
+}
+
+#pantrySheet {
+    position: absolute;
+    left: 3%;
+    right: 3%;
+    bottom: 1.2%;
+    max-height: 46%;
+    padding: 10px;
+    border-radius: 18px;
+    background-color: rgb(244, 232, 213);
+}
+
+#sheetHead {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#pantryTitle {
+    color: rgb(77, 54, 41);
+    font-size: 18px;
+    -unity-font-style: bold;
+    margin-left: 4px;
+}
+
+Button {
+    height: 38px;
+    min-width: 38px;
+    margin: 2px;
+    padding-left: 12px;
+    padding-right: 12px;
+    border-width: 0;
+    border-radius: 12px;
+    background-color: rgb(234, 220, 199);
+    color: rgb(77, 54, 41);
+    font-size: 14px;
+    -unity-font-style: bold;
+}
+
+Button.primary {
+    background-color: rgb(111, 143, 92);
+    color: rgb(255, 245, 226);
+}
+
+Button:disabled {
+    opacity: 0.45;
+}
+
+#pantrySummary {
+    flex-shrink: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.chip {
+    margin: 2px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background-color: rgb(234, 220, 199);
+    color: rgb(77, 54, 41);
+    font-size: 12px;
+}
+
+.chip.low {
+    background-color: rgb(236, 190, 120);
+}
+
+.chip.empty {
+    background-color: rgb(181, 88, 74);
+    color: rgb(255, 245, 226);
+}
+
+#pantryToast {
+    display: none;
+    position: absolute;
+    top: 12%;
+    left: 8%;
+    right: 8%;
+    -unity-text-align: middle-center;
+    margin: 4px 2px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    background-color: rgb(77, 54, 41);
+    color: rgb(255, 245, 226);
+    font-size: 13px;
+    white-space: normal;
+}
+
+#pantryList {
+    flex-grow: 1;
+    margin-top: 4px;
+    flex-shrink: 1;
+}
+
+.empty-note {
+    margin: 10px 4px;
+    color: rgb(115, 66, 53);
+    font-size: 14px;
+    white-space: normal;
+}
+
+.stock-row {
+    flex-direction: row;
+    align-items: center;
+    margin: 3px 0;
+    padding: 8px;
+    border-radius: 14px;
+    background-color: rgb(247, 240, 227);
+}
+
+.stock-row.low {
+    background-color: rgb(250, 229, 196);
+}
+
+.stock-dot {
+    width: 26px;
+    height: 26px;
+    margin-right: 10px;
+    border-radius: 13px;
+}
+
+.stock-info {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.stock-name {
+    color: rgb(77, 54, 41);
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+
+.stock-sub {
+    color: rgb(115, 90, 72);
+    font-size: 12px;
+    white-space: normal;
+}
+
+.stock-track {
+    height: 6px;
+    margin-top: 4px;
+    border-radius: 3px;
+    background-color: rgb(234, 220, 199);
+}
+
+.stock-fill {
+    height: 6px;
+    border-radius: 3px;
+}
+
+.stock-low {
+    color: rgb(181, 88, 74);
+    font-size: 12px;
+    -unity-font-style: bold;
+}
+
+.stock-using {
+    margin: 0 6px;
+    color: rgb(111, 143, 92);
+    font-size: 12px;
+    -unity-font-style: bold;
+}
+
+#sheetFoot {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    margin-top: 6px;
+}
+
+#pantryBuy {
+    flex-grow: 1;
+}
+
+#pantrySoon {
+    margin-left: 8px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background-color: rgb(181, 88, 74);
+    color: rgb(255, 245, 226);
+    font-size: 12px;
+    -unity-font-style: bold;
+}

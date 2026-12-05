@@ -1,0 +1,130 @@
+.cat-root {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    color: #5b4537;
+}
+.cat-open, .cat-speech, .cat-ring, .cat-wardrobe {
+    background-color: #f4ead9;
+    border-width: 1px;
+    border-color: #cda988;
+    border-radius: 18px;
+}
+.cat-open {
+    position: absolute;
+    top: 13%;
+    right: 4%;
+    min-height: 42px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding-left: 6px;
+    padding-right: 12px;
+    color: #5b4537;
+    -unity-font-style: bold;
+}
+.cat-avatar {
+    width: 38px;
+    height: 38px;
+    margin-right: 7px;
+    border-radius: 19px;
+    overflow: hidden;
+    background-image: resource("Cats/MisketAvatar");
+    -unity-background-scale-mode: scale-and-crop;
+}
+.cat-speech {
+    position: absolute;
+    padding: 7px 12px;
+    -unity-text-align: middle-center;
+}
+.cat-radial {
+    position: absolute;
+    width: 170px;
+    height: 136px;
+}
+.cat-ring {
+    position: absolute;
+    min-width: 51px;
+    min-height: 32px;
+    color: #5b4537;
+}
+.cat-north { top: 0; left: 50%; translate: -50% 0; }
+.cat-south { bottom: 0; left: 50%; translate: -50% 0; }
+.cat-west { left: 0; top: 50%; translate: 0 -50%; }
+.cat-east { right: 0; top: 50%; translate: 0 -50%; }
+.cat-stage {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: #e9d8c1;
+    padding: 9% 3% 44%;
+}
+.cat-stage-image {
+    flex-grow: 1;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.cat-wardrobe {
+    position: absolute;
+    bottom: 3%;
+    left: 4%;
+    right: 4%;
+    height: 38%;
+    padding: 13px 14px;
+    border-radius: 22px;
+}
+.cat-heading, .cat-tabs, .cat-footer {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+.cat-reason { flex-shrink: 0; min-height: 16px; }
+.cat-options { min-height: 0; }
+.cat-heading-text { flex-grow: 1; }
+.cat-title {
+    font-size: 21px;
+    -unity-font-style: bold;
+}
+.cat-subtitle, .cat-reason {
+    font-size: 12px;
+    white-space: normal;
+}
+.cat-tabs { margin-top: 6px; margin-bottom: 5px; }
+.cat-tab {
+    flex-grow: 1;
+    min-height: 29px;
+    background-color: #e9d8c1;
+    color: #5b4537;
+    border-width: 0;
+    border-radius: 9px;
+}
+.cat-options { flex-grow: 1; flex-shrink: 1; }
+.cat-option {
+    min-height: 32px;
+    color: #5b4537;
+    background-color: #eee1cd;
+    -unity-text-align: middle-left;
+    padding-left: 10px;
+    border-width: 0;
+    border-radius: 8px;
+    margin-bottom: 2px;
+}
+.cat-selected {
+    background-color: #bc6754;
+    color: #fff5e6;
+}
+.cat-reason { min-height: 19px; margin: 2px 0; }
+.cat-footer { justify-content: space-between; }
+.cat-primary, .cat-secondary {
+    min-height: 29px;
+    min-width: 70px;
+    border-width: 0;
+    border-radius: 9px;
+    padding: 3px 9px;
+}
+.cat-primary { background-color: #a85141; color: #fff5e6; }
+.cat-secondary { background-color: #e5d0b7; color: #5b4537; }
+.cat-hidden { display: none; }

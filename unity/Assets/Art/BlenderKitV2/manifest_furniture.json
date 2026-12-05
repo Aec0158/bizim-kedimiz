@@ -1,0 +1,4984 @@
+[
+ {
+  "id": "alarmStand",
+  "catalogIds": [
+   "alarmStand"
+  ],
+  "file": "furniture/alarmStand.glb",
+  "lod1File": "furniture/alarmStand_LOD1.glb",
+  "source": "furniture/src/alarmStand.blend",
+  "preview": "previews/furniture/alarmStand.png",
+  "category": "furniture",
+  "roomTags": [
+   "bedroom"
+  ],
+  "size_m": [
+   0.5,
+   0.7,
+   0.4
+  ],
+  "targetSize_m": [
+   0.5,
+   0.4,
+   0.7
+  ],
+  "tris": 860,
+  "lod1Tris": 429,
+  "materials": [
+   "M_alarmStand_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_alarmStand_A.jpg",
+   "textures/T_alarmStand_N.png",
+   "textures/T_alarmStand_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 377,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:nightstand + çalar saat",
+  "notes": "Saatli komodin: koyu ceviz 2 çekmece + çift zilli çalar saat.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_alarmStand (16 verts at [-0.212, -0.149, 0.085])",
+    "floating/detached part in SM_alarmStand (16 verts at [-0.212, 0.149, 0.085])",
+    "floating/detached part in SM_alarmStand (16 verts at [0.212, 0.149, 0.085])"
+   ]
+  }
+ },
+ {
+  "id": "alarm_clock",
+  "catalogIds": [],
+  "file": "furniture/alarm_clock.glb",
+  "lod1File": "furniture/alarm_clock_LOD1.glb",
+  "source": "furniture/src/alarm_clock.blend",
+  "preview": "previews/furniture/alarm_clock.png",
+  "category": "decor",
+  "roomTags": [
+   "bedroom"
+  ],
+  "size_m": [
+   0.14,
+   0.16,
+   0.07
+  ],
+  "targetSize_m": [
+   0.14,
+   0.07,
+   0.16
+  ],
+  "tris": 388,
+  "lod1Tris": 194,
+  "materials": [
+   "M_alarm_clock_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_alarm_clock_A.jpg",
+   "textures/T_alarm_clock_N.png",
+   "textures/T_alarm_clock_ORM.png"
+  ],
+  "texRes": 256,
+  "texelDensityPxPerM": 783,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "yok",
+  "notes": "Çift zilli çalar saat (tek başına).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 1,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_alarm_clock (8 verts at [0.0, -0.038, 0.101])",
+    "floating/detached part in SM_alarm_clock (8 verts at [0.016, -0.038, 0.081])",
+    "floating/detached part in SM_alarm_clock (12 verts at [-0.052, 0.0, 0.01])",
+    "floating/detached part in SM_alarm_clock (12 verts at [0.052, 0.0, 0.01])"
+   ]
+  }
+ },
+ {
+  "id": "artEasel",
+  "catalogIds": [
+   "artEasel"
+  ],
+  "file": "furniture/artEasel.glb",
+  "lod1File": "furniture/artEasel_LOD1.glb",
+  "source": "furniture/src/artEasel.blend",
+  "preview": "previews/furniture/artEasel.png",
+  "category": "decor",
+  "roomTags": [
+   "living",
+   "play"
+  ],
+  "size_m": [
+   0.7,
+   1.6,
+   0.7
+  ],
+  "targetSize_m": [
+   0.7,
+   0.7,
+   1.6
+  ],
+  "tris": 326,
+  "lod1Tris": 163,
+  "materials": [
+   "M_artEasel_Body",
+   "M_artEasel_Art"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_artEasel_A.jpg",
+   "textures/T_artEasel_N.png",
+   "textures/T_artEasel_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 296,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:coat_rack (Private, yakın)",
+  "notes": "Ressam şövalesi: A-çerçeve, bırakma çıtası, tuval (resim dokusu M_artEasel_Art), boya paleti.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_artEasel (13 verts at [0.22, -0.216, 0.673])",
+    "floating/detached part in SM_artEasel (13 verts at [0.134, -0.26, 0.673])"
+   ]
+  }
+ },
+ {
+  "id": "barStool",
+  "catalogIds": [
+   "barStool"
+  ],
+  "file": "furniture/barStool.glb",
+  "lod1File": "furniture/barStool_LOD1.glb",
+  "source": "furniture/src/barStool.blend",
+  "preview": "previews/furniture/barStool.png",
+  "category": "furniture",
+  "roomTags": [
+   "kitchen"
+  ],
+  "size_m": [
+   0.4,
+   0.7,
+   0.4
+  ],
+  "targetSize_m": [
+   0.4,
+   0.4,
+   0.7
+  ],
+  "tris": 934,
+  "lod1Tris": 466,
+  "materials": [
+   "M_barStool_Body",
+   "M_barStool_Fabric"
+  ],
+  "tintSlot": "M_barStool_Fabric",
+  "tintDefault": "#D2A24C",
+  "textures": [
+   "textures/T_barStool_A.jpg",
+   "textures/T_barStool_N.png",
+   "textures/T_barStool_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 402,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:desk_chair (Private, yakın)",
+  "notes": "Minderli bar taburesi: yuvarlak yastık (tint), 4 splay ahşap bacak, pirinç ayaklık halkası.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 1,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "basket",
+  "catalogIds": [
+   "basket"
+  ],
+  "file": "furniture/basket.glb",
+  "lod1File": "furniture/basket_LOD1.glb",
+  "source": "furniture/src/basket.blend",
+  "preview": "previews/furniture/basket.png",
+  "category": "decor",
+  "roomTags": [
+   "all-rooms"
+  ],
+  "size_m": [
+   0.514,
+   0.358,
+   0.511
+  ],
+  "targetSize_m": [
+   0.5,
+   0.5,
+   0.35
+  ],
+  "tris": 966,
+  "lod1Tris": 483,
+  "materials": [
+   "M_basket_Fabric",
+   "M_basket_Body"
+  ],
+  "tintSlot": "M_basket_Fabric",
+  "tintDefault": "#C8A878",
+  "textures": [
+   "textures/T_basket_A.jpg",
+   "textures/T_basket_N.png",
+   "textures/T_basket_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 371,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:basket_storage (Private)",
+  "notes": "Örgü oyuncak sepeti: konik hasır gövde (tint), kıvrık kenar, iki kulp, katlı örtü + top.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "bean_bag",
+  "catalogIds": [
+   "stock_play_bean_bag"
+  ],
+  "file": "furniture/bean_bag.glb",
+  "lod1File": "furniture/bean_bag_LOD1.glb",
+  "source": "furniture/src/bean_bag.blend",
+  "preview": "previews/furniture/bean_bag.png",
+  "category": "furniture",
+  "roomTags": [
+   "play"
+  ],
+  "size_m": [
+   0.95,
+   0.61,
+   0.9
+  ],
+  "targetSize_m": [
+   0.95,
+   0.9,
+   0.61
+  ],
+  "tris": 1494,
+  "lod1Tris": 746,
+  "materials": [
+   "M_bean_bag_Fabric"
+  ],
+  "tintSlot": "M_bean_bag_Fabric",
+  "tintDefault": "#B5584A",
+  "textures": [
+   "textures/T_bean_bag_A.jpg",
+   "textures/T_bean_bag_N.png",
+   "textures/T_bean_bag_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 491,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "bean_bag (v1)",
+  "notes": "Yere yayılan kumaş gövde, kıvrımlar ve dikiş.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 1,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "bed",
+  "catalogIds": [
+   "bed",
+   "stock_sleep_bed",
+   "stock_partnerA_bed",
+   "stock_partnerB_bed"
+  ],
+  "file": "furniture/bed.glb",
+  "lod1File": "furniture/bed_LOD1.glb",
+  "source": "furniture/src/bed.blend",
+  "preview": "previews/furniture/bed.png",
+  "category": "furniture",
+  "roomTags": [
+   "bedroom"
+  ],
+  "size_m": [
+   1.725,
+   0.9,
+   2.1
+  ],
+  "targetSize_m": [
+   1.7,
+   2.1,
+   0.9
+  ],
+  "tris": 4036,
+  "lod1Tris": 2017,
+  "materials": [
+   "M_bed_Body",
+   "M_bed_Fabric"
+  ],
+  "tintSlot": "M_bed_Fabric",
+  "tintDefault": "#8E9FB5",
+  "textures": [
+   "textures/T_bed_A.jpg",
+   "textures/T_bed_N.png",
+   "textures/T_bed_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 220,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:bed (Private)",
+  "notes": "Çift kişilik yatak: tufted başlık, meşe çerçeve+ayak, şilte, kırışık nevresim (tint), 2 yastık.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "bedThrow",
+  "catalogIds": [
+   "bedThrow"
+  ],
+  "file": "furniture/bedThrow.glb",
+  "lod1File": "furniture/bedThrow_LOD1.glb",
+  "source": "furniture/src/bedThrow.blend",
+  "preview": "previews/furniture/bedThrow.png",
+  "category": "textiles",
+  "roomTags": [
+   "bedroom",
+   "living"
+  ],
+  "size_m": [
+   0.8,
+   0.08,
+   0.5
+  ],
+  "targetSize_m": [
+   0.8,
+   0.5,
+   0.08
+  ],
+  "tris": 1746,
+  "lod1Tris": 872,
+  "materials": [
+   "M_bedThrow_Fabric"
+  ],
+  "tintSlot": "M_bedThrow_Fabric",
+  "tintDefault": "#E8B7A8",
+  "textures": [
+   "textures/T_bedThrow_A.jpg",
+   "textures/T_bedThrow_N.png",
+   "textures/T_bedThrow_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 374,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:throw_blanket (Private)",
+  "notes": "Katlı yün battaniye: 3 kat, saçaklı uç, örgü doku (tint).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "bench",
+  "catalogIds": [
+   "bench"
+  ],
+  "file": "furniture/bench.glb",
+  "lod1File": "furniture/bench_LOD1.glb",
+  "source": "furniture/src/bench.blend",
+  "preview": "previews/furniture/bench.png",
+  "category": "furniture",
+  "roomTags": [
+   "entry",
+   "living",
+   "garden",
+   "frontyard"
+  ],
+  "size_m": [
+   1.3,
+   0.5,
+   0.5
+  ],
+  "targetSize_m": [
+   1.3,
+   0.5,
+   0.5
+  ],
+  "tris": 968,
+  "lod1Tris": 484,
+  "materials": [
+   "M_bench_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_bench_A.jpg",
+   "textures/T_bench_N.png",
+   "textures/T_bench_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 365,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "garden_bench (v1, gerilmiş)",
+  "notes": "Ahşap dinlenme bankı: 5 çıtalı oturak, ayak çerçeveleri, vida başları, çelik bağlantı.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_bench (52 verts at [0.0, -0.099, 0.481])",
+    "floating/detached part in SM_bench (52 verts at [0.0, 0.0, 0.481])",
+    "floating/detached part in SM_bench (52 verts at [0.0, 0.099, 0.481])",
+    "floating/detached part in SM_bench (52 verts at [0.0, 0.198, 0.481])"
+   ]
+  }
+ },
+ {
+  "id": "blackout_blind",
+  "catalogIds": [
+   "stock_cinema_blind"
+  ],
+  "file": "furniture/blackout_blind.glb",
+  "lod1File": "furniture/blackout_blind_LOD1.glb",
+  "source": "furniture/src/blackout_blind.blend",
+  "preview": "previews/furniture/blackout_blind.png",
+  "category": "decor",
+  "roomTags": [
+   "cinema"
+  ],
+  "size_m": [
+   1.601,
+   1.402,
+   0.066
+  ],
+  "targetSize_m": [
+   1.6,
+   0.08,
+   1.4
+  ],
+  "tris": 464,
+  "lod1Tris": 232,
+  "materials": [
+   "M_blackout_blind_Fabric",
+   "M_blackout_blind_Body"
+  ],
+  "tintSlot": "M_blackout_blind_Fabric",
+  "tintDefault": "#5B4537",
+  "textures": [
+   "textures/T_blackout_blind_A.jpg",
+   "textures/T_blackout_blind_N.png",
+   "textures/T_blackout_blind_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 353,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "stock_cinema_blind",
+  "notes": "Sıcak koyu tekstil, alt çıta ve metal zincir.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "book_stack",
+  "catalogIds": [],
+  "file": "furniture/book_stack.glb",
+  "lod1File": "furniture/book_stack_LOD1.glb",
+  "source": "furniture/src/book_stack.blend",
+  "preview": "previews/furniture/book_stack.png",
+  "category": "decor",
+  "roomTags": [
+   "all-rooms"
+  ],
+  "size_m": [
+   0.28,
+   0.18,
+   0.22
+  ],
+  "targetSize_m": [
+   0.28,
+   0.22,
+   0.18
+  ],
+  "tris": 490,
+  "lod1Tris": 244,
+  "materials": [
+   "M_book_stack_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_book_stack_A.jpg",
+   "textures/T_book_stack_N.png",
+   "textures/T_book_stack_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 553,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası",
+  "replaces": "yok",
+  "notes": "Kitap yığını: 5 kitap (palet renkleri, sayfa kenarı), üstte pirinç ağırlık.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 0,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "breakfastStation",
+  "catalogIds": [
+   "breakfastStation"
+  ],
+  "file": "furniture/breakfastStation.glb",
+  "lod1File": "furniture/breakfastStation_LOD1.glb",
+  "source": "furniture/src/breakfastStation.blend",
+  "preview": "previews/furniture/breakfastStation.png",
+  "category": "fixtures",
+  "roomTags": [
+   "kitchen"
+  ],
+  "size_m": [
+   1.0,
+   0.9,
+   0.5
+  ],
+  "targetSize_m": [
+   1,
+   0.5,
+   0.9
+  ],
+  "tris": 1176,
+  "lod1Tris": 588,
+  "materials": [
+   "M_breakfastStation_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_breakfastStation_A.jpg",
+   "textures/T_breakfastStation_N.png",
+   "textures/T_breakfastStation_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 277,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:side_table",
+  "notes": "Çekmeceli tezgâh, seramik çaydanlık ve çift yarıklı tost makinesi.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "cactus",
+  "catalogIds": [
+   "cactus"
+  ],
+  "file": "furniture/cactus.glb",
+  "lod1File": "furniture/cactus_LOD1.glb",
+  "source": "furniture/src/cactus.blend",
+  "preview": "previews/furniture/cactus.png",
+  "category": "plants",
+  "roomTags": [
+   "living",
+   "bedroom",
+   "play",
+   "entry",
+   "garden"
+  ],
+  "size_m": [
+   0.3,
+   0.478,
+   0.228
+  ],
+  "targetSize_m": [
+   0.3,
+   0.3,
+   0.5
+  ],
+  "tris": 1412,
+  "lod1Tris": 706,
+  "materials": [
+   "M_cactus_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_cactus_A.jpg",
+   "textures/T_cactus_N.png",
+   "textures/T_cactus_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 560,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:cactus (Private)",
+  "notes": "Kaktüs: kaburgalı gövde + 2 kol, dikenler, terracotta saksı.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_cactus (96 verts at [0.0, 0.0, 0.011])",
+    "floating/detached part in SM_cactus (8 verts at [0.053, 0.06, 0.411])",
+    "floating/detached part in SM_cactus (8 verts at [0.007, -0.097, 0.258])",
+    "floating/detached part in SM_cactus (8 verts at [-0.048, -0.069, 0.396])",
+    "floating/detached part in SM_cactus (8 verts at [0.049, -0.084, 0.304])",
+    "floating/detached part in SM_cactus (8 verts at [0.006, -0.087, 0.192])",
+    "floating/detached part in SM_cactus (8 verts at [-0.083, 0.029, 0.378])",
+    "floating/detached part in SM_cactus (8 verts at [0.091, -0.036, 0.29])",
+    "floating/detached part in SM_cactus (8 verts at [-0.09, 0.036, 0.32])",
+    "floating/detached part in SM_cactus (8 verts at [0.009, 0.096, 0.251])",
+    "floating/detached part in SM_cactus (8 verts at [0.049, -0.081, 0.336])",
+    "floating/detached part in SM_cactus (8 verts at [-0.059, -0.074, 0.24])",
+    "floating/detached part in SM_cactus (8 verts at [0.09, -0.037, 0.301])"
+   ]
+  }
+ },
+ {
+  "id": "candle_set",
+  "catalogIds": [],
+  "file": "furniture/candle_set.glb",
+  "lod1File": "furniture/candle_set_LOD1.glb",
+  "source": "furniture/src/candle_set.blend",
+  "preview": "previews/furniture/candle_set.png",
+  "category": "decor",
+  "roomTags": [
+   "all-rooms"
+  ],
+  "size_m": [
+   0.2,
+   0.194,
+   0.2
+  ],
+  "targetSize_m": [
+   0.25,
+   0.2,
+   0.2
+  ],
+  "tris": 634,
+  "lod1Tris": 316,
+  "materials": [
+   "M_candle_set_Body",
+   "M_candle_set_Glow"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_candle_set_A.jpg",
+   "textures/T_candle_set_N.png",
+   "textures/T_candle_set_ORM.png"
+  ],
+  "texRes": 256,
+  "texelDensityPxPerM": 718,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası",
+  "replaces": "yok",
+  "notes": "Mum seti: pirinç tepsi, 3 farklı boy mum, fitil + alev (Glow).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 1,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "catCastle",
+  "catalogIds": [
+   "catCastle"
+  ],
+  "file": "furniture/catCastle.glb",
+  "lod1File": "furniture/catCastle_LOD1.glb",
+  "source": "furniture/src/catCastle.blend",
+  "preview": "previews/furniture/catCastle.png",
+  "category": "decor",
+  "roomTags": [
+   "living",
+   "play",
+   "bedroom"
+  ],
+  "size_m": [
+   0.6,
+   1.3,
+   0.6
+  ],
+  "targetSize_m": [
+   0.6,
+   0.6,
+   1.3
+  ],
+  "tris": 1958,
+  "lod1Tris": 978,
+  "materials": [
+   "M_catCastle_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_catCastle_A.jpg",
+   "textures/T_catCastle_N.png",
+   "textures/T_catCastle_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 435,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "scratchingPost (aynı model)",
+  "notes": "Kedi şatosu: taş sıralı kule + surlar, kemerli kapı/pencereler, iki yan kule (konik çatı, bayrak), üst kat minderi, sisal tırmalama sargısı.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "catHouse",
+  "catalogIds": [
+   "catHouse"
+  ],
+  "file": "furniture/catHouse.glb",
+  "lod1File": "furniture/catHouse_LOD1.glb",
+  "source": "furniture/src/catHouse.blend",
+  "preview": "previews/furniture/catHouse.png",
+  "category": "decor",
+  "roomTags": [
+   "living",
+   "play",
+   "bedroom",
+   "garden",
+   "frontyard"
+  ],
+  "size_m": [
+   0.7,
+   0.6,
+   0.7
+  ],
+  "targetSize_m": [
+   0.7,
+   0.7,
+   0.6
+  ],
+  "tris": 1280,
+  "lod1Tris": 640,
+  "materials": [
+   "M_catHouse_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_catHouse_A.jpg",
+   "textures/T_catHouse_N.png",
+   "textures/T_catHouse_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 436,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:cat_bed (Private, yakın)",
+  "notes": "Ahşap kedi evi: kemerli kapı, 2 eğimli çatı panelli, çıta çizgili, iç minder (Bed çapası).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 4,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "chair",
+  "catalogIds": [
+   "chair",
+   "stock_home_salon_11"
+  ],
+  "file": "furniture/chair.glb",
+  "lod1File": "furniture/chair_LOD1.glb",
+  "source": "furniture/src/chair.blend",
+  "preview": "previews/furniture/chair.png",
+  "category": "furniture",
+  "roomTags": [
+   "living",
+   "bedroom",
+   "play"
+  ],
+  "size_m": [
+   0.865,
+   0.92,
+   0.85
+  ],
+  "targetSize_m": [
+   0.85,
+   0.85,
+   0.9
+  ],
+  "tris": 2140,
+  "lod1Tris": 1069,
+  "materials": [
+   "M_chair_Body",
+   "M_chair_Fabric"
+  ],
+  "tintSlot": "M_chair_Fabric",
+  "tintDefault": "#D9C4A0",
+  "textures": [
+   "textures/T_chair_A.jpg",
+   "textures/T_chair_N.png",
+   "textures/T_chair_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 374,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:armchair (Private)",
+  "notes": "Okuma koltuğu: bukle kumaş, yuvarlak kollar, minder + bel yastığı, splay meşe bacak.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_chair (16 verts at [-0.342, -0.322, 0.087])",
+    "floating/detached part in SM_chair (16 verts at [0.342, -0.322, 0.087])"
+   ]
+  }
+ },
+ {
+  "id": "clock",
+  "catalogIds": [
+   "clock"
+  ],
+  "file": "furniture/clock.glb",
+  "lod1File": "furniture/clock_LOD1.glb",
+  "source": "furniture/src/clock.blend",
+  "preview": "previews/furniture/clock.png",
+  "category": "decor",
+  "roomTags": [
+   "all-rooms"
+  ],
+  "size_m": [
+   0.4,
+   0.4,
+   0.05
+  ],
+  "targetSize_m": [
+   0.4,
+   0.05,
+   0.4
+  ],
+  "tris": 950,
+  "lod1Tris": 475,
+  "materials": [
+   "M_clock_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_clock_A.jpg",
+   "textures/T_clock_N.png",
+   "textures/T_clock_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 584,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "arka-alt orta (duvar yüzü y=0)",
+  "replaces": "pv:wall_clock (Private)",
+  "notes": "Duvar saati: meşe çerçeve, seramik kadran, 12 çentik, pirinç akrep/yelkovan.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "cloudRug",
+  "catalogIds": [
+   "cloudRug"
+  ],
+  "file": "furniture/cloudRug.glb",
+  "lod1File": "furniture/cloudRug_LOD1.glb",
+  "source": "furniture/src/cloudRug.blend",
+  "preview": "previews/furniture/cloudRug.png",
+  "category": "textiles",
+  "roomTags": [
+   "living",
+   "bedroom",
+   "play"
+  ],
+  "size_m": [
+   2.4,
+   0.03,
+   1.7
+  ],
+  "targetSize_m": [
+   2.4,
+   1.7,
+   0.03
+  ],
+  "tris": 2343,
+  "lod1Tris": 1171,
+  "materials": [
+   "M_cloudRug_Fabric"
+  ],
+  "tintSlot": "M_cloudRug_Fabric",
+  "tintDefault": "#DFE8F2",
+  "textures": [
+   "textures/T_cloudRug_A.jpg",
+   "textures/T_cloudRug_N.png",
+   "textures/T_cloudRug_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 451,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:square_rug (rug varyantının önceki modeli)",
+  "notes": "Bulut halı: 9 daireden birleşik bulut kontur, yumuşak peluş yüzey (tint).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "corkboard",
+  "catalogIds": [
+   "corkboard"
+  ],
+  "file": "furniture/corkboard.glb",
+  "lod1File": "furniture/corkboard_LOD1.glb",
+  "source": "furniture/src/corkboard.blend",
+  "preview": "previews/furniture/corkboard.png",
+  "category": "decor",
+  "roomTags": [
+   "all-rooms"
+  ],
+  "size_m": [
+   1.0,
+   0.701,
+   0.05
+  ],
+  "targetSize_m": [
+   1.0,
+   0.05,
+   0.7
+  ],
+  "tris": 354,
+  "lod1Tris": 176,
+  "materials": [
+   "M_corkboard_Body",
+   "M_corkboard_Art"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_corkboard_A.jpg",
+   "textures/T_corkboard_N.png",
+   "textures/T_corkboard_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 300,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "arka-alt orta (duvar yüzü y=0)",
+  "replaces": "pv:picture_frame (gerilmiş)",
+  "notes": "Not panosu: meşe çerçeve + mantar yüzey (resim dokusu) + notlar.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "cushion",
+  "catalogIds": [
+   "cushion",
+   "stock_home_cat_bed",
+   "stock_sleep_cat_bed"
+  ],
+  "file": "furniture/cushion.glb",
+  "lod1File": "furniture/cushion_LOD1.glb",
+  "source": "furniture/src/cushion.blend",
+  "preview": "previews/furniture/cushion.png",
+  "category": "textiles",
+  "roomTags": [
+   "all-rooms"
+  ],
+  "size_m": [
+   0.6,
+   0.135,
+   0.494
+  ],
+  "targetSize_m": [
+   0.6,
+   0.5,
+   0.18
+  ],
+  "tris": 456,
+  "lod1Tris": 228,
+  "materials": [
+   "M_cushion_Fabric"
+  ],
+  "tintSlot": "M_cushion_Fabric",
+  "tintDefault": "#D9A59A",
+  "textures": [
+   "textures/T_cushion_A.jpg",
+   "textures/T_cushion_N.png",
+   "textures/T_cushion_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 517,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "cat_bed_round (v1)",
+  "notes": "Yumuşak kedi yatağı: halka bolster + şişkin iç minder, örgü kumaş. Kedi çapası (Bed).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 1,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "desk",
+  "catalogIds": [
+   "desk"
+  ],
+  "file": "furniture/desk.glb",
+  "lod1File": "furniture/desk_LOD1.glb",
+  "source": "furniture/src/desk.blend",
+  "preview": "previews/furniture/desk.png",
+  "category": "furniture",
+  "roomTags": [
+   "bedroom",
+   "living",
+   "play"
+  ],
+  "size_m": [
+   1.4,
+   0.764,
+   0.714
+  ],
+  "targetSize_m": [
+   1.4,
+   0.7,
+   0.76
+  ],
+  "tris": 660,
+  "lod1Tris": 330,
+  "materials": [
+   "M_desk_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_desk_A.jpg",
+   "textures/T_desk_N.png",
+   "textures/T_desk_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 454,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:desk (Private)",
+  "notes": "Çalışma masası: 3 çekmeceli yan dolap, açık ayak + alt kuşak, kablo deliği, pirinç çubuk kulp.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "dining",
+  "catalogIds": [
+   "dining"
+  ],
+  "file": "furniture/dining.glb",
+  "lod1File": "furniture/dining_LOD1.glb",
+  "source": "furniture/src/dining.blend",
+  "preview": "previews/furniture/dining.png",
+  "category": "furniture",
+  "roomTags": [
+   "kitchen",
+   "living"
+  ],
+  "size_m": [
+   1.6,
+   0.761,
+   0.9
+  ],
+  "targetSize_m": [
+   1.6,
+   0.9,
+   0.76
+  ],
+  "tris": 324,
+  "lod1Tris": 162,
+  "materials": [
+   "M_dining_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_dining_A.jpg",
+   "textures/T_dining_N.png",
+   "textures/T_dining_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 501,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "dining_table (v1)",
+  "notes": "Yemek masası: meşe tabla (ince damar), alın kuşağı, tapered ayak, pah.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 0,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "dining_chair",
+  "catalogIds": [],
+  "file": "furniture/dining_chair.glb",
+  "lod1File": "furniture/dining_chair_LOD1.glb",
+  "source": "furniture/src/dining_chair.blend",
+  "preview": "previews/furniture/dining_chair.png",
+  "category": "furniture",
+  "roomTags": [
+   "kitchen",
+   "living"
+  ],
+  "size_m": [
+   0.45,
+   0.88,
+   0.5
+  ],
+  "targetSize_m": [
+   0.45,
+   0.5,
+   0.88
+  ],
+  "tris": 582,
+  "lod1Tris": 290,
+  "materials": [
+   "M_dining_chair_Body",
+   "M_dining_chair_Fabric"
+  ],
+  "tintSlot": "M_dining_chair_Fabric",
+  "tintDefault": "#D9C4A0",
+  "textures": [
+   "textures/T_dining_chair_A.jpg",
+   "textures/T_dining_chair_N.png",
+   "textures/T_dining_chair_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 404,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "dining_chair (v1)",
+  "notes": "Yemek sandalyesi: eğik arka bacak, 3 çıtalı kavisli sırt, minderli oturak (tint).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 1,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "dining_round",
+  "catalogIds": [],
+  "file": "furniture/dining_round.glb",
+  "lod1File": "furniture/dining_round_LOD1.glb",
+  "source": "furniture/src/dining_round.blend",
+  "preview": "previews/furniture/dining_round.png",
+  "category": "furniture",
+  "roomTags": [
+   "kitchen",
+   "living"
+  ],
+  "size_m": [
+   1.1,
+   0.76,
+   1.1
+  ],
+  "targetSize_m": [
+   1.1,
+   1.1,
+   0.76
+  ],
+  "tris": 846,
+  "lod1Tris": 422,
+  "materials": [
+   "M_dining_round_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_dining_round_A.jpg",
+   "textures/T_dining_round_N.png",
+   "textures/T_dining_round_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 336,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "yok",
+  "notes": "Yuvarlak yemek masası: ceviz tabla, kolon kaide, 4 ayaklı taban.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 1,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "dining_set_4",
+  "catalogIds": [
+   "stock_feed_dining_set_4"
+  ],
+  "file": "furniture/dining_set_4.glb",
+  "lod1File": "furniture/dining_set_4_LOD1.glb",
+  "source": "furniture/src/dining_set_4.blend",
+  "preview": "previews/furniture/dining_set_4.png",
+  "category": "furniture",
+  "roomTags": [
+   "kitchen"
+  ],
+  "size_m": [
+   1.6,
+   0.882,
+   1.919
+  ],
+  "targetSize_m": [
+   2.3,
+   2.05,
+   0.88
+  ],
+  "tris": 2652,
+  "lod1Tris": 1326,
+  "materials": [
+   "M_dining_set_4_Body",
+   "M_dining_set_4_Fabric"
+  ],
+  "tintSlot": "M_dining_set_4_Fabric",
+  "tintDefault": "#D9C4A0",
+  "textures": [
+   "textures/T_dining_set_4_A.jpg",
+   "textures/T_dining_set_4_N.png",
+   "textures/T_dining_set_4_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 299,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "dining_set_4 (v1)",
+  "notes": "Dört minderli sandalye ve meşe masa.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 1,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "dresser",
+  "catalogIds": [
+   "dresser"
+  ],
+  "file": "furniture/dresser.glb",
+  "lod1File": "furniture/dresser_LOD1.glb",
+  "source": "furniture/src/dresser.blend",
+  "preview": "previews/furniture/dresser.png",
+  "category": "furniture",
+  "roomTags": [
+   "bedroom",
+   "dressing",
+   "living"
+  ],
+  "size_m": [
+   1.0,
+   0.9,
+   0.5
+  ],
+  "targetSize_m": [
+   1.0,
+   0.5,
+   0.9
+  ],
+  "tris": 622,
+  "lod1Tris": 310,
+  "materials": [
+   "M_dresser_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_dresser_A.jpg",
+   "textures/T_dresser_N.png",
+   "textures/T_dresser_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 389,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:dresser (Private)",
+  "notes": "3 çekmeceli şifonyer: orta yüzyıl, tapered ayak, pirinç çubuk kulp.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_dresser (16 verts at [0.438, -0.186, 0.088])",
+    "floating/detached part in SM_dresser (52 verts at [0.0, 0.0, 0.886])",
+    "floating/detached part in SM_dresser (24 verts at [0.0, 0.0, 0.202])"
+   ]
+  }
+ },
+ {
+  "id": "flowers",
+  "catalogIds": [
+   "flowers"
+  ],
+  "file": "furniture/flowers.glb",
+  "lod1File": "furniture/flowers_LOD1.glb",
+  "source": "furniture/src/flowers.blend",
+  "preview": "previews/furniture/flowers.png",
+  "category": "decor",
+  "roomTags": [
+   "all-rooms"
+  ],
+  "size_m": [
+   0.3,
+   0.5,
+   0.3
+  ],
+  "targetSize_m": [
+   0.3,
+   0.3,
+   0.5
+  ],
+  "tris": 1590,
+  "lod1Tris": 795,
+  "materials": [
+   "M_flowers_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_flowers_A.jpg",
+   "textures/T_flowers_N.png",
+   "textures/T_flowers_ORM.png"
+  ],
+  "texRes": 256,
+  "texelDensityPxPerM": 390,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:vase_flowers (Private)",
+  "notes": "Seramik çiçeklik: adaçayı vazo, 7 papatya/lale (3 renk), yapraklar.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 1,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "food",
+  "catalogIds": [
+   "food",
+   "stock_feed_food"
+  ],
+  "file": "furniture/food.glb",
+  "lod1File": "furniture/food_LOD1.glb",
+  "source": "furniture/src/food.blend",
+  "preview": "previews/furniture/food.png",
+  "category": "fixtures",
+  "roomTags": [
+   "kitchen",
+   "all-rooms"
+  ],
+  "size_m": [
+   0.3,
+   0.08,
+   0.3
+  ],
+  "targetSize_m": [
+   0.3,
+   0.3,
+   0.08
+  ],
+  "tris": 652,
+  "lod1Tris": 325,
+  "materials": [
+   "M_food_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_food_A.jpg",
+   "textures/T_food_N.png",
+   "textures/T_food_ORM.png"
+  ],
+  "texRes": 256,
+  "texelDensityPxPerM": 443,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pet_bowls (v1, çift kase tek mesh)",
+  "notes": "Mama kabı: terracotta seramik kase, ayak halkası, mama taneleri, kauçuk altlık (Food çapası).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 0,
+   "isolatedIslands": 1,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "hanging_plant",
+  "catalogIds": [],
+  "file": "furniture/hanging_plant.glb",
+  "lod1File": "furniture/hanging_plant_LOD1.glb",
+  "source": "furniture/src/hanging_plant.blend",
+  "preview": "previews/furniture/hanging_plant.png",
+  "category": "plants",
+  "roomTags": [
+   "living",
+   "bedroom",
+   "play",
+   "entry"
+  ],
+  "size_m": [
+   0.278,
+   0.9,
+   0.366
+  ],
+  "targetSize_m": [
+   0.4,
+   0.4,
+   0.9
+  ],
+  "tris": 1622,
+  "lod1Tris": 811,
+  "materials": [
+   "M_hanging_plant_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_hanging_plant_A.jpg",
+   "textures/T_hanging_plant_N.png",
+   "textures/T_hanging_plant_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 516,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "arka-alt orta (duvar yüzü y=0); asılı saksı duvara pirinç konsolla bağlı",
+  "replaces": "yok",
+  "notes": "Asma bitki (pothos): duvar konsolu, ip, asılı saksı, sarkan sarmaşıklar kalp yapraklı.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "kitchenBar",
+  "catalogIds": [
+   "kitchenBar"
+  ],
+  "file": "furniture/kitchenBar.glb",
+  "lod1File": "furniture/kitchenBar_LOD1.glb",
+  "source": "furniture/src/kitchenBar.blend",
+  "preview": "previews/furniture/kitchenBar.png",
+  "category": "fixtures",
+  "roomTags": [
+   "kitchen"
+  ],
+  "size_m": [
+   1.4,
+   0.997,
+   0.5
+  ],
+  "targetSize_m": [
+   1.4,
+   0.5,
+   1
+  ],
+  "tris": 572,
+  "lod1Tris": 286,
+  "materials": [
+   "M_kitchenBar_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_kitchenBar_A.jpg",
+   "textures/T_kitchenBar_N.png",
+   "textures/T_kitchenBar_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 498,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:tv_stand",
+  "notes": "Meşe üst tabla, adaçayı paneller, pirinç ayak dayama.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 1,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "lamp",
+  "catalogIds": [
+   "lamp",
+   "stock_home_salon_01"
+  ],
+  "file": "furniture/lamp.glb",
+  "lod1File": "furniture/lamp_LOD1.glb",
+  "source": "furniture/src/lamp.blend",
+  "preview": "previews/furniture/lamp.png",
+  "category": "lights",
+  "roomTags": [
+   "living",
+   "bedroom",
+   "play",
+   "garden"
+  ],
+  "size_m": [
+   0.41,
+   1.603,
+   0.41
+  ],
+  "targetSize_m": [
+   0.4,
+   0.4,
+   1.6
+  ],
+  "tris": 768,
+  "lod1Tris": 384,
+  "materials": [
+   "M_lamp_Body",
+   "M_lamp_Glow"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_lamp_A.jpg",
+   "textures/T_lamp_N.png",
+   "textures/T_lamp_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 400,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:floor_lamp (Private)",
+  "notes": "Lambader: mermer kaide, pirinç gövde, pilili tambur abajur (Glow malzemesi emissive 1.8, #FFD1A0).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_lamp (144 verts at [0.0, 0.0, 1.405])",
+    "floating/detached part in SM_lamp (41 verts at [0.0, -0.0, 1.587])"
+   ]
+  }
+ },
+ {
+  "id": "linenTower",
+  "catalogIds": [
+   "linenTower"
+  ],
+  "file": "furniture/linenTower.glb",
+  "lod1File": "furniture/linenTower_LOD1.glb",
+  "source": "furniture/src/linenTower.blend",
+  "preview": "previews/furniture/linenTower.png",
+  "category": "furniture",
+  "roomTags": [
+   "bath",
+   "wet",
+   "dressing"
+  ],
+  "size_m": [
+   0.5,
+   1.598,
+   0.4
+  ],
+  "targetSize_m": [
+   0.5,
+   0.4,
+   1.6
+  ],
+  "tris": 3138,
+  "lod1Tris": 1568,
+  "materials": [
+   "M_linenTower_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_linenTower_A.jpg",
+   "textures/T_linenTower_N.png",
+   "textures/T_linenTower_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 416,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:ladder_shelf (gerilmiş)",
+  "notes": "Havlu dolabı/merdiven raf: 5 raf, katlı havlular.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 0,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "litter",
+  "catalogIds": [
+   "litter",
+   "stock_bath_litter",
+   "stock_laundry_litter"
+  ],
+  "file": "furniture/litter.glb",
+  "lod1File": "furniture/litter_LOD1.glb",
+  "source": "furniture/src/litter.blend",
+  "preview": "previews/furniture/litter.png",
+  "category": "fixtures",
+  "roomTags": [
+   "bath",
+   "laundry",
+   "utility",
+   "hall",
+   "all-rooms"
+  ],
+  "size_m": [
+   0.6,
+   0.45,
+   0.45
+  ],
+  "targetSize_m": [
+   0.6,
+   0.45,
+   0.45
+  ],
+  "tris": 816,
+  "lod1Tris": 408,
+  "materials": [
+   "M_litter_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_litter_A.jpg",
+   "textures/T_litter_N.png",
+   "textures/T_litter_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 331,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "litter_box_hooded (v1)",
+  "notes": "Kapalı kum kabı: kavisli kapak, kemerli giriş, üst havalandırma yarıkları, kum yüzeyi, ayrılabilir tepsi (Litter çapası).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "mirror",
+  "catalogIds": [
+   "mirror"
+  ],
+  "file": "furniture/mirror.glb",
+  "lod1File": "furniture/mirror_LOD1.glb",
+  "source": "furniture/src/mirror.blend",
+  "preview": "previews/furniture/mirror.png",
+  "category": "fixtures",
+  "roomTags": [
+   "all-rooms"
+  ],
+  "size_m": [
+   0.6,
+   0.9,
+   0.036
+  ],
+  "targetSize_m": [
+   0.6,
+   0.05,
+   0.9
+  ],
+  "tris": 138,
+  "lod1Tris": 68,
+  "materials": [
+   "M_mirror_Body",
+   "M_mirror_Art"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_mirror_A.jpg",
+   "textures/T_mirror_N.png",
+   "textures/T_mirror_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 389,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "arka-alt orta (duvar yüzü y=0)",
+  "replaces": "pv:mirror_arch (Private)",
+  "notes": "Kemerli duvar aynası: pirinç çerçeve (iç+dış kemer), cam yüzey (gradyan resim dokusu M_mirror_Art).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "moonLamp",
+  "catalogIds": [
+   "moonLamp"
+  ],
+  "file": "furniture/moonLamp.glb",
+  "lod1File": "furniture/moonLamp_LOD1.glb",
+  "source": "furniture/src/moonLamp.blend",
+  "preview": "previews/furniture/moonLamp.png",
+  "category": "lights",
+  "roomTags": [
+   "bedroom",
+   "play",
+   "living"
+  ],
+  "size_m": [
+   0.291,
+   0.483,
+   0.18
+  ],
+  "targetSize_m": [
+   0.35,
+   0.35,
+   0.5
+  ],
+  "tris": 1276,
+  "lod1Tris": 638,
+  "materials": [
+   "M_moonLamp_Body",
+   "M_moonLamp_Glow"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_moonLamp_A.jpg",
+   "textures/T_moonLamp_N.png",
+   "textures/T_moonLamp_ORM.png"
+  ],
+  "texRes": 256,
+  "texelDensityPxPerM": 491,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:desk_lamp (starLamp varyantının önceki modeli)",
+  "notes": "Ay lambası: hilal (Glow, ılık sarı), ceviz kaide, pirinç gövde.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "nightstand",
+  "catalogIds": [
+   "nightstand",
+   "stock_sleep_nightstand",
+   "stock_partnerA_nightstand",
+   "stock_partnerB_nightstand"
+  ],
+  "file": "furniture/nightstand.glb",
+  "lod1File": "furniture/nightstand_LOD1.glb",
+  "source": "furniture/src/nightstand.blend",
+  "preview": "previews/furniture/nightstand.png",
+  "category": "furniture",
+  "roomTags": [
+   "bedroom"
+  ],
+  "size_m": [
+   0.5,
+   0.55,
+   0.4
+  ],
+  "targetSize_m": [
+   0.5,
+   0.4,
+   0.55
+  ],
+  "tris": 428,
+  "lod1Tris": 214,
+  "materials": [
+   "M_nightstand_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_nightstand_A.jpg",
+   "textures/T_nightstand_N.png",
+   "textures/T_nightstand_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 371,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:nightstand (Private)",
+  "notes": "Komodin: çekmece + açık göz, tapered ayak, pirinç topuz.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_nightstand (16 verts at [-0.211, 0.148, 0.111])",
+    "floating/detached part in SM_nightstand (16 verts at [0.211, 0.148, 0.111])",
+    "floating/detached part in SM_nightstand (52 verts at [0.0, 0.0, 0.536])",
+    "floating/detached part in SM_nightstand (24 verts at [0.0, -0.018, 0.271])"
+   ]
+  }
+ },
+ {
+  "id": "painting",
+  "catalogIds": [
+   "painting",
+   "stock_home_salon_05",
+   "stock_home_salon_06"
+  ],
+  "file": "furniture/painting.glb",
+  "lod1File": "furniture/painting_LOD1.glb",
+  "source": "furniture/src/painting.blend",
+  "preview": "previews/furniture/painting.png",
+  "category": "art",
+  "roomTags": [
+   "all-rooms"
+  ],
+  "size_m": [
+   0.8,
+   0.6,
+   0.04
+  ],
+  "targetSize_m": [
+   0.8,
+   0.05,
+   0.6
+  ],
+  "tris": 300,
+  "lod1Tris": 150,
+  "materials": [
+   "M_painting_Body",
+   "M_painting_Art"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_painting_A.jpg",
+   "textures/T_painting_N.png",
+   "textures/T_painting_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 348,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "arka-alt orta (duvar yüzü y=0)",
+  "replaces": "pv:picture_frame (Private)",
+  "notes": "Çerçeveli tablo: meşe çerçeve, krem pasparto, tuval (resim dokusu M_painting_Art, stilize manzara).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 4,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "palm",
+  "catalogIds": [
+   "palm"
+  ],
+  "file": "furniture/palm.glb",
+  "lod1File": "furniture/palm_LOD1.glb",
+  "source": "furniture/src/palm.blend",
+  "preview": "previews/furniture/palm.png",
+  "category": "plants",
+  "roomTags": [
+   "living",
+   "bedroom",
+   "play",
+   "entry"
+  ],
+  "size_m": [
+   0.6,
+   1.7,
+   0.6
+  ],
+  "targetSize_m": [
+   0.6,
+   0.6,
+   1.7
+  ],
+  "tris": 2165,
+  "lod1Tris": 1082,
+  "materials": [
+   "M_palm_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_palm_A.jpg",
+   "textures/T_palm_N.png",
+   "textures/T_palm_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 491,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:snake_plant (yanlış model)",
+  "notes": "Areka palmiyesi: seramik saksı, 8 kemerli yaprak, yaprakçıklar.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 4,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "photo_frame",
+  "catalogIds": [],
+  "file": "furniture/photo_frame.glb",
+  "lod1File": "furniture/photo_frame_LOD1.glb",
+  "source": "furniture/src/photo_frame.blend",
+  "preview": "previews/furniture/photo_frame.png",
+  "category": "art",
+  "roomTags": [
+   "all-rooms"
+  ],
+  "size_m": [
+   0.169,
+   0.215,
+   0.1
+  ],
+  "targetSize_m": [
+   0.2,
+   0.1,
+   0.25
+  ],
+  "tris": 258,
+  "lod1Tris": 128,
+  "materials": [
+   "M_photo_frame_Body",
+   "M_photo_frame_Art"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_photo_frame_A.jpg",
+   "textures/T_photo_frame_N.png",
+   "textures/T_photo_frame_ORM.png"
+  ],
+  "texRes": 256,
+  "texelDensityPxPerM": 554,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (masa üstü)",
+  "replaces": "yok",
+  "notes": "Masa üstü fotoğraf çerçevesi: ceviz çerçeve, arkada destek ayağı, fotoğraf dokusu.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_photo_frame (9 verts at [0.0, -0.015, 0.108])"
+   ]
+  }
+ },
+ {
+  "id": "piano",
+  "catalogIds": [
+   "piano"
+  ],
+  "file": "furniture/piano.glb",
+  "lod1File": "furniture/piano_LOD1.glb",
+  "source": "furniture/src/piano.blend",
+  "preview": "previews/furniture/piano.png",
+  "category": "furniture",
+  "roomTags": [
+   "living"
+  ],
+  "size_m": [
+   1.5,
+   1.2,
+   0.65
+  ],
+  "targetSize_m": [
+   1.5,
+   0.65,
+   1.2
+  ],
+  "tris": 4894,
+  "lod1Tris": 2446,
+  "materials": [
+   "M_piano_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_piano_A.jpg",
+   "textures/T_piano_N.png",
+   "textures/T_piano_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 261,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:dresser (gerilmiş, piyano değil)",
+  "notes": "Duvar piyanosu: ceviz gövde, 52 beyaz + 36 siyah tuş, nota sehpası, 3 pirinç pedal, kapak.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_piano (52 verts at [0.0, 0.03, 1.171])",
+    "floating/detached part in SM_piano (24 verts at [0.0, -0.07, 0.98])",
+    "floating/detached part in SM_piano (16 verts at [-0.07, -0.2, 0.072])",
+    "floating/detached part in SM_piano (16 verts at [0.0, -0.2, 0.072])",
+    "floating/detached part in SM_piano (16 verts at [0.07, -0.2, 0.072])",
+    "floating/detached part in SM_piano (20 verts at [-0.63, -0.2, 0.02])",
+    "floating/detached part in SM_piano (20 verts at [-0.63, 0.22, 0.02])",
+    "floating/detached part in SM_piano (20 verts at [0.63, -0.2, 0.02])",
+    "floating/detached part in SM_piano (20 verts at [0.63, 0.22, 0.02])"
+   ]
+  }
+ },
+ {
+  "id": "pillow_lumbar",
+  "catalogIds": [],
+  "file": "furniture/pillow_lumbar.glb",
+  "lod1File": "furniture/pillow_lumbar_LOD1.glb",
+  "source": "furniture/src/pillow_lumbar.blend",
+  "preview": "previews/furniture/pillow_lumbar.png",
+  "category": "textiles",
+  "roomTags": [
+   "living",
+   "bedroom"
+  ],
+  "size_m": [
+   0.55,
+   0.14,
+   0.32
+  ],
+  "targetSize_m": [
+   0.55,
+   0.32,
+   0.14
+  ],
+  "tris": 306,
+  "lod1Tris": 153,
+  "materials": [
+   "M_pillow_lumbar_Fabric",
+   "M_pillow_lumbar_Body"
+  ],
+  "tintSlot": "M_pillow_lumbar_Fabric",
+  "tintDefault": "#E8B7A8",
+  "textures": [
+   "textures/T_pillow_lumbar_A.jpg",
+   "textures/T_pillow_lumbar_N.png",
+   "textures/T_pillow_lumbar_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 679,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "yok",
+  "notes": "Bel yastığı: örgü kumaş, tuft düğmeli (yatık duruş).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "pillow_square",
+  "catalogIds": [
+   "stock_home_salon_14"
+  ],
+  "file": "furniture/pillow_square.glb",
+  "lod1File": "furniture/pillow_square_LOD1.glb",
+  "source": "furniture/src/pillow_square.blend",
+  "preview": "previews/furniture/pillow_square.png",
+  "category": "textiles",
+  "roomTags": [
+   "living",
+   "bedroom"
+  ],
+  "size_m": [
+   0.45,
+   0.14,
+   0.45
+  ],
+  "targetSize_m": [
+   0.45,
+   0.45,
+   0.14
+  ],
+  "tris": 394,
+  "lod1Tris": 196,
+  "materials": [
+   "M_pillow_square_Fabric"
+  ],
+  "tintSlot": "M_pillow_square_Fabric",
+  "tintDefault": "#B5584A",
+  "textures": [
+   "textures/T_pillow_square_A.jpg",
+   "textures/T_pillow_square_N.png",
+   "textures/T_pillow_square_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 591,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "yok (v1 minder yoktu)",
+  "notes": "Kare dekor yastığı (yatık duruşta): şişkin gövde, kırışıklık, kenar piping.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "plant",
+  "catalogIds": [
+   "plant",
+   "stock_home_salon_02"
+  ],
+  "file": "furniture/plant.glb",
+  "lod1File": "furniture/plant_LOD1.glb",
+  "source": "furniture/src/plant.blend",
+  "preview": "previews/furniture/plant.png",
+  "category": "plants",
+  "roomTags": [
+   "living",
+   "bedroom",
+   "play",
+   "entry"
+  ],
+  "size_m": [
+   0.5,
+   1.1,
+   0.5
+  ],
+  "targetSize_m": [
+   0.5,
+   0.5,
+   1.1
+  ],
+  "tris": 2366,
+  "lod1Tris": 1183,
+  "materials": [
+   "M_plant_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_plant_A.jpg",
+   "textures/T_plant_N.png",
+   "textures/T_plant_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 358,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:potted_monstera (Private)",
+  "notes": "Monstera: krem seramik saksı + tabaklık, 11 yarıklı yaprak (damar desenli), saplar.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "pouf",
+  "catalogIds": [
+   "pouf"
+  ],
+  "file": "furniture/pouf.glb",
+  "lod1File": "furniture/pouf_LOD1.glb",
+  "source": "furniture/src/pouf.blend",
+  "preview": "previews/furniture/pouf.png",
+  "category": "furniture",
+  "roomTags": [
+   "living",
+   "bedroom",
+   "play"
+  ],
+  "size_m": [
+   0.598,
+   0.399,
+   0.6
+  ],
+  "targetSize_m": [
+   0.6,
+   0.6,
+   0.4
+  ],
+  "tris": 996,
+  "lod1Tris": 498,
+  "materials": [
+   "M_pouf_Body",
+   "M_pouf_Fabric"
+  ],
+  "tintSlot": "M_pouf_Fabric",
+  "tintDefault": "#D9A59A",
+  "textures": [
+   "textures/T_pouf_A.jpg",
+   "textures/T_pouf_N.png",
+   "textures/T_pouf_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 386,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:ottoman (Private)",
+  "notes": "Kadife puf: düğme çukuru, piping, 4 ahşap ayak.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "projector",
+  "catalogIds": [
+   "stock_cinema_projector"
+  ],
+  "file": "furniture/projector.glb",
+  "lod1File": "furniture/projector_LOD1.glb",
+  "source": "furniture/src/projector.blend",
+  "preview": "previews/furniture/projector.png",
+  "category": "decor",
+  "roomTags": [
+   "cinema"
+  ],
+  "size_m": [
+   0.36,
+   0.14,
+   0.25
+  ],
+  "targetSize_m": [
+   0.36,
+   0.25,
+   0.14
+  ],
+  "tris": 1208,
+  "lod1Tris": 604,
+  "materials": [
+   "M_projector_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_projector_A.jpg",
+   "textures/T_projector_N.png",
+   "textures/T_projector_ORM.png"
+  ],
+  "texRes": 256,
+  "texelDensityPxPerM": 480,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "projector (v1)",
+  "notes": "Havalandırma ızgarası, mercek halkası, ayak ve düğmeler.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "projector_screen",
+  "catalogIds": [
+   "stock_cinema_projector_screen"
+  ],
+  "file": "furniture/projector_screen.glb",
+  "lod1File": "furniture/projector_screen_LOD1.glb",
+  "source": "furniture/src/projector_screen.blend",
+  "preview": "previews/furniture/projector_screen.png",
+  "category": "decor",
+  "roomTags": [
+   "cinema"
+  ],
+  "size_m": [
+   2.4,
+   1.422,
+   0.066
+  ],
+  "targetSize_m": [
+   2.4,
+   0.08,
+   1.42
+  ],
+  "tris": 412,
+  "lod1Tris": 206,
+  "materials": [
+   "M_projector_screen_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_projector_screen_A.jpg",
+   "textures/T_projector_screen_N.png",
+   "textures/T_projector_screen_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 340,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "projector_screen (v1)",
+  "notes": "Kırık beyaz projeksiyon kumaşı ve makaralı gövde.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "radioStand",
+  "catalogIds": [
+   "radioStand"
+  ],
+  "file": "furniture/radioStand.glb",
+  "lod1File": "furniture/radioStand_LOD1.glb",
+  "source": "furniture/src/radioStand.blend",
+  "preview": "previews/furniture/radioStand.png",
+  "category": "furniture",
+  "roomTags": [
+   "living",
+   "bedroom"
+  ],
+  "size_m": [
+   0.397,
+   0.7,
+   0.317
+  ],
+  "targetSize_m": [
+   0.5,
+   0.4,
+   0.7
+  ],
+  "tris": 922,
+  "lod1Tris": 461,
+  "materials": [
+   "M_radioStand_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_radioStand_A.jpg",
+   "textures/T_radioStand_N.png",
+   "textures/T_radioStand_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 567,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:side_table (Private)",
+  "notes": "Radyo sehpası: iki katlı küçük sehpa + vintage radyo (ızgara, kadran, anten).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "recliner",
+  "catalogIds": [],
+  "file": "furniture/recliner.glb",
+  "lod1File": "furniture/recliner_LOD1.glb",
+  "source": "furniture/src/recliner.blend",
+  "preview": "previews/furniture/recliner.png",
+  "category": "furniture",
+  "roomTags": [
+   "cinema"
+  ],
+  "size_m": [
+   0.85,
+   1.05,
+   1.0
+  ],
+  "targetSize_m": [
+   0.85,
+   1.0,
+   1.05
+  ],
+  "tris": 2550,
+  "lod1Tris": 1275,
+  "materials": [
+   "M_recliner_Body",
+   "M_recliner_Fabric"
+  ],
+  "tintSlot": "M_recliner_Fabric",
+  "tintDefault": "#8A4A44",
+  "textures": [
+   "textures/T_recliner_A.jpg",
+   "textures/T_recliner_N.png",
+   "textures/T_recliner_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 423,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "recliner_row3 (v1, 3 koltuk tek mesh)",
+  "notes": "Tek sinema koltuğu: yatık sırt, açık ayaklık, bardak tutucu (çelik halka), çelik mekanizma. Sıra için örnekle.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_recliner (52 verts at [0.0, 0.0, 0.044])"
+   ]
+  }
+ },
+ {
+  "id": "recliner_row3",
+  "catalogIds": [
+   "stock_cinema_recliner_row3",
+   "stock_cinema_recliner_row_back"
+  ],
+  "file": "furniture/recliner_row3.glb",
+  "lod1File": "furniture/recliner_row3_LOD1.glb",
+  "source": "furniture/src/recliner_row3.blend",
+  "preview": "previews/furniture/recliner_row3.png",
+  "category": "furniture",
+  "roomTags": [
+   "cinema"
+  ],
+  "size_m": [
+   2.64,
+   1.05,
+   1.0
+  ],
+  "targetSize_m": [
+   2.64,
+   1.0,
+   1.05
+  ],
+  "tris": 7650,
+  "lod1Tris": 3825,
+  "materials": [
+   "M_recliner_row3_Body",
+   "M_recliner_row3_Fabric"
+  ],
+  "tintSlot": "M_recliner_row3_Fabric",
+  "tintDefault": "#8A4A44",
+  "textures": [
+   "textures/T_recliner_row3_A.jpg",
+   "textures/T_recliner_row3_N.png",
+   "textures/T_recliner_row3_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 221,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "recliner_row3 (v1)",
+  "notes": "Üç bağımsız döşemeli koltuk, ayaklık ve kolçak bardaklıkları.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_recliner_row3 (52 verts at [-0.854, 0.0, 0.044])",
+    "floating/detached part in SM_recliner_row3 (52 verts at [0.0, 0.0, 0.044])",
+    "floating/detached part in SM_recliner_row3 (52 verts at [0.854, 0.0, 0.044])"
+   ]
+  }
+ },
+ {
+  "id": "recordPlayer",
+  "catalogIds": [
+   "recordPlayer"
+  ],
+  "file": "furniture/recordPlayer.glb",
+  "lod1File": "furniture/recordPlayer_LOD1.glb",
+  "source": "furniture/src/recordPlayer.blend",
+  "preview": "previews/furniture/recordPlayer.png",
+  "category": "decor",
+  "roomTags": [
+   "living",
+   "bedroom"
+  ],
+  "size_m": [
+   0.5,
+   0.35,
+   0.4
+  ],
+  "targetSize_m": [
+   0.5,
+   0.4,
+   0.35
+  ],
+  "tris": 1510,
+  "lod1Tris": 754,
+  "materials": [
+   "M_recordPlayer_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_recordPlayer_A.jpg",
+   "textures/T_recordPlayer_N.png",
+   "textures/T_recordPlayer_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 456,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:record_player (Private)",
+  "notes": "Plak çalar: ceviz kasa, oluklu vinil + etiket, pirinç kol, düğmeler.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_recordPlayer (16 verts at [-0.2, -0.133, 0.006])",
+    "floating/detached part in SM_recordPlayer (16 verts at [0.2, -0.133, 0.006])",
+    "floating/detached part in SM_recordPlayer (18 verts at [0.105, 0.053, 0.155])"
+   ]
+  }
+ },
+ {
+  "id": "rockingChair",
+  "catalogIds": [
+   "rockingChair"
+  ],
+  "file": "furniture/rockingChair.glb",
+  "lod1File": "furniture/rockingChair_LOD1.glb",
+  "source": "furniture/src/rockingChair.blend",
+  "preview": "previews/furniture/rockingChair.png",
+  "category": "furniture",
+  "roomTags": [
+   "living",
+   "bedroom",
+   "garden",
+   "frontyard"
+  ],
+  "size_m": [
+   0.7,
+   0.95,
+   0.9
+  ],
+  "targetSize_m": [
+   0.7,
+   0.9,
+   0.95
+  ],
+  "tris": 1420,
+  "lod1Tris": 710,
+  "materials": [
+   "M_rockingChair_Body",
+   "M_rockingChair_Fabric"
+  ],
+  "tintSlot": "M_rockingChair_Fabric",
+  "tintDefault": "#C9A16B",
+  "textures": [
+   "textures/T_rockingChair_A.jpg",
+   "textures/T_rockingChair_N.png",
+   "textures/T_rockingChair_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 288,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:rocking_chair (Private)",
+  "notes": "Sallanan sandalye: kavisli kızaklar, çıtalı sırt, kolçaklar, bel minderi (tint).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_rockingChair (121 verts at [0.0, -0.021, 0.515])"
+   ]
+  }
+ },
+ {
+  "id": "rug",
+  "catalogIds": [
+   "rug",
+   "stock_home_rug",
+   "stock_play_play_rug",
+   "stock_sleep_rug",
+   "stock_partnerA_rug",
+   "stock_partnerB_rug"
+  ],
+  "file": "furniture/rug.glb",
+  "lod1File": "furniture/rug_LOD1.glb",
+  "source": "furniture/src/rug.blend",
+  "preview": "previews/furniture/rug.png",
+  "category": "textiles",
+  "roomTags": [
+   "living",
+   "bedroom",
+   "play"
+  ],
+  "size_m": [
+   2.404,
+   0.023,
+   1.701
+  ],
+  "targetSize_m": [
+   2.4,
+   1.7,
+   0.03
+  ],
+  "tris": 2176,
+  "lod1Tris": 1087,
+  "materials": [
+   "M_rug_Fabric",
+   "M_rug_Body"
+  ],
+  "tintSlot": "M_rug_Fabric",
+  "tintDefault": "#D9C4A0",
+  "textures": [
+   "textures/T_rug_A.jpg",
+   "textures/T_rug_N.png",
+   "textures/T_rug_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 399,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:square_rug (Private)",
+  "notes": "Dokuma halı: çift bordür + eşkenar desen, yün tüy normali, saçak (Body). Ana yüz = Fabric tint.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 0,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "scratchingPost",
+  "catalogIds": [
+   "scratchingPost",
+   "stock_home_salon_19",
+   "stock_play_cat_tree"
+  ],
+  "file": "furniture/scratchingPost.glb",
+  "lod1File": "furniture/scratchingPost_LOD1.glb",
+  "source": "furniture/src/scratchingPost.blend",
+  "preview": "previews/furniture/scratchingPost.png",
+  "category": "decor",
+  "roomTags": [
+   "living",
+   "play",
+   "bedroom",
+   "garden",
+   "frontyard"
+  ],
+  "size_m": [
+   0.6,
+   1.3,
+   0.6
+  ],
+  "targetSize_m": [
+   0.6,
+   0.6,
+   1.3
+  ],
+  "tris": 1294,
+  "lod1Tris": 647,
+  "materials": [
+   "M_scratchingPost_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_scratchingPost_A.jpg",
+   "textures/T_scratchingPost_N.png",
+   "textures/T_scratchingPost_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 308,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "cat_tree (v1)",
+  "notes": "Kedi tırmalama ağacı: 3 katlı, sisal sargılı direkler, keçe platformlar, yataklı üst kat, sarkan top (Tree çapası).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_scratchingPost (121 verts at [0.116, 0.099, 1.268])"
+   ]
+  }
+ },
+ {
+  "id": "shelf",
+  "catalogIds": [
+   "shelf",
+   "stock_home_salon_07"
+  ],
+  "file": "furniture/shelf.glb",
+  "lod1File": "furniture/shelf_LOD1.glb",
+  "source": "furniture/src/shelf.blend",
+  "preview": "previews/furniture/shelf.png",
+  "category": "furniture",
+  "roomTags": [
+   "living",
+   "play",
+   "bedroom"
+  ],
+  "size_m": [
+   0.9,
+   1.898,
+   0.35
+  ],
+  "targetSize_m": [
+   0.9,
+   0.35,
+   1.9
+  ],
+  "tris": 1754,
+  "lod1Tris": 877,
+  "materials": [
+   "M_shelf_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_shelf_A.jpg",
+   "textures/T_shelf_N.png",
+   "textures/T_shelf_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 185,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:bookshelf (Private)",
+  "notes": "Kitaplık: 5 raf, arka panel, ~60 kitap (renk paleti), kaide.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_shelf (8 verts at [0.28, 0.0, 1.25])"
+   ]
+  }
+ },
+ {
+  "id": "side_table",
+  "catalogIds": [
+   "stock_home_salon_08"
+  ],
+  "file": "furniture/side_table.glb",
+  "lod1File": "furniture/side_table_LOD1.glb",
+  "source": "furniture/src/side_table.blend",
+  "preview": "previews/furniture/side_table.png",
+  "category": "furniture",
+  "roomTags": [
+   "living",
+   "bedroom"
+  ],
+  "size_m": [
+   0.45,
+   0.551,
+   0.45
+  ],
+  "targetSize_m": [
+   0.45,
+   0.45,
+   0.55
+  ],
+  "tris": 544,
+  "lod1Tris": 272,
+  "materials": [
+   "M_side_table_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_side_table_A.jpg",
+   "textures/T_side_table_N.png",
+   "textures/T_side_table_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 613,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "yok (v1 yan sehpa yoktu)",
+  "notes": "Yan sehpa: yuvarlak ceviz tabla, pirinç üç ayak + halka.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 1,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "sideboard",
+  "catalogIds": [
+   "sideboard"
+  ],
+  "file": "furniture/sideboard.glb",
+  "lod1File": "furniture/sideboard_LOD1.glb",
+  "source": "furniture/src/sideboard.blend",
+  "preview": "previews/furniture/sideboard.png",
+  "category": "furniture",
+  "roomTags": [
+   "living",
+   "bedroom"
+  ],
+  "size_m": [
+   1.4,
+   0.85,
+   0.4
+  ],
+  "targetSize_m": [
+   1.4,
+   0.4,
+   0.85
+  ],
+  "tris": 976,
+  "lod1Tris": 488,
+  "materials": [
+   "M_sideboard_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_sideboard_A.jpg",
+   "textures/T_sideboard_N.png",
+   "textures/T_sideboard_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 380,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:dresser (gerilmiş)",
+  "notes": "Kemerli konsol: 3 kemerli kapı + iç kemer pervazı, pirinç topuz, ince bacak.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_sideboard (16 verts at [-0.643, -0.142, 0.104])",
+    "floating/detached part in SM_sideboard (16 verts at [-0.643, 0.142, 0.104])",
+    "floating/detached part in SM_sideboard (16 verts at [0.643, 0.142, 0.104])",
+    "floating/detached part in SM_sideboard (52 verts at [0.0, 0.0, 0.836])"
+   ]
+  }
+ },
+ {
+  "id": "singleBed",
+  "catalogIds": [
+   "singleBed"
+  ],
+  "file": "furniture/singleBed.glb",
+  "lod1File": "furniture/singleBed_LOD1.glb",
+  "source": "furniture/src/singleBed.blend",
+  "preview": "previews/furniture/singleBed.png",
+  "category": "furniture",
+  "roomTags": [
+   "bedroom"
+  ],
+  "size_m": [
+   1.022,
+   0.805,
+   2.0
+  ],
+  "targetSize_m": [
+   1.0,
+   2.0,
+   0.8
+  ],
+  "tris": 3142,
+  "lod1Tris": 1570,
+  "materials": [
+   "M_singleBed_Body",
+   "M_singleBed_Fabric"
+  ],
+  "tintSlot": "M_singleBed_Fabric",
+  "tintDefault": "#D2A24C",
+  "textures": [
+   "textures/T_singleBed_A.jpg",
+   "textures/T_singleBed_N.png",
+   "textures/T_singleBed_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 279,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:bed (gerilmiş)",
+  "notes": "Tek kişilik yatak: çıtalı başlık, 1 yastık, nevresim (tint).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 1,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_singleBed (52 verts at [0.0, 0.97, 0.781])"
+   ]
+  }
+ },
+ {
+  "id": "snake_plant",
+  "catalogIds": [
+   "stock_home_salon_12"
+  ],
+  "file": "furniture/snake_plant.glb",
+  "lod1File": "furniture/snake_plant_LOD1.glb",
+  "source": "furniture/src/snake_plant.blend",
+  "preview": "previews/furniture/snake_plant.png",
+  "category": "plants",
+  "roomTags": [
+   "living",
+   "bedroom",
+   "bath",
+   "entry"
+  ],
+  "size_m": [
+   0.32,
+   0.8,
+   0.32
+  ],
+  "targetSize_m": [
+   0.32,
+   0.32,
+   0.8
+  ],
+  "tris": 1002,
+  "lod1Tris": 500,
+  "materials": [
+   "M_snake_plant_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_snake_plant_A.jpg",
+   "textures/T_snake_plant_N.png",
+   "textures/T_snake_plant_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 545,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "yok (palm yerine yanlış model kullanılıyordu)",
+  "notes": "Yılan bitkisi (Sansevieria): koyu çizgili, sarı kenarlı kılıç yapraklar; gri-yeşil seramik saksı.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "sofa",
+  "catalogIds": [
+   "sofa",
+   "stock_home_sofa"
+  ],
+  "file": "furniture/sofa.glb",
+  "lod1File": "furniture/sofa_LOD1.glb",
+  "source": "furniture/src/sofa.blend",
+  "preview": "previews/furniture/sofa.png",
+  "category": "furniture",
+  "roomTags": [
+   "living",
+   "play",
+   "cinema"
+  ],
+  "size_m": [
+   2.1,
+   0.85,
+   0.95
+  ],
+  "targetSize_m": [
+   2.1,
+   0.95,
+   0.85
+  ],
+  "tris": 4142,
+  "lod1Tris": 2071,
+  "materials": [
+   "M_sofa_Body",
+   "M_sofa_Fabric"
+  ],
+  "tintSlot": "M_sofa_Fabric",
+  "tintDefault": "#B5584A",
+  "textures": [
+   "textures/T_sofa_A.jpg",
+   "textures/T_sofa_N.png",
+   "textures/T_sofa_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 244,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:sofa (Private)",
+  "notes": "3 oturaklı keten kanepe: 3 koltuk + 3 sırt minderi, piping, tapered meşe bacak. Ana kumaş = M_sofa_Fabric (tint).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 4,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "spiceRack",
+  "catalogIds": [
+   "spiceRack"
+  ],
+  "file": "furniture/spiceRack.glb",
+  "lod1File": "furniture/spiceRack_LOD1.glb",
+  "source": "furniture/src/spiceRack.blend",
+  "preview": "previews/furniture/spiceRack.png",
+  "category": "decor",
+  "roomTags": [
+   "kitchen"
+  ],
+  "size_m": [
+   1.0,
+   0.4,
+   0.15
+  ],
+  "targetSize_m": [
+   1.0,
+   0.15,
+   0.4
+  ],
+  "tris": 1140,
+  "lod1Tris": 570,
+  "materials": [
+   "M_spiceRack_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_spiceRack_A.jpg",
+   "textures/T_spiceRack_N.png",
+   "textures/T_spiceRack_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 387,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "arka-alt orta (duvar yüzü y=0)",
+  "replaces": "pv:wall_shelf (gerilmiş)",
+  "notes": "Baharat rafı: iki katlı ahşap raf, ön çıta, cam kavanozlar (renkli baharat), pirinç kancalar.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_spiceRack (16 verts at [-0.42, -0.073, 0.309])",
+    "floating/detached part in SM_spiceRack (16 verts at [-0.3, -0.073, 0.309])",
+    "floating/detached part in SM_spiceRack (16 verts at [0.3, -0.073, 0.309])",
+    "floating/detached part in SM_spiceRack (16 verts at [0.42, -0.073, 0.309])"
+   ]
+  }
+ },
+ {
+  "id": "starLamp",
+  "catalogIds": [
+   "starLamp"
+  ],
+  "file": "furniture/starLamp.glb",
+  "lod1File": "furniture/starLamp_LOD1.glb",
+  "source": "furniture/src/starLamp.blend",
+  "preview": "previews/furniture/starLamp.png",
+  "category": "lights",
+  "roomTags": [
+   "bedroom",
+   "play",
+   "living"
+  ],
+  "size_m": [
+   0.305,
+   0.489,
+   0.18
+  ],
+  "targetSize_m": [
+   0.35,
+   0.35,
+   0.5
+  ],
+  "tris": 492,
+  "lod1Tris": 246,
+  "materials": [
+   "M_starLamp_Body",
+   "M_starLamp_Glow"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_starLamp_A.jpg",
+   "textures/T_starLamp_N.png",
+   "textures/T_starLamp_ORM.png"
+  ],
+  "texRes": 256,
+  "texelDensityPxPerM": 457,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:desk_lamp (Private, yakın)",
+  "notes": "Yıldız gece lambası: pahlı 5 köşeli yıldız (Glow #FFD1A0), ahşap kaide, pirinç gövde.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 1,
+   "isolatedIslands": 1,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "stringLights",
+  "catalogIds": [
+   "stringLights"
+  ],
+  "file": "furniture/stringLights.glb",
+  "lod1File": "furniture/stringLights_LOD1.glb",
+  "source": "furniture/src/stringLights.blend",
+  "preview": "previews/furniture/stringLights.png",
+  "category": "lights",
+  "roomTags": [
+   "all-rooms"
+  ],
+  "size_m": [
+   1.8,
+   0.3,
+   0.05
+  ],
+  "targetSize_m": [
+   1.8,
+   0.05,
+   0.3
+  ],
+  "tris": 1720,
+  "lod1Tris": 860,
+  "materials": [
+   "M_stringLights_Body",
+   "M_stringLights_Glow"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_stringLights_A.jpg",
+   "textures/T_stringLights_N.png",
+   "textures/T_stringLights_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 594,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "arka-alt orta (duvar yüzü y=0, kanca üstte)",
+  "replaces": "pv:string_lights (Private)",
+  "notes": "Sıcak peri ışıkları: iki sarkık tel (zincir eğrisi), 16 damla ampul (Glow), pirinç kancalar.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "table",
+  "catalogIds": [
+   "table",
+   "stock_home_salon_00"
+  ],
+  "file": "furniture/table.glb",
+  "lod1File": "furniture/table_LOD1.glb",
+  "source": "furniture/src/table.blend",
+  "preview": "previews/furniture/table.png",
+  "category": "furniture",
+  "roomTags": [
+   "living",
+   "play"
+  ],
+  "size_m": [
+   0.9,
+   0.45,
+   0.9
+  ],
+  "targetSize_m": [
+   0.9,
+   0.9,
+   0.45
+  ],
+  "tris": 1116,
+  "lod1Tris": 558,
+  "materials": [
+   "M_table_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_table_A.jpg",
+   "textures/T_table_N.png",
+   "textures/T_table_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 331,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:coffee_table (Private)",
+  "notes": "Yuvarlak sehpa: meşe tabla (kenar pahlı), alt raf, 4 splay bacak.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 1,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "tableLamp",
+  "catalogIds": [
+   "tableLamp"
+  ],
+  "file": "furniture/tableLamp.glb",
+  "lod1File": "furniture/tableLamp_LOD1.glb",
+  "source": "furniture/src/tableLamp.blend",
+  "preview": "previews/furniture/tableLamp.png",
+  "category": "lights",
+  "roomTags": [
+   "living",
+   "bedroom",
+   "play"
+  ],
+  "size_m": [
+   0.306,
+   0.458,
+   0.304
+  ],
+  "targetSize_m": [
+   0.3,
+   0.3,
+   0.45
+  ],
+  "tris": 474,
+  "lod1Tris": 236,
+  "materials": [
+   "M_tableLamp_Body",
+   "M_tableLamp_Glow"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_tableLamp_A.jpg",
+   "textures/T_tableLamp_N.png",
+   "textures/T_tableLamp_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 723,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:table_lamp (Private)",
+  "notes": "Masa lambası: kabak form seramik gövde, pirinç boyun, konik abajur (Glow).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 0,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_tableLamp (25 verts at [0.0, 0.0, 0.447])"
+   ]
+  }
+ },
+ {
+  "id": "teddy_bear",
+  "catalogIds": [
+   "stock_home_salon_15"
+  ],
+  "file": "furniture/teddy_bear.glb",
+  "lod1File": "furniture/teddy_bear_LOD1.glb",
+  "source": "furniture/src/teddy_bear.blend",
+  "preview": "previews/furniture/teddy_bear.png",
+  "category": "decor",
+  "roomTags": [
+   "play"
+  ],
+  "size_m": [
+   0.28,
+   0.35,
+   0.21
+  ],
+  "targetSize_m": [
+   0.28,
+   0.21,
+   0.35
+  ],
+  "tris": 1190,
+  "lod1Tris": 594,
+  "materials": [
+   "M_teddy_bear_Fabric",
+   "M_teddy_bear_Body"
+  ],
+  "tintSlot": "M_teddy_bear_Fabric",
+  "tintDefault": "#B9835A",
+  "textures": [
+   "textures/T_teddy_bear_A.jpg",
+   "textures/T_teddy_bear_N.png",
+   "textures/T_teddy_bear_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 700,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "stock_home_salon_15",
+  "notes": "Yuvarlak peluş ayıcık, açık burun yastığı ve işlenmiş yüz.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 1,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "towelRail",
+  "catalogIds": [
+   "towelRail"
+  ],
+  "file": "furniture/towelRail.glb",
+  "lod1File": "furniture/towelRail_LOD1.glb",
+  "source": "furniture/src/towelRail.blend",
+  "preview": "previews/furniture/towelRail.png",
+  "category": "decor",
+  "roomTags": [
+   "bath",
+   "wet"
+  ],
+  "size_m": [
+   0.606,
+   0.361,
+   0.1
+  ],
+  "targetSize_m": [
+   0.7,
+   0.1,
+   0.5
+  ],
+  "tris": 1052,
+  "lod1Tris": 526,
+  "materials": [
+   "M_towelRail_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_towelRail_A.jpg",
+   "textures/T_towelRail_N.png",
+   "textures/T_towelRail_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 635,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "arka-alt orta (duvar yüzü y=0)",
+  "replaces": "pv:wall_shelf (gerilmiş)",
+  "notes": "Havlu askısı: pirinç çubuk, 2 duvar kapağı, asılı iki havlu.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "toy_shelf",
+  "catalogIds": [
+   "stock_play_toy_shelf",
+   "stock_entry_toy_shelf"
+  ],
+  "file": "furniture/toy_shelf.glb",
+  "lod1File": "furniture/toy_shelf_LOD1.glb",
+  "source": "furniture/src/toy_shelf.blend",
+  "preview": "previews/furniture/toy_shelf.png",
+  "category": "furniture",
+  "roomTags": [
+   "play"
+  ],
+  "size_m": [
+   0.9,
+   0.718,
+   0.35
+  ],
+  "targetSize_m": [
+   0.9,
+   0.35,
+   0.72
+  ],
+  "tris": 1162,
+  "lod1Tris": 581,
+  "materials": [
+   "M_toy_shelf_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_toy_shelf_A.jpg",
+   "textures/T_toy_shelf_N.png",
+   "textures/T_toy_shelf_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 433,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "toy_shelf (v1)",
+  "notes": "Alçak meşe raf, yuvarlatılmış gözler ve renkli oyuncak kutuları.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 0,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "tv",
+  "catalogIds": [
+   "tv",
+   "stock_home_tv_console"
+  ],
+  "file": "furniture/tv.glb",
+  "lod1File": "furniture/tv_LOD1.glb",
+  "source": "furniture/src/tv.blend",
+  "preview": "previews/furniture/tv.png",
+  "category": "furniture",
+  "roomTags": [
+   "living",
+   "cinema",
+   "bedroom"
+  ],
+  "size_m": [
+   1.415,
+   0.974,
+   0.444
+  ],
+  "targetSize_m": [
+   1.4,
+   0.45,
+   1.0
+  ],
+  "tris": 2148,
+  "lod1Tris": 1073,
+  "materials": [
+   "M_tv_Body",
+   "M_tv_Art"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_tv_A.jpg",
+   "textures/T_tv_N.png",
+   "textures/T_tv_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 418,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:tv_stand (Private)",
+  "notes": "Retro TV ünitesi: oluklu sürgülü kapılı alçak dolap + tüplü TV (ekran: ayrı malzeme, M_tv_Art).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_tv (16 verts at [-0.63, -0.17, 0.106])",
+    "floating/detached part in SM_tv (16 verts at [0.63, -0.17, 0.106])"
+   ]
+  }
+ },
+ {
+  "id": "tv_flat",
+  "catalogIds": [],
+  "file": "furniture/tv_flat.glb",
+  "lod1File": "furniture/tv_flat_LOD1.glb",
+  "source": "furniture/src/tv_flat.blend",
+  "preview": "previews/furniture/tv_flat.png",
+  "category": "furniture",
+  "roomTags": [
+   "living",
+   "cinema",
+   "bedroom"
+  ],
+  "size_m": [
+   1.2,
+   0.818,
+   0.26
+  ],
+  "targetSize_m": [
+   1.2,
+   0.3,
+   0.8
+  ],
+  "tris": 290,
+  "lod1Tris": 144,
+  "materials": [
+   "M_tv_flat_Body",
+   "M_tv_flat_Art"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_tv_flat_A.jpg",
+   "textures/T_tv_flat_N.png",
+   "textures/T_tv_flat_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 271,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "yok",
+  "notes": "İnce ekran TV + ayak (tek başına).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "velvetSofa",
+  "catalogIds": [
+   "velvetSofa"
+  ],
+  "file": "furniture/velvetSofa.glb",
+  "lod1File": "furniture/velvetSofa_LOD1.glb",
+  "source": "furniture/src/velvetSofa.blend",
+  "preview": "previews/furniture/velvetSofa.png",
+  "category": "furniture",
+  "roomTags": [
+   "living",
+   "cinema"
+  ],
+  "size_m": [
+   2.125,
+   0.85,
+   0.975
+  ],
+  "targetSize_m": [
+   2.1,
+   0.95,
+   0.85
+  ],
+  "tris": 3598,
+  "lod1Tris": 1799,
+  "materials": [
+   "M_velvetSofa_Body",
+   "M_velvetSofa_Fabric"
+  ],
+  "tintSlot": "M_velvetSofa_Fabric",
+  "tintDefault": "#8F5F8A",
+  "textures": [
+   "textures/T_velvetSofa_A.jpg",
+   "textures/T_velvetSofa_N.png",
+   "textures/T_velvetSofa_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 264,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:sofa (aynı model, renk değişimi)",
+  "notes": "Kadife kanepe: kanal tufting sırt, düğmeler, yuvarlak kollar, pirinç ayak. Ana kumaş = tint.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "isolatedIslands": 4,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "wallShelf",
+  "catalogIds": [
+   "wallShelf",
+   "stock_home_salon_10"
+  ],
+  "file": "furniture/wallShelf.glb",
+  "lod1File": "furniture/wallShelf_LOD1.glb",
+  "source": "furniture/src/wallShelf.blend",
+  "preview": "previews/furniture/wallShelf.png",
+  "category": "decor",
+  "roomTags": [
+   "all-rooms"
+  ],
+  "size_m": [
+   1.0,
+   0.3,
+   0.25
+  ],
+  "targetSize_m": [
+   1.0,
+   0.25,
+   0.3
+  ],
+  "tris": 536,
+  "lod1Tris": 268,
+  "materials": [
+   "M_wallShelf_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_wallShelf_A.jpg",
+   "textures/T_wallShelf_N.png",
+   "textures/T_wallShelf_ORM.png"
+  ],
+  "texRes": 512,
+  "texelDensityPxPerM": 400,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "arka-alt orta (duvar yüzü y=0, +Y duvar; eşya -Y yönünde)",
+  "replaces": "pv:wall_shelf (Private)",
+  "notes": "Yüzen duvar rafı: meşe tahta, pirinç L-konsol, kitaplar + vazo.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 1,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "wardrobe",
+  "catalogIds": [
+   "wardrobe",
+   "stock_dressing_wardrobe_160"
+  ],
+  "file": "furniture/wardrobe.glb",
+  "lod1File": "furniture/wardrobe_LOD1.glb",
+  "source": "furniture/src/wardrobe.blend",
+  "preview": "previews/furniture/wardrobe.png",
+  "category": "furniture",
+  "roomTags": [
+   "bedroom",
+   "dressing"
+  ],
+  "size_m": [
+   1.0,
+   2.0,
+   0.55
+  ],
+  "targetSize_m": [
+   1.0,
+   0.55,
+   2.0
+  ],
+  "tris": 832,
+  "lod1Tris": 415,
+  "materials": [
+   "M_wardrobe_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_wardrobe_A.jpg",
+   "textures/T_wardrobe_N.png",
+   "textures/T_wardrobe_ORM.png"
+  ],
+  "texRes": 1024,
+  "texelDensityPxPerM": 240,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pv:wardrobe (Private)",
+  "notes": "Çift kapılı gardırop: kasa, çerçeveli kapı panelleri, taç silme, pirinç kulp.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": [
+    "floating/detached part in SM_wardrobe (16 verts at [-0.429, -0.202, 0.051])",
+    "floating/detached part in SM_wardrobe (16 verts at [-0.429, 0.202, 0.051])",
+    "floating/detached part in SM_wardrobe (16 verts at [0.429, -0.202, 0.051])",
+    "floating/detached part in SM_wardrobe (16 verts at [0.429, 0.202, 0.051])",
+    "floating/detached part in SM_wardrobe (12 verts at [-0.029, -0.279, 1.046])",
+    "floating/detached part in SM_wardrobe (12 verts at [0.029, -0.279, 1.046])"
+   ]
+  }
+ },
+ {
+  "id": "water",
+  "catalogIds": [
+   "water",
+   "stock_feed_water"
+  ],
+  "file": "furniture/water.glb",
+  "lod1File": "furniture/water_LOD1.glb",
+  "source": "furniture/src/water.blend",
+  "preview": "previews/furniture/water.png",
+  "category": "fixtures",
+  "roomTags": [
+   "kitchen",
+   "all-rooms"
+  ],
+  "size_m": [
+   0.3,
+   0.08,
+   0.3
+  ],
+  "targetSize_m": [
+   0.3,
+   0.3,
+   0.08
+  ],
+  "tris": 402,
+  "lod1Tris": 200,
+  "materials": [
+   "M_water_Body"
+  ],
+  "tintSlot": null,
+  "tintDefault": null,
+  "textures": [
+   "textures/T_water_A.jpg",
+   "textures/T_water_N.png",
+   "textures/T_water_ORM.png"
+  ],
+  "texRes": 256,
+  "texelDensityPxPerM": 466,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "pet_bowls (v1, aynı mesh)",
+  "notes": "Su kabı: gri-mavi sırlı seramik, ayrı su yüzeyi (M_water_Body içinde cam-su, düşük pürüz), kauçuk altlık (Water çapası).",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 0,
+   "isolatedIslands": 1,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "yarn_ball",
+  "catalogIds": [
+   "stock_home_salon_16",
+   "stock_home_salon_17",
+   "stock_home_salon_18"
+  ],
+  "file": "furniture/yarn_ball.glb",
+  "lod1File": "furniture/yarn_ball_LOD1.glb",
+  "source": "furniture/src/yarn_ball.blend",
+  "preview": "previews/furniture/yarn_ball.png",
+  "category": "decor",
+  "roomTags": [
+   "play"
+  ],
+  "size_m": [
+   0.129,
+   0.127,
+   0.129
+  ],
+  "targetSize_m": [
+   0.13,
+   0.13,
+   0.13
+  ],
+  "tris": 976,
+  "lod1Tris": 488,
+  "materials": [
+   "M_yarn_ball_Fabric"
+  ],
+  "tintSlot": "M_yarn_ball_Fabric",
+  "tintDefault": "#B5584A",
+  "textures": [
+   "textures/T_yarn_ball_A.jpg",
+   "textures/T_yarn_ball_N.png",
+   "textures/T_yarn_ball_ORM.png"
+  ],
+  "texRes": 256,
+  "texelDensityPxPerM": 566,
+  "uvSets": [
+   "UV0 (atlas/doku)",
+   "UV1 (lightmap, çakışmasız)"
+  ],
+  "pivot": "taban ortası (zemine değen nokta), ön yüz -Y",
+  "replaces": "stock_home_salon_16–18",
+  "notes": "Yün dokulu küre, üst üste geçen sarımlar.",
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 1,
+   "isolatedIslands": 0,
+   "errorList": [],
+   "accepted": []
+  }
+ },
+ {
+  "id": "curtain_w120",
+  "file": "architecture/curtain_w120.glb",
+  "lod1File": null,
+  "category": "architecture",
+  "size_m": [
+   1.693,
+   2.4,
+   0.149
+  ],
+  "tris": 1380,
+  "materials": [
+   "M_Curtain",
+   "M_Pal"
+  ],
+  "pivot": "zemin merkezi, duvar yüzeyi (y=0); oda +Y",
+  "movableNodes": [
+   "Drapes_L",
+   "Drapes_R",
+   "Sheer"
+  ],
+  "replaces": [
+   "bk:curtain_w120",
+   "v1 architecture/curtain_w120/180/300"
+  ],
+  "notes": "Perde seti (pencere genişliği 1.20 m): ahşap korniş + topuz + 2 braket, 2 kıvrımlı fon perde (çift taraflı kumaş yüzeyi), tül (alfa 0.48–0.69), 10 halka. `Drapes_L/R`, `Sheer`, `Rod`, `Rings` ayrı düğümler. 2 malzeme: T_Curtain (fon+tül bölgeleri) + T_Pal.",
+  "source": "architecture/src/curtain_w120.blend",
+  "preview": "previews/architecture/curtain_w120.png",
+  "tags": [
+   "curtain",
+   "all-rooms"
+  ],
+  "lod1Tris": null,
+  "nodes": [
+   "Drapes_L",
+   "Drapes_R",
+   "Rings",
+   "Rod",
+   "Sheer"
+  ],
+  "uv": [
+   "UV0 (doku)",
+   "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+  ],
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "errorList": []
+  },
+  "catalogIds": [
+   "window"
+  ],
+  "sharedFixture": true
+ },
+ {
+  "id": "bath_organizer",
+  "file": "fixtures/bath_organizer.glb",
+  "lod1File": null,
+  "category": "fixtures",
+  "size_m": [
+   0.404,
+   1.4,
+   0.28
+  ],
+  "tris": 1316,
+  "materials": [
+   "M_Pal"
+  ],
+  "pivot": "taban orta, z=0, arka yüz y=0 (duvara yaslı)",
+  "movableNodes": [],
+  "replaces": [
+   "pv:ladder_shelf",
+   "yok"
+  ],
+  "notes": "Banyo düzenleyici 0.40×0.28×1.40: eğik merdiven tipi bambu (meşe) çerçeve, 4 raf, rafta hasır sepet (Coir), katlı havlu, losyon/şampuan şişeleri (seramik/terracotta, pirinç pompa).",
+  "source": "fixtures/src/bath_organizer.blend",
+  "preview": "previews/fixtures/bath_organizer.png",
+  "tags": [
+   "bath",
+   "storage",
+   "organizer"
+  ],
+  "lod1Tris": null,
+  "nodes": [
+   "bath_organizer"
+  ],
+  "uv": [
+   "UV0 (doku)",
+   "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+  ],
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 4,
+   "errorList": []
+  },
+  "catalogIds": [
+   "bathOrganizer"
+  ],
+  "sharedFixture": true
+ },
+ {
+  "id": "bathtub_freestanding",
+  "file": "fixtures/bathtub_freestanding.glb",
+  "lod1File": null,
+  "category": "fixtures",
+  "size_m": [
+   1.77,
+   0.945,
+   0.75
+  ],
+  "tris": 986,
+  "materials": [
+   "M_Pal"
+  ],
+  "pivot": "taban orta, z=0 (uzun eksen x)",
+  "movableNodes": [],
+  "replaces": [
+   "yok (v1: yok)"
+  ],
+  "notes": "Serbest küvet 1.60×0.75×0.60: oval çift cidarlı seramik gövde (içi çukur, eğimli iç), yuvarlak kenar, 4 pirinç ayak, zemine oturan krom bataryalı sütun + el duşu.",
+  "source": "fixtures/src/bathtub_freestanding.blend",
+  "preview": "previews/fixtures/bathtub_freestanding.png",
+  "tags": [
+   "bath",
+   "tub"
+  ],
+  "lod1Tris": null,
+  "nodes": [
+   "Faucet",
+   "Tub"
+  ],
+  "uv": [
+   "UV0 (doku)",
+   "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+  ],
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 6,
+   "errorList": []
+  },
+  "catalogIds": [
+   "bath"
+  ],
+  "sharedFixture": true
+ },
+ {
+  "id": "coffee_corner",
+  "file": "fixtures/coffee_corner.glb",
+  "lod1File": null,
+  "category": "fixtures",
+  "size_m": [
+   1.02,
+   1.67,
+   0.453
+  ],
+  "tris": 2118,
+  "materials": [
+   "M_Oak",
+   "M_Pal"
+  ],
+  "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+  "movableNodes": [],
+  "replaces": [
+   "pv:ladder_shelf",
+   "yok"
+  ],
+  "notes": "Kahve/kahvaltı köşesi 1.00×0.42×1.55: meşe konsol (2 kapak+çekmece) + tezgâh üstünde espresso makinesi (çelik/siyah), su ısıtıcı, ekmek kızartma, 3 fincan, kavanoz; üstte duvar rafı + 3 kavanoz.",
+  "source": "fixtures/src/coffee_corner.blend",
+  "preview": "previews/fixtures/coffee_corner.png",
+  "tags": [
+   "kitchen",
+   "coffee",
+   "breakfast"
+  ],
+  "lod1Tris": null,
+  "nodes": [
+   "coffee_corner"
+  ],
+  "uv": [
+   "UV0 (doku)",
+   "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+  ],
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 5,
+   "errorList": []
+  },
+  "catalogIds": [
+   "coffeeStation"
+  ],
+  "sharedFixture": true
+ },
+ {
+  "id": "fridge_70",
+  "file": "fixtures/fridge_70.glb",
+  "lod1File": null,
+  "category": "fixtures",
+  "size_m": [
+   0.7,
+   1.852,
+   0.752
+  ],
+  "tris": 1120,
+  "materials": [
+   "M_Pal"
+  ],
+  "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+  "movableNodes": [
+   "DoorLower",
+   "DoorUpper"
+  ],
+  "replaces": [
+   "pv:wardrobe",
+   "yok (v1: kutu)"
+  ],
+  "notes": "Buzdolabı 0.70×0.70×1.85, krem gövde: yuvarlatılmış gövde + içi boş (iç duvarlar, 3 raf, sebzelik, kapak rafları). `DoorUpper` (0.70–1.82) ve `DoorLower` (0.06–0.68, dondurucu) sol menteşe pivotlu ayrı düğüm; krom çubuk kulp, pirinç amblem.",
+  "source": "fixtures/src/fridge_70.blend",
+  "preview": "previews/fixtures/fridge_70.png",
+  "tags": [
+   "kitchen",
+   "fridge"
+  ],
+  "lod1Tris": null,
+  "nodes": [
+   "Body",
+   "DoorLower",
+   "DoorUpper"
+  ],
+  "uv": [
+   "UV0 (doku)",
+   "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+  ],
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 5,
+   "errorList": []
+  },
+  "catalogIds": [
+   "fridge",
+   "stock_feed_fridge"
+  ],
+  "sharedFixture": true
+ },
+ {
+  "id": "kb_base_90",
+  "file": "fixtures/kb_base_90.glb",
+  "lod1File": null,
+  "category": "fixtures",
+  "size_m": [
+   0.91,
+   0.9,
+   0.635
+  ],
+  "tris": 756,
+  "materials": [
+   "M_Pal",
+   "M_SagePaint"
+  ],
+  "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+  "movableNodes": [],
+  "replaces": [
+   "pv:tv_stand",
+   "yok (v1: kutu)"
+  ],
+  "notes": "Alt dolap 90 cm çift kapak: shaker kapaklar, pirinç topuz, meşe tezgâh.",
+  "source": "fixtures/src/kb_base_90.blend",
+  "preview": "previews/fixtures/kb_base_90.png",
+  "tags": [
+   "kitchen",
+   "base-cabinet"
+  ],
+  "lod1Tris": null,
+  "nodes": [
+   "kb_base_90"
+  ],
+  "uv": [
+   "UV0 (doku)",
+   "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+  ],
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "errorList": []
+  },
+  "catalogIds": [
+   "counter"
+  ],
+  "sharedFixture": true
+ },
+ {
+  "id": "kitchen_island_180",
+  "file": "fixtures/kitchen_island_180.glb",
+  "lod1File": null,
+  "category": "fixtures",
+  "size_m": [
+   1.84,
+   0.92,
+   0.92
+  ],
+  "tris": 1642,
+  "materials": [
+   "M_Pal",
+   "M_SagePaint"
+  ],
+  "pivot": "arka-alt orta (adanın arka yüzü y=0; bar tarafı -Y)",
+  "movableNodes": [],
+  "replaces": [
+   "pv:tv_stand",
+   "yok"
+  ],
+  "notes": "Mutfak adası/bar 1.80×0.90×0.92: arka 0.60 derinlikte adaçayı alt dolap (3 shaker kapak + çekmece), meşe tezgâh 5 cm ve bar tarafında 0.30 konsollu taşma + 2 çelik konsol, bar ayak çubuğu (pirinç).",
+  "source": "fixtures/src/kitchen_island_180.blend",
+  "preview": "previews/fixtures/kitchen_island_180.png",
+  "tags": [
+   "kitchen",
+   "island",
+   "bar"
+  ],
+  "lod1Tris": null,
+  "nodes": [
+   "kitchen_island_180"
+  ],
+  "uv": [
+   "UV0 (doku)",
+   "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+  ],
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "errorList": []
+  },
+  "catalogIds": [
+   "kitchenIsland"
+  ],
+  "sharedFixture": true
+ },
+ {
+  "id": "ku_upper_90",
+  "file": "fixtures/ku_upper_90.glb",
+  "lod1File": null,
+  "category": "fixtures",
+  "size_m": [
+   0.912,
+   0.742,
+   0.364
+  ],
+  "tris": 604,
+  "materials": [
+   "M_Pal",
+   "M_SagePaint"
+  ],
+  "pivot": "arka-alt orta (duvar y=0); alt kenar z=1.45 (zemine göre)",
+  "movableNodes": [],
+  "replaces": [
+   "bk:kitchen_upper_90",
+   "v1 furniture/kitchen_upper_90"
+  ],
+  "notes": "Üst dolap 90 cm: 0.35 derinlik, shaker kapak(lar), iç raf, üst çıta, pirinç topuz. Montaj kotu z=1.45–2.15.",
+  "source": "fixtures/src/ku_upper_90.blend",
+  "preview": "previews/fixtures/ku_upper_90.png",
+  "tags": [
+   "kitchen",
+   "upper-cabinet"
+  ],
+  "lod1Tris": null,
+  "nodes": [
+   "ku_upper_90"
+  ],
+  "uv": [
+   "UV0 (doku)",
+   "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+  ],
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 5,
+   "errorList": []
+  },
+  "catalogIds": [
+   "cabinet"
+  ],
+  "sharedFixture": true
+ },
+ {
+  "id": "pantry_cabinet_90",
+  "file": "fixtures/pantry_cabinet_90.glb",
+  "lod1File": null,
+  "category": "fixtures",
+  "size_m": [
+   0.924,
+   2.1,
+   0.468
+  ],
+  "tris": 2060,
+  "materials": [
+   "M_Pal",
+   "M_SagePaint"
+  ],
+  "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+  "movableNodes": [
+   "DoorL",
+   "DoorR"
+  ],
+  "replaces": [
+   "v1 pantry_shelf",
+   "v1 furniture/pantry_shelf"
+  ],
+  "notes": "Kiler dolabı 0.90×0.45×2.05: kaide + taç, 5 meşe iç raf, rafta kavanoz/kutu/ekmek sepeti. `DoorL`/`DoorR` shaker kapaklar iç kenardan menteşeli ayrı düğümler (çift kanat).",
+  "source": "fixtures/src/pantry_cabinet_90.blend",
+  "preview": "previews/fixtures/pantry_cabinet_90.png",
+  "tags": [
+   "kitchen",
+   "pantry"
+  ],
+  "lod1Tris": null,
+  "nodes": [
+   "Body",
+   "DoorL",
+   "DoorR"
+  ],
+  "uv": [
+   "UV0 (doku)",
+   "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+  ],
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 10,
+   "errorList": []
+  },
+  "catalogIds": [
+   "stock_laundry_pantry_shelf"
+  ],
+  "sharedFixture": true
+ },
+ {
+  "id": "shower_round_90",
+  "file": "fixtures/shower_round_90.glb",
+  "lod1File": null,
+  "category": "fixtures",
+  "size_m": [
+   0.913,
+   2.093,
+   0.914
+  ],
+  "tris": 1180,
+  "materials": [
+   "M_Glass",
+   "M_Pal"
+  ],
+  "pivot": "arka-alt orta, duvar y=0",
+  "movableNodes": [
+   "Door"
+  ],
+  "replaces": [],
+  "notes": "90 cm çeyrek daire duş teknesi, kavisli cam, krom kayıt ve ray.",
+  "source": "fixtures/src/shower_round_90.blend",
+  "preview": "previews/fixtures/shower_round_90.png",
+  "tags": [
+   "bath",
+   "shower"
+  ],
+  "lod1Tris": null,
+  "nodes": [
+   "Door",
+   "Fixed0",
+   "Fixed2",
+   "Frame"
+  ],
+  "uv": [
+   "UV0 (doku)",
+   "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+  ],
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 12,
+   "errorList": []
+  },
+  "catalogIds": [
+   "roundShower"
+  ],
+  "sharedFixture": true
+ },
+ {
+  "id": "towel_shelf",
+  "file": "fixtures/towel_shelf.glb",
+  "lod1File": null,
+  "category": "fixtures",
+  "size_m": [
+   0.63,
+   0.588,
+   0.204
+  ],
+  "tris": 566,
+  "materials": [
+   "M_Pal"
+  ],
+  "pivot": "arka-alt orta (duvar y=0); duvara asılı (z=0 raf altı)",
+  "movableNodes": [],
+  "replaces": [
+   "pv:wall_shelf",
+   "yok"
+  ],
+  "notes": "Havlu rafı 0.60×0.20: meşe raf tahtası, 2 çelik L braket, altta krom havlu çubuğu + asılı havlu, rafta 3 yuvarlanmış havlu.",
+  "source": "fixtures/src/towel_shelf.blend",
+  "preview": "previews/fixtures/towel_shelf.png",
+  "tags": [
+   "bath",
+   "towel",
+   "shelf"
+  ],
+  "lod1Tris": null,
+  "nodes": [
+   "towel_shelf"
+  ],
+  "uv": [
+   "UV0 (doku)",
+   "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+  ],
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "errorList": []
+  },
+  "catalogIds": [
+   "towelShelf"
+  ],
+  "sharedFixture": true
+ },
+ {
+  "id": "vanity_80",
+  "file": "fixtures/vanity_80.glb",
+  "lod1File": null,
+  "category": "fixtures",
+  "size_m": [
+   0.82,
+   1.85,
+   0.507
+  ],
+  "tris": 1250,
+  "materials": [
+   "M_Oak",
+   "M_Pal"
+  ],
+  "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+  "movableNodes": [],
+  "replaces": [
+   "pv:dresser",
+   "yok"
+  ],
+  "notes": "Lavabolu dolap 0.80×0.48×0.85 + ayna: meşe gövde, 2 kapak (pirinç topuz), mermer tezgâh, tezgâh üstü yuvarlak seramik leğen, krom batarya; duvarda pirinç çerçeveli ayna (`Mirror`, krom yansıtıcı) z=1.05–1.85.",
+  "source": "fixtures/src/vanity_80.blend",
+  "preview": "previews/fixtures/vanity_80.png",
+  "tags": [
+   "bath",
+   "vanity",
+   "sink",
+   "mirror"
+  ],
+  "lod1Tris": null,
+  "nodes": [
+   "Cabinet",
+   "Mirror"
+  ],
+  "uv": [
+   "UV0 (doku)",
+   "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+  ],
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 6,
+   "errorList": []
+  },
+  "catalogIds": [
+   "vanity"
+  ],
+  "sharedFixture": true
+ },
+ {
+  "id": "washing_machine",
+  "file": "fixtures/washing_machine.glb",
+  "lod1File": null,
+  "category": "fixtures",
+  "size_m": [
+   0.6,
+   0.85,
+   0.631
+  ],
+  "tris": 784,
+  "materials": [
+   "M_Glass",
+   "M_Pal"
+  ],
+  "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+  "movableNodes": [
+   "Door"
+  ],
+  "replaces": [
+   "yok"
+  ],
+  "notes": "Çamaşır makinesi 0.60×0.60×0.85: krem gövde, kapak oyuğu, deterjan çekmecesi + 2 topuz + ekran, krom halka. `Door` (yuvarlak, camlı) sol menteşe pivotlu ayrı düğüm.",
+  "source": "fixtures/src/washing_machine.blend",
+  "preview": "previews/fixtures/washing_machine.png",
+  "tags": [
+   "bath",
+   "laundry",
+   "washer"
+  ],
+  "lod1Tris": null,
+  "nodes": [
+   "Body",
+   "Door"
+  ],
+  "uv": [
+   "UV0 (doku)",
+   "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+  ],
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 6,
+   "errorList": []
+  },
+  "catalogIds": [
+   "washer",
+   "stock_laundry_washer"
+  ],
+  "sharedFixture": true
+ },
+ {
+  "id": "fire_pit",
+  "file": "outdoor/fire_pit.glb",
+  "lod1File": null,
+  "category": "outdoor",
+  "size_m": [
+   0.963,
+   0.402,
+   0.963
+  ],
+  "tris": 1332,
+  "materials": [
+   "M_Pal",
+   "M_StoneWarm"
+  ],
+  "pivot": "taban orta, z=0",
+  "movableNodes": [],
+  "replaces": [
+   "yok"
+  ],
+  "notes": "Ateş çukuru Ø0.9×0.40 (house-plan patio): 14 kesme taş halka, çelik iç kase, kor katmanı (terracotta).",
+  "source": "outdoor/src/fire_pit.blend",
+  "preview": "previews/outdoor/fire_pit.png",
+  "tags": [
+   "patio",
+   "fire"
+  ],
+  "lod1Tris": null,
+  "nodes": [
+   "Embers",
+   "Pit"
+  ],
+  "uv": [
+   "UV0 (doku)",
+   "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+  ],
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 3,
+   "errorList": []
+  },
+  "catalogIds": [
+   "stock_garden_fire_pit"
+  ],
+  "sharedFixture": true
+ },
+ {
+  "id": "garden_bench_v2",
+  "file": "outdoor/garden_bench_v2.glb",
+  "lod1File": null,
+  "category": "outdoor",
+  "size_m": [
+   1.5,
+   0.89,
+   0.551
+  ],
+  "tris": 1056,
+  "materials": [
+   "M_Oak",
+   "M_Pal"
+  ],
+  "pivot": "taban orta, z=0; ön -Y",
+  "movableNodes": [],
+  "replaces": [
+   "v1 garden_bench",
+   "v1 outdoor/garden_bench"
+  ],
+  "notes": "Bahçe bankı 1.5×0.55×0.86: meşe çıtalı oturak (4) + arkalık (3, 12° eğimli), #4A4640 çelik yan taşıyıcılar + kol dayama.",
+  "source": "outdoor/src/garden_bench_v2.blend",
+  "preview": "previews/outdoor/garden_bench_v2.png",
+  "tags": [
+   "bench",
+   "garden"
+  ],
+  "lod1Tris": null,
+  "nodes": [
+   "garden_bench_v2"
+  ],
+  "uv": [
+   "UV0 (doku)",
+   "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+  ],
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "errorList": []
+  },
+  "catalogIds": [
+   "stock_garden_bench"
+  ],
+  "sharedFixture": true
+ },
+ {
+  "id": "pergola_dining",
+  "file": "outdoor/pergola_dining.glb",
+  "lod1File": null,
+  "category": "outdoor",
+  "size_m": [
+   4.6,
+   2.85,
+   3.1
+  ],
+  "tris": 4878,
+  "materials": [
+   "M_Pal",
+   "M_WoodDark"
+  ],
+  "pivot": "zemin, pergola merkezi (4.6×2.8); mutfak kapısı +Y tarafı",
+  "movableNodes": [],
+  "replaces": [
+   "v1 pergola_dining",
+   "v1 outdoor/pergola_dining"
+  ],
+  "notes": "Pergola yemek alanı: ahşap pergola (6 direk, çift kiriş, 14 çıta, çelik braket) + 2.0×0.9 yemek masası + 6 sandalye (yastıklı) + sarkıtılmış 5 lamba tellemesi.",
+  "source": "outdoor/src/pergola_dining.blend",
+  "preview": "previews/outdoor/pergola_dining.png",
+  "tags": [
+   "pergola",
+   "dining",
+   "garden"
+  ],
+  "lod1Tris": null,
+  "nodes": [
+   "pergola_dining"
+  ],
+  "uv": [
+   "UV0 (doku)",
+   "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+  ],
+  "qa": {
+   "pass": true,
+   "errors": 0,
+   "warnings": 2,
+   "errorList": []
+  },
+  "catalogIds": [
+   "stock_terrace_pergola_dining"
+  ],
+  "sharedFixture": true
+ }
+]

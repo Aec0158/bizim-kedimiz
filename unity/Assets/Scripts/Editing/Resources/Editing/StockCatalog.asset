@@ -1,0 +1,5711 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72164bc010596fa7cafb6643eef3210b, type: 3}
+  m_Name: StockCatalog
+  m_EditorClassIdentifier: BizimKedimiz::BizimKedimiz.Editing.StockCatalog
+  entries:
+  - definition:
+      id: stock_home_sofa
+      title: Terracotta kanepe
+      category: furniture
+      model: stock_home_sofa
+      baseId: 
+      kind: 0
+      w: 2.1009815
+      d: 0.9517199
+      h: 0.8504062
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_home_sofa
+      product: stock_home_sofa
+      room: home
+      x: 7.165098
+      z: 13.409155
+      rotY: 180
+      wall: 
+      color: 
+    model: {fileID: 1151694172556442568, guid: 8b5c9df68ccb09cf5befd4063be89717, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_home_sofa
+      product: stock_home_sofa
+      room: home
+      x: 7.165098
+      z: 13.169155
+      rotY: 180
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_salon_00
+      title: Yuvarlak sehpa
+      category: furniture
+      model: stock_home_salon_00
+      baseId: 
+      kind: 0
+      w: 0.9000002
+      d: 0.9000002
+      h: 0.6471535
+      mountY: 0.0205
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_home_salon_00
+      product: stock_home_salon_00
+      room: home
+      x: 8.054334
+      z: 11.822329
+      rotY: 200
+      wall: 
+      color: 
+    model: {fileID: 7915759318871733830, guid: be068a3e03244958b96c2c84482dab95, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_salon_01
+      title: "Pirin\xE7 lambader"
+      category: decor
+      model: stock_home_salon_01
+      baseId: 
+      kind: 0
+      w: 0.4103087
+      d: 0.4103087
+      h: 1.6029363
+      mountY: 0.0020637512
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_salon_01
+      product: stock_home_salon_01
+      room: home
+      x: 6.080667
+      z: 12.358904
+      rotY: 180
+      wall: 
+      color: 
+    model: {fileID: 6703104808951124678, guid: f3420aaf099fa2575b91929de984672d, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_salon_02
+      title: Monstera
+      category: decor
+      model: stock_home_salon_02
+      baseId: 
+      kind: 0
+      w: 0.50000024
+      d: 0.50000024
+      h: 1.1
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_salon_02
+      product: stock_home_salon_02
+      room: home
+      x: 6.275161
+      z: 10.699337
+      rotY: 210
+      wall: 
+      color: 
+    model: {fileID: 2394899107648282664, guid: d20b0b242bc1f84d8a4d5371b79713f0, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_salon_05
+      title: Duvar tablosu
+      category: decor
+      model: stock_home_salon_05
+      baseId: 
+      kind: 1
+      w: 0.8
+      d: 0.04
+      h: 0.59999996
+      mountY: 1.28
+      windowWall: 
+      wallOffset: 0.025000572
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 1
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_salon_05
+      product: stock_home_salon_05
+      room: home
+      x: 7.2690005
+      z: 14.025
+      rotY: 180
+      wall: home#2
+      color: 
+    model: {fileID: 97360256190428972, guid: 0d24ea143db7bdbfbb924fa7fca4a05f, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_home_salon_05
+      product: stock_home_salon_05
+      room: home
+      x: 7.269
+      z: 13.586822
+      rotY: 180
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_salon_06
+      title: "K\xFC\xE7\xFCk duvar tablosu"
+      category: decor
+      model: stock_home_salon_06
+      baseId: 
+      kind: 1
+      w: 0.8
+      d: 0.04
+      h: 0.59999996
+      mountY: 1.42
+      windowWall: 
+      wallOffset: 0.025000572
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 1
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_salon_06
+      product: stock_home_salon_06
+      room: home
+      x: 8.054334
+      z: 14.025
+      rotY: 180
+      wall: home#2
+      color: 
+    model: {fileID: 7253810921181042423, guid: 5287b04c89879422494f7c39c7557c80, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_home_salon_06
+      product: stock_home_salon_06
+      room: home
+      x: 8.054334
+      z: 13.586822
+      rotY: 180
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_salon_07
+      title: "Kitapl\u0131k"
+      category: furniture
+      model: stock_home_salon_07
+      baseId: 
+      kind: 0
+      w: 0.90000004
+      d: 0.35
+      h: 1.8986597
+      mountY: 0.0017573833
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_home_salon_07
+      product: stock_home_salon_07
+      room: home
+      x: 10.782333
+      z: 13.737671
+      rotY: 180
+      wall: 
+      color: 
+    model: {fileID: 7894245971042140671, guid: 9a814616b7ce9d9ef975af925f442862, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_home_salon_07
+      product: stock_home_salon_07
+      room: home
+      x: 10.782333
+      z: 13.497671
+      rotY: 180
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_salon_08
+      title: Yan sehpa
+      category: decor
+      model: stock_home_salon_08
+      baseId: 
+      kind: 0
+      w: 0.45000017
+      d: 0.45000014
+      h: 1.041
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_salon_08
+      product: stock_home_salon_08
+      room: home
+      x: 9.842
+      z: 13.658767
+      rotY: 188
+      wall: 
+      color: 
+    model: {fileID: 8698191938921773796, guid: 59ae7d33339712f958975aed608834b8, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_home_salon_08
+      product: stock_home_salon_08
+      room: home
+      x: 9.842001
+      z: 13.418768
+      rotY: 188
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_salon_10
+      title: "Duvar raf\u0131"
+      category: decor
+      model: stock_home_salon_10
+      baseId: 
+      kind: 1
+      w: 1
+      d: 0.25059554
+      h: 0.30054307
+      mountY: 1.4161959
+      windowWall: 
+      wallOffset: 0.12970257
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 1
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_salon_10
+      product: stock_home_salon_10
+      room: home
+      x: 11.309334
+      z: 13.920298
+      rotY: 180
+      wall: home#2
+      color: 
+    model: {fileID: 3994816084738062367, guid: db60b596d887951ec8d7591c7cd86ad1, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_home_salon_10
+      product: stock_home_salon_10
+      room: home
+      x: 11.309334
+      z: 13.432146
+      rotY: 180
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_salon_11
+      title: Sage berjer
+      category: furniture
+      model: stock_home_salon_11
+      baseId: 
+      kind: 0
+      w: 0.86587846
+      d: 0.85161316
+      h: 0.92110634
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_home_salon_11
+      product: stock_home_salon_11
+      room: home
+      x: 11.216036
+      z: 12.216579
+      rotY: 128.00003
+      wall: 
+      color: 
+    model: {fileID: 2568340493442867892, guid: 4541199fb823d1194a260371628e679f, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_salon_12
+      title: "Pa\u015Fa k\u0131l\u0131c\u0131"
+      category: decor
+      model: stock_home_salon_12
+      baseId: 
+      kind: 0
+      w: 0.3201626
+      d: 0.32000005
+      h: 0.8
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_salon_12
+      product: stock_home_salon_12
+      room: home
+      x: 11.669808
+      z: 12.776503
+      rotY: 200
+      wall: 
+      color: 
+    model: {fileID: 7480655673538811299, guid: 8c2ac057bb62783a09806ac6031c1bce, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_salon_14
+      title: Yer minderi
+      category: decor
+      model: stock_home_salon_14
+      baseId: 
+      kind: 0
+      w: 0.598446
+      d: 0.60076416
+      h: 0.39912346
+      mountY: 0.002
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_salon_14
+      product: stock_home_salon_14
+      room: home
+      x: 10.626922
+      z: 11.136822
+      rotY: 200
+      wall: 
+      color: 
+    model: {fileID: 769932238183662099, guid: 0f72e4d7057609263a780aa8c28f5f63, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_salon_15
+      title: "Pelu\u015F ay\u0131"
+      category: decor
+      model: stock_home_salon_15
+      baseId: 
+      kind: 0
+      w: 0.28005117
+      d: 0.20999998
+      h: 0.35
+      mountY: 0.0020874978
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_salon_15
+      product: stock_home_salon_15
+      room: home
+      x: 8.32572
+      z: 11.0133095
+      rotY: 340
+      wall: 
+      color: 
+    model: {fileID: 2419114226969840937, guid: 8cf9d9e5397d4e54e82a7ccba1d66eca, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_salon_16
+      title: "Y\xFCn yuma\u011F\u0131"
+      category: decor
+      model: stock_home_salon_16
+      baseId: 
+      kind: 0
+      w: 0.1295546
+      d: 0.1295546
+      h: 0.12742774
+      mountY: 0.0025722645
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_salon_16
+      product: stock_home_salon_16
+      room: home
+      x: 9.831667
+      z: 11.005616
+      rotY: 180
+      wall: 
+      color: 
+    model: {fileID: 8542246529162817658, guid: bfac0dfab7dd2c554b64759cd1a2ca0b, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_salon_17
+      title: "K\xFC\xE7\xFCk y\xFCn yuma\u011F\u0131"
+      category: decor
+      model: stock_home_salon_17
+      baseId: 
+      kind: 0
+      w: 0.0984615
+      d: 0.0984615
+      h: 0.09684508
+      mountY: 0.0024349205
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_salon_17
+      product: stock_home_salon_17
+      room: home
+      x: 8.746667
+      z: 10.874108
+      rotY: 205
+      wall: 
+      color: 
+    model: {fileID: 1439052529940553438, guid: c1f4184de406e17688f3816eac9d8890, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_salon_18
+      title: "K\xFC\xE7\xFCk y\xFCn yuma\u011F\u0131 2"
+      category: decor
+      model: stock_home_salon_18
+      baseId: 
+      kind: 0
+      w: 0.098461494
+      d: 0.098461494
+      h: 0.09684508
+      mountY: 0.0024349205
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_salon_18
+      product: stock_home_salon_18
+      room: home
+      x: 9.490667
+      z: 10.847808
+      rotY: 230.00002
+      wall: 
+      color: 
+    model: {fileID: 8588163987759743832, guid: 73a00aac94ff179fa84c8efdef9b5b6b, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_salon_19
+      title: "T\u0131rmalama dire\u011Fi"
+      category: furniture
+      model: stock_home_salon_19
+      baseId: 
+      kind: 0
+      w: 0.30000773
+      d: 0.30004796
+      h: 0.65000427
+      mountY: 0.0029959679
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 5
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_home_salon_19
+      product: stock_home_salon_19
+      room: home
+      x: 11.336177
+      z: 11.289804
+      rotY: 180
+      wall: 
+      color: 
+    model: {fileID: 4458654703819812709, guid: ca6634e9ec3cb7f34843619434b62673, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_rug
+      title: Kilim
+      category: textiles
+      model: stock_home_rug
+      baseId: 
+      kind: 0
+      w: 2.4043694
+      d: 1.7013025
+      h: 0.022864692
+      mountY: 0.002
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 1
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_rug
+      product: stock_home_rug
+      room: home
+      x: 8.849926
+      z: 12.033999
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 1143359028042243769, guid: 5247db784d9bd6f18a4851433f9b511b, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_tv_console
+      title: TV konsolu
+      category: furniture
+      model: stock_home_tv_console
+      baseId: 
+      kind: 0
+      w: 1.415
+      d: 0.4445
+      h: 0.97419715
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_home_tv_console
+      product: stock_home_tv_console
+      room: home
+      x: 7.3
+      z: 9.78275
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 2040775044521657915, guid: f5591060dd642159396ecd0e9a67f1d1, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_cat_bed
+      title: "Kedi yata\u011F\u0131"
+      category: decor
+      model: stock_home_cat_bed
+      baseId: 
+      kind: 0
+      w: 0.6
+      d: 0.49436626
+      h: 0.13571069
+      mountY: 0.022963665
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 4
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_cat_bed
+      product: stock_home_cat_bed
+      room: home
+      x: 6.5
+      z: 11.6
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 6062332272324625999, guid: c8401f521237c83debcabdfd4f92eb01, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_feed_kb_sink_90
+      title: "Evyeli tezg\xE2h"
+      category: kitchen
+      model: stock_feed_kb_sink_90
+      baseId: 
+      kind: 0
+      w: 0.9100002
+      d: 0.6351001
+      h: 1.211236
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - kitchen
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_feed_kb_sink_90
+      product: stock_feed_kb_sink_90
+      room: feed
+      x: 14.84955
+      z: 10.27
+      rotY: 270
+      wall: 
+      color: 
+    model: {fileID: 3207352083983879534, guid: 4ef9bacfe3ac2ba1a8ef1a3175a82610, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_feed_kb_sink_90
+      product: stock_feed_kb_sink_90
+      room: feed
+      x: 12.509449
+      z: 11.457999
+      rotY: 90
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_feed_kb_hob_60
+      title: Ocak
+      category: kitchen
+      model: stock_feed_kb_hob_60
+      baseId: 
+      kind: 0
+      w: 0.61000013
+      d: 0.6750001
+      h: 0.9097
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - kitchen
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_feed_kb_hob_60
+      product: stock_feed_kb_hob_60
+      room: feed
+      x: 14.8275
+      z: 11.03
+      rotY: 270
+      wall: 
+      color: 
+    model: {fileID: 3743513900783379949, guid: 6ce1f5b1fefcd7a8ab025c61ac83a681, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_feed_kb_hob_60
+      product: stock_feed_kb_hob_60
+      room: feed
+      x: 12.5315
+      z: 12.207998
+      rotY: 90
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_feed_kb_drawer_60
+      title: "\xC7ekmeceli tezg\xE2h"
+      category: kitchen
+      model: stock_feed_kb_drawer_60
+      baseId: 
+      kind: 0
+      w: 0.61000013
+      d: 0.6511003
+      h: 0.90000004
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - kitchen
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_feed_kb_drawer_60
+      product: stock_feed_kb_drawer_60
+      room: feed
+      x: 14.84155
+      z: 11.640001
+      rotY: 270
+      wall: 
+      color: 
+    model: {fileID: 4574665682501107136, guid: eaf6f597c9cfa7dcdacad9fc50696866, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_feed_kb_drawer_60
+      product: stock_feed_kb_drawer_60
+      room: feed
+      x: 12.517449
+      z: 12.807999
+      rotY: 90
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_feed_ku_upper_90
+      title: Asma dolap
+      category: kitchen
+      model: stock_feed_ku_upper_90
+      baseId: 
+      kind: 1
+      w: 0.9120002
+      d: 0.3641001
+      h: 0.74210024
+      mountY: 1.4478998
+      windowWall: 
+      wallOffset: 0.18494987
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 1
+      tags:
+      - kitchen
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_feed_ku_upper_90
+      product: stock_feed_ku_upper_90
+      room: feed
+      x: 14.98505
+      z: 10.27
+      rotY: 270
+      wall: feed#1
+      color: 
+    model: {fileID: 1747059432660196494, guid: d67339be9e9ee7896aeee441b9504b8f, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_feed_ku_upper_90
+      product: stock_feed_ku_upper_90
+      room: feed
+      x: 12.373948
+      z: 11.457999
+      rotY: 90
+      wall: feed#3
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_feed_kitchen_hood_60
+      title: Davlumbaz
+      category: kitchen
+      model: stock_feed_kitchen_hood_60
+      baseId: 
+      kind: 1
+      w: 0.60000014
+      d: 0.49000013
+      h: 0.9061
+      mountY: 1.5739
+      windowWall: 
+      wallOffset: 0.25
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 1
+      tags:
+      - kitchen
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_feed_kitchen_hood_60
+      product: stock_feed_kitchen_hood_60
+      room: feed
+      x: 14.92
+      z: 11.03
+      rotY: 270
+      wall: feed#1
+      color: 
+    model: {fileID: 4248846812174879084, guid: fa18c601e7c71705f88ee63c420fc303, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_feed_kitchen_hood_60
+      product: stock_feed_kitchen_hood_60
+      room: feed
+      x: 12.438999
+      z: 12.207998
+      rotY: 90
+      wall: feed#3
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_feed_fridge
+      title: "Buzdolab\u0131"
+      category: kitchen
+      model: stock_feed_fridge
+      baseId: 
+      kind: 0
+      w: 0.70000046
+      d: 0.75209993
+      h: 1.8520999
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - kitchen
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_feed_fridge
+      product: stock_feed_fridge
+      room: feed
+      x: 14.79105
+      z: 12.51
+      rotY: 270
+      wall: 
+      color: 
+    model: {fileID: 7850420892178386244, guid: ebb4bda018ba1c58a84708a9ef277312, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_feed_fridge
+      product: stock_feed_fridge
+      room: feed
+      x: 12.567948
+      z: 9.921999
+      rotY: 90
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_feed_dining_set_4
+      title: "Yemek masas\u0131"
+      category: kitchen
+      model: stock_feed_dining_set_4
+      baseId: 
+      kind: 0
+      w: 1.216
+      d: 1.4582222
+      h: 0.6702136
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - kitchen
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_feed_dining_set_4
+      product: stock_feed_dining_set_4
+      room: feed
+      x: 13.28
+      z: 11.58
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 2039232629447016452, guid: 7985fc73472d1bbea8f18f44298b5bf8, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_feed_dining_set_4
+      product: stock_feed_dining_set_4
+      room: feed
+      x: 14.301999
+      z: 11.554
+      rotY: 90
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_feed_kitchen_island_180
+      title: "Haz\u0131rl\u0131k adas\u0131"
+      category: kitchen
+      model: stock_feed_kitchen_island_180
+      baseId: 
+      kind: 0
+      w: 1.2512002
+      d: 0.6256001
+      h: 0.62560004
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - kitchen
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_feed_kitchen_island_180
+      product: stock_feed_kitchen_island_180
+      room: feed
+      x: 13.175199
+      z: 10.209999
+      rotY: 90
+      wall: 
+      color: 
+    model: {fileID: 4580293231354697114, guid: 2c26dec7a239f73f3a97d83716f88be6, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_feed_kitchen_island_180
+      product: stock_feed_kitchen_island_180
+      room: feed
+      x: 14.7294
+      z: 10.113999
+      rotY: 90
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_feed_food
+      title: "Mama kab\u0131"
+      category: kitchen
+      model: stock_feed_food
+      baseId: 
+      kind: 0
+      w: 0.3
+      d: 0.3
+      h: 0.08
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - kitchen
+      price: 0
+      stars: 0
+      anchor: 1
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_feed_food
+      product: stock_feed_food
+      room: feed
+      x: 14.92
+      z: 13.65
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 563287573394006354, guid: be733b980bd683b51b07365b5b69b514, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_feed_water
+      title: "Su kab\u0131"
+      category: kitchen
+      model: stock_feed_water
+      baseId: 
+      kind: 0
+      w: 0.30068615
+      d: 0.30068615
+      h: 0.08
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - kitchen
+      price: 0
+      stars: 0
+      anchor: 2
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_feed_water
+      product: stock_feed_water
+      room: feed
+      x: 14.85
+      z: 13.35
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 339157501865229857, guid: b00d43ee95dff57258192b04fc9cd4d3, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_play_play_rug
+      title: "Oyun hal\u0131s\u0131"
+      category: textiles
+      model: stock_play_play_rug
+      baseId: 
+      kind: 0
+      w: 2.4043698
+      d: 1.7013029
+      h: 0.022864692
+      mountY: 0.0020000003
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 1
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_play_play_rug
+      product: stock_play_play_rug
+      room: play
+      x: 16.622
+      z: 11.170074
+      rotY: 90
+      wall: 
+      color: 
+    model: {fileID: 5874592700717108579, guid: 658c3efbdfb6847eb91ad8628f66d468, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_play_bean_bag
+      title: Oyun minderi
+      category: decor
+      model: stock_play_bean_bag
+      baseId: 
+      kind: 0
+      w: 0.85582376
+      d: 0.81023264
+      h: 0.5496355
+      mountY: 0.04126054
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_play_bean_bag
+      product: stock_play_bean_bag
+      room: play
+      x: 16.471464
+      z: 11.266462
+      rotY: 30.000002
+      wall: 
+      color: 
+    model: {fileID: 6366831072739606683, guid: 7b84bc67fa2d1af6aadacf7469255ddf, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_play_cat_tree
+      title: "Kedi a\u011Fac\u0131"
+      category: furniture
+      model: stock_play_cat_tree
+      baseId: 
+      kind: 0
+      w: 0.60001564
+      d: 0.60009605
+      h: 1.3000085
+      mountY: 0.0059919357
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 5
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_play_cat_tree
+      product: stock_play_cat_tree
+      room: play
+      x: 17.572098
+      z: 12.405645
+      rotY: 270
+      wall: 
+      color: 
+    model: {fileID: 637041543998377553, guid: d6e552210360a53e49bb73ac7cbd9d9a, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_play_toy_shelf
+      title: "Oyuncak raf\u0131"
+      category: furniture
+      model: stock_play_toy_shelf
+      baseId: 
+      kind: 0
+      w: 0.9000002
+      d: 0.35000008
+      h: 0.7184733
+      mountY: 0.0015267432
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_play_toy_shelf
+      product: stock_play_toy_shelf
+      room: play
+      x: 15.540001
+      z: 12.9939995
+      rotY: 90
+      wall: 
+      color: 
+    model: {fileID: 6655913745660152051, guid: 31220353f7bb90e909cdd9e02f17597d, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_bath_vanity_80
+      title: Lavabo
+      category: bath
+      model: stock_bath_vanity_80
+      baseId: 
+      kind: 0
+      w: 0.82
+      d: 0.5071
+      h: 1.1305767
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_bath_vanity_80
+      product: stock_bath_vanity_80
+      room: bath
+      x: 7.03
+      z: 15.91355
+      rotY: 180
+      wall: 
+      color: 
+    model: {fileID: 7667697931958620567, guid: 614130fe2d27168ccb0835dcbbfcc55a, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_bath_vanity_80
+      product: stock_bath_vanity_80
+      room: bath
+      x: 7.15
+      z: 14.781449
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_bath_vanity_mirror
+      title: "Lavabo aynas\u0131"
+      category: bath
+      model: stock_bath_vanity_mirror
+      baseId: 
+      kind: 1
+      w: 0.6
+      d: 0.0362
+      h: 0.90064734
+      mountY: 1.1193526
+      windowWall: 
+      wallOffset: 0.0230999
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 1
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_bath_vanity_mirror
+      product: stock_bath_vanity_mirror
+      room: bath
+      x: 7.03
+      z: 16.1469
+      rotY: 180
+      wall: bath#2
+      color: 
+    model: {fileID: 116056318951921718, guid: 9fcf33c22333eeaee94c3ea0a418a90d, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: stock_bath_vanity_80
+  - definition:
+      id: stock_bath_toilet_cistern
+      title: Klozet
+      category: bath
+      model: stock_bath_toilet_cistern
+      baseId: 
+      kind: 0
+      w: 0.38
+      d: 0.64012504
+      h: 0.804
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_bath_toilet_cistern
+      product: stock_bath_toilet_cistern
+      room: bath
+      x: 7.9700003
+      z: 15.865
+      rotY: 180
+      wall: 
+      color: 
+    model: {fileID: 4582762349967861849, guid: 9f6c50e7c57a00e0aafa6d98a98ec55c, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_bath_toilet_cistern
+      product: stock_bath_toilet_cistern
+      room: bath
+      x: 8.018001
+      z: 14.83
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_bath_bathtub_freestanding
+      title: "K\xFCvet"
+      category: bath
+      model: stock_bath_bathtub_freestanding
+      baseId: 
+      kind: 0
+      w: 1.7700005
+      d: 0.7500002
+      h: 0.94528437
+      mountY: -0.0020999908
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_bath_bathtub_freestanding
+      product: stock_bath_bathtub_freestanding
+      room: bath
+      x: 6.21
+      z: 15.255
+      rotY: 90
+      wall: 
+      color: 
+    model: {fileID: 1934276234828317802, guid: 1e21d2938adf5e8a38d5992e8e18153f, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_bath_bathtub_freestanding
+      product: stock_bath_bathtub_freestanding
+      room: bath
+      x: 6.31
+      z: 15.3550005
+      rotY: 90
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_bath_towel_cabinet
+      title: "Havlu dolab\u0131"
+      category: bath
+      model: stock_bath_towel_cabinet
+      baseId: 
+      kind: 0
+      w: 0.4
+      d: 0.2351
+      h: 1.2042
+      mountY: -0.0020999908
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_bath_towel_cabinet
+      product: stock_bath_towel_cabinet
+      room: bath
+      x: 7.58
+      z: 14.29045
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 5688824067553930563, guid: 0c0d8e0ff374c75aaa09f2d4b8b3aa37, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_bath_towel_cabinet
+      product: stock_bath_towel_cabinet
+      room: bath
+      x: 8.09855
+      z: 15.61
+      rotY: 270
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_bath_towel_shelf
+      title: "Havlu raf\u0131"
+      category: bath
+      model: stock_bath_towel_shelf
+      baseId: 
+      kind: 1
+      w: 0.63
+      d: 0.2038803
+      h: 0.588
+      mountY: 1.35
+      windowWall: 
+      wallOffset: 0.10305977
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 1
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_bath_towel_shelf
+      product: stock_bath_towel_shelf
+      room: bath
+      x: 7.575
+      z: 14.27306
+      rotY: 0
+      wall: bath#0
+      color: 
+    model: {fileID: 4275389134585540388, guid: b351e3bd276c242ac8e9e8c08cb7f243, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_bath_towel_shelf
+      product: stock_bath_towel_shelf
+      room: bath
+      x: 8.143941
+      z: 15.585
+      rotY: 270
+      wall: bath#1
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_bath_towel_rail
+      title: "Havlu ask\u0131s\u0131"
+      category: bath
+      model: stock_bath_towel_rail
+      baseId: 
+      kind: 1
+      w: 0.528
+      d: 0.09199999
+      h: 0.9
+      mountY: 1.28
+      windowWall: 
+      wallOffset: 0.051000595
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 1
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_bath_towel_rail
+      product: stock_bath_towel_rail
+      room: bath
+      x: 6.0600004
+      z: 16.119
+      rotY: 180
+      wall: bath#2
+      color: 
+    model: {fileID: 1776316349606022493, guid: 039c7250c272bccae9954ba988681d26, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_bath_towel_rail
+      product: stock_bath_towel_rail
+      room: bath
+      x: 8.196
+      z: 15.05
+      rotY: 270
+      wall: bath#1
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_bath_bath_organizer
+      title: "Banyo d\xFCzenleyici"
+      category: bath
+      model: stock_bath_bath_organizer
+      baseId: 
+      kind: 0
+      w: 0.2828
+      d: 0.196
+      h: 0.97999996
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_bath_bath_organizer
+      product: stock_bath_bath_organizer
+      room: bath
+      x: 8.2
+      z: 14.273
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 9068057643544170616, guid: 9517354d32a206bb8a950dbb639c6798, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_bath_bath_organizer
+      product: stock_bath_bath_organizer
+      room: bath
+      x: 8.115999
+      z: 15.07
+      rotY: 270
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_bath_litter
+      title: "Kum kab\u0131"
+      category: bath
+      model: stock_bath_litter
+      baseId: 
+      kind: 0
+      w: 0.6000136
+      d: 0.4500113
+      h: 0.45001525
+      mountY: 0.0109748095
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 3
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_bath_litter
+      product: stock_bath_litter
+      room: bath
+      x: 6.98
+      z: 14.54
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 4069950146709314298, guid: 0046ccde4d6defb758e60c3dce984373, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_bath_litter
+      product: stock_bath_litter
+      room: bath
+      x: 6.25
+      z: 15.7
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_entry_toy_shelf
+      title: "Ayakkab\u0131l\u0131k"
+      category: furniture
+      model: stock_entry_toy_shelf
+      baseId: 
+      kind: 0
+      w: 0.9000002
+      d: 0.35000008
+      h: 0.7184733
+      mountY: 0.0015267432
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_entry_toy_shelf
+      product: stock_entry_toy_shelf
+      room: entry
+      x: 5.94
+      z: 17.8644
+      rotY: 90
+      wall: 
+      color: 
+    model: {fileID: 2798926316576626256, guid: 69010f6391adfdfc6bb06d4883a15fd5, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_entry_toy_shelf
+      product: stock_entry_toy_shelf
+      room: entry
+      x: 6.05
+      z: 18.012003
+      rotY: 90
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_laundry_pantry_shelf
+      title: "Kiler dolab\u0131"
+      category: kitchen
+      model: stock_laundry_pantry_shelf
+      baseId: 
+      kind: 0
+      w: 0.92400026
+      d: 0.46809995
+      h: 2.1000004
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - laundry
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_laundry_pantry_shelf
+      product: stock_laundry_pantry_shelf
+      room: laundry
+      x: 13.65305
+      z: 17.91
+      rotY: 270
+      wall: 
+      color: 
+    model: {fileID: 6815027814112381217, guid: 88ace0032d2fd1e9c8f0fb87c686c81b, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_laundry_pantry_shelf
+      product: stock_laundry_pantry_shelf
+      room: laundry
+      x: 12.72195
+      z: 17.486
+      rotY: 90
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_laundry_washer
+      title: "\xC7ama\u015F\u0131r makinesi"
+      category: bath
+      model: stock_laundry_washer
+      baseId: 
+      kind: 0
+      w: 0.60000014
+      d: 0.6310005
+      h: 0.85
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      - laundry
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_laundry_washer
+      product: stock_laundry_washer
+      room: laundry
+      x: 13.5695
+      z: 16.82
+      rotY: 270
+      wall: 
+      color: 
+    model: {fileID: 2494043484335587646, guid: e5ab1dae2dfb75805a139fcac684dc18, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_laundry_washer
+      product: stock_laundry_washer
+      room: laundry
+      x: 13.465
+      z: 17.897299
+      rotY: 180
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_laundry_litter
+      title: "Kum kab\u0131"
+      category: furniture
+      model: stock_laundry_litter
+      baseId: 
+      kind: 0
+      w: 0.6000136
+      d: 0.4500113
+      h: 0.45001525
+      mountY: 0.0109748095
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 3
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_laundry_litter
+      product: stock_laundry_litter
+      room: laundry
+      x: 12.5
+      z: 18.3
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 982738754448684791, guid: 3db84440aa3bd71c78bc50aa70169339, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_cinema_projector_screen
+      title: Projeksiyon perdesi
+      category: decor
+      model: stock_cinema_projector_screen
+      baseId: 
+      kind: 0
+      w: 2.88
+      d: 0.0792
+      h: 1.7069397
+      mountY: 0.6466603
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 1
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_cinema_projector_screen
+      product: stock_cinema_projector_screen
+      room: cinema
+      x: 16.2996
+      z: 18.573399
+      rotY: 180
+      wall: 
+      color: 
+    model: {fileID: 7864427035489064723, guid: 9b670a609680257bf84437c6039bb0e4, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_cinema_blind
+      title: Karartma storu
+      category: textiles
+      model: stock_cinema_blind
+      baseId: 
+      kind: 1
+      w: 0.7683612
+      d: 0.066000015
+      h: 0.6731758
+      mountY: 1.792664
+      windowWall: cinema#1
+      wallOffset: 0.03699875
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 1
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_cinema_blind
+      product: stock_cinema_blind
+      room: cinema
+      x: 18.213001
+      z: 16.999819
+      rotY: 270
+      wall: cinema#1
+      color: 
+    model: {fileID: 2480808786084546323, guid: bd6e700e30e281c5eae6a3ec4fea6eb5, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_cinema_blind
+      product: stock_cinema_blind
+      room: cinema
+      x: 18.107761
+      z: 17.675224
+      rotY: 270
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_cinema_projector
+      title: "Rafl\u0131 projekt\xF6r"
+      category: decor
+      model: stock_cinema_projector
+      baseId: 
+      kind: 1
+      w: 0.58
+      d: 0.3132444
+      h: 0.27968442
+      mountY: 1.3782501
+      windowWall: 
+      wallOffset: 0.16087818
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 1
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_cinema_projector
+      product: stock_cinema_projector
+      room: cinema
+      x: 16.130001
+      z: 15.750878
+      rotY: 0
+      wall: cinema#0
+      color: 
+    model: {fileID: 4084386423760219541, guid: 04cfc6ef8fc4bc59684e074a20a075b7, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_cinema_projector
+      product: stock_cinema_projector
+      room: cinema
+      x: 16.384401
+      z: 16.800858
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_cinema_recliner_row3
+      title: "\xD6n sinema koltuklar\u0131"
+      category: furniture
+      model: stock_cinema_recliner_row3
+      baseId: 
+      kind: 0
+      w: 2.2715223
+      d: 0.86
+      h: 0.9033237
+      mountY: 0.002079308
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_cinema_recliner_row3
+      product: stock_cinema_recliner_row3
+      room: cinema
+      x: 16.299845
+      z: 17.036633
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 3437353514250125452, guid: 80c640049f5b46ebc871713c6c09cab9, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_cinema_recliner_row_back
+      title: "Arka sinema koltuklar\u0131"
+      category: furniture
+      model: stock_cinema_recliner_row_back
+      baseId: 
+      kind: 0
+      w: 2.2715223
+      d: 0.86
+      h: 0.9033237
+      mountY: 0.002079308
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_cinema_recliner_row_back
+      product: stock_cinema_recliner_row_back
+      room: cinema
+      x: 16.299845
+      z: 16.120234
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 8041433456059763979, guid: 791d865b461f42b1cb7587ded85318eb, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_curtain_0
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_home_curtain_0
+      baseId: 
+      kind: 1
+      w: 1.300199
+      d: 0.14923804
+      h: 2.5400002
+      mountY: 0.031749964
+      windowWall: home#0
+      wallOffset: 0.079618454
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_curtain_0
+      product: stock_home_curtain_0
+      room: home
+      x: 6.5
+      z: 9.329618
+      rotY: 180
+      wall: home#0
+      color: 
+    model: {fileID: 3891431932324189728, guid: 83140e148b39f20a389a7dce902f0ad1, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_home_curtain_0
+      product: stock_home_curtain_0
+      room: home
+      x: 6.5
+      z: 9.449618
+      rotY: 180
+      wall: home#0
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_curtain_1
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_home_curtain_1
+      baseId: 
+      kind: 1
+      w: 1.300199
+      d: 0.14923804
+      h: 2.5400002
+      mountY: 0.031749964
+      windowWall: home#0
+      wallOffset: 0.07961941
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_curtain_1
+      product: stock_home_curtain_1
+      room: home
+      x: 11.15
+      z: 9.329619
+      rotY: 180
+      wall: home#0
+      color: 
+    model: {fileID: 2202337624098005339, guid: ebbf59ee5157e4d35aec344d7442ed05, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_home_curtain_1
+      product: stock_home_curtain_1
+      room: home
+      x: 11.15
+      z: 9.449619
+      rotY: 180
+      wall: home#0
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_home_curtain_2
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_home_curtain_2
+      baseId: 
+      kind: 1
+      w: 1.9002153
+      d: 0.15100002
+      h: 2.5400002
+      mountY: 0.031749964
+      windowWall: home#3
+      wallOffset: 0.080500126
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_home_curtain_2
+      product: stock_home_curtain_2
+      room: home
+      x: 5.8305
+      z: 11.600001
+      rotY: 270
+      wall: home#3
+      color: 
+    model: {fileID: 1150281158256742000, guid: 3cc1d8ae82c0c6a0bb1570f03cbae4a5, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_home_curtain_2
+      product: stock_home_curtain_2
+      room: home
+      x: 5.9505
+      z: 11.600001
+      rotY: 270
+      wall: home#3
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_feed_curtain_0
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_feed_curtain_0
+      baseId: 
+      kind: 1
+      w: 1.300199
+      d: 0.14923804
+      h: 2.3900003
+      mountY: 0.02987492
+      windowWall: feed#0
+      wallOffset: 0.07961941
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_feed_curtain_0
+      product: stock_feed_curtain_0
+      room: feed
+      x: 12.7
+      z: 9.329619
+      rotY: 180
+      wall: feed#0
+      color: 
+    model: {fileID: 5798073584336476219, guid: 21afbfc8137099032bbd3936123f9113, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_feed_curtain_0
+      product: stock_feed_curtain_0
+      room: feed
+      x: 12.7
+      z: 9.449619
+      rotY: 180
+      wall: feed#0
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_play_curtain_0
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_play_curtain_0
+      baseId: 
+      kind: 1
+      w: 1.2001836
+      d: 0.14923804
+      h: 2.3900003
+      mountY: 0.02987492
+      windowWall: play#0
+      wallOffset: 0.07961941
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_play_curtain_0
+      product: stock_play_curtain_0
+      room: play
+      x: 15.85
+      z: 9.329619
+      rotY: 180
+      wall: play#0
+      color: 
+    model: {fileID: 1620984671641093076, guid: 62f386c7228df4532a357afacefa82c0, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_play_curtain_0
+      product: stock_play_curtain_0
+      room: play
+      x: 15.85
+      z: 9.449619
+      rotY: 180
+      wall: play#0
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_play_curtain_1
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_play_curtain_1
+      baseId: 
+      kind: 1
+      w: 1.7002606
+      d: 0.14923806
+      h: 2.3900003
+      mountY: 0.02987492
+      windowWall: play#1
+      wallOffset: 0.07961655
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_play_curtain_1
+      product: stock_play_curtain_1
+      room: play
+      x: 18.170383
+      z: 11.600001
+      rotY: 90
+      wall: play#1
+      color: 
+    model: {fileID: 8477893836972340486, guid: e78a787c571e38580a4f9116a1d69177, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_play_curtain_1
+      product: stock_play_curtain_1
+      room: play
+      x: 18.049501
+      z: 11.600001
+      rotY: 90
+      wall: play#1
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_hall_curtain_0
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_hall_curtain_0
+      baseId: 
+      kind: 1
+      w: 1.5002297
+      d: 0.14923804
+      h: 2.44
+      mountY: 0.030499935
+      windowWall: hall#4
+      wallOffset: 0.079618454
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_hall_curtain_0
+      product: stock_hall_curtain_0
+      room: hall
+      x: 10.4
+      z: 18.670382
+      rotY: 0
+      wall: hall#4
+      color: 
+    model: {fileID: 418271132089843216, guid: d2caf24079a10200aba50975aff7ebab, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_hall_curtain_0
+      product: stock_hall_curtain_0
+      room: hall
+      x: 10.4
+      z: 18.5495
+      rotY: 0
+      wall: hall#4
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_hall_curtain_1
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_hall_curtain_1
+      baseId: 
+      kind: 1
+      w: 1.3001995
+      d: 0.14923806
+      h: 2.44
+      mountY: 0.030499935
+      windowWall: hall#1
+      wallOffset: 0.079618454
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_hall_curtain_1
+      product: stock_hall_curtain_1
+      room: hall
+      x: 18.170382
+      z: 14.82
+      rotY: 90
+      wall: hall#1
+      color: 
+    model: {fileID: 4416626965685233782, guid: 00dfe90e7cfae651bab247ab191c0c8a, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_hall_curtain_1
+      product: stock_hall_curtain_1
+      room: hall
+      x: 18.05038
+      z: 14.82
+      rotY: 90
+      wall: hall#1
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_laundry_curtain_0
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_laundry_curtain_0
+      baseId: 
+      kind: 1
+      w: 1.1001685
+      d: 0.14923804
+      h: 2.3400002
+      mountY: 0.029250026
+      windowWall: laundry#2
+      wallOffset: 0.079618454
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_laundry_curtain_0
+      product: stock_laundry_curtain_0
+      room: laundry
+      x: 13
+      z: 18.670382
+      rotY: 0
+      wall: laundry#2
+      color: 
+    model: {fileID: 4859288726245622590, guid: 5f26297eb3dc44a349579ed586648a2c, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_laundry_curtain_0
+      product: stock_laundry_curtain_0
+      room: laundry
+      x: 13
+      z: 18.55038
+      rotY: 0
+      wall: laundry#2
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_sleep_bed
+      title: Yatak
+      category: furniture
+      model: stock_sleep_bed
+      baseId: 
+      kind: 0
+      w: 1.7263739
+      d: 2.1
+      h: 0.90005183
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_sleep_bed
+      product: stock_sleep_bed
+      room: sleep
+      x: 7.2245374
+      z: 10.349999
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 3928070266835024004, guid: 77603b94d78bdd40cbf747370f327ecc, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_sleep_bed
+      product: stock_sleep_bed
+      room: sleep
+      x: 7.104463
+      z: 10.641999
+      rotY: 180
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_sleep_nightstand
+      title: Komodin
+      category: furniture
+      model: stock_sleep_nightstand
+      baseId: 
+      kind: 0
+      w: 0.5
+      d: 0.39999998
+      h: 0.55
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_sleep_nightstand
+      product: stock_sleep_nightstand
+      room: sleep
+      x: 8.866
+      z: 9.53576
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 2085248946976433768, guid: df1b06dd10f7c8a44a9f9b81bfa8d871, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_sleep_nightstand
+      product: stock_sleep_nightstand
+      room: sleep
+      x: 8.866
+      z: 9.714239
+      rotY: 180
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_sleep_rug
+      title: Dokuma kilim
+      category: textiles
+      model: stock_sleep_rug
+      baseId: 
+      kind: 0
+      w: 1.9234955
+      d: 1.361042
+      h: 0.018291753
+      mountY: 0.013600111
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 1
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_sleep_rug
+      product: stock_sleep_rug
+      room: sleep
+      x: 7.5539412
+      z: 11.53
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 5298846096378561926, guid: 06553c1512dc50aaf90233f0d79cf25a, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_sleep_rug
+      product: stock_sleep_rug
+      room: sleep
+      x: 7.5539412
+      z: 11.65
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_sleep_cat_bed
+      title: "Kedi yata\u011F\u0131"
+      category: decor
+      model: stock_sleep_cat_bed
+      baseId: 
+      kind: 0
+      w: 0.6
+      d: 0.49436626
+      h: 0.13571069
+      mountY: 0.022963762
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 4
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_sleep_cat_bed
+      product: stock_sleep_cat_bed
+      room: sleep
+      x: 7.7
+      z: 10.2
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 5811330970703180535, guid: a3f9407f2f5037c339d67be0de344d37, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_ensuite_vanity_80
+      title: Lavabo
+      category: bath
+      model: stock_ensuite_vanity_80
+      baseId: 
+      kind: 0
+      w: 0.82
+      d: 0.5071
+      h: 1.1305767
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_ensuite_vanity_80
+      product: stock_ensuite_vanity_80
+      room: ensuite
+      x: 11.47
+      z: 11.393549
+      rotY: 180
+      wall: 
+      color: 
+    model: {fileID: 3665805283285039427, guid: d1bb269254576a159ac94523c6eec6fa, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_ensuite_vanity_80
+      product: stock_ensuite_vanity_80
+      room: ensuite
+      x: 10.96
+      z: 9.93345
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_ensuite_vanity_mirror
+      title: "Lavabo aynas\u0131"
+      category: bath
+      model: stock_ensuite_vanity_mirror
+      baseId: 
+      kind: 1
+      w: 0.6
+      d: 0.0362
+      h: 0.90064734
+      mountY: 1.1193523
+      windowWall: 
+      wallOffset: 0.0230999
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 1
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_ensuite_vanity_mirror
+      product: stock_ensuite_vanity_mirror
+      room: ensuite
+      x: 11.47
+      z: 11.6269
+      rotY: 180
+      wall: ensuite#2
+      color: 
+    model: {fileID: 1833813180238013120, guid: 562baf92b0f1376e39b76987e4ba9689, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: stock_ensuite_vanity_80
+  - definition:
+      id: stock_ensuite_toilet_cistern
+      title: Klozet
+      category: bath
+      model: stock_ensuite_toilet_cistern
+      baseId: 
+      kind: 0
+      w: 0.38000008
+      d: 0.64012516
+      h: 0.804
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_ensuite_toilet_cistern
+      product: stock_ensuite_toilet_cistern
+      room: ensuite
+      x: 11.645
+      z: 9.83
+      rotY: 270
+      wall: 
+      color: 
+    model: {fileID: 2582407297575674646, guid: 5f6e9a620eeaca0f9a10e7dec5b27f65, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_ensuite_toilet_cistern
+      product: stock_ensuite_toilet_cistern
+      room: ensuite
+      x: 11.5738
+      z: 9.982
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_ensuite_shower_cabin_90
+      title: "Du\u015Fakabin"
+      category: bath
+      model: stock_ensuite_shower_cabin_90
+      baseId: 
+      kind: 0
+      w: 0.91358113
+      d: 0.9229996
+      h: 2.0023053
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_ensuite_shower_cabin_90
+      product: stock_ensuite_shower_cabin_90
+      room: ensuite
+      x: 10.50903
+      z: 11.1845
+      rotY: 180
+      wall: 
+      color: 
+    model: {fileID: 71492358129373835, guid: e0b1007ebf65c648c9c0b6c499eb22cc, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_ensuite_shower_cabin_90
+      product: stock_ensuite_shower_cabin_90
+      room: ensuite
+      x: 10.925501
+      z: 11.09703
+      rotY: 90
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_ensuite_towel_cabinet
+      title: "Havlu dolab\u0131"
+      category: bath
+      model: stock_ensuite_towel_cabinet
+      baseId: 
+      kind: 0
+      w: 0.4
+      d: 0.2351
+      h: 1.2042
+      mountY: -0.0020999908
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_ensuite_towel_cabinet
+      product: stock_ensuite_towel_cabinet
+      room: ensuite
+      x: 10.34
+      z: 9.37045
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 6728230194027872626, guid: dbc75948f77222dd68fca0b6c8e0a469, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_ensuite_towel_cabinet
+      product: stock_ensuite_towel_cabinet
+      room: ensuite
+      x: 11.596951
+      z: 10.978
+      rotY: 270
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_ensuite_towel_shelf
+      title: "Havlu raf\u0131"
+      category: bath
+      model: stock_ensuite_towel_shelf
+      baseId: 
+      kind: 1
+      w: 0.53550005
+      d: 0.17329827
+      h: 0.49980003
+      mountY: 1.435
+      windowWall: 
+      wallOffset: 0.08835125
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 1
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_ensuite_towel_shelf
+      product: stock_ensuite_towel_shelf
+      room: ensuite
+      x: 10.335751
+      z: 9.338351
+      rotY: 0
+      wall: ensuite#0
+      color: 
+    model: {fileID: 1017231440491038459, guid: fd93dbe8e4b851ba090c836a3c7d23d9, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_ensuite_towel_shelf
+      product: stock_ensuite_towel_shelf
+      room: ensuite
+      x: 11.634141
+      z: 10.948999
+      rotY: 270
+      wall: ensuite#1
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_ensuite_towel_rail
+      title: "Havlu ask\u0131s\u0131"
+      category: bath
+      model: stock_ensuite_towel_rail
+      baseId: 
+      kind: 1
+      w: 0.5280001
+      d: 0.09200002
+      h: 0.9
+      mountY: 1.0799999
+      windowWall: 
+      wallOffset: 0.05099964
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 1
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_ensuite_towel_rail
+      product: stock_ensuite_towel_rail
+      room: ensuite
+      x: 11.899
+      z: 10.78
+      rotY: 270
+      wall: ensuite#1
+      color: 
+    model: {fileID: 8004726153826986634, guid: 917c0bb02c6f67c9d972ac5b2da5b602, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_ensuite_towel_rail
+      product: stock_ensuite_towel_rail
+      room: ensuite
+      x: 11.6862
+      z: 10.306
+      rotY: 270
+      wall: ensuite#1
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_ensuite_bath_organizer
+      title: "Banyo d\xFCzenleyici"
+      category: bath
+      model: stock_ensuite_bath_organizer
+      baseId: 
+      kind: 0
+      w: 0.2828
+      d: 0.196
+      h: 0.97999996
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_ensuite_bath_organizer
+      product: stock_ensuite_bath_organizer
+      room: ensuite
+      x: 11.52
+      z: 9.353
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 4864478976471875179, guid: 7ed5f9c19bcdd51b7a9938fa3bbbac66, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_ensuite_bath_organizer
+      product: stock_ensuite_bath_organizer
+      room: ensuite
+      x: 11.6144
+      z: 10.33
+      rotY: 270
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_dressing_wardrobe_160
+      title: "Gard\u0131rop"
+      category: furniture
+      model: stock_dressing_wardrobe_160
+      baseId: 
+      kind: 0
+      w: 1.0000002
+      d: 0.5500001
+      h: 2
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_dressing_wardrobe_160
+      product: stock_dressing_wardrobe_160
+      room: dressing
+      x: 11.645331
+      z: 12.909999
+      rotY: 270
+      wall: 
+      color: 
+    model: {fileID: 5785687683800258190, guid: 722a4a80902f27ced83c4885252b3040, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_dressing_wardrobe_160
+      product: stock_dressing_wardrobe_160
+      room: dressing
+      x: 10.429669
+      z: 13.138
+      rotY: 90
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_partnerA_bed
+      title: Yatak
+      category: furniture
+      model: stock_partnerA_bed
+      baseId: 
+      kind: 0
+      w: 1.7263739
+      d: 2.1
+      h: 0.90005183
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_partnerA_bed
+      product: stock_partnerA_bed
+      room: partnerA
+      x: 13.184537
+      z: 10.349999
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 5625423462036348304, guid: da83b4f12edcb85fd9bb7e57c4b3a718, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_partnerA_bed
+      product: stock_partnerA_bed
+      room: partnerA
+      x: 13.094462
+      z: 10.641999
+      rotY: 180
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_partnerA_nightstand
+      title: Komodin
+      category: furniture
+      model: stock_partnerA_nightstand
+      baseId: 
+      kind: 0
+      w: 0.5
+      d: 0.39999998
+      h: 0.55
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_partnerA_nightstand
+      product: stock_partnerA_nightstand
+      room: partnerA
+      x: 14.426
+      z: 9.53576
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 4872237883386180450, guid: 28ff729ffb0b981659d51bd316e479a9, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_partnerA_nightstand
+      product: stock_partnerA_nightstand
+      room: partnerA
+      x: 14.426
+      z: 9.714239
+      rotY: 180
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_partnerA_rug
+      title: Dokuma kilim
+      category: textiles
+      model: stock_partnerA_rug
+      baseId: 
+      kind: 0
+      w: 1.9234955
+      d: 1.361042
+      h: 0.018291753
+      mountY: 0.013600111
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 1
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_partnerA_rug
+      product: stock_partnerA_rug
+      room: partnerA
+      x: 13.433941
+      z: 11.53
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 7701958842404868599, guid: d55983a7834c8235099e04eb031f7b72, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_partnerA_rug
+      product: stock_partnerA_rug
+      room: partnerA
+      x: 13.433941
+      z: 11.65
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_partnerB_bed
+      title: Yatak
+      category: furniture
+      model: stock_partnerB_bed
+      baseId: 
+      kind: 0
+      w: 1.7263739
+      d: 2.1
+      h: 0.90005183
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_partnerB_bed
+      product: stock_partnerB_bed
+      room: partnerB
+      x: 16.354137
+      z: 10.349999
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 9032865920715566016, guid: c4c0025b67971ad79a6158b0cc951151, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_partnerB_bed
+      product: stock_partnerB_bed
+      room: partnerB
+      x: 16.268263
+      z: 10.641999
+      rotY: 180
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_partnerB_nightstand
+      title: Komodin
+      category: furniture
+      model: stock_partnerB_nightstand
+      baseId: 
+      kind: 0
+      w: 0.5
+      d: 0.39999998
+      h: 0.55
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_partnerB_nightstand
+      product: stock_partnerB_nightstand
+      room: partnerB
+      x: 17.5396
+      z: 9.53576
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 4407236815746426646, guid: 6dbb0bd84ba893700ba7d43357282848, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_partnerB_nightstand
+      product: stock_partnerB_nightstand
+      room: partnerB
+      x: 17.5396
+      z: 9.714239
+      rotY: 180
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_partnerB_rug
+      title: Dokuma kilim
+      category: textiles
+      model: stock_partnerB_rug
+      baseId: 
+      kind: 0
+      w: 1.9234955
+      d: 1.361042
+      h: 0.018291753
+      mountY: 0.013600111
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 1
+      outdoorOk: 0
+      flat: 1
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_partnerB_rug
+      product: stock_partnerB_rug
+      room: partnerB
+      x: 16.59234
+      z: 11.53
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 1048369087714546036, guid: 54e519287d9512472840b75248c32442, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: stock_partnerB_rug
+      product: stock_partnerB_rug
+      room: partnerB
+      x: 16.59234
+      z: 11.65
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_bath2_vanity_80
+      title: Lavabo
+      category: bath
+      model: stock_bath2_vanity_80
+      baseId: 
+      kind: 0
+      w: 0.82
+      d: 0.5071
+      h: 1.1305767
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_bath2_vanity_80
+      product: stock_bath2_vanity_80
+      room: bath2
+      x: 7.03
+      z: 15.91355
+      rotY: 180
+      wall: 
+      color: 
+    model: {fileID: 512272173403100276, guid: 7c57036cf2d3db87bafac11d5afa2ca3, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_bath2_vanity_80
+      product: stock_bath2_vanity_80
+      room: bath2
+      x: 7.15
+      z: 14.781449
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_bath2_vanity_mirror
+      title: "Lavabo aynas\u0131"
+      category: bath
+      model: stock_bath2_vanity_mirror
+      baseId: 
+      kind: 1
+      w: 0.6
+      d: 0.0362
+      h: 0.90064734
+      mountY: 1.1193523
+      windowWall: 
+      wallOffset: 0.0230999
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 1
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_bath2_vanity_mirror
+      product: stock_bath2_vanity_mirror
+      room: bath2
+      x: 7.03
+      z: 16.1469
+      rotY: 180
+      wall: bath2#2
+      color: 
+    model: {fileID: 1234546784782453215, guid: 8d79f437c6a82aac1a3350026e618657, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: stock_bath2_vanity_80
+  - definition:
+      id: stock_bath2_toilet_cistern
+      title: Klozet
+      category: bath
+      model: stock_bath2_toilet_cistern
+      baseId: 
+      kind: 0
+      w: 0.38
+      d: 0.64012504
+      h: 0.804
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_bath2_toilet_cistern
+      product: stock_bath2_toilet_cistern
+      room: bath2
+      x: 7.9700003
+      z: 15.865
+      rotY: 180
+      wall: 
+      color: 
+    model: {fileID: 7701678897987450252, guid: e3660c6b0118a5cdd9438da817185490, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_bath2_toilet_cistern
+      product: stock_bath2_toilet_cistern
+      room: bath2
+      x: 8.018001
+      z: 14.83
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_bath2_bathtub_freestanding
+      title: "K\xFCvet"
+      category: bath
+      model: stock_bath2_bathtub_freestanding
+      baseId: 
+      kind: 0
+      w: 1.7700005
+      d: 0.7500002
+      h: 0.94528437
+      mountY: -0.0020999908
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_bath2_bathtub_freestanding
+      product: stock_bath2_bathtub_freestanding
+      room: bath2
+      x: 6.21
+      z: 15.255
+      rotY: 90
+      wall: 
+      color: 
+    model: {fileID: 3788411077612897984, guid: 2ed71f6e539830385acb6b31fb55e66d, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_bath2_bathtub_freestanding
+      product: stock_bath2_bathtub_freestanding
+      room: bath2
+      x: 6.31
+      z: 15.3550005
+      rotY: 90
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_bath2_towel_cabinet
+      title: "Havlu dolab\u0131"
+      category: bath
+      model: stock_bath2_towel_cabinet
+      baseId: 
+      kind: 0
+      w: 0.4
+      d: 0.2351
+      h: 1.2042
+      mountY: -0.0020999908
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_bath2_towel_cabinet
+      product: stock_bath2_towel_cabinet
+      room: bath2
+      x: 7.58
+      z: 14.29045
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 7897730282926693643, guid: 44b27dd5eae7f4876bf6d2a03d6fd8f9, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_bath2_towel_cabinet
+      product: stock_bath2_towel_cabinet
+      room: bath2
+      x: 8.09855
+      z: 15.61
+      rotY: 270
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_bath2_towel_shelf
+      title: "Havlu raf\u0131"
+      category: bath
+      model: stock_bath2_towel_shelf
+      baseId: 
+      kind: 1
+      w: 0.63
+      d: 0.2038803
+      h: 0.588
+      mountY: 1.3499999
+      windowWall: 
+      wallOffset: 0.10305977
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 1
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_bath2_towel_shelf
+      product: stock_bath2_towel_shelf
+      room: bath2
+      x: 7.575
+      z: 14.27306
+      rotY: 0
+      wall: bath2#0
+      color: 
+    model: {fileID: 4109938257289690015, guid: 6cccfa336ad1b72ab83e1b658f356747, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_bath2_towel_shelf
+      product: stock_bath2_towel_shelf
+      room: bath2
+      x: 8.143941
+      z: 15.585
+      rotY: 270
+      wall: bath2#1
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_bath2_towel_rail
+      title: "Havlu ask\u0131s\u0131"
+      category: bath
+      model: stock_bath2_towel_rail
+      baseId: 
+      kind: 1
+      w: 0.528
+      d: 0.09199999
+      h: 0.9
+      mountY: 1.2799997
+      windowWall: 
+      wallOffset: 0.051000595
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 1
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_bath2_towel_rail
+      product: stock_bath2_towel_rail
+      room: bath2
+      x: 6.0600004
+      z: 16.119
+      rotY: 180
+      wall: bath2#2
+      color: 
+    model: {fileID: 4596957587102455412, guid: 0c6b336f10575ab39afef4c06d4e820f, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_bath2_towel_rail
+      product: stock_bath2_towel_rail
+      room: bath2
+      x: 8.196
+      z: 15.05
+      rotY: 270
+      wall: bath2#1
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_bath2_bath_organizer
+      title: "Banyo d\xFCzenleyici"
+      category: bath
+      model: stock_bath2_bath_organizer
+      baseId: 
+      kind: 0
+      w: 0.2828
+      d: 0.196
+      h: 0.97999996
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags:
+      - bath
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_bath2_bath_organizer
+      product: stock_bath2_bath_organizer
+      room: bath2
+      x: 8.2
+      z: 14.273
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 6781764231428587433, guid: eafe03afbc60d0bbdb784833c25a5c15, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_bath2_bath_organizer
+      product: stock_bath2_bath_organizer
+      room: bath2
+      x: 8.115999
+      z: 15.07
+      rotY: 270
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_sleep_curtain_0
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_sleep_curtain_0
+      baseId: 
+      kind: 1
+      w: 1.1001685
+      d: 0.14923804
+      h: 2.44
+      mountY: 0.030499935
+      windowWall: sleep#0
+      wallOffset: 0.07961941
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_sleep_curtain_0
+      product: stock_sleep_curtain_0
+      room: sleep
+      x: 9.3
+      z: 9.329619
+      rotY: 180
+      wall: sleep#0
+      color: 
+    model: {fileID: 417674905284290385, guid: dd548bd3fbf2ea0919741916741bc9fc, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_sleep_curtain_0
+      product: stock_sleep_curtain_0
+      room: sleep
+      x: 9.3
+      z: 9.449619
+      rotY: 180
+      wall: sleep#0
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_sleep_curtain_1
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_sleep_curtain_1
+      baseId: 
+      kind: 1
+      w: 1.7002606
+      d: 0.14923806
+      h: 2.44
+      mountY: 0.030499935
+      windowWall: sleep#3
+      wallOffset: 0.07961941
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_sleep_curtain_1
+      product: stock_sleep_curtain_1
+      room: sleep
+      x: 5.8296194
+      z: 11.600001
+      rotY: 270
+      wall: sleep#3
+      color: 
+    model: {fileID: 8785467911283035833, guid: be66c9c7a765ae250a4e97048c6c050a, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_sleep_curtain_1
+      product: stock_sleep_curtain_1
+      room: sleep
+      x: 5.9505
+      z: 11.600001
+      rotY: 270
+      wall: sleep#3
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_partnerA_curtain_0
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_partnerA_curtain_0
+      baseId: 
+      kind: 1
+      w: 2.1002374
+      d: 0.151
+      h: 2.4400003
+      mountY: 0.030499935
+      windowWall: partnerA#0
+      wallOffset: 0.0805006
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_partnerA_curtain_0
+      product: stock_partnerA_curtain_0
+      room: partnerA
+      x: 13.6
+      z: 9.330501
+      rotY: 180
+      wall: partnerA#0
+      color: 
+    model: {fileID: 1678892813676715262, guid: d4777be4e1a67377dab2679e72e6c412, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_partnerA_curtain_0
+      product: stock_partnerA_curtain_0
+      room: partnerA
+      x: 13.6
+      z: 9.4505005
+      rotY: 180
+      wall: partnerA#0
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_partnerB_curtain_0
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_partnerB_curtain_0
+      baseId: 
+      kind: 1
+      w: 1.9002147
+      d: 0.151
+      h: 2.4400003
+      mountY: 0.030499935
+      windowWall: partnerB#0
+      wallOffset: 0.08049965
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_partnerB_curtain_0
+      product: stock_partnerB_curtain_0
+      room: partnerB
+      x: 16.8
+      z: 9.3305
+      rotY: 180
+      wall: partnerB#0
+      color: 
+    model: {fileID: 1788930347687375397, guid: bb40304b42ab8515d9b08a05a742c0aa, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_partnerB_curtain_0
+      product: stock_partnerB_curtain_0
+      room: partnerB
+      x: 16.8
+      z: 9.4505
+      rotY: 180
+      wall: partnerB#0
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_partnerB_curtain_1
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_partnerB_curtain_1
+      baseId: 
+      kind: 1
+      w: 1.5002301
+      d: 0.14923806
+      h: 2.4400003
+      mountY: 0.030499935
+      windowWall: partnerB#1
+      wallOffset: 0.07961655
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_partnerB_curtain_1
+      product: stock_partnerB_curtain_1
+      room: partnerB
+      x: 18.170383
+      z: 11.600001
+      rotY: 90
+      wall: partnerB#1
+      color: 
+    model: {fileID: 1016595480628896869, guid: ce9425e76727fd4ad95c08de42b271cb, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_partnerB_curtain_1
+      product: stock_partnerB_curtain_1
+      room: partnerB
+      x: 18.049501
+      z: 11.600001
+      rotY: 90
+      wall: partnerB#1
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_hall_up_curtain_0
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_hall_up_curtain_0
+      baseId: 
+      kind: 1
+      w: 1.9002148
+      d: 0.151
+      h: 2.44
+      mountY: 0.030499935
+      windowWall: hall_up#6
+      wallOffset: 0.08049965
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_hall_up_curtain_0
+      product: stock_hall_up_curtain_0
+      room: hall_up
+      x: 7.2
+      z: 18.6695
+      rotY: 0
+      wall: hall_up#6
+      color: 
+    model: {fileID: 6427868130972175801, guid: ce0bfcb7602552163b7fc6a14f0ca0ec, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_hall_up_curtain_0
+      product: stock_hall_up_curtain_0
+      room: hall_up
+      x: 7.2
+      z: 18.5495
+      rotY: 0
+      wall: hall_up#6
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_hall_up_curtain_1
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_hall_up_curtain_1
+      baseId: 
+      kind: 1
+      w: 1.3001995
+      d: 0.14923806
+      h: 2.44
+      mountY: 0.030499935
+      windowWall: hall_up#7
+      wallOffset: 0.07961941
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_hall_up_curtain_1
+      product: stock_hall_up_curtain_1
+      room: hall_up
+      x: 5.8296194
+      z: 17.5
+      rotY: 270
+      wall: hall_up#7
+      color: 
+    model: {fileID: 7618225603610599796, guid: 97ec381f2a1cc28b08a5fa682c7a97d0, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_hall_up_curtain_1
+      product: stock_hall_up_curtain_1
+      room: hall_up
+      x: 5.9496193
+      z: 17.5
+      rotY: 270
+      wall: hall_up#7
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_hall_up_curtain_2
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_hall_up_curtain_2
+      baseId: 
+      kind: 1
+      w: 1.5002297
+      d: 0.14923804
+      h: 2.44
+      mountY: 0.030499935
+      windowWall: hall_up#6
+      wallOffset: 0.079618454
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_hall_up_curtain_2
+      product: stock_hall_up_curtain_2
+      room: hall_up
+      x: 10.4
+      z: 18.670382
+      rotY: 0
+      wall: hall_up#6
+      color: 
+    model: {fileID: 3033867386740315634, guid: 6258e73033395457ea79e856afc3228a, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_hall_up_curtain_2
+      product: stock_hall_up_curtain_2
+      room: hall_up
+      x: 10.4
+      z: 18.5495
+      rotY: 0
+      wall: hall_up#6
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_hall_up_curtain_3
+      title: "Perde ve t\xFCl"
+      category: textiles
+      model: stock_hall_up_curtain_3
+      baseId: 
+      kind: 1
+      w: 1.3001995
+      d: 0.14923806
+      h: 2.44
+      mountY: 0.030499935
+      windowWall: hall_up#3
+      wallOffset: 0.079618454
+      wallYaw: 180
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 0
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_hall_up_curtain_3
+      product: stock_hall_up_curtain_3
+      room: hall_up
+      x: 18.170382
+      z: 14.82
+      rotY: 90
+      wall: hall_up#3
+      color: 
+    model: {fileID: 5005446461636983033, guid: 713b95c7f710df74e88f5f06f0e4c77b, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: stock_hall_up_curtain_3
+      product: stock_hall_up_curtain_3
+      room: hall_up
+      x: 18.05038
+      z: 14.82
+      rotY: 90
+      wall: hall_up#3
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_garden_bench
+      title: "Bah\xE7e bank\u0131"
+      category: garden
+      model: stock_garden_bench
+      baseId: 
+      kind: 0
+      w: 1.5000004
+      d: 0.55113274
+      h: 0.8897294
+      mountY: 0.015
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_garden_bench
+      product: stock_garden_bench
+      room: garden
+      x: 8.754434
+      z: 3
+      rotY: 90
+      wall: 
+      color: 
+    model: {fileID: 8268889365781943810, guid: 6e004f941f4d910bd80bda50c962e965, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_garden_fire_pit
+      title: "Ate\u015F \xE7ukuru"
+      category: garden
+      model: stock_garden_fire_pit
+      baseId: 
+      kind: 0
+      w: 0.96312004
+      d: 0.96312
+      h: 0.40199998
+      mountY: 0.015
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_garden_fire_pit
+      product: stock_garden_fire_pit
+      room: garden
+      x: 10
+      z: 3
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 6144133001487867229, guid: cced957027a03d576bfaba90c1949375, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_garden_garden_set
+      title: "Bah\xE7e tak\u0131m\u0131"
+      category: garden
+      model: stock_garden_garden_set
+      baseId: 
+      kind: 0
+      w: 1.1700003
+      d: 1.8408005
+      h: 0.70130026
+      mountY: 0.0076886257
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_garden_garden_set
+      product: stock_garden_garden_set
+      room: garden
+      x: 11.15
+      z: 2.9999998
+      rotY: 90
+      wall: 
+      color: 
+    model: {fileID: 8899361251267927395, guid: 9bc24a71662b210b8ab05ff5f9825aa3, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_garden_step_0
+      title: "Basamak ta\u015F\u0131"
+      category: garden
+      model: stock_garden_step_0
+      baseId: 
+      kind: 0
+      w: 0.44450152
+      d: 0.3918187
+      h: 0.06
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 1
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_garden_step_0
+      product: stock_garden_step_0
+      room: garden
+      x: 10.40969
+      z: 5.577922
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 3712039664425058541, guid: 8ca7e8a4fc6b9b7a19eb7fc7d3c1f28c, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_garden_step_1
+      title: "Basamak ta\u015F\u0131"
+      category: garden
+      model: stock_garden_step_1
+      baseId: 
+      kind: 0
+      w: 0.5162518
+      d: 0.4756736
+      h: 0.06
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 1
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_garden_step_1
+      product: stock_garden_step_1
+      room: garden
+      x: 10.24205
+      z: 5.1461573
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 6014665065187325162, guid: 9a583dabf1898f2458402d182c4e780e, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_garden_step_2
+      title: "Basamak ta\u015F\u0131"
+      category: garden
+      model: stock_garden_step_2
+      baseId: 
+      kind: 0
+      w: 0.56543934
+      d: 0.53873926
+      h: 0.06
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 1
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_garden_step_2
+      product: stock_garden_step_2
+      room: garden
+      x: 10.074758
+      z: 4.7145605
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 1039101198029967701, guid: 9a81dad7c65c9e076a3d24bb1e17ebb4, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_garden_tree_back
+      title: "Bah\xE7e a\u011Fac\u0131"
+      category: garden
+      model: stock_garden_tree_back
+      baseId: 
+      kind: 0
+      w: 3.2021267
+      d: 2.7955003
+      h: 3.455445
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_garden_tree_back
+      product: stock_garden_tree_back
+      room: garden
+      x: 3.546093
+      z: 4.1022058
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 4068918133458034047, guid: 6ea13e9caa6e03578901d19b7ca335f5, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_garden_tree_west
+      title: "Bah\xE7e a\u011Fac\u0131"
+      category: garden
+      model: stock_garden_tree_west
+      baseId: 
+      kind: 0
+      w: 2.800057
+      d: 2.5115573
+      h: 2.9464154
+      mountY: -0.0009938478
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_garden_tree_west
+      product: stock_garden_tree_west
+      room: garden
+      x: 2.4572208
+      z: 14.067421
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 1438724943557400644, guid: e1b875634d9fbda618002c8581c7a4b5, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_garden_tree_east
+      title: "Bah\xE7e a\u011Fac\u0131"
+      category: garden
+      model: stock_garden_tree_east
+      baseId: 
+      kind: 0
+      w: 1.4312289
+      d: 1.2717547
+      h: 4.3532705
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_garden_tree_east
+      product: stock_garden_tree_east
+      room: garden
+      x: 21.463
+      z: 14.487932
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 3407548890137338991, guid: c8e26333a6acc7a07b9f1398eeb0da6d, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_garden_bostan
+      title: Bostan
+      category: garden
+      model: stock_garden_bostan
+      baseId: 
+      kind: 0
+      w: 3.0017023
+      d: 4
+      h: 1.16
+      mountY: 0.015
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_garden_bostan
+      product: stock_garden_bostan
+      room: garden
+      x: 21.99915
+      z: 2.8
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 2974086900441542126, guid: 3da10d9844aa7e4ea9f4eac5c819d739, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_garden_ciceklik
+      title: "\xC7i\xE7eklik"
+      category: garden
+      model: stock_garden_ciceklik
+      baseId: 
+      kind: 0
+      w: 4.2
+      d: 2.1000004
+      h: 0.29039425
+      mountY: 0.015
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_garden_ciceklik
+      product: stock_garden_ciceklik
+      room: garden
+      x: 3.1
+      z: 7.55
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 1810951624300478384, guid: 0932d6ccd5ce7e00790902f7a88b036d, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_frontyard_front_tree
+      title: "Bah\xE7e a\u011Fac\u0131"
+      category: garden
+      model: stock_frontyard_front_tree
+      baseId: 
+      kind: 0
+      w: 1.4312289
+      d: 1.2717547
+      h: 4.3532705
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_frontyard_front_tree
+      product: stock_frontyard_front_tree
+      room: frontyard
+      x: 2.9629993
+      z: 22.987932
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 5966303122751370506, guid: 67c3da12e1f4ce73c99f3ee54f443e31, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_terrace_planter
+      title: "Bah\xE7e saks\u0131s\u0131"
+      category: garden
+      model: stock_terrace_planter
+      baseId: 
+      kind: 0
+      w: 1.0848053
+      d: 0.36
+      h: 0.570674
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_terrace_planter
+      product: stock_terrace_planter
+      room: terrace
+      x: 7.1503325
+      z: 8.45
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 1137067679626569646, guid: 6dc29a7ae2690abdd89ae4644fd21dc3, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_garden_hedge_0
+      title: "Bah\xE7e \xE7al\u0131s\u0131"
+      category: garden
+      model: stock_garden_hedge_0
+      baseId: 
+      kind: 0
+      w: 1.9997299
+      d: 0.44975585
+      h: 1.141393
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_garden_hedge_0
+      product: stock_garden_hedge_0
+      room: garden
+      x: 14.4049635
+      z: 0.000035583507
+      rotY: 90
+      wall: 
+      color: 
+    model: {fileID: 6068480696367670192, guid: 9f4b7e70cb1caae9891cc849f8d40dff, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_garden_hedge_1
+      title: "Bah\xE7e \xE7al\u0131s\u0131"
+      category: garden
+      model: stock_garden_hedge_1
+      baseId: 
+      kind: 0
+      w: 1.9997299
+      d: 0.44975585
+      h: 1.141393
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_garden_hedge_1
+      product: stock_garden_hedge_1
+      room: garden
+      x: 0.0049633984
+      z: 16.200037
+      rotY: 90
+      wall: 
+      color: 
+    model: {fileID: 2695956019488798200, guid: adbd4e121a426d3b89f900e1c69e0f87, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_garden_hedge_2
+      title: "Bah\xE7e \xE7al\u0131s\u0131"
+      category: garden
+      model: stock_garden_hedge_2
+      baseId: 
+      kind: 0
+      w: 1.9997299
+      d: 0.44975585
+      h: 1.141393
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_garden_hedge_2
+      product: stock_garden_hedge_2
+      room: garden
+      x: 24.004963
+      z: 16.200037
+      rotY: 90
+      wall: 
+      color: 
+    model: {fileID: 4586168755466653158, guid: 6b9cc1a0d1152d02c8e989eb577fd57e, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_frontyard_hedge_3
+      title: "Bah\xE7e \xE7al\u0131s\u0131"
+      category: garden
+      model: stock_frontyard_hedge_3
+      baseId: 
+      kind: 0
+      w: 1.9997299
+      d: 0.44975585
+      h: 1.141393
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_frontyard_hedge_3
+      product: stock_frontyard_hedge_3
+      room: frontyard
+      x: 1.3549634
+      z: 19.000036
+      rotY: 90
+      wall: 
+      color: 
+    model: {fileID: 7964329565066055198, guid: 124960f155aba5331bd0859c60ef9d7b, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_frontyard_hedge_4
+      title: "Bah\xE7e \xE7al\u0131s\u0131"
+      category: garden
+      model: stock_frontyard_hedge_4
+      baseId: 
+      kind: 0
+      w: 1.9997299
+      d: 0.44975585
+      h: 1.141393
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_frontyard_hedge_4
+      product: stock_frontyard_hedge_4
+      room: frontyard
+      x: 4.6049633
+      z: 19.000036
+      rotY: 90
+      wall: 
+      color: 
+    model: {fileID: 9183939465323913287, guid: e9b246e72b5a0047bbbd4babdb982146, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_frontyard_hedge_5
+      title: "Bah\xE7e \xE7al\u0131s\u0131"
+      category: garden
+      model: stock_frontyard_hedge_5
+      baseId: 
+      kind: 0
+      w: 1.9997299
+      d: 0.44975585
+      h: 1.141393
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_frontyard_hedge_5
+      product: stock_frontyard_hedge_5
+      room: frontyard
+      x: 19.854963
+      z: 19.000036
+      rotY: 90
+      wall: 
+      color: 
+    model: {fileID: 4774671438267530689, guid: e0b7bb1fe7424fc69936e83200e65007, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_frontyard_hedge_6
+      title: "Bah\xE7e \xE7al\u0131s\u0131"
+      category: garden
+      model: stock_frontyard_hedge_6
+      baseId: 
+      kind: 0
+      w: 1.9997299
+      d: 0.44975585
+      h: 1.141393
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_frontyard_hedge_6
+      product: stock_frontyard_hedge_6
+      room: frontyard
+      x: 23.104965
+      z: 19.000036
+      rotY: 90
+      wall: 
+      color: 
+    model: {fileID: 6989075639517023207, guid: edc6c15b9e3abefbaaa6b645b3d70db4, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_frontyard_mailbox
+      title: Posta kutusu
+      category: garden
+      model: stock_frontyard_mailbox
+      baseId: 
+      kind: 0
+      w: 0.36
+      d: 0.11
+      h: 0.26200002
+      mountY: 1.2
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 1
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_frontyard_mailbox
+      product: stock_frontyard_mailbox
+      room: frontyard
+      x: 7.95
+      z: 27.105
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 5560803753883473202, guid: 3e8461f42da362e248a4b0694e8626a4, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_terrace_pergola_frame
+      title: Pergola
+      category: garden
+      model: stock_terrace_pergola_frame
+      baseId: 
+      kind: 0
+      w: 4.6000004
+      d: 2.8000002
+      h: 2.6
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 1
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_terrace_pergola_frame
+      product: stock_terrace_pergola_frame
+      room: terrace
+      x: 12.5
+      z: 7.4
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 1614851125117423760, guid: 6bb1c483ab960d26cb5c12a714108362, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_terrace_pergola_dining
+      title: "Pergola yemek tak\u0131m\u0131"
+      category: garden
+      model: stock_terrace_pergola_dining
+      baseId: 
+      kind: 0
+      w: 4.6
+      d: 3.1
+      h: 2.85
+      mountY: 0
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 1
+      tint: 
+    placement:
+      id: stock_terrace_pergola_dining
+      product: stock_terrace_pergola_dining
+      room: terrace
+      x: 12.5
+      z: 7.4
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 8062193621014134674, guid: 5e5419f2f5f2d2d63872c4ae57ed4229, type: 3}
+    introducedWithFixtures: 0
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_frontyard_bollard_1
+      title: "Yol lambas\u0131"
+      category: garden
+      model: stock_frontyard_bollard_1
+      baseId: 
+      kind: 0
+      w: 0.15
+      d: 0.15
+      h: 0.4271
+      mountY: 0.009899994
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_frontyard_bollard_1
+      product: stock_frontyard_bollard_1
+      room: frontyard
+      x: 7.15
+      z: 25.5
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 5834047357576126810, guid: a7ebdf3ecf3ad75feb01a6f8a7424780, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_frontyard_bollard_2
+      title: "Yol lambas\u0131"
+      category: garden
+      model: stock_frontyard_bollard_2
+      baseId: 
+      kind: 0
+      w: 0.15
+      d: 0.15
+      h: 0.4271
+      mountY: 0.009899994
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_frontyard_bollard_2
+      product: stock_frontyard_bollard_2
+      room: frontyard
+      x: 7.15
+      z: 23
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 3309523053816205142, guid: a50a8c5ba5a1251239f451a8bd6fcb93, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 
+  - definition:
+      id: stock_frontyard_bollard_3
+      title: "Yol lambas\u0131"
+      category: garden
+      model: stock_frontyard_bollard_3
+      baseId: 
+      kind: 0
+      w: 0.15
+      d: 0.15
+      h: 0.4271
+      mountY: 0.009899994
+      windowWall: 
+      wallOffset: 0
+      wallYaw: 0
+      stretch: 0
+      approx: 0
+      colorable: 0
+      outdoorOk: 1
+      flat: 0
+      tags: []
+      price: 0
+      stars: 0
+      anchor: 0
+      blocksCat: 0
+      tint: 
+    placement:
+      id: stock_frontyard_bollard_3
+      product: stock_frontyard_bollard_3
+      room: frontyard
+      x: 7.15
+      z: 20.5
+      rotY: 0
+      wall: 
+      color: 
+    model: {fileID: 7445850661662050601, guid: 4008f3102b871c5ebb8d997f8e362335, type: 3}
+    introducedWithFixtures: 1
+    legacyPlacement:
+      id: 
+      product: 
+      room: 
+      x: 0
+      z: 0
+      rotY: 0
+      wall: 
+      color: 
+    addIfDefault: 

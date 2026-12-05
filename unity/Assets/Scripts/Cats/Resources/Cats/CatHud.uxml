@@ -1,0 +1,36 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="CatHud.uss" />
+    <ui:VisualElement name="catRoot" class="cat-root" picking-mode="Ignore">
+        <ui:Button name="catOpen" class="cat-open">
+            <ui:VisualElement name="catAvatar" class="cat-avatar" picking-mode="Ignore" />
+            <ui:Label text="Kedim" picking-mode="Ignore" />
+        </ui:Button>
+        <ui:Label name="catSpeech" class="cat-speech cat-hidden" picking-mode="Ignore" />
+        <ui:VisualElement name="catRadial" class="cat-radial cat-hidden" picking-mode="Ignore">
+            <ui:Button name="catPet" text="Sev" class="cat-ring cat-north" />
+            <ui:Button name="catFeed" text="Besle" class="cat-ring cat-west" />
+            <ui:Button name="catPlay" text="Oyna" class="cat-ring cat-east" />
+            <ui:Button name="catSleep" text="Uyut" class="cat-ring cat-south" />
+        </ui:VisualElement>
+        <ui:VisualElement name="catStage" class="cat-stage cat-hidden">
+            <ui:VisualElement name="catStageImage" class="cat-stage-image" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="catWardrobe" class="cat-wardrobe cat-hidden">
+            <ui:VisualElement class="cat-heading">
+                <ui:VisualElement name="catWardrobeAvatar" class="cat-avatar" picking-mode="Ignore" />
+                <ui:VisualElement class="cat-heading-text">
+                    <ui:Label name="catTitle" class="cat-title" text="Misket" />
+                    <ui:Label name="catSubtitle" class="cat-subtitle" text="Gardırop" />
+                </ui:VisualElement>
+                <ui:Button name="catClose" text="Kapat" class="cat-secondary" />
+            </ui:VisualElement>
+            <ui:VisualElement name="catTabs" class="cat-tabs" />
+            <ui:ScrollView name="catOptions" mode="Vertical" class="cat-options" />
+            <ui:Label name="catReason" class="cat-reason" />
+            <ui:VisualElement class="cat-footer">
+                <ui:Button name="catSignature" text="İmza pozu" class="cat-secondary" />
+                <ui:Button name="catSave" text="Seç" class="cat-primary" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,249 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cddd285e00870a269dc9f09c734f78d, type: 3}
+  m_Name: ItemModels
+  m_EditorClassIdentifier: BizimKedimiz::BizimKedimiz.Editing.ItemModelLibrary
+  entries:
+  - key: alarmStand
+    prefab: {fileID: 2191177270829743349, guid: bad43e514240dd60996057b65cecb27e, type: 3}
+  - key: artEasel
+    prefab: {fileID: 8114597321494728598, guid: f5e5fb508ca14471aaffa44e8889a7cb, type: 3}
+  - key: barStool
+    prefab: {fileID: 3525640399542145450, guid: f64680d5b5a5fa038ba6f617b0491807, type: 3}
+  - key: basket
+    prefab: {fileID: 5481593988168427821, guid: 16dbc0912d033c3de9e775db50b0e4f2, type: 3}
+  - key: bath
+    prefab: {fileID: 6662324118440387420, guid: 4d3b12f5d32f4d8b39cb0b4ddfde1221, type: 3}
+  - key: bathOrganizer
+    prefab: {fileID: 2900516406847780613, guid: 5fe5f4ca98f5db6e3a11601d8394917b, type: 3}
+  - key: bed
+    prefab: {fileID: 7335784092880137424, guid: 5131dfb61d477e5769dd20d0b1061dd6, type: 3}
+  - key: bedThrow
+    prefab: {fileID: 2042606643912189703, guid: 040e6b92019e080f6be63c463acdbbce, type: 3}
+  - key: bench
+    prefab: {fileID: 2141656527943962270, guid: de97d95d4bd17275c84529e1f6063fcc, type: 3}
+  - key: breakfastStation
+    prefab: {fileID: 1850736306036232088, guid: 582046c03f502bda39c1469af8d6b54b, type: 3}
+  - key: cabinet
+    prefab: {fileID: 6788939370458884406, guid: 4d308d723bb026dceaf1311cb3f1bfba, type: 3}
+  - key: cactus
+    prefab: {fileID: 1823678103954831670, guid: b40c940faa7ffe8d6ba79a12144ca440, type: 3}
+  - key: catCastle
+    prefab: {fileID: 8863741075872243933, guid: 81a09a5c65d984363b16df5dc103c159, type: 3}
+  - key: catHouse
+    prefab: {fileID: 8076978288888308850, guid: da47556cfe3b40fb58e7d1ed22fd322c, type: 3}
+  - key: chair
+    prefab: {fileID: 1346337671815098855, guid: b8a4b35904cc10654a13a81ee90986fe, type: 3}
+  - key: clock
+    prefab: {fileID: 1856258855667879596, guid: b4a5d8fe0a42439f982d4621b309233f, type: 3}
+  - key: cloudRug
+    prefab: {fileID: 4011277646167620707, guid: 59bfafa4f7fca4ce98943c1b0318c395, type: 3}
+  - key: coffeeStation
+    prefab: {fileID: 5707782115432639491, guid: c17c6bc97055586689a9b7400c442cf3, type: 3}
+  - key: corkboard
+    prefab: {fileID: 7637781120094081965, guid: 00f500015874e4540825032d532c06fd, type: 3}
+  - key: counter
+    prefab: {fileID: 5184947149952768322, guid: 64976abd6ab8d5d899f304301fca3791, type: 3}
+  - key: cushion
+    prefab: {fileID: 1178879597659864551, guid: b3460a7b08cdf193fb20089911213455, type: 3}
+  - key: desk
+    prefab: {fileID: 4000024367484007533, guid: 0aa4aaa34b67b0c918841619c8a038ef, type: 3}
+  - key: dining
+    prefab: {fileID: 6299221412720012157, guid: 4c6c8ef5a59600194a882e6160601327, type: 3}
+  - key: dresser
+    prefab: {fileID: 6224857544465739573, guid: aa96a911c5879c22999172e93eeca18e, type: 3}
+  - key: flowers
+    prefab: {fileID: 6671704726173817297, guid: ae726f137541d224ca5d5e3069e7760d, type: 3}
+  - key: food
+    prefab: {fileID: 8129994797739043155, guid: a2ac3c06779353a61bea1207970790ff, type: 3}
+  - key: fridge
+    prefab: {fileID: 4234009599529155035, guid: 737367d5ca06336e6a5e9db60da5c905, type: 3}
+  - key: kitchenBar
+    prefab: {fileID: 4080526322508069109, guid: 326773497e5e52f6a92045e3808fb983, type: 3}
+  - key: kitchenIsland
+    prefab: {fileID: 3385595090162897934, guid: 2ad1730cb6fd44c7d8836caee2b71c4e, type: 3}
+  - key: lamp
+    prefab: {fileID: 6709831595243305830, guid: 1e82d46eef937a8ec8b151e5aae1fe3b, type: 3}
+  - key: linenTower
+    prefab: {fileID: 8392270014483168048, guid: 38786d9a1b997f5c7b447528a2500e2d, type: 3}
+  - key: litter
+    prefab: {fileID: 5560474868650930867, guid: 36b3b68057aa4ba1f8929a797fbdc424, type: 3}
+  - key: mirror
+    prefab: {fileID: 7174699416052464058, guid: d7d4f8b8c1988e01f82927d918247027, type: 3}
+  - key: moonLamp
+    prefab: {fileID: 7682447381401268630, guid: c314163716e913755858e2f25c297749, type: 3}
+  - key: nightstand
+    prefab: {fileID: 4250571510264439510, guid: 48c60cd998686a757a34f623a0a438b3, type: 3}
+  - key: painting
+    prefab: {fileID: 1345025462286360346, guid: 885af5bc3c9d3845e8a6fbf70abbcdf0, type: 3}
+  - key: palm
+    prefab: {fileID: 1957293524633104855, guid: c641b0474723ee6c2bbdfd0fa942fa44, type: 3}
+  - key: piano
+    prefab: {fileID: 1624537897205088602, guid: df27bfb05035d163189cfe6cb76233fc, type: 3}
+  - key: plant
+    prefab: {fileID: 1445840266179107214, guid: e28f4803ce7be5e0a8572d84b29e548d, type: 3}
+  - key: pouf
+    prefab: {fileID: 4913476669208794907, guid: 1b07440023596b230b69d88163061e79, type: 3}
+  - key: radioStand
+    prefab: {fileID: 4822720524045915245, guid: 4d17e60008badd758b9eb6e67e4a3434, type: 3}
+  - key: recordPlayer
+    prefab: {fileID: 377085228129379171, guid: 837575dc396497b4f9302a4f22e5e5c9, type: 3}
+  - key: rockingChair
+    prefab: {fileID: 3072099690729859644, guid: c87a1e660e25d3bdea85eef1cb8443b7, type: 3}
+  - key: roundShower
+    prefab: {fileID: 6741010704234995286, guid: b64a783ea4b91eb8f999199d4a82a27d, type: 3}
+  - key: rug
+    prefab: {fileID: 6402534615211480525, guid: 956bccac8bb308ee59b9cfd5b5f67398, type: 3}
+  - key: scratchingPost
+    prefab: {fileID: 3642173995963046704, guid: ff0bb5cefdc5f4760b2581f168edcd20, type: 3}
+  - key: shelf
+    prefab: {fileID: 3219451986864743318, guid: ab654a50003ec8a7ba915a69f0e904ef, type: 3}
+  - key: sideboard
+    prefab: {fileID: 5228027249273499295, guid: 6b988a639e951905891b62d1c33ae54a, type: 3}
+  - key: singleBed
+    prefab: {fileID: 5068683518301113677, guid: c9c3f598306b712c28352d9308d8eeb9, type: 3}
+  - key: sofa
+    prefab: {fileID: 601370547853735407, guid: 7d5997d66821361b386c0558e07d1a49, type: 3}
+  - key: spiceRack
+    prefab: {fileID: 1477203244370442172, guid: cb4cb86ada2dbaef9b2d428b1481d54c, type: 3}
+  - key: starLamp
+    prefab: {fileID: 1645620444417996530, guid: aae363acfc42c45c2b775fefd7ed00ac, type: 3}
+  - key: stock_bath_litter
+    prefab: {fileID: 5560474868650930867, guid: 36b3b68057aa4ba1f8929a797fbdc424, type: 3}
+  - key: stock_cinema_blind
+    prefab: {fileID: 3585589157275350636, guid: 3f9718120eac08d668e1a20a42e31cee, type: 3}
+  - key: stock_cinema_projector
+    prefab: {fileID: 3847302821548657393, guid: bab0373b08918cb80a8df706ad07daed, type: 3}
+  - key: stock_cinema_projector_screen
+    prefab: {fileID: 1948674524230180339, guid: d334193ed30864dada70c50155d2afc0, type: 3}
+  - key: stock_cinema_recliner_row3
+    prefab: {fileID: 4945668489863380226, guid: 0e45a5c4646888889933056412df5fe7, type: 3}
+  - key: stock_cinema_recliner_row_back
+    prefab: {fileID: 4945668489863380226, guid: 0e45a5c4646888889933056412df5fe7, type: 3}
+  - key: stock_dressing_wardrobe_160
+    prefab: {fileID: 1822777403986243073, guid: ddc605bcc8fb24c4ea1ec4d0132c3a3f, type: 3}
+  - key: stock_entry_toy_shelf
+    prefab: {fileID: 6956178798712914459, guid: d412e887d03f7ac3d9d6b5b1586471cd, type: 3}
+  - key: stock_feed_dining_set_4
+    prefab: {fileID: 6685375442158683782, guid: 02a07c3f6b01dc2dabe2fba2df705084, type: 3}
+  - key: stock_feed_food
+    prefab: {fileID: 8129994797739043155, guid: a2ac3c06779353a61bea1207970790ff, type: 3}
+  - key: stock_feed_fridge
+    prefab: {fileID: 4234009599529155035, guid: 737367d5ca06336e6a5e9db60da5c905, type: 3}
+  - key: stock_feed_water
+    prefab: {fileID: 2919811997378450725, guid: 43d1a7794be82d1ee954c5546925d893, type: 3}
+  - key: stock_garden_bench
+    prefab: {fileID: 7234198077779646967, guid: 6fdbec99e0ff56d099c4c58745f8041a, type: 3}
+  - key: stock_garden_fire_pit
+    prefab: {fileID: 5859223773677968366, guid: d431dbc16bba794279a735405559d7f9, type: 3}
+  - key: stock_home_cat_bed
+    prefab: {fileID: 1178879597659864551, guid: b3460a7b08cdf193fb20089911213455, type: 3}
+  - key: stock_home_rug
+    prefab: {fileID: 6402534615211480525, guid: 956bccac8bb308ee59b9cfd5b5f67398, type: 3}
+  - key: stock_home_salon_00
+    prefab: {fileID: 2519386957179373277, guid: 8c0f26d2419ec34aeaf0e4ba1a11ef1c, type: 3}
+  - key: stock_home_salon_01
+    prefab: {fileID: 6709831595243305830, guid: 1e82d46eef937a8ec8b151e5aae1fe3b, type: 3}
+  - key: stock_home_salon_02
+    prefab: {fileID: 1445840266179107214, guid: e28f4803ce7be5e0a8572d84b29e548d, type: 3}
+  - key: stock_home_salon_05
+    prefab: {fileID: 1345025462286360346, guid: 885af5bc3c9d3845e8a6fbf70abbcdf0, type: 3}
+  - key: stock_home_salon_06
+    prefab: {fileID: 1345025462286360346, guid: 885af5bc3c9d3845e8a6fbf70abbcdf0, type: 3}
+  - key: stock_home_salon_07
+    prefab: {fileID: 3219451986864743318, guid: ab654a50003ec8a7ba915a69f0e904ef, type: 3}
+  - key: stock_home_salon_08
+    prefab: {fileID: 5031820485187782044, guid: fdb44b9e32c94c7d6b90fa146f9a6567, type: 3}
+  - key: stock_home_salon_10
+    prefab: {fileID: 8807930443100397312, guid: 2f3cd62bf74105eabb6baa16188f4ddc, type: 3}
+  - key: stock_home_salon_11
+    prefab: {fileID: 1346337671815098855, guid: b8a4b35904cc10654a13a81ee90986fe, type: 3}
+  - key: stock_home_salon_12
+    prefab: {fileID: 6369685996861727205, guid: 899e4fa765980acaa98bd41cfe427ef0, type: 3}
+  - key: stock_home_salon_14
+    prefab: {fileID: 2669135039041014270, guid: d2dca88ad9fefc3d8a8bc1c2df6c3974, type: 3}
+  - key: stock_home_salon_15
+    prefab: {fileID: 9188258221386443035, guid: 75ff64cd97bd1f9b5b82a579d096a22f, type: 3}
+  - key: stock_home_salon_16
+    prefab: {fileID: 5971198574269008196, guid: e80d50adf27db15229ee2a09e5afcdc5, type: 3}
+  - key: stock_home_salon_17
+    prefab: {fileID: 5971198574269008196, guid: e80d50adf27db15229ee2a09e5afcdc5, type: 3}
+  - key: stock_home_salon_18
+    prefab: {fileID: 5971198574269008196, guid: e80d50adf27db15229ee2a09e5afcdc5, type: 3}
+  - key: stock_home_salon_19
+    prefab: {fileID: 3642173995963046704, guid: ff0bb5cefdc5f4760b2581f168edcd20, type: 3}
+  - key: stock_home_sofa
+    prefab: {fileID: 601370547853735407, guid: 7d5997d66821361b386c0558e07d1a49, type: 3}
+  - key: stock_home_tv_console
+    prefab: {fileID: 2421974819386688124, guid: 64784dbed8466a02485042ab7eeaf51a, type: 3}
+  - key: stock_laundry_litter
+    prefab: {fileID: 5560474868650930867, guid: 36b3b68057aa4ba1f8929a797fbdc424, type: 3}
+  - key: stock_laundry_pantry_shelf
+    prefab: {fileID: 3505037002883341272, guid: c5ecc865072b1de50b7a0c949084cb15, type: 3}
+  - key: stock_laundry_washer
+    prefab: {fileID: 3414185027021153002, guid: 1ecf6ed0d23fbb70dbd8d3113873597c, type: 3}
+  - key: stock_partnerA_bed
+    prefab: {fileID: 7335784092880137424, guid: 5131dfb61d477e5769dd20d0b1061dd6, type: 3}
+  - key: stock_partnerA_nightstand
+    prefab: {fileID: 4250571510264439510, guid: 48c60cd998686a757a34f623a0a438b3, type: 3}
+  - key: stock_partnerA_rug
+    prefab: {fileID: 6402534615211480525, guid: 956bccac8bb308ee59b9cfd5b5f67398, type: 3}
+  - key: stock_partnerB_bed
+    prefab: {fileID: 7335784092880137424, guid: 5131dfb61d477e5769dd20d0b1061dd6, type: 3}
+  - key: stock_partnerB_nightstand
+    prefab: {fileID: 4250571510264439510, guid: 48c60cd998686a757a34f623a0a438b3, type: 3}
+  - key: stock_partnerB_rug
+    prefab: {fileID: 6402534615211480525, guid: 956bccac8bb308ee59b9cfd5b5f67398, type: 3}
+  - key: stock_play_bean_bag
+    prefab: {fileID: 4687376753497667071, guid: c0e98edca0bd29d5897d1b1de78ee2e2, type: 3}
+  - key: stock_play_cat_tree
+    prefab: {fileID: 3642173995963046704, guid: ff0bb5cefdc5f4760b2581f168edcd20, type: 3}
+  - key: stock_play_play_rug
+    prefab: {fileID: 6402534615211480525, guid: 956bccac8bb308ee59b9cfd5b5f67398, type: 3}
+  - key: stock_play_toy_shelf
+    prefab: {fileID: 6956178798712914459, guid: d412e887d03f7ac3d9d6b5b1586471cd, type: 3}
+  - key: stock_sleep_bed
+    prefab: {fileID: 7335784092880137424, guid: 5131dfb61d477e5769dd20d0b1061dd6, type: 3}
+  - key: stock_sleep_cat_bed
+    prefab: {fileID: 1178879597659864551, guid: b3460a7b08cdf193fb20089911213455, type: 3}
+  - key: stock_sleep_nightstand
+    prefab: {fileID: 4250571510264439510, guid: 48c60cd998686a757a34f623a0a438b3, type: 3}
+  - key: stock_sleep_rug
+    prefab: {fileID: 6402534615211480525, guid: 956bccac8bb308ee59b9cfd5b5f67398, type: 3}
+  - key: stock_terrace_pergola_dining
+    prefab: {fileID: 555787176708928665, guid: 351bbd4d5e6dde3c981b83533617a6bf, type: 3}
+  - key: stringLights
+    prefab: {fileID: 9051058268883153591, guid: 772731fbf78362b319e0f3aeeecf0065, type: 3}
+  - key: table
+    prefab: {fileID: 2519386957179373277, guid: 8c0f26d2419ec34aeaf0e4ba1a11ef1c, type: 3}
+  - key: tableLamp
+    prefab: {fileID: 2949339998385355207, guid: 429927fe58b35bc12a12413911c67a83, type: 3}
+  - key: towelRail
+    prefab: {fileID: 5561643669950446313, guid: 6dc348ee79d3dbe6a9a470bf62eeae55, type: 3}
+  - key: towelShelf
+    prefab: {fileID: 2866884831270768693, guid: 1d5f53c91f671c800a42843d73828a45, type: 3}
+  - key: tv
+    prefab: {fileID: 2421974819386688124, guid: 64784dbed8466a02485042ab7eeaf51a, type: 3}
+  - key: vanity
+    prefab: {fileID: 7941492251511261569, guid: 9cfbb6c3d8d9644f4a2051d76e420ccf, type: 3}
+  - key: velvetSofa
+    prefab: {fileID: 1823620984264536133, guid: 8fdd23b3d3cdbcf79b10de966bbace70, type: 3}
+  - key: wallShelf
+    prefab: {fileID: 8807930443100397312, guid: 2f3cd62bf74105eabb6baa16188f4ddc, type: 3}
+  - key: wardrobe
+    prefab: {fileID: 1822777403986243073, guid: ddc605bcc8fb24c4ea1ec4d0132c3a3f, type: 3}
+  - key: washer
+    prefab: {fileID: 3414185027021153002, guid: 1ecf6ed0d23fbb70dbd8d3113873597c, type: 3}
+  - key: water
+    prefab: {fileID: 2919811997378450725, guid: 43d1a7794be82d1ee954c5546925d893, type: 3}
+  - key: window
+    prefab: {fileID: 3903317401556770200, guid: acc416ca471e3554d84569d95a7e4b3d, type: 3}

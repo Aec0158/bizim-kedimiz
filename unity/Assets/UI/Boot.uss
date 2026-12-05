@@ -1,0 +1,40 @@
+.screen {
+    flex-grow: 1;
+    background-color: #fbf3e8;
+    color: #30231e;
+    font-size: 18px;
+}
+
+.content {
+    align-self: center;
+    width: 90%;
+    max-width: 420px;
+    margin-top: 64px;
+    margin-bottom: 32px;
+}
+
+.title {
+    font-size: 34px;
+    -unity-font-style: bold;
+}
+
+.status {
+    margin-top: 8px;
+    margin-bottom: 28px;
+}
+
+.field {
+    min-height: 46px;
+    margin-bottom: 16px;
+}
+
+.submit {
+    min-height: 48px;
+    color: white;
+    background-color: #633c72;
+}
+
+.result {
+    margin-top: 16px;
+    white-space: normal;
+}

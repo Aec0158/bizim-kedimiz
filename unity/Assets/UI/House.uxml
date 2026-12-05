@@ -1,0 +1,4 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="House.uss"/>
+    <ui:VisualElement name="rooms"/>
+</ui:UXML>

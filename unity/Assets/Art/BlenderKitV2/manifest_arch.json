@@ -1,0 +1,4872 @@
+[
+  {
+    "id": "canopy_entry",
+    "file": "architecture/canopy_entry.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      2,
+      0.864,
+      1.2
+    ],
+    "tris": 1040,
+    "materials": [
+      "M_Oak",
+      "M_Pal"
+    ],
+    "pivot": "duvar yüzü arka-alt: asma çubukların üst ankraj düzlemi... zemin z=0, duvar y=0, konsol -Y'ye uzar",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Giriş kanopisi 2.0×1.2 m (house-plan canopies[0]): 0.14 kalın, ahşap lambiri soffit (dikey çıta), alu kenar profili, 2 ankrajlı asma çubuk, 2 downlight yuvası. z=2.45 alt yüz.",
+    "source": "architecture/src/canopy_entry.blend",
+    "preview": "previews/architecture/canopy_entry.png",
+    "tags": [
+      "canopy",
+      "entry"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "canopy_entry"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 4
+    }
+  },
+  {
+    "id": "canopy_play",
+    "file": "architecture/canopy_play.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      2.2,
+      0.62,
+      0.904
+    ],
+    "tris": 782,
+    "materials": [
+      "M_Oak",
+      "M_Pal"
+    ],
+    "pivot": "duvar yüzü arka-alt, konsol -Y'ye uzar; z=2.50",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Oyun odası kanopisi 2.2×0.9 m (house-plan canopies[1]): konsol kollu (2 adet), ahşap lambiri soffit, alu kenar, yapay su oluğu. z=2.50 alt yüz.",
+    "source": "architecture/src/canopy_play.blend",
+    "preview": "previews/architecture/canopy_play.png",
+    "tags": [
+      "canopy",
+      "play"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "canopy_play"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "curtain_w100",
+    "file": "architecture/curtain_w100.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.493,
+      2.4,
+      0.151
+    ],
+    "tris": 1288,
+    "materials": [
+      "M_Curtain",
+      "M_Pal"
+    ],
+    "pivot": "zemin merkezi, duvar yüzeyi (y=0); oda +Y",
+    "movableNodes": [
+      "Drapes_L",
+      "Drapes_R",
+      "Sheer"
+    ],
+    "replaces": [
+      "v1 architecture/curtain_w120/180/300"
+    ],
+    "notes": "Perde seti (pencere genişliği 1.00 m): ahşap korniş + topuz + 2 braket, 2 kıvrımlı fon perde (çift taraflı kumaş yüzeyi), tül (alfa 0.48–0.69), 10 halka. `Drapes_L/R`, `Sheer`, `Rod`, `Rings` ayrı düğümler. 2 malzeme: T_Curtain (fon+tül bölgeleri) + T_Pal.",
+    "source": "architecture/src/curtain_w100.blend",
+    "preview": "previews/architecture/curtain_w100.png",
+    "tags": [
+      "curtain",
+      "all-rooms"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Drapes_L",
+      "Drapes_R",
+      "Rings",
+      "Rod",
+      "Sheer"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "curtain_w120",
+    "file": "architecture/curtain_w120.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.693,
+      2.4,
+      0.149
+    ],
+    "tris": 1380,
+    "materials": [
+      "M_Curtain",
+      "M_Pal"
+    ],
+    "pivot": "zemin merkezi, duvar yüzeyi (y=0); oda +Y",
+    "movableNodes": [
+      "Drapes_L",
+      "Drapes_R",
+      "Sheer"
+    ],
+    "replaces": [
+      "v1 architecture/curtain_w120/180/300"
+    ],
+    "notes": "Perde seti (pencere genişliği 1.20 m): ahşap korniş + topuz + 2 braket, 2 kıvrımlı fon perde (çift taraflı kumaş yüzeyi), tül (alfa 0.48–0.69), 10 halka. `Drapes_L/R`, `Sheer`, `Rod`, `Rings` ayrı düğümler. 2 malzeme: T_Curtain (fon+tül bölgeleri) + T_Pal.",
+    "source": "architecture/src/curtain_w120.blend",
+    "preview": "previews/architecture/curtain_w120.png",
+    "tags": [
+      "curtain",
+      "all-rooms"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Drapes_L",
+      "Drapes_R",
+      "Rings",
+      "Rod",
+      "Sheer"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "curtain_w160",
+    "file": "architecture/curtain_w160.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      2.093,
+      2.4,
+      0.149
+    ],
+    "tris": 1552,
+    "materials": [
+      "M_Curtain",
+      "M_Pal"
+    ],
+    "pivot": "zemin merkezi, duvar yüzeyi (y=0); oda +Y",
+    "movableNodes": [
+      "Drapes_L",
+      "Drapes_R",
+      "Sheer"
+    ],
+    "replaces": [
+      "v1 architecture/curtain_w120/180/300"
+    ],
+    "notes": "Perde seti (pencere genişliği 1.60 m): ahşap korniş + topuz + 2 braket, 2 kıvrımlı fon perde (çift taraflı kumaş yüzeyi), tül (alfa 0.48–0.69), 10 halka. `Drapes_L/R`, `Sheer`, `Rod`, `Rings` ayrı düğümler. 2 malzeme: T_Curtain (fon+tül bölgeleri) + T_Pal.",
+    "source": "architecture/src/curtain_w160.blend",
+    "preview": "previews/architecture/curtain_w160.png",
+    "tags": [
+      "curtain",
+      "all-rooms"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Drapes_L",
+      "Drapes_R",
+      "Rings",
+      "Rod",
+      "Sheer"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "curtain_w180",
+    "file": "architecture/curtain_w180.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      2.293,
+      2.4,
+      0.151
+    ],
+    "tris": 1636,
+    "materials": [
+      "M_Curtain",
+      "M_Pal"
+    ],
+    "pivot": "zemin merkezi, duvar yüzeyi (y=0); oda +Y",
+    "movableNodes": [
+      "Drapes_L",
+      "Drapes_R",
+      "Sheer"
+    ],
+    "replaces": [
+      "v1 architecture/curtain_w120/180/300"
+    ],
+    "notes": "Perde seti (pencere genişliği 1.80 m): ahşap korniş + topuz + 2 braket, 2 kıvrımlı fon perde (çift taraflı kumaş yüzeyi), tül (alfa 0.48–0.69), 10 halka. `Drapes_L/R`, `Sheer`, `Rod`, `Rings` ayrı düğümler. 2 malzeme: T_Curtain (fon+tül bölgeleri) + T_Pal.",
+    "source": "architecture/src/curtain_w180.blend",
+    "preview": "previews/architecture/curtain_w180.png",
+    "tags": [
+      "curtain",
+      "all-rooms"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Drapes_L",
+      "Drapes_R",
+      "Rings",
+      "Rod",
+      "Sheer"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "curtain_w300",
+    "file": "architecture/curtain_w300.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      3.493,
+      2.4,
+      0.151
+    ],
+    "tris": 2156,
+    "materials": [
+      "M_Curtain",
+      "M_Pal"
+    ],
+    "pivot": "zemin merkezi, duvar yüzeyi (y=0); oda +Y",
+    "movableNodes": [
+      "Drapes_L",
+      "Drapes_R",
+      "Sheer"
+    ],
+    "replaces": [
+      "v1 architecture/curtain_w120/180/300"
+    ],
+    "notes": "Perde seti (pencere genişliği 3.00 m): ahşap korniş + topuz + 2 braket, 2 kıvrımlı fon perde (çift taraflı kumaş yüzeyi), tül (alfa 0.48–0.69), 10 halka. `Drapes_L/R`, `Sheer`, `Rod`, `Rings` ayrı düğümler. 2 malzeme: T_Curtain (fon+tül bölgeleri) + T_Pal.",
+    "source": "architecture/src/curtain_w300.blend",
+    "preview": "previews/architecture/curtain_w300.png",
+    "tags": [
+      "curtain",
+      "all-rooms"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Drapes_L",
+      "Drapes_R",
+      "Rings",
+      "Rod",
+      "Sheer"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "door_entry_100",
+    "file": "architecture/door_entry_100.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.076,
+      2.142,
+      0.815
+    ],
+    "tris": 1122,
+    "materials": [
+      "M_DoorTerra",
+      "M_Pal"
+    ],
+    "pivot": "zemin, kasa merkezi, dış duvar ekseni (y=0); dış = -Y; paspas -Y tarafında",
+    "movableNodes": [
+      "Leaf"
+    ],
+    "replaces": [
+      "v1 architecture/door_entry_100"
+    ],
+    "notes": "Giriş kapısı 1.00 m: terracotta #B5584A düşey çıtalı kanat, pirinç çubuk kulp, posta aralığı, gözetleme, \"12\" numara plakası, taş eşik, paspas. Kanat `Leaf` menteşe pivotlu; paspas ayrı `Doormat`.",
+    "source": "architecture/src/door_entry_100.blend",
+    "preview": "previews/architecture/door_entry_100.png",
+    "tags": [
+      "door",
+      "entry",
+      "exterior"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Doormat",
+      "Frame",
+      "Leaf"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 6
+    }
+  },
+  {
+    "id": "door_int_080",
+    "file": "architecture/door_int_080.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      0.974,
+      2.187,
+      0.2
+    ],
+    "tris": 1245,
+    "materials": [
+      "M_PaintTrim",
+      "M_Pal"
+    ],
+    "pivot": "zemin, kasa merkezi (x=0) iç duvar ekseni; kanat menteşe pivotlu",
+    "movableNodes": [
+      "Leaf"
+    ],
+    "replaces": [
+      "v1 architecture/door_int_080"
+    ],
+    "notes": "İç kapı 0.80 m: kasa + söve + kaş çıtası, iki kademeli panel profilleri, rozetli pirinç kol, 3 menteşe. Kanat `Leaf` menteşe pivotlu (Z ekseni).",
+    "source": "architecture/src/door_int_080.blend",
+    "preview": "previews/architecture/door_int_080.png",
+    "tags": [
+      "door",
+      "interior"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "Leaf"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "door_int_090",
+    "file": "architecture/door_int_090.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.074,
+      2.187,
+      0.2
+    ],
+    "tris": 1245,
+    "materials": [
+      "M_PaintTrim",
+      "M_Pal"
+    ],
+    "pivot": "zemin, kasa merkezi (x=0) iç duvar ekseni; kanat menteşe pivotlu",
+    "movableNodes": [
+      "Leaf"
+    ],
+    "replaces": [
+      "v1 architecture/door_int_090"
+    ],
+    "notes": "İç kapı 0.90 m: kasa + söve + kaş çıtası, iki kademeli panel profilleri, rozetli pirinç kol, 3 menteşe. Kanat `Leaf` menteşe pivotlu (Z ekseni).",
+    "source": "architecture/src/door_int_090.blend",
+    "preview": "previews/architecture/door_int_090.png",
+    "tags": [
+      "door",
+      "interior"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "Leaf"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "glass_door_090",
+    "file": "architecture/glass_door_090.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      0.904,
+      2.1,
+      0.17
+    ],
+    "tris": 549,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "zemin, kasa merkezi (x=0), duvar orta düzlemi; dış = -Y",
+    "movableNodes": [
+      "Leaf"
+    ],
+    "replaces": [
+      "house-plan glassDoor (v1: yok)"
+    ],
+    "notes": "Tek kanatlı cam kapı 0.90 m (mutfak/teras): #4A4640 doğrama, alt panel kanallı, pirinç kol + rozet, mermer eşik. `Leaf` menteşe pivotlu.",
+    "source": "architecture/src/glass_door_090.blend",
+    "preview": "previews/architecture/glass_door_090.png",
+    "tags": [
+      "door",
+      "glass",
+      "exterior"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "Leaf"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 4
+    }
+  },
+  {
+    "id": "glass_door_100",
+    "file": "architecture/glass_door_100.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.004,
+      2.1,
+      0.17
+    ],
+    "tris": 549,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "zemin, kasa merkezi (x=0), duvar orta düzlemi; dış = -Y",
+    "movableNodes": [
+      "Leaf"
+    ],
+    "replaces": [
+      "house-plan glassDoor (v1: yok)"
+    ],
+    "notes": "Tek kanatlı cam kapı 1.00 m (mutfak/teras): #4A4640 doğrama, alt panel kanallı, pirinç kol + rozet, mermer eşik. `Leaf` menteşe pivotlu.",
+    "source": "architecture/src/glass_door_100.blend",
+    "preview": "previews/architecture/glass_door_100.png",
+    "tags": [
+      "door",
+      "glass",
+      "exterior"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "Leaf"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 4
+    }
+  },
+  {
+    "id": "opening_trim_w120",
+    "file": "architecture/opening_trim_w120.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.35,
+      2.175,
+      0.152
+    ],
+    "tris": 274,
+    "materials": [
+      "M_PaintTrim"
+    ],
+    "pivot": "zemin, açıklık merkezi, duvar ekseni",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Kapısız açıklık 1.20×2.10 m için iki yüz sövesi + kalınlık kaplaması (house-plan openings).",
+    "source": "architecture/src/opening_trim_w120.blend",
+    "preview": "previews/architecture/opening_trim_w120.png",
+    "tags": [
+      "opening",
+      "trim"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "opening_trim_w120"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "opening_trim_w180",
+    "file": "architecture/opening_trim_w180.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.95,
+      2.175,
+      0.152
+    ],
+    "tris": 274,
+    "materials": [
+      "M_PaintTrim"
+    ],
+    "pivot": "zemin, açıklık merkezi, duvar ekseni",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Kapısız açıklık 1.80×2.10 m için iki yüz sövesi + kalınlık kaplaması (house-plan openings).",
+    "source": "architecture/src/opening_trim_w180.blend",
+    "preview": "previews/architecture/opening_trim_w180.png",
+    "tags": [
+      "opening",
+      "trim"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "opening_trim_w180"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "opening_trim_w200",
+    "file": "architecture/opening_trim_w200.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      2.15,
+      2.175,
+      0.152
+    ],
+    "tris": 274,
+    "materials": [
+      "M_PaintTrim"
+    ],
+    "pivot": "zemin, açıklık merkezi, duvar ekseni",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Kapısız açıklık 2.00×2.10 m için iki yüz sövesi + kalınlık kaplaması (house-plan openings).",
+    "source": "architecture/src/opening_trim_w200.blend",
+    "preview": "previews/architecture/opening_trim_w200.png",
+    "tags": [
+      "opening",
+      "trim"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "opening_trim_w200"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "opening_trim_w300",
+    "file": "architecture/opening_trim_w300.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      3.15,
+      2.175,
+      0.152
+    ],
+    "tris": 274,
+    "materials": [
+      "M_PaintTrim"
+    ],
+    "pivot": "zemin, açıklık merkezi, duvar ekseni",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Kapısız açıklık 3.00×2.10 m için iki yüz sövesi + kalınlık kaplaması (house-plan openings).",
+    "source": "architecture/src/opening_trim_w300.blend",
+    "preview": "previews/architecture/opening_trim_w300.png",
+    "tags": [
+      "opening",
+      "trim"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "opening_trim_w300"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "pergola_frame",
+    "file": "architecture/pergola_frame.glb",
+    "lod1File": "architecture/pergola_frame_LOD1.glb",
+    "category": "architecture",
+    "size_m": [
+      4.6,
+      2.85,
+      3.1
+    ],
+    "tris": 2384,
+    "materials": [
+      "M_Pal",
+      "M_WoodDark"
+    ],
+    "pivot": "zemin, polygon merkezi; kuzey (+Y) kirişi duvara ankrajlı",
+    "movableNodes": [],
+    "replaces": [
+      "v1 outdoor/pergola_dining (yalnız çatı)"
+    ],
+    "notes": "Pergola 4.60×2.80×2.60 m (house-plan): 6 direk (0.14), çift kiriş (0.10×0.20), 14 çıta (0.35 aralık), çelik braketler + cıvata başları, ayak kaideleri, çapraz payandalar. Birleşimler girintili.",
+    "source": "architecture/src/pergola_frame.blend",
+    "preview": "previews/architecture/pergola_frame.png",
+    "tags": [
+      "pergola",
+      "garden"
+    ],
+    "lod1Tris": 834,
+    "nodes": [
+      "pergola_frame"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "railing_glass_1m",
+    "file": "architecture/railing_glass_1m.glb",
+    "lod1File": "architecture/railing_glass_1m_LOD1.glb",
+    "category": "architecture",
+    "size_m": [
+      1,
+      1.1,
+      0.07
+    ],
+    "tris": 216,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "alt orta, 1 m x ekseninde, z=0 balkon döşemesi",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Balkon cam korkuluk modülü 1.0×1.10 m: temperli cam (tek katman), çelik ayakkabı profili, ceviz küpeşte (house-plan railings[0]).",
+    "source": "architecture/src/railing_glass_1m.blend",
+    "preview": "previews/architecture/railing_glass_1m.png",
+    "tags": [
+      "railing",
+      "balcony"
+    ],
+    "lod1Tris": 76,
+    "nodes": [
+      "railing_glass_1m"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "railing_parapet_bars_1m",
+    "file": "architecture/railing_parapet_bars_1m.glb",
+    "lod1File": "architecture/railing_parapet_bars_1m_LOD1.glb",
+    "category": "architecture",
+    "size_m": [
+      1,
+      1.1,
+      0.25
+    ],
+    "tris": 432,
+    "materials": [
+      "M_Pal",
+      "M_Plaster"
+    ],
+    "pivot": "alt orta, 1 m x ekseninde, z=0 çatı terası döşemesi",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Çatı terası korkuluğu 1.0×1.10 m: 0.60 m sıva parapet + üst başlık + 0.10 aralıklı çelik çubuklar + üst/alt rayı (house-plan railings[2]).",
+    "source": "architecture/src/railing_parapet_bars_1m.blend",
+    "preview": "previews/architecture/railing_parapet_bars_1m.png",
+    "tags": [
+      "railing",
+      "roof-terrace"
+    ],
+    "lod1Tris": 148,
+    "nodes": [
+      "railing_parapet_bars_1m"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "railing_post_stone",
+    "file": "architecture/railing_post_stone.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      0.25,
+      1.1,
+      0.25
+    ],
+    "tris": 138,
+    "materials": [
+      "M_Pal",
+      "M_Plaster"
+    ],
+    "pivot": "alt orta",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Korkuluk köşe/orta direği 0.20×0.20×1.10: sıva gövde + taş başlık (parapet ile birleşir).",
+    "source": "architecture/src/railing_post_stone.blend",
+    "preview": "previews/architecture/railing_post_stone.png",
+    "tags": [
+      "railing",
+      "post"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "railing_post_stone"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 1
+    }
+  },
+  {
+    "id": "skirting_1m",
+    "file": "architecture/skirting_1m.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1,
+      0.09,
+      0.016
+    ],
+    "tris": 28,
+    "materials": [
+      "M_PaintTrim"
+    ],
+    "pivot": "arka-alt orta (duvar yüzü y=0, oda +Y), 1 m uzunluk x ekseninde",
+    "movableNodes": [],
+    "replaces": [
+      "v1 skirting_1m"
+    ],
+    "notes": "Süpürgelik 1 m (9 cm): ogee profil, #E6D5BB boya + ahşap damarı normali. UV1 lightmap.",
+    "source": "architecture/src/skirting_1m.blend",
+    "preview": "previews/architecture/skirting_1m.png",
+    "tags": [
+      "skirting",
+      "trim"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "skirting_1m"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "skirting_corner_in",
+    "file": "architecture/skirting_corner_in.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      0.3,
+      0.09,
+      0.3
+    ],
+    "tris": 56,
+    "materials": [
+      "M_PaintTrim"
+    ],
+    "pivot": "iç köşe: köşe ucu orijinde, kollar +X ve +Y boyunca 0.3 m",
+    "movableNodes": [],
+    "replaces": [
+      "v1 skirting_corner_in"
+    ],
+    "notes": "İç köşe süpürgelik (45° mitre, 2×0.30 m kol).",
+    "source": "architecture/src/skirting_corner_in.blend",
+    "preview": "previews/architecture/skirting_corner_in.png",
+    "tags": [
+      "skirting",
+      "trim"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "skirting_corner_in"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 4
+    }
+  },
+  {
+    "id": "skirting_corner_out",
+    "file": "architecture/skirting_corner_out.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      0.316,
+      0.09,
+      0.032
+    ],
+    "tris": 98,
+    "materials": [
+      "M_PaintTrim"
+    ],
+    "pivot": "dış köşe: köşe ucu orijinde, kollar +X ve -Y... kollar 0.3 m",
+    "movableNodes": [],
+    "replaces": [
+      "v1 skirting_corner_out"
+    ],
+    "notes": "Dış köşe süpürgelik: iki kol + yuvarlatılmış mitre köşe bloğu.",
+    "source": "architecture/src/skirting_corner_out.blend",
+    "preview": "previews/architecture/skirting_corner_out.png",
+    "tags": [
+      "skirting",
+      "trim"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "skirting_corner_out"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "slider_w150",
+    "file": "architecture/slider_w150.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.5,
+      2.198,
+      0.105
+    ],
+    "tris": 508,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "zemin, kasa merkezi (x=0), duvar orta düzlemi; dış = -Y",
+    "movableNodes": [
+      "SashSlide"
+    ],
+    "replaces": [
+      "v1 architecture/slider_w180/240/300"
+    ],
+    "notes": "Sürgülü cam kapı 1.50×2.20 m: #4A4640 çerçeve, çift ray (çelik), 2 kanat, kulp. `SashSlide` x ekseninde kayar (menteşe yok); sabit kanatlar `SashFixed*`.",
+    "source": "architecture/src/slider_w150.blend",
+    "preview": "previews/architecture/slider_w150.png",
+    "tags": [
+      "door",
+      "sliding",
+      "exterior"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashFixed",
+      "SashSlide"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 4
+    }
+  },
+  {
+    "id": "slider_w180",
+    "file": "architecture/slider_w180.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.8,
+      2.198,
+      0.105
+    ],
+    "tris": 508,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "zemin, kasa merkezi (x=0), duvar orta düzlemi; dış = -Y",
+    "movableNodes": [
+      "SashSlide"
+    ],
+    "replaces": [
+      "v1 architecture/slider_w180/240/300"
+    ],
+    "notes": "Sürgülü cam kapı 1.80×2.20 m: #4A4640 çerçeve, çift ray (çelik), 2 kanat, kulp. `SashSlide` x ekseninde kayar (menteşe yok); sabit kanatlar `SashFixed*`.",
+    "source": "architecture/src/slider_w180.blend",
+    "preview": "previews/architecture/slider_w180.png",
+    "tags": [
+      "door",
+      "sliding",
+      "exterior"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashFixed",
+      "SashSlide"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 4
+    }
+  },
+  {
+    "id": "slider_w300",
+    "file": "architecture/slider_w300.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      3,
+      2.198,
+      0.105
+    ],
+    "tris": 632,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "zemin, kasa merkezi (x=0), duvar orta düzlemi; dış = -Y",
+    "movableNodes": [
+      "SashSlide"
+    ],
+    "replaces": [
+      "v1 architecture/slider_w180/240/300"
+    ],
+    "notes": "Sürgülü cam kapı 3.00×2.20 m: #4A4640 çerçeve, çift ray (çelik), 3 kanat, kulp. `SashSlide` x ekseninde kayar (menteşe yok); sabit kanatlar `SashFixed*`.",
+    "source": "architecture/src/slider_w300.blend",
+    "preview": "previews/architecture/slider_w300.png",
+    "tags": [
+      "door",
+      "sliding",
+      "exterior"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashFixed",
+      "SashFixed1",
+      "SashSlide"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 5
+    }
+  },
+  {
+    "id": "stair_flight_9r",
+    "file": "architecture/stair_flight_9r.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.088,
+      2.46,
+      2.545
+    ],
+    "tris": 1518,
+    "materials": [
+      "M_Oak",
+      "M_Pal"
+    ],
+    "pivot": "ilk basamak ön-alt orta (y=0, +Y yönünde yükselir), z=0 zemin",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "U merdivenin bir kolu: 9 rıht (1.50 m kot), 1.00 m genişlik, kapalı/açık yan kiriş, 9 çelik baba + meşe/ceviz küpeşte. house-plan s_main kolları f1/f2.",
+    "source": "architecture/src/stair_flight_9r.blend",
+    "preview": "previews/architecture/stair_flight_9r.png",
+    "tags": [
+      "stairs"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Flight",
+      "Rail"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 4
+    }
+  },
+  {
+    "id": "stair_handrail_1m",
+    "file": "architecture/stair_handrail_1m.glb",
+    "lod1File": "architecture/stair_handrail_1m_LOD1.glb",
+    "category": "architecture",
+    "size_m": [
+      1,
+      0.92,
+      0.06
+    ],
+    "tris": 240,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "alt orta, düz küpeşte 1 m x ekseninde z=0.90 üst",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Düz küpeşte modülü 1 m: yuvarlatılmış ceviz profil + 4 çelik baba + alt çıta.",
+    "source": "architecture/src/stair_handrail_1m.blend",
+    "preview": "previews/architecture/stair_handrail_1m.png",
+    "tags": [
+      "stairs",
+      "railing"
+    ],
+    "lod1Tris": 82,
+    "nodes": [
+      "stair_handrail_1m"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "stair_landing_100",
+    "file": "architecture/stair_landing_100.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.008,
+      0.13,
+      1.008
+    ],
+    "tris": 192,
+    "materials": [
+      "M_Oak",
+      "M_PaintTrim"
+    ],
+    "pivot": "sahanlık orta-alt, z=0 üst yüzü 0 değil: üst yüzey z=0.04",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Ara sahanlık 1.00×1.00 m: meşe döşeme + sıva rıht, ince kenar pahı, duvar tarafı süpürgelik.",
+    "source": "architecture/src/stair_landing_100.blend",
+    "preview": "previews/architecture/stair_landing_100.png",
+    "tags": [
+      "stairs"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "stair_landing_100"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 1
+    }
+  },
+  {
+    "id": "stair_newel",
+    "file": "architecture/stair_newel.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      0.09,
+      1.06,
+      0.09
+    ],
+    "tris": 388,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "taban orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Küpeşte başlangıç direği (newel) 1.05 m: ceviz kare gövde + kaide + top başlık.",
+    "source": "architecture/src/stair_newel.blend",
+    "preview": "previews/architecture/stair_newel.png",
+    "tags": [
+      "stairs",
+      "railing"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "stair_newel"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 1
+    }
+  },
+  {
+    "id": "stair_tread_100",
+    "file": "architecture/stair_tread_100.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1,
+      0.167,
+      0.305
+    ],
+    "tris": 146,
+    "materials": [
+      "M_Oak",
+      "M_PaintTrim"
+    ],
+    "pivot": "basamak ön-alt orta (y=0 rıht yüzü, +Y yükselen yön)",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Tek basamak 1.00×0.28×0.1667 m: meşe tahta + burun pahı (2 segment) + boyalı rıht. house-plan s_main (rıht 0.1667, basamak 0.28).",
+    "source": "architecture/src/stair_tread_100.blend",
+    "preview": "previews/architecture/stair_tread_100.png",
+    "tags": [
+      "stairs",
+      "modular"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "stair_tread_100"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 1
+    }
+  },
+  {
+    "id": "wall_cap_1m_t15",
+    "file": "architecture/wall_cap_1m_t15.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1,
+      0.04,
+      0.166
+    ],
+    "tris": 20,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "alt orta, duvar kalınlığı merkezi, 1 m x ekseninde",
+    "movableNodes": [],
+    "replaces": [
+      "v1 wall_cap_1m_t15"
+    ],
+    "notes": "Kesik duvar kapağı 1 m, duvar kalınlığı 0.15 m: pahlı üst kenar + hafif taşma, #EFE3CF.",
+    "source": "architecture/src/wall_cap_1m_t15.blend",
+    "preview": "previews/architecture/wall_cap_1m_t15.png",
+    "tags": [
+      "wall-cap",
+      "cutaway"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "wall_cap_1m_t15"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 1
+    }
+  },
+  {
+    "id": "wall_cap_1m_t25",
+    "file": "architecture/wall_cap_1m_t25.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1,
+      0.04,
+      0.266
+    ],
+    "tris": 20,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "alt orta, duvar kalınlığı merkezi, 1 m x ekseninde",
+    "movableNodes": [],
+    "replaces": [
+      "v1 wall_cap_1m_t25"
+    ],
+    "notes": "Kesik duvar kapağı 1 m, duvar kalınlığı 0.25 m: pahlı üst kenar + hafif taşma, #EFE3CF.",
+    "source": "architecture/src/wall_cap_1m_t25.blend",
+    "preview": "previews/architecture/wall_cap_1m_t25.png",
+    "tags": [
+      "wall-cap",
+      "cutaway"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "wall_cap_1m_t25"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 1
+    }
+  },
+  {
+    "id": "wall_cap_corner_t15",
+    "file": "architecture/wall_cap_corner_t15.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      0.166,
+      0.04,
+      0.166
+    ],
+    "tris": 74,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "alt orta köşe merkezi",
+    "movableNodes": [],
+    "replaces": [
+      "v1 wall_cap_corner_t15"
+    ],
+    "notes": "Kesik duvar kapağı köşe (kare), duvar kalınlığı 0.15 m.",
+    "source": "architecture/src/wall_cap_corner_t15.blend",
+    "preview": "previews/architecture/wall_cap_corner_t15.png",
+    "tags": [
+      "wall-cap",
+      "cutaway"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "wall_cap_corner_t15"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 0
+    }
+  },
+  {
+    "id": "wall_cap_corner_t25",
+    "file": "architecture/wall_cap_corner_t25.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      0.266,
+      0.04,
+      0.266
+    ],
+    "tris": 74,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "alt orta köşe merkezi",
+    "movableNodes": [],
+    "replaces": [
+      "v1 wall_cap_corner_t25"
+    ],
+    "notes": "Kesik duvar kapağı köşe (kare), duvar kalınlığı 0.25 m.",
+    "source": "architecture/src/wall_cap_corner_t25.blend",
+    "preview": "previews/architecture/wall_cap_corner_t25.png",
+    "tags": [
+      "wall-cap",
+      "cutaway"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "wall_cap_corner_t25"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 0
+    }
+  },
+  {
+    "id": "window_w050_h050",
+    "file": "architecture/window_w050_h050.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      0.62,
+      0.602,
+      0.31
+    ],
+    "tris": 694,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..0.54",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 0.50×0.50 m (cam açıklığı, house-plan), tip=hopper_top: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w050_h050.blend",
+    "preview": "previews/architecture/window_w050_h050.png",
+    "tags": [
+      "window",
+      "hopper_top"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w060_h040",
+    "file": "architecture/window_w060_h040.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      0.72,
+      0.502,
+      0.31
+    ],
+    "tris": 694,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..0.44",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 0.60×0.40 m (cam açıklığı, house-plan), tip=hopper_top: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w060_h040.blend",
+    "preview": "previews/architecture/window_w060_h040.png",
+    "tags": [
+      "window",
+      "hopper_top"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w060_h050",
+    "file": "architecture/window_w060_h050.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      0.72,
+      0.602,
+      0.31
+    ],
+    "tris": 694,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..0.54",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 0.60×0.50 m (cam açıklığı, house-plan), tip=hopper_top: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w060_h050.blend",
+    "preview": "previews/architecture/window_w060_h050.png",
+    "tags": [
+      "window",
+      "hopper_top"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w060_h120",
+    "file": "architecture/window_w060_h120.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      0.72,
+      1.302,
+      0.31
+    ],
+    "tris": 694,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..1.24",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 0.60×1.20 m (cam açıklığı, house-plan), tip=tilt_turn_2leaf: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w060_h120.blend",
+    "preview": "previews/architecture/window_w060_h120.png",
+    "tags": [
+      "window",
+      "tilt_turn_2leaf"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w080_h050",
+    "file": "architecture/window_w080_h050.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      0.92,
+      0.602,
+      0.31
+    ],
+    "tris": 694,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..0.54",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 0.80×0.50 m (cam açıklığı, house-plan), tip=hopper_top: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w080_h050.blend",
+    "preview": "previews/architecture/window_w080_h050.png",
+    "tags": [
+      "window",
+      "hopper_top"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w080_h120",
+    "file": "architecture/window_w080_h120.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      0.92,
+      1.302,
+      0.31
+    ],
+    "tris": 694,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..1.24",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 0.80×1.20 m (cam açıklığı, house-plan), tip=tilt_turn_2leaf: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w080_h120.blend",
+    "preview": "previews/architecture/window_w080_h120.png",
+    "tags": [
+      "window",
+      "tilt_turn_2leaf"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w080_h140",
+    "file": "architecture/window_w080_h140.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      0.92,
+      1.502,
+      0.31
+    ],
+    "tris": 694,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..1.44",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 0.80×1.40 m (cam açıklığı, house-plan), tip=tilt_turn_2leaf: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w080_h140.blend",
+    "preview": "previews/architecture/window_w080_h140.png",
+    "tags": [
+      "window",
+      "tilt_turn_2leaf"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w090_h140",
+    "file": "architecture/window_w090_h140.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.02,
+      1.502,
+      0.31
+    ],
+    "tris": 694,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..1.44",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 0.90×1.40 m (cam açıklığı, house-plan), tip=tilt_turn_2leaf: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w090_h140.blend",
+    "preview": "previews/architecture/window_w090_h140.png",
+    "tags": [
+      "window",
+      "tilt_turn_2leaf"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w100_h120",
+    "file": "architecture/window_w100_h120.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.12,
+      1.302,
+      0.31
+    ],
+    "tris": 694,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..1.24",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 1.00×1.20 m (cam açıklığı, house-plan), tip=tilt_turn_2leaf: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w100_h120.blend",
+    "preview": "previews/architecture/window_w100_h120.png",
+    "tags": [
+      "window",
+      "tilt_turn_2leaf"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w100_h140",
+    "file": "architecture/window_w100_h140.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.12,
+      1.502,
+      0.31
+    ],
+    "tris": 694,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..1.44",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 1.00×1.40 m (cam açıklığı, house-plan), tip=tilt_turn_2leaf: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w100_h140.blend",
+    "preview": "previews/architecture/window_w100_h140.png",
+    "tags": [
+      "window",
+      "tilt_turn_2leaf"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w100_h150",
+    "file": "architecture/window_w100_h150.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.12,
+      1.602,
+      0.31
+    ],
+    "tris": 694,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..1.54",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 1.00×1.50 m (cam açıklığı, house-plan), tip=tilt_turn_2leaf: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w100_h150.blend",
+    "preview": "previews/architecture/window_w100_h150.png",
+    "tags": [
+      "window",
+      "tilt_turn_2leaf"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w120_h140",
+    "file": "architecture/window_w120_h140.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.32,
+      1.502,
+      0.31
+    ],
+    "tris": 690,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..1.44",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 1.20×1.40 m (cam açıklığı, house-plan), tip=tilt_turn_2leaf: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w120_h140.blend",
+    "preview": "previews/architecture/window_w120_h140.png",
+    "tags": [
+      "window",
+      "tilt_turn_2leaf"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w120_h145",
+    "file": "architecture/window_w120_h145.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.32,
+      1.552,
+      0.31
+    ],
+    "tris": 690,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..1.49",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 1.20×1.45 m (cam açıklığı, house-plan), tip=tilt_turn_2leaf: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w120_h145.blend",
+    "preview": "previews/architecture/window_w120_h145.png",
+    "tags": [
+      "window",
+      "tilt_turn_2leaf"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w140_h140",
+    "file": "architecture/window_w140_h140.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.52,
+      1.502,
+      0.31
+    ],
+    "tris": 690,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..1.44",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 1.40×1.40 m (cam açıklığı, house-plan), tip=tilt_turn_2leaf: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w140_h140.blend",
+    "preview": "previews/architecture/window_w140_h140.png",
+    "tags": [
+      "window",
+      "tilt_turn_2leaf"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w140_h150",
+    "file": "architecture/window_w140_h150.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.52,
+      1.602,
+      0.31
+    ],
+    "tris": 690,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..1.54",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 1.40×1.50 m (cam açıklığı, house-plan), tip=tilt_turn_2leaf: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w140_h150.blend",
+    "preview": "previews/architecture/window_w140_h150.png",
+    "tags": [
+      "window",
+      "tilt_turn_2leaf"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w160_h140",
+    "file": "architecture/window_w160_h140.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.72,
+      1.502,
+      0.31
+    ],
+    "tris": 690,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..1.44",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 1.60×1.40 m (cam açıklığı, house-plan), tip=tilt_turn_2leaf: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w160_h140.blend",
+    "preview": "previews/architecture/window_w160_h140.png",
+    "tags": [
+      "window",
+      "tilt_turn_2leaf"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w160_h145",
+    "file": "architecture/window_w160_h145.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.72,
+      1.552,
+      0.31
+    ],
+    "tris": 690,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..1.49",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 1.60×1.45 m (cam açıklığı, house-plan), tip=tilt_turn_2leaf: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w160_h145.blend",
+    "preview": "previews/architecture/window_w160_h145.png",
+    "tags": [
+      "window",
+      "tilt_turn_2leaf"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w160_h150",
+    "file": "architecture/window_w160_h150.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.72,
+      1.602,
+      0.31
+    ],
+    "tris": 690,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..1.54",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 1.60×1.50 m (cam açıklığı, house-plan), tip=tilt_turn_2leaf: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w160_h150.blend",
+    "preview": "previews/architecture/window_w160_h150.png",
+    "tags": [
+      "window",
+      "tilt_turn_2leaf"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "window_w180_h145",
+    "file": "architecture/window_w180_h145.glb",
+    "lod1File": null,
+    "category": "architecture",
+    "size_m": [
+      1.92,
+      1.552,
+      0.31
+    ],
+    "tris": 730,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "denizlik alt kenarı orta, duvar orta düzlemi (y=0); dış = -Y. Çerçeve z=0.04..1.49",
+    "movableNodes": [
+      "SashL",
+      "SashR"
+    ],
+    "replaces": [
+      "v1 architecture/window_w*_h150"
+    ],
+    "notes": "Pencere 1.80×1.45 m (cam açıklığı, house-plan), tip=fixed_center_2tilt: #4A4640 profilli doğrama (0.06/0.08), tek kat cam, ispanyolet kol, eğimli mermer dış denizlik + iç denizlik + iç pervaz. Kanat(lar) `Sash*` menteşe pivotlu.",
+    "source": "architecture/src/window_w180_h145.blend",
+    "preview": "previews/architecture/window_w180_h145.png",
+    "tags": [
+      "window",
+      "fixed_center_2tilt"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Frame",
+      "SashL",
+      "SashR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 8
+    }
+  },
+  {
+    "id": "bar_stool",
+    "file": "fixtures/bar_stool.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.38,
+      0.686,
+      0.38
+    ],
+    "tris": 500,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "taban orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Bar tabure 0.38 çap × 0.68 yükseklik: yuvarlak meşe oturak (pahlı), 4 mat çelik bacak (eğik), halka ayak dayama.",
+    "source": "fixtures/src/bar_stool.blend",
+    "preview": "previews/fixtures/bar_stool.png",
+    "tags": [
+      "kitchen",
+      "stool",
+      "bar"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "bar_stool"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "bath_organizer",
+    "file": "fixtures/bath_organizer.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.404,
+      1.4,
+      0.28
+    ],
+    "tris": 1316,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "taban orta, z=0, arka yüz y=0 (duvara yaslı)",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Banyo düzenleyici 0.40×0.28×1.40: eğik merdiven tipi bambu (meşe) çerçeve, 4 raf, rafta hasır sepet (Coir), katlı havlu, losyon/şampuan şişeleri (seramik/terracotta, pirinç pompa).",
+    "source": "fixtures/src/bath_organizer.blend",
+    "preview": "previews/fixtures/bath_organizer.png",
+    "tags": [
+      "bath",
+      "storage",
+      "organizer"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "bath_organizer"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 4
+    }
+  },
+  {
+    "id": "bathtub_freestanding",
+    "file": "fixtures/bathtub_freestanding.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      1.77,
+      0.945,
+      0.75
+    ],
+    "tris": 986,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "taban orta, z=0 (uzun eksen x)",
+    "movableNodes": [],
+    "replaces": [
+      "yok (v1: yok)"
+    ],
+    "notes": "Serbest küvet 1.60×0.75×0.60: oval çift cidarlı seramik gövde (içi çukur, eğimli iç), yuvarlak kenar, 4 pirinç ayak, zemine oturan krom bataryalı sütun + el duşu.",
+    "source": "fixtures/src/bathtub_freestanding.blend",
+    "preview": "previews/fixtures/bathtub_freestanding.png",
+    "tags": [
+      "bath",
+      "tub"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Faucet",
+      "Tub"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 6
+    }
+  },
+  {
+    "id": "coffee_corner",
+    "file": "fixtures/coffee_corner.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      1.02,
+      1.67,
+      0.453
+    ],
+    "tris": 2118,
+    "materials": [
+      "M_Oak",
+      "M_Pal"
+    ],
+    "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Kahve/kahvaltı köşesi 1.00×0.42×1.55: meşe konsol (2 kapak+çekmece) + tezgâh üstünde espresso makinesi (çelik/siyah), su ısıtıcı, ekmek kızartma, 3 fincan, kavanoz; üstte duvar rafı + 3 kavanoz.",
+    "source": "fixtures/src/coffee_corner.blend",
+    "preview": "previews/fixtures/coffee_corner.png",
+    "tags": [
+      "kitchen",
+      "coffee",
+      "breakfast"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "coffee_corner"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 5
+    }
+  },
+  {
+    "id": "fridge_70",
+    "file": "fixtures/fridge_70.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.7,
+      1.852,
+      0.752
+    ],
+    "tris": 1120,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+    "movableNodes": [
+      "DoorLower",
+      "DoorUpper"
+    ],
+    "replaces": [
+      "yok (v1: kutu)"
+    ],
+    "notes": "Buzdolabı 0.70×0.70×1.85, krem gövde: yuvarlatılmış gövde + içi boş (iç duvarlar, 3 raf, sebzelik, kapak rafları). `DoorUpper` (0.70–1.82) ve `DoorLower` (0.06–0.68, dondurucu) sol menteşe pivotlu ayrı düğüm; krom çubuk kulp, pirinç amblem.",
+    "source": "fixtures/src/fridge_70.blend",
+    "preview": "previews/fixtures/fridge_70.png",
+    "tags": [
+      "kitchen",
+      "fridge"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Body",
+      "DoorLower",
+      "DoorUpper"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 5
+    }
+  },
+  {
+    "id": "kb_base_60",
+    "file": "fixtures/kb_base_60.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.61,
+      0.9,
+      0.635
+    ],
+    "tris": 494,
+    "materials": [
+      "M_Pal",
+      "M_SagePaint"
+    ],
+    "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+    "movableNodes": [],
+    "replaces": [
+      "yok (v1: kutu)"
+    ],
+    "notes": "Alt dolap 60 cm: 0.60×0.60×0.90, kaide, shaker kapak (adaçayı), pirinç topuz, meşe tezgâh (butcher) 4 cm.",
+    "source": "fixtures/src/kb_base_60.blend",
+    "preview": "previews/fixtures/kb_base_60.png",
+    "tags": [
+      "kitchen",
+      "base-cabinet"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "kb_base_60"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "kb_base_90",
+    "file": "fixtures/kb_base_90.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.91,
+      0.9,
+      0.635
+    ],
+    "tris": 756,
+    "materials": [
+      "M_Pal",
+      "M_SagePaint"
+    ],
+    "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+    "movableNodes": [],
+    "replaces": [
+      "yok (v1: kutu)"
+    ],
+    "notes": "Alt dolap 90 cm çift kapak: shaker kapaklar, pirinç topuz, meşe tezgâh.",
+    "source": "fixtures/src/kb_base_90.blend",
+    "preview": "previews/fixtures/kb_base_90.png",
+    "tags": [
+      "kitchen",
+      "base-cabinet"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "kb_base_90"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "kb_corner_90",
+    "file": "fixtures/kb_corner_90.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.913,
+      0.9,
+      0.94
+    ],
+    "tris": 583,
+    "materials": [
+      "M_Pal",
+      "M_SagePaint"
+    ],
+    "pivot": "iç köşe: köşe duvar kesişimi orijinde; kollar +X ve -Y... gövde x∈[-0.9,0], y∈[-0.9,0]",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Köşe alt dolap 0.90×0.90: L tezgâh, köşeye bakan tek geniş kapak (45° değil, ön kolda), meşe tezgâh.",
+    "source": "fixtures/src/kb_corner_90.blend",
+    "preview": "previews/fixtures/kb_corner_90.png",
+    "tags": [
+      "kitchen",
+      "base-cabinet",
+      "corner"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "kb_corner_90"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "kb_drawer_60",
+    "file": "fixtures/kb_drawer_60.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.61,
+      0.9,
+      0.651
+    ],
+    "tris": 862,
+    "materials": [
+      "M_Pal",
+      "M_SagePaint"
+    ],
+    "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Çekmeceli alt dolap 60 cm: 3 çekmece cephesi (shaker), pirinç çubuk kulp, meşe tezgâh.",
+    "source": "fixtures/src/kb_drawer_60.blend",
+    "preview": "previews/fixtures/kb_drawer_60.png",
+    "tags": [
+      "kitchen",
+      "base-cabinet"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "kb_drawer_60"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "kb_hob_60",
+    "file": "fixtures/kb_hob_60.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.61,
+      0.91,
+      0.675
+    ],
+    "tris": 1394,
+    "materials": [
+      "M_Pal",
+      "M_SagePaint"
+    ],
+    "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Ocak modülü 0.60×0.60×0.90: seramik 4 gözlü ocak (disk + halka), 4 çelik topuz, fırın kapağı (cam penceresi), krom çubuk kulp, meşe tezgâh yan şeritler.",
+    "source": "fixtures/src/kb_hob_60.blend",
+    "preview": "previews/fixtures/kb_hob_60.png",
+    "tags": [
+      "kitchen",
+      "hob",
+      "oven"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "kb_hob_60"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "kb_sink_90",
+    "file": "fixtures/kb_sink_90.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.91,
+      1.211,
+      0.635
+    ],
+    "tris": 1194,
+    "materials": [
+      "M_Pal",
+      "M_SagePaint"
+    ],
+    "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Eviye modülü 0.90×0.60×0.90 (+batarya 1.20 m): paslanmaz tek göz eviye (içi çukur), meşe tezgâh, ince çekmece-kapak cepheleri, krom batarya (eğik gaga + kol) ve musluk tabanı.",
+    "source": "fixtures/src/kb_sink_90.blend",
+    "preview": "previews/fixtures/kb_sink_90.png",
+    "tags": [
+      "kitchen",
+      "sink"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "kb_sink_90"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "kitchen_hood_60",
+    "file": "fixtures/kitchen_hood_60.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.6,
+      0.906,
+      0.49
+    ],
+    "tris": 235,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "arka-alt orta (duvar y=0); montaj z=1.50 alt",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Davlumbaz 0.60×0.50×0.90 (baca dahil): eğimli çelik gövde, boru bacası, pirinç şerit, 2 filtre çizgisi.",
+    "source": "fixtures/src/kitchen_hood_60.blend",
+    "preview": "previews/fixtures/kitchen_hood_60.png",
+    "tags": [
+      "kitchen",
+      "hood"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "kitchen_hood_60"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "kitchen_island_180",
+    "file": "fixtures/kitchen_island_180.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      1.84,
+      0.92,
+      0.92
+    ],
+    "tris": 1642,
+    "materials": [
+      "M_Pal",
+      "M_SagePaint"
+    ],
+    "pivot": "arka-alt orta (adanın arka yüzü y=0; bar tarafı -Y)",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Mutfak adası/bar 1.80×0.90×0.92: arka 0.60 derinlikte adaçayı alt dolap (3 shaker kapak + çekmece), meşe tezgâh 5 cm ve bar tarafında 0.30 konsollu taşma + 2 çelik konsol, bar ayak çubuğu (pirinç).",
+    "source": "fixtures/src/kitchen_island_180.blend",
+    "preview": "previews/fixtures/kitchen_island_180.png",
+    "tags": [
+      "kitchen",
+      "island",
+      "bar"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "kitchen_island_180"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "kitchen_shelf_90",
+    "file": "fixtures/kitchen_shelf_90.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.9,
+      0.35,
+      0.222
+    ],
+    "tris": 584,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "arka-alt orta (duvar y=0); raf üstü z=0.0 (duvara asılı; boyut içinde z=0..0.26)",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Açık duvar rafı 0.90×0.22: meşe tahta + 2 çelik L braket, üzerinde 3 seramik kavanoz.",
+    "source": "fixtures/src/kitchen_shelf_90.blend",
+    "preview": "previews/fixtures/kitchen_shelf_90.png",
+    "tags": [
+      "kitchen",
+      "shelf"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "kitchen_shelf_90"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "ku_upper_60",
+    "file": "fixtures/ku_upper_60.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.612,
+      0.742,
+      0.364
+    ],
+    "tris": 402,
+    "materials": [
+      "M_Pal",
+      "M_SagePaint"
+    ],
+    "pivot": "arka-alt orta (duvar y=0); alt kenar z=1.45 (zemine göre)",
+    "movableNodes": [],
+    "replaces": [
+      "v1 furniture/kitchen_upper_60"
+    ],
+    "notes": "Üst dolap 60 cm: 0.35 derinlik, shaker kapak(lar), iç raf, üst çıta, pirinç topuz. Montaj kotu z=1.45–2.15.",
+    "source": "fixtures/src/ku_upper_60.blend",
+    "preview": "previews/fixtures/ku_upper_60.png",
+    "tags": [
+      "kitchen",
+      "upper-cabinet"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "ku_upper_60"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 4
+    }
+  },
+  {
+    "id": "ku_upper_90",
+    "file": "fixtures/ku_upper_90.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.912,
+      0.742,
+      0.364
+    ],
+    "tris": 604,
+    "materials": [
+      "M_Pal",
+      "M_SagePaint"
+    ],
+    "pivot": "arka-alt orta (duvar y=0); alt kenar z=1.45 (zemine göre)",
+    "movableNodes": [],
+    "replaces": [
+      "v1 furniture/kitchen_upper_90"
+    ],
+    "notes": "Üst dolap 90 cm: 0.35 derinlik, shaker kapak(lar), iç raf, üst çıta, pirinç topuz. Montaj kotu z=1.45–2.15.",
+    "source": "fixtures/src/ku_upper_90.blend",
+    "preview": "previews/fixtures/ku_upper_90.png",
+    "tags": [
+      "kitchen",
+      "upper-cabinet"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "ku_upper_90"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 5
+    }
+  },
+  {
+    "id": "pantry_cabinet_90",
+    "file": "fixtures/pantry_cabinet_90.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.924,
+      2.1,
+      0.468
+    ],
+    "tris": 2060,
+    "materials": [
+      "M_Pal",
+      "M_SagePaint"
+    ],
+    "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+    "movableNodes": [
+      "DoorL",
+      "DoorR"
+    ],
+    "replaces": [
+      "v1 furniture/pantry_shelf"
+    ],
+    "notes": "Kiler dolabı 0.90×0.45×2.05: kaide + taç, 5 meşe iç raf, rafta kavanoz/kutu/ekmek sepeti. `DoorL`/`DoorR` shaker kapaklar iç kenardan menteşeli ayrı düğümler (çift kanat).",
+    "source": "fixtures/src/pantry_cabinet_90.blend",
+    "preview": "previews/fixtures/pantry_cabinet_90.png",
+    "tags": [
+      "kitchen",
+      "pantry"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Body",
+      "DoorL",
+      "DoorR"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 10
+    }
+  },
+  {
+    "id": "shower_cabin_90",
+    "file": "fixtures/shower_cabin_90.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.914,
+      2.002,
+      0.923
+    ],
+    "tris": 986,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "arka-alt orta (köşe, duvar y=0); ön -Y; 0.90×0.90×2.00",
+    "movableNodes": [
+      "Door"
+    ],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Duşakabin 0.90×0.90×2.00: seramik tekne + gider, alu çerçeveli cam (sabit yan + ön), `Door` ön cam kapı sağ menteşe pivotlu, duş bataryası + yağmurlama başlığı + el duşu krom.",
+    "source": "fixtures/src/shower_cabin_90.blend",
+    "preview": "previews/fixtures/shower_cabin_90.png",
+    "tags": [
+      "bath",
+      "shower"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Cabin",
+      "Door"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 5
+    }
+  },
+  {
+    "id": "shower_round_90",
+    "file": "fixtures/shower_round_90.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.913,
+      2.093,
+      0.914
+    ],
+    "tris": 1180,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "arka-alt orta, duvar y=0",
+    "movableNodes": [
+      "Door"
+    ],
+    "replaces": [],
+    "notes": "90 cm çeyrek daire duş teknesi, kavisli cam, krom kayıt ve ray.",
+    "source": "fixtures/src/shower_round_90.blend",
+    "preview": "previews/fixtures/shower_round_90.png",
+    "tags": [
+      "bath",
+      "shower"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Door",
+      "Fixed0",
+      "Fixed2",
+      "Frame"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 12
+    }
+  },
+  {
+    "id": "spice_rack",
+    "file": "fixtures/spice_rack.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.509,
+      0.317,
+      0.129
+    ],
+    "tris": 1242,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "arka-alt orta (duvar y=0); duvara asılı z=0..0.30",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Baharat rafı 0.50×0.12×0.30: 2 raflı meşe çerçeve, 8 seramik/terracotta baharat kavanozu (pirinç kapak), ön tutucu çıtalar.",
+    "source": "fixtures/src/spice_rack.blend",
+    "preview": "previews/fixtures/spice_rack.png",
+    "tags": [
+      "kitchen",
+      "spice"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "spice_rack"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 4
+    }
+  },
+  {
+    "id": "toilet_cistern",
+    "file": "fixtures/toilet_cistern.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.38,
+      0.804,
+      0.64
+    ],
+    "tris": 764,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+    "movableNodes": [
+      "Lid",
+      "Seat"
+    ],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Klozet 0.38×0.68×0.78: yüksek rezervuar + oval gövde (loft, içi çukur su yüzeyi), `Lid` (kapak) ve `Seat` (oturak) arka menteşe pivotlu ayrı düğümler, krom iki gözlü basma düğmesi.",
+    "source": "fixtures/src/toilet_cistern.blend",
+    "preview": "previews/fixtures/toilet_cistern.png",
+    "tags": [
+      "bath",
+      "toilet"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Body",
+      "Lid",
+      "Seat"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 7
+    }
+  },
+  {
+    "id": "towel_cabinet",
+    "file": "fixtures/towel_cabinet.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.4,
+      1.204,
+      0.235
+    ],
+    "tris": 762,
+    "materials": [
+      "M_Oak",
+      "M_Pal"
+    ],
+    "pivot": "arka-alt orta (duvar y=0); asılı: alt kenar z=0.0 -> montaj z=1.0",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Havlu dolabı 0.40×0.22×1.20 (duvar tipi): meşe gövde, cam ön yok — üst 2 raf açık (yuvarlanmış havlular), alt kapaklı bölme (shaker kapak, pirinç topuz). Havlular Cream/Terracotta/adaçayı.",
+    "source": "fixtures/src/towel_cabinet.blend",
+    "preview": "previews/fixtures/towel_cabinet.png",
+    "tags": [
+      "bath",
+      "storage",
+      "towel"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "towel_cabinet"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 4
+    }
+  },
+  {
+    "id": "towel_rail",
+    "file": "fixtures/towel_rail.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.528,
+      0.9,
+      0.092
+    ],
+    "tris": 448,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "arka-alt orta (duvar y=0); duvara asılı, alt z=0",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Havlu askısı / merdiven radyatör tipi 0.50×0.09×0.90: 2 dikme, 6 yatay çubuk, 2 duvar kulağı (krom) + iki asılı havlu.",
+    "source": "fixtures/src/towel_rail.blend",
+    "preview": "previews/fixtures/towel_rail.png",
+    "tags": [
+      "bath",
+      "towel",
+      "rail"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "towel_rail"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "towel_shelf",
+    "file": "fixtures/towel_shelf.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.63,
+      0.588,
+      0.204
+    ],
+    "tris": 566,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "arka-alt orta (duvar y=0); duvara asılı (z=0 raf altı)",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Havlu rafı 0.60×0.20: meşe raf tahtası, 2 çelik L braket, altta krom havlu çubuğu + asılı havlu, rafta 3 yuvarlanmış havlu.",
+    "source": "fixtures/src/towel_shelf.blend",
+    "preview": "previews/fixtures/towel_shelf.png",
+    "tags": [
+      "bath",
+      "towel",
+      "shelf"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "towel_shelf"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "vanity_80",
+    "file": "fixtures/vanity_80.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.82,
+      1.85,
+      0.507
+    ],
+    "tris": 1250,
+    "materials": [
+      "M_Oak",
+      "M_Pal"
+    ],
+    "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Lavabolu dolap 0.80×0.48×0.85 + ayna: meşe gövde, 2 kapak (pirinç topuz), mermer tezgâh, tezgâh üstü yuvarlak seramik leğen, krom batarya; duvarda pirinç çerçeveli ayna (`Mirror`, krom yansıtıcı) z=1.05–1.85.",
+    "source": "fixtures/src/vanity_80.blend",
+    "preview": "previews/fixtures/vanity_80.png",
+    "tags": [
+      "bath",
+      "vanity",
+      "sink",
+      "mirror"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Cabinet",
+      "Mirror"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 6
+    }
+  },
+  {
+    "id": "washing_machine",
+    "file": "fixtures/washing_machine.glb",
+    "lod1File": null,
+    "category": "fixtures",
+    "size_m": [
+      0.6,
+      0.85,
+      0.631
+    ],
+    "tris": 784,
+    "materials": [
+      "M_Glass",
+      "M_Pal"
+    ],
+    "pivot": "arka-alt orta (duvar y=0, ön -Y)",
+    "movableNodes": [
+      "Door"
+    ],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Çamaşır makinesi 0.60×0.60×0.85: krem gövde, kapak oyuğu, deterjan çekmecesi + 2 topuz + ekran, krom halka. `Door` (yuvarlak, camlı) sol menteşe pivotlu ayrı düğüm.",
+    "source": "fixtures/src/washing_machine.blend",
+    "preview": "previews/fixtures/washing_machine.png",
+    "tags": [
+      "bath",
+      "laundry",
+      "washer"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Body",
+      "Door"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 6
+    }
+  },
+  {
+    "id": "bush_flowering",
+    "file": "outdoor/bush_flowering.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      1.076,
+      0.617,
+      0.988
+    ],
+    "tris": 3128,
+    "materials": [
+      "M_Leaf",
+      "M_Terra"
+    ],
+    "pivot": "taban orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Çiçekli çalı 0.9×0.9: 6 yaprak kümesi + 14 küçük çiçek kümesi (terracotta/blush doku).",
+    "source": "outdoor/src/bush_flowering.blend",
+    "preview": "previews/outdoor/bush_flowering.png",
+    "tags": [
+      "bush",
+      "flowers"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "bush_flowering"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "bush_hedge_2m",
+    "file": "outdoor/bush_hedge_2m.glb",
+    "lod1File": "outdoor/bush_hedge_2m_LOD1.glb",
+    "category": "outdoor",
+    "size_m": [
+      2,
+      1.427,
+      0.562
+    ],
+    "tris": 5352,
+    "materials": [
+      "M_Bark",
+      "M_Leaf"
+    ],
+    "pivot": "taban orta, z=0; uzunluk x boyunca 2 m",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Çit/çalı modülü 2.0×0.6×1.4 (defne/taflan, #6F8F5C): 18 yuvarlak yaprak kümesi ve altı gövde; sınır çitinin arkasına (house-plan hedge).",
+    "source": "outdoor/src/bush_hedge_2m.blend",
+    "preview": "previews/outdoor/bush_hedge_2m.png",
+    "tags": [
+      "bush",
+      "hedge",
+      "boundary"
+    ],
+    "lod1Tris": 2300,
+    "nodes": [
+      "bush_hedge_2m"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "bush_round",
+    "file": "outdoor/bush_round.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      1.402,
+      0.771,
+      1.223
+    ],
+    "tris": 2016,
+    "materials": [
+      "M_Leaf"
+    ],
+    "pivot": "taban orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "v1 outdoor/bush_round"
+    ],
+    "notes": "Defne yuvarlak çalı 1.2×0.8: 7 yaprak kümesi (rastgele sapmalı), alt düzleşmiş.",
+    "source": "outdoor/src/bush_round.blend",
+    "preview": "previews/outdoor/bush_round.png",
+    "tags": [
+      "bush"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "bush_round"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "fence_bars_2m5",
+    "file": "outdoor/fence_bars_2m5.glb",
+    "lod1File": "outdoor/fence_bars_2m5_LOD1.glb",
+    "category": "outdoor",
+    "size_m": [
+      2.5,
+      0.9,
+      0.04
+    ],
+    "tris": 1188,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "alt orta, z=0; 2.5 m x boyunca (duvar üstüne oturur)",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Demir çit modülü 2.5×0.9: 25 dikey çubuk (0.10 aralık), üst/alt kuşak, #4A4640 çelik (house-plan front fence).",
+    "source": "outdoor/src/fence_bars_2m5.blend",
+    "preview": "previews/outdoor/fence_bars_2m5.png",
+    "tags": [
+      "fence",
+      "boundary"
+    ],
+    "lod1Tris": 414,
+    "nodes": [
+      "fence_bars_2m5"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 0
+    }
+  },
+  {
+    "id": "fence_pillar_stone",
+    "file": "outdoor/fence_pillar_stone.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      0.36,
+      1.64,
+      0.36
+    ],
+    "tris": 228,
+    "materials": [
+      "M_Pal",
+      "M_StoneWarm"
+    ],
+    "pivot": "alt orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Çit/kapı sütunu 0.30×0.30×1.60 (house-plan posts): taş kaplama + açık taş başlık + pirinç üst top.",
+    "source": "outdoor/src/fence_pillar_stone.blend",
+    "preview": "previews/outdoor/fence_pillar_stone.png",
+    "tags": [
+      "fence",
+      "pillar"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "fence_pillar_stone"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 1
+    }
+  },
+  {
+    "id": "fence_side_catsafe_2m",
+    "file": "outdoor/fence_side_catsafe_2m.glb",
+    "lod1File": "outdoor/fence_side_catsafe_2m_LOD1.glb",
+    "category": "outdoor",
+    "size_m": [
+      2.009,
+      2.08,
+      0.36
+    ],
+    "tris": 1312,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "alt orta, z=0; 2 m x boyunca; içeri eğim +Y",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Yan sınır çiti 2.0×1.8 (house-plan sides): 40 dikey çubuk + 3 kuşak, üstte içe 45° kıvrık 0.45 m kedi-kaçmaz uzantı.",
+    "source": "outdoor/src/fence_side_catsafe_2m.blend",
+    "preview": "previews/outdoor/fence_side_catsafe_2m.png",
+    "tags": [
+      "fence",
+      "cat-safe"
+    ],
+    "lod1Tris": 458,
+    "nodes": [
+      "fence_side_catsafe_2m"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 1
+    }
+  },
+  {
+    "id": "fire_pit",
+    "file": "outdoor/fire_pit.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      0.963,
+      0.402,
+      0.963
+    ],
+    "tris": 1332,
+    "materials": [
+      "M_Pal",
+      "M_StoneWarm"
+    ],
+    "pivot": "taban orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Ateş çukuru Ø0.9×0.40 (house-plan patio): 14 kesme taş halka, çelik iç kase, kor katmanı (terracotta).",
+    "source": "outdoor/src/fire_pit.blend",
+    "preview": "previews/outdoor/fire_pit.png",
+    "tags": [
+      "patio",
+      "fire"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Embers",
+      "Pit"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "flowerbed_2x1",
+    "file": "outdoor/flowerbed_2x1.glb",
+    "lod1File": "outdoor/flowerbed_2x1_LOD1.glb",
+    "category": "outdoor",
+    "size_m": [
+      2,
+      0.29,
+      1
+    ],
+    "tris": 8556,
+    "materials": [
+      "M_Leaf",
+      "M_Pal"
+    ],
+    "pivot": "taban orta, z=0 (2.0×1.0 modül)",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Çiçeklik modülü 2.0×1.0: açık taş (StoneLight) kenar kaplaması, koyu toprak, 3 sıra çiçek (terracotta/açık çiçek) + yaprak kümeleri, kedi otu demeti (house-plan ciceklik).",
+    "source": "outdoor/src/flowerbed_2x1.blend",
+    "preview": "previews/outdoor/flowerbed_2x1.png",
+    "tags": [
+      "flowerbed",
+      "garden"
+    ],
+    "lod1Tris": 3678,
+    "nodes": [
+      "flowerbed_2x1"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "garden_bench_v2",
+    "file": "outdoor/garden_bench_v2.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      1.5,
+      0.89,
+      0.551
+    ],
+    "tris": 1056,
+    "materials": [
+      "M_Oak",
+      "M_Pal"
+    ],
+    "pivot": "taban orta, z=0; ön -Y",
+    "movableNodes": [],
+    "replaces": [
+      "v1 outdoor/garden_bench"
+    ],
+    "notes": "Bahçe bankı 1.5×0.55×0.86: meşe çıtalı oturak (4) + arkalık (3, 12° eğimli), #4A4640 çelik yan taşıyıcılar + kol dayama.",
+    "source": "outdoor/src/garden_bench_v2.blend",
+    "preview": "previews/outdoor/garden_bench_v2.png",
+    "tags": [
+      "bench",
+      "garden"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "garden_bench_v2"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "garden_bollard",
+    "file": "outdoor/garden_bollard.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      0.15,
+      0.427,
+      0.15
+    ],
+    "tris": 276,
+    "materials": [
+      "M_Glow",
+      "M_Pal"
+    ],
+    "pivot": "taban orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Yol bolardı 0.12×0.45 (house-plan bollard_1..3): çelik gövde + üst emissive şerit (ışık kaynağı yok, yalnız emissive).",
+    "source": "outdoor/src/garden_bollard.blend",
+    "preview": "previews/outdoor/garden_bollard.png",
+    "tags": [
+      "lamp",
+      "bollard"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Glow",
+      "Post"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "garden_chair",
+    "file": "outdoor/garden_chair.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      0.42,
+      0.89,
+      0.42
+    ],
+    "tris": 380,
+    "materials": [
+      "M_Oak",
+      "M_Pal"
+    ],
+    "pivot": "taban orta, z=0; ön -Y",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Bahçe sandalyesi 0.42×0.42×0.88: meşe oturak + 3 sırt çıtası, çelik ayak.",
+    "source": "outdoor/src/garden_chair.blend",
+    "preview": "previews/outdoor/garden_chair.png",
+    "tags": [
+      "chair",
+      "garden"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "garden_chair"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "garden_lamp_post_v2",
+    "file": "outdoor/garden_lamp_post_v2.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      0.23,
+      2.33,
+      0.23
+    ],
+    "tris": 486,
+    "materials": [
+      "M_Glow",
+      "M_Pal"
+    ],
+    "pivot": "taban orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "v1 outdoor/garden_lamp_post"
+    ],
+    "notes": "Bahçe lambası 0.28×2.2: #4A4640 çelik direk (kaide/boyun halkaları), fener gövdesi + çatı, emissive cam (`M_Glow` ayrı malzeme, bloom eşiği altında).",
+    "source": "outdoor/src/garden_lamp_post_v2.blend",
+    "preview": "previews/outdoor/garden_lamp_post_v2.png",
+    "tags": [
+      "lamp",
+      "garden"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Lantern",
+      "Post"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "garden_set_4",
+    "file": "outdoor/garden_set_4.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      1.5,
+      0.899,
+      2.36
+    ],
+    "tris": 2576,
+    "materials": [
+      "M_Oak",
+      "M_Pal"
+    ],
+    "pivot": "taban orta (masa merkezi), z=0",
+    "movableNodes": [],
+    "replaces": [
+      "v1 outdoor/garden_set"
+    ],
+    "notes": "Bahçe takımı: 2 bank + yuvarlak sehpa (bank ön yüzleri masaya bakar), patio oturma alanı (house-plan patio).",
+    "source": "outdoor/src/garden_set_4.blend",
+    "preview": "previews/outdoor/garden_set_4.png",
+    "tags": [
+      "set",
+      "garden"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "garden_set_4"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 5
+    }
+  },
+  {
+    "id": "garden_table_round",
+    "file": "outdoor/garden_table_round.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      0.9,
+      0.459,
+      0.9
+    ],
+    "tris": 464,
+    "materials": [
+      "M_Oak",
+      "M_Pal"
+    ],
+    "pivot": "taban orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "v1 outdoor/garden_coffee_table"
+    ],
+    "notes": "Bahçe sehpa masası Ø0.9×0.45: meşe tabla (pahlı), 3 eğik çelik ayak + halka.",
+    "source": "outdoor/src/garden_table_round.blend",
+    "preview": "previews/outdoor/garden_table_round.png",
+    "tags": [
+      "table",
+      "garden"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "garden_table_round"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 4
+    }
+  },
+  {
+    "id": "garden_wall_2m5",
+    "file": "outdoor/garden_wall_2m5.glb",
+    "lod1File": "outdoor/garden_wall_2m5_LOD1.glb",
+    "category": "outdoor",
+    "size_m": [
+      2.5,
+      0.62,
+      0.3
+    ],
+    "tris": 142,
+    "materials": [
+      "M_Pal",
+      "M_StoneWarm"
+    ],
+    "pivot": "alt orta, z=0; 2.5 m x boyunca, ön -Y (sokak -Y... duvar yönü +Y sokak)",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Sokak sınır duvarı 2.5×0.25×0.60 (house-plan boundary.wall): StoneWarm kesme taş kaplama + açık taş başlık (StoneLight), taş derz dokusu.",
+    "source": "outdoor/src/garden_wall_2m5.blend",
+    "preview": "previews/outdoor/garden_wall_2m5.png",
+    "tags": [
+      "wall",
+      "boundary"
+    ],
+    "lod1Tris": 47,
+    "nodes": [
+      "garden_wall_2m5"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 1
+    }
+  },
+  {
+    "id": "gate_car_leaf_200",
+    "file": "outdoor/gate_car_leaf_200.glb",
+    "lod1File": "outdoor/gate_car_leaf_200_LOD1.glb",
+    "category": "outdoor",
+    "size_m": [
+      2.004,
+      1.553,
+      0.091
+    ],
+    "tris": 1016,
+    "materials": [
+      "M_Oak",
+      "M_Pal"
+    ],
+    "pivot": "zemin; 2.0 m kanat (iki adet bi-parting), orta çizgi x=0 -> sol kanat için x∈[-2,0]",
+    "movableNodes": [
+      "Leaf"
+    ],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Araç sürgülü kapı kanadı 2.0×1.50 (house-plan gate_car, leafWidth 2.0): #4A4640 çerçeve + dikey meşe lambiri dolgu, alt ray tekerleği, üst kılavuz. `Leaf` x ekseninde kayar.",
+    "source": "outdoor/src/gate_car_leaf_200.blend",
+    "preview": "previews/outdoor/gate_car_leaf_200.png",
+    "tags": [
+      "gate",
+      "car"
+    ],
+    "lod1Tris": 354,
+    "nodes": [
+      "gate_car_leaf_200"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 3
+    }
+  },
+  {
+    "id": "gate_pedestrian_120",
+    "file": "outdoor/gate_pedestrian_120.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      1.2,
+      1.5,
+      0.24
+    ],
+    "tris": 614,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "zemin; menteşe sol sütun yüzü (x=-0.60); kanat içe açılır (+Y)",
+    "movableNodes": [
+      "Leaf"
+    ],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Yaya kapısı 1.20×1.50 (house-plan gate_pedestrian): adaçayı boyalı çerçeve + dikey çıtalı dolgu, pirinç kol + mandal, 2 menteşe, alt eşik. `Leaf` menteşe pivotlu (içe açılır).",
+    "source": "outdoor/src/gate_pedestrian_120.blend",
+    "preview": "previews/outdoor/gate_pedestrian_120.png",
+    "tags": [
+      "gate",
+      "pedestrian"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Leaf",
+      "Threshold"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 4
+    }
+  },
+  {
+    "id": "gate_pillar_40",
+    "file": "outdoor/gate_pillar_40.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      0.46,
+      2.06,
+      0.46
+    ],
+    "tris": 330,
+    "materials": [
+      "M_Pal",
+      "M_StoneWarm"
+    ],
+    "pivot": "alt orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Kapı sütunu 0.40×0.40×1.90 (yaya 1.7/araç 1.9): taş kaplama + açık taş başlık + üst top; kapı menteşe/raylar için pirinç lokma.",
+    "source": "outdoor/src/gate_pillar_40.blend",
+    "preview": "previews/outdoor/gate_pillar_40.png",
+    "tags": [
+      "gate",
+      "pillar"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "gate_pillar_40"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 1
+    }
+  },
+  {
+    "id": "gate_side_100",
+    "file": "outdoor/gate_side_100.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      1,
+      2.01,
+      0.36
+    ],
+    "tris": 485,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "zemin; menteşe sol kenar x=-0.50",
+    "movableNodes": [
+      "Leaf"
+    ],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Yan kapı 1.00×1.80 (g_west/g_east): çelik çerçeve + 9 dikey çubuk, üstte içe kıvrık kedi-kaçmaz çıkıntı, mandal. `Leaf` menteşe pivotlu.",
+    "source": "outdoor/src/gate_side_100.blend",
+    "preview": "previews/outdoor/gate_side_100.png",
+    "tags": [
+      "gate",
+      "cat-safe"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Leaf"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "gravel_tile_2m",
+    "file": "outdoor/gravel_tile_2m.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      2,
+      0.075,
+      2
+    ],
+    "tris": 756,
+    "materials": [
+      "M_Gravel",
+      "M_StoneWarm"
+    ],
+    "pivot": "taban orta, z=0 (2×2 m, kalınlık 0.05)",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "2×2 m çakıl döşeme: kenarı taş çerçeveli (StoneWarm), üst yüzü Gravel dokulu, 14 küçük çakıl taşı kabartması (house-plan patio çakıl/taş).",
+    "source": "outdoor/src/gravel_tile_2m.blend",
+    "preview": "previews/outdoor/gravel_tile_2m.png",
+    "tags": [
+      "path",
+      "gravel",
+      "patio"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "gravel_tile_2m"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 4
+    }
+  },
+  {
+    "id": "house_number_plate",
+    "file": "outdoor/house_number_plate.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      0.22,
+      0.14,
+      0.03
+    ],
+    "tris": 242,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "arka-alt orta (sütun yüzü y=0, ön -Y); montaj z=1.45",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Kapı numarası plakası 0.22×0.02×0.14: koyu çelik plaka + pirinç \"12\" (7 segment rakam, house-plan houseNumber; örnek numara).",
+    "source": "outdoor/src/house_number_plate.blend",
+    "preview": "previews/outdoor/house_number_plate.png",
+    "tags": [
+      "number",
+      "gate"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "house_number_plate"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 1
+    }
+  },
+  {
+    "id": "lawn_edge_1m",
+    "file": "outdoor/lawn_edge_1m.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      1,
+      0.1,
+      0.12
+    ],
+    "tris": 108,
+    "materials": [
+      "M_StoneWarm"
+    ],
+    "pivot": "alt orta, z=0; uzunluk x boyunca 1 m",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Çim kenarlığı 1.0×0.12×0.10: taş (StoneWarm) şerit, üst kenarları yuvarlak, çimle zemin arası.",
+    "source": "outdoor/src/lawn_edge_1m.blend",
+    "preview": "previews/outdoor/lawn_edge_1m.png",
+    "tags": [
+      "edging",
+      "garden"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "lawn_edge_1m"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 1
+    }
+  },
+  {
+    "id": "mailbox",
+    "file": "outdoor/mailbox.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      0.36,
+      0.262,
+      0.11
+    ],
+    "tris": 212,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "arka-alt orta (sütun yüzü y=0, ön -Y); montaj z=1.2",
+    "movableNodes": [
+      "Flap"
+    ],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Posta kutusu 0.35×0.10×0.25 (house-plan mailbox): alüminyum gövde, eğimli üst kapak `Flap` üstten menteşeli, pirinç mektup yuvası + etiket penceresi.",
+    "source": "outdoor/src/mailbox.blend",
+    "preview": "previews/outdoor/mailbox.png",
+    "tags": [
+      "mailbox",
+      "gate"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Body",
+      "Flap"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 1
+    }
+  },
+  {
+    "id": "parking_marks_2car",
+    "file": "outdoor/parking_marks_2car.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      7.1,
+      0.09,
+      5.05
+    ],
+    "tris": 256,
+    "materials": [
+      "M_Pal"
+    ],
+    "pivot": "alt orta, z=0 zemin üstü; 7.0×6.5 m, ön -Y",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Araba park işaretleri 2 araç (house-plan parking 7.0×6.5): 3 beyaz şerit (0.10 genişlik, 5.0 m), alt çizgi, 2 lastik takozu (kauçuk) — zemin 6 mm üzerinde düz geometri.",
+    "source": "outdoor/src/parking_marks_2car.blend",
+    "preview": "previews/outdoor/parking_marks_2car.png",
+    "tags": [
+      "parking",
+      "ground"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "Marks",
+      "WheelStop1",
+      "WheelStop2"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": false,
+      "errors": [
+        "floating/detached part in WheelStop1 (56 verts at [-1.75, 1.6, 0.045])",
+        "floating/detached part in WheelStop2 (56 verts at [1.75, 1.6, 0.045])"
+      ],
+      "warnings": 4
+    }
+  },
+  {
+    "id": "pergola_dining",
+    "file": "outdoor/pergola_dining.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      4.6,
+      2.85,
+      3.1
+    ],
+    "tris": 4878,
+    "materials": [
+      "M_Pal",
+      "M_WoodDark"
+    ],
+    "pivot": "zemin, pergola merkezi (4.6×2.8); mutfak kapısı +Y tarafı",
+    "movableNodes": [],
+    "replaces": [
+      "v1 outdoor/pergola_dining"
+    ],
+    "notes": "Pergola yemek alanı: ahşap pergola (6 direk, çift kiriş, 14 çıta, çelik braket) + 2.0×0.9 yemek masası + 6 sandalye (yastıklı) + sarkıtılmış 5 lamba tellemesi.",
+    "source": "outdoor/src/pergola_dining.blend",
+    "preview": "previews/outdoor/pergola_dining.png",
+    "tags": [
+      "pergola",
+      "dining",
+      "garden"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "pergola_dining"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "planter_trough_v2",
+    "file": "outdoor/planter_trough_v2.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      1.085,
+      0.571,
+      0.36
+    ],
+    "tris": 2536,
+    "materials": [
+      "M_Leaf",
+      "M_Terra"
+    ],
+    "pivot": "taban orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "v1 outdoor/planter_trough"
+    ],
+    "notes": "Dikdörtgen terracotta saksı 1.0×0.36×0.30: dudak profili + 5 yaprak kümesi + 7 çiçek.",
+    "source": "outdoor/src/planter_trough_v2.blend",
+    "preview": "previews/outdoor/planter_trough_v2.png",
+    "tags": [
+      "pot",
+      "plant",
+      "trough"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "planter_trough_v2"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "pot_terracotta_l",
+    "file": "outdoor/pot_terracotta_l.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      0.595,
+      0.808,
+      0.574
+    ],
+    "tris": 1840,
+    "materials": [
+      "M_Leaf",
+      "M_Terra"
+    ],
+    "pivot": "taban orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "v1 outdoor/planter_pot"
+    ],
+    "notes": "Terracotta saksı Ø0.54×0.42: lathe profil (dudaklı), içinde çalı + çiçek kümeleri.",
+    "source": "outdoor/src/pot_terracotta_l.blend",
+    "preview": "previews/outdoor/pot_terracotta_l.png",
+    "tags": [
+      "pot",
+      "plant"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "pot_terracotta_l"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 1
+    }
+  },
+  {
+    "id": "pot_terracotta_m",
+    "file": "outdoor/pot_terracotta_m.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      0.426,
+      0.581,
+      0.404
+    ],
+    "tris": 1840,
+    "materials": [
+      "M_Leaf",
+      "M_Terra"
+    ],
+    "pivot": "taban orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "v1 outdoor/planter_pot"
+    ],
+    "notes": "Terracotta saksı Ø0.38×0.30: lathe profil (dudaklı), içinde çalı + çiçek kümeleri.",
+    "source": "outdoor/src/pot_terracotta_m.blend",
+    "preview": "previews/outdoor/pot_terracotta_m.png",
+    "tags": [
+      "pot",
+      "plant"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "pot_terracotta_m"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 1
+    }
+  },
+  {
+    "id": "pot_terracotta_s",
+    "file": "outdoor/pot_terracotta_s.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      0.288,
+      0.388,
+      0.277
+    ],
+    "tris": 1840,
+    "materials": [
+      "M_Leaf",
+      "M_Terra"
+    ],
+    "pivot": "taban orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "v1 outdoor/planter_pot"
+    ],
+    "notes": "Terracotta saksı Ø0.26×0.20: lathe profil (dudaklı), içinde çalı + çiçek kümeleri.",
+    "source": "outdoor/src/pot_terracotta_s.blend",
+    "preview": "previews/outdoor/pot_terracotta_s.png",
+    "tags": [
+      "pot",
+      "plant"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "pot_terracotta_s"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 1
+    }
+  },
+  {
+    "id": "stepping_stone",
+    "file": "outdoor/stepping_stone.glb",
+    "lod1File": null,
+    "category": "outdoor",
+    "size_m": [
+      0.445,
+      0.06,
+      0.392
+    ],
+    "tris": 66,
+    "materials": [
+      "M_StoneWarm"
+    ],
+    "pivot": "taban orta, z=0 (üst yüz z=0.06)",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Basamak taşı 0.45×0.38×0.06: düzensiz yuvarlak köşeli kesme taş, pahlı üst yüzey (house-plan path_terrace_patio).",
+    "source": "outdoor/src/stepping_stone.blend",
+    "preview": "previews/outdoor/stepping_stone.png",
+    "tags": [
+      "path",
+      "stone"
+    ],
+    "lod1Tris": null,
+    "nodes": [
+      "stepping_stone"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "tree_juniper",
+    "file": "outdoor/tree_juniper.glb",
+    "lod1File": "outdoor/tree_juniper_LOD1.glb",
+    "category": "outdoor",
+    "size_m": [
+      1.301,
+      3.958,
+      1.156
+    ],
+    "tris": 3212,
+    "materials": [
+      "M_Bark",
+      "M_Leaf"
+    ],
+    "pivot": "gövde tabanı orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "v1 outdoor/tree_b_tall"
+    ],
+    "notes": "Ardıç/selvi (sütun): 11 yumuşak katmanlı sütun yaprak kütlesi + ince gövde, sınır/ön bahçe vurgusu. _WIND.x sallanma maskesi. LOD1 %50.",
+    "source": "outdoor/src/tree_juniper.blend",
+    "preview": "previews/outdoor/tree_juniper.png",
+    "tags": [
+      "tree",
+      "sway-mask",
+      "conifer"
+    ],
+    "lod1Tris": 1606,
+    "nodes": [
+      "tree_juniper"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "tree_plum",
+    "file": "outdoor/tree_plum.glb",
+    "lod1File": "outdoor/tree_plum_LOD1.glb",
+    "category": "outdoor",
+    "size_m": [
+      3.35,
+      3.524,
+      2.997
+    ],
+    "tris": 7952,
+    "materials": [
+      "M_Bark",
+      "M_Leaf"
+    ],
+    "pivot": "gövde tabanı orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "v1 outdoor/tree_a_round"
+    ],
+    "notes": "Erik: kısa gövde, 5 dal, 20 yaprak kümesi, hafif eğik; kedi tırmanma ağacı için sağlam dallar (house-plan tree_back). Vertex color _WIND.x = rüzgâr sallanma maskesi (gövde tabanı 0 → taç ucu 1). LOD1 %50 ayrı GLB.",
+    "source": "outdoor/src/tree_plum.blend",
+    "preview": "previews/outdoor/tree_plum.png",
+    "tags": [
+      "tree",
+      "sway-mask"
+    ],
+    "lod1Tris": 3976,
+    "nodes": [
+      "tree_plum"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "tree_walnut",
+    "file": "outdoor/tree_walnut.glb",
+    "lod1File": "outdoor/tree_walnut_LOD1.glb",
+    "category": "outdoor",
+    "size_m": [
+      4.373,
+      4.722,
+      3.817
+    ],
+    "tris": 9127,
+    "materials": [
+      "M_Bark",
+      "M_Leaf"
+    ],
+    "pivot": "gövde tabanı orta, z=0",
+    "movableNodes": [],
+    "replaces": [
+      "v1 outdoor/tree_b_tall"
+    ],
+    "notes": "Ceviz: kalın gövde, geniş yuvarlak taç, 6 dal, 26 yaprak kümesi (house-plan tree_west/east). Vertex color _WIND.x = rüzgâr sallanma maskesi (gövde tabanı 0 → taç ucu 1). LOD1 %50 ayrı GLB.",
+    "source": "outdoor/src/tree_walnut.blend",
+    "preview": "previews/outdoor/tree_walnut.png",
+    "tags": [
+      "tree",
+      "sway-mask"
+    ],
+    "lod1Tris": 4563,
+    "nodes": [
+      "tree_walnut"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 2
+    }
+  },
+  {
+    "id": "vegpatch_2x1",
+    "file": "outdoor/vegpatch_2x1.glb",
+    "lod1File": "outdoor/vegpatch_2x1_LOD1.glb",
+    "category": "outdoor",
+    "size_m": [
+      2.001,
+      1.16,
+      1
+    ],
+    "tris": 8880,
+    "materials": [
+      "M_Leaf",
+      "M_Pal"
+    ],
+    "pivot": "taban orta, z=0 (2.0×1.0 modül)",
+    "movableNodes": [],
+    "replaces": [
+      "yok"
+    ],
+    "notes": "Bostan modülü 2.0×1.0: ahşap (meşe) kenarlı yükseltilmiş yatak, toprak, domates sırası (kazık + kırmızı meyve + yaprak), nane/kedi otu sırası (house-plan bostan).",
+    "source": "outdoor/src/vegpatch_2x1.blend",
+    "preview": "previews/outdoor/vegpatch_2x1.png",
+    "tags": [
+      "vegpatch",
+      "garden"
+    ],
+    "lod1Tris": 3816,
+    "nodes": [
+      "vegpatch_2x1"
+    ],
+    "uv": [
+      "UV0 (doku)",
+      "UV1 UVMap_Lightmap (smart-project, örtüşmesiz)"
+    ],
+    "qa": {
+      "pass_": true,
+      "errors": [],
+      "warnings": 5
+    }
+  }
+]

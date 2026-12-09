@@ -359,8 +359,8 @@ namespace BizimKedimiz
                 frame.Add(board);
                 board.AddToClassList("arcade-board3d");
                 board.AddToClassList("arcade-board3d-" + game.Id);
-                var angles = game.Id == "stack" ? new Vector3(20, -28, 0) : new Vector3(52, -22, 0);
-                stage = Arcade3D.ArcadeStage.Create(board, game.Title, angles);
+                var angles = game.Id == "stack" ? new Vector3(20, -28, 0) : new Vector3(44, -24, 0);
+                stage = Arcade3D.ArcadeStage.Create(board, game.Title, angles, 34);
                 stage.Tapped += OnTap;
                 switch (game.Id)
                 {

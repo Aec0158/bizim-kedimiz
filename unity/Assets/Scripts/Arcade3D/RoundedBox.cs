@@ -6,7 +6,7 @@ namespace BizimKedimiz.Arcade3D
     /// <summary>Yumuşak köşeli kutu ağı (oyuncak taş, kart, tuğla). Aynı ölçüler önbellekten gelir.</summary>
     public static class RoundedBox
     {
-        private const int Segments = 4;
+        private const int Segments = 6;
         private static readonly Dictionary<(Vector3, float), Mesh> Cache = new();
 
         public static Mesh Get(Vector3 size, float radius)
@@ -20,6 +20,7 @@ namespace BizimKedimiz.Arcade3D
             var vertices = new List<Vector3>();
             var normals = new List<Vector3>();
             var uvs = new List<Vector2>();
+            var colors = new List<Color>();
             var triangles = new List<int>();
             // Each face is a grid whose lines are dense inside the rounded margin and sparse in the flat middle.
             var faces = new[]
@@ -44,13 +45,18 @@ namespace BizimKedimiz.Arcade3D
                         Mathf.Clamp(p.y, -half.y + radius, half.y - radius), Mathf.Clamp(p.z, -half.z + radius, half.z - radius));
                     var offset = p - inner;
                     var n = offset.sqrMagnitude < 1e-8f ? normal : offset.normalized;
-                    vertices.Add(inner + n * radius);
+                    var vertex = inner + n * radius;
+                    vertices.Add(vertex);
                     normals.Add(n);
+                    // Contact occlusion: darker towards the base, full brightness on upward faces.
+                    var height = Mathf.Clamp01((vertex.y + half.y) / Mathf.Max(.01f, size.y));
+                    var occlusion = Mathf.Max(.5f + .5f * Mathf.SmoothStep(0, .7f, height), Mathf.Clamp01(n.y));
+                    colors.Add(new Color(occlusion, occlusion, occlusion, 1));
                     uvs.Add(new Vector2((us[i] / uHalf + 1) / 2, (vs[j] / vHalf + 1) / 2));
                 }
                 var row = us.Count;
                 // Unity treats clockwise triangles (seen from outside) as front faces.
-                var flip = Vector3.Dot(Vector3.Cross(u, v), normal) < 0;
+                var flip = Vector3.Dot(Vector3.Cross(u, v), normal) > 0;
                 for (var j = 0; j < vs.Count - 1; j++)
                 for (var i = 0; i < row - 1; i++)
                 {
@@ -71,6 +77,7 @@ namespace BizimKedimiz.Arcade3D
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);
             mesh.SetUVs(0, uvs);
+            mesh.SetColors(colors);
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();
             return Cache[key] = mesh;

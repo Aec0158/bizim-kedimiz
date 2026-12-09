@@ -76,15 +76,16 @@ namespace BizimKedimiz.Arcade3D
         {
             if (host?.panel == null || host.layout.width < 4 || host.layout.height < 4) return;
             var rootHeight = Mathf.Max(1, host.panel.visualTree.layout.height);
-            var scale = Mathf.Clamp(Screen.height / rootHeight, 1, 3);
-            var wanted = new Vector2Int(Mathf.Clamp(Mathf.RoundToInt(host.layout.width * scale), 64, 1280),
-                Mathf.Clamp(Mathf.RoundToInt(host.layout.height * scale), 64, 1600));
+            // Render at 1.5× the on-screen pixels and filter down: smooth edges even where URP MSAA is low.
+            var scale = Mathf.Clamp(Screen.height / rootHeight, 1, 3) * 1.5f;
+            var wanted = new Vector2Int(Mathf.Clamp(Mathf.RoundToInt(host.layout.width * scale), 64, 2048),
+                Mathf.Clamp(Mathf.RoundToInt(host.layout.height * scale), 64, 2048));
             if (texture != null && wanted == size) return;
             size = wanted;
             var old = texture;
             texture = new RenderTexture(size.x, size.y, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
             {
-                name = "Mini oyun", antiAliasing = 4
+                name = "Mini oyun", antiAliasing = 4, useMipMap = true, autoGenerateMips = true, filterMode = FilterMode.Trilinear
             };
             cam.targetTexture = texture;
             cam.aspect = (float)size.x / size.y;
@@ -258,15 +259,17 @@ namespace BizimKedimiz.Arcade3D
 
         // ---------- Nesne kurma ----------
 
-        public static Material ToonMaterial(Color colour, Texture texture = null)
+        public static Material ToonMaterial(Color colour, Texture texture = null, float gloss = .55f)
         {
-            if (texture == null && Toon.TryGetValue(colour, out var cached) && cached != null) return cached;
+            var key = new Color(colour.r, colour.g, colour.b, gloss);
+            if (texture == null && Toon.TryGetValue(key, out var cached) && cached != null) return cached;
             var material = new Material(Shader.Find("BizimKedimiz/ArcadeToon"));
             material.SetColor("_Color", colour);
+            material.SetFloat("_Gloss", gloss);
             Color.RGBToHSV(colour, out var h, out var s, out var v);
             material.SetColor("_Shade", Color.HSVToRGB((h + .03f) % 1, Mathf.Min(1, s * 1.12f + .06f), v * .84f));
             if (texture != null) material.SetTexture("_MainTex", texture);
-            else Toon[colour] = material;
+            else Toon[key] = material;
             return material;
         }
 
@@ -280,14 +283,17 @@ namespace BizimKedimiz.Arcade3D
         }
 
         public GameObject Box(string name, Transform parent, Vector3 localPosition, Vector3 boxSize, float radius, Color colour,
-            bool collider = false)
+            bool collider = false, float gloss = .55f, bool contactShadow = false)
         {
             var go = new GameObject(name) { layer = Layer };
             go.transform.SetParent(parent ? parent : transform, false);
             go.transform.localPosition = localPosition;
             go.AddComponent<MeshFilter>().sharedMesh = RoundedBox.Get(boxSize, radius);
-            go.AddComponent<MeshRenderer>().sharedMaterial = ToonMaterial(colour);
+            go.AddComponent<MeshRenderer>().sharedMaterial = ToonMaterial(colour, null, gloss);
             if (collider) go.AddComponent<BoxCollider>().size = boxSize;
+            // A soft shadow slightly offset away from the key light grounds the piece on the surface below it.
+            if (contactShadow)
+                Shadow(go.transform, new Vector3(.06f, -boxSize.y / 2 + .005f, .05f), new Vector2(boxSize.x * 1.28f, boxSize.z * 1.28f), .3f);
             return go;
         }
 
@@ -300,7 +306,8 @@ namespace BizimKedimiz.Arcade3D
             go.transform.SetParent(parent ? parent : transform, false);
             go.transform.localPosition = localPosition;
             go.transform.localScale = Vector3.one * radius * 2;
-            go.GetComponent<MeshRenderer>().sharedMaterial = ToonMaterial(colour, texture);
+            go.GetComponent<MeshFilter>().sharedMesh = LitSphere(go.GetComponent<MeshFilter>().sharedMesh);
+            go.GetComponent<MeshRenderer>().sharedMaterial = ToonMaterial(colour, texture, .2f);
             return go;
         }
 
@@ -336,6 +343,25 @@ namespace BizimKedimiz.Arcade3D
             }
             shadow.Apply();
             return shadow;
+        }
+
+        private static Mesh litSphere;
+
+        /// <summary>The built-in sphere with baked occlusion colours (darker underneath) for the toon shader.</summary>
+        private static Mesh LitSphere(Mesh source)
+        {
+            if (litSphere != null) return litSphere;
+            litSphere = Instantiate(source);
+            litSphere.name = "Gölgeli küre";
+            var colors = new Color[litSphere.vertexCount];
+            var vertices = litSphere.vertices;
+            for (var i = 0; i < colors.Length; i++)
+            {
+                var o = Mathf.Lerp(.55f, 1f, Mathf.SmoothStep(-.5f, .2f, vertices[i].y * 2));
+                colors[i] = new Color(o, o, o, 1);
+            }
+            litSphere.colors = colors;
+            return litSphere;
         }
 
         public static Texture2D Art(string name) => Resources.Load<Texture2D>("ArcadeArt/" + name);

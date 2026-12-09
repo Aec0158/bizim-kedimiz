@@ -47,6 +47,8 @@
     "com.unity.modules.wind": "1.0.0",
     "com.unity.modules.xr": "1.0.0",
     "com.unity.nuget.newtonsoft-json": "3.2.2",
-    "com.unity.pipeline": "1.0.1"
+    "com.unity.pipeline": "1.0.1",
+    "com.yasirkula.nativegallery": "https://github.com/yasirkula/UnityNativeGallery.git#v1.9.5",
+    "com.yasirkula.nativefilepicker": "https://github.com/yasirkula/UnityNativeFilePicker.git#v1.4.4"
   }
 }

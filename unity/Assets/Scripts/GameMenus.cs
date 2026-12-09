@@ -186,6 +186,7 @@ namespace BizimKedimiz
 
         private void ResetContent()
         {
+            ClearChat();
             SetImmersive(false);
             var heading = content.Q("menu-heading");
             content.Clear();
@@ -229,6 +230,16 @@ namespace BizimKedimiz
 
         private void ShowNotes()
         {
+            if (cloud?.SignedIn == true && !string.IsNullOrEmpty(cloud.Room))
+            {
+                ShowChat();
+                return;
+            }
+            ShowLocalNotes();
+        }
+
+        private void ShowLocalNotes()
+        {
             var shared = Card(null, null, "menu-chat-head");
             var head = Row(shared, "menu-profile-row");
             head.Add(Avatar("P", "menu-avatar-soft"));
@@ -237,7 +248,12 @@ namespace BizimKedimiz
             who.Add(Text("Partnerin", "menu-list-title"));
             who.Add(Text(cloud?.SignedIn == true && cloud.Room != null ? "Ortak sohbetiniz" : "Ortak eve katılınca yazışabilirsiniz", "menu-list-detail"));
             head.Add(who);
-            head.Add(IconButton("Aç", "chat", ShowSharedNotes, "menu-soft-button"));
+            head.Add(IconButton("Aç", "chat", () =>
+            {
+                ResetContent();
+                if (cloud?.SignedIn == true && !string.IsNullOrEmpty(cloud.Room)) ShowChat();
+                else { Open(5); ShowAccount(); }
+            }, "menu-soft-button"));
 
             var journal = JsonUtility.FromJson<Journal>(PlayerPrefs.GetString(NotesKey, "{}")) ?? new Journal();
             journal.notes ??= new List<string>();
@@ -321,7 +337,7 @@ namespace BizimKedimiz
             PlayerPrefs.SetString(NotesKey, JsonUtility.ToJson(journal));
             PlayerPrefs.Save();
             ResetContent();
-            ShowNotes();
+            ShowLocalNotes();
         }
 
         private void ShowSettings()

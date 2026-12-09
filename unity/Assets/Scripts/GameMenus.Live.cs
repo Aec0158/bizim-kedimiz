@@ -237,7 +237,7 @@ namespace BizimKedimiz
                 if (stage != null) return;
                 scene.style.display = DisplayStyle.Flex;
                 scene.AddToClassList("arcade-board3d-" + kind);
-                if (kind == "tower") panel.AddToClassList("arcade-stage-stack");
+                panel.AddToClassList(kind == "tower" ? "arcade-stage-stack" : "arcade-stage-" + kind);
                 stage = Arcade3D.ArcadeStage.Create(scene, kind, kind == "tower" ? new Vector3(20, -28, 0) : new Vector3(52, -22, 0));
                 stage.Tapped += OnTap;
                 switch (kind)

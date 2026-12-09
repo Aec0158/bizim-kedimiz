@@ -217,6 +217,73 @@ namespace BizimKedimiz.Data
             ["at"] = new JObject { [".sv"] = "timestamp" }
         });
 
+        /// <summary>Metin veya medya mesajı. Medya önce <see cref="UploadMedia"/> ile yüklenir.</summary>
+        internal Task SendMessage(string text, string mediaId = null, string kind = null, bool once = false, string name = null, long size = 0)
+        {
+            var message = new JObject
+            {
+                ["uid"] = UserId,
+                ["text"] = text,
+                ["at"] = new JObject { [".sv"] = "timestamp" }
+            };
+            if (mediaId != null)
+            {
+                message["media"] = mediaId;
+                message["kind"] = kind;
+                if (once) message["once"] = true;
+                if (!string.IsNullOrEmpty(name)) message["name"] = name.Length > 120 ? name.Substring(0, 120) : name;
+                message["size"] = size;
+            }
+            return Write($"worlds/{Room}/notes/{Guid.NewGuid():N}", message);
+        }
+
+        private const int ChunkChars = 262144;
+
+        /// <summary>Medyayı base64 parçalar halinde odaya yükler (Storage gerekmez). İlerleme 0–1 arası bildirilir.</summary>
+        internal async Task<string> UploadMedia(byte[] bytes, string mime, string name, bool once, string recipient, Action<float> progress)
+        {
+            var id = Guid.NewGuid().ToString("N");
+            var encoded = Convert.ToBase64String(bytes);
+            var count = (encoded.Length + ChunkChars - 1) / ChunkChars;
+            await Write($"worlds/{Room}/mediaIndex/{id}", new JObject
+            {
+                ["sender"] = UserId, ["recipient"] = recipient, ["mime"] = mime,
+                ["name"] = name.Length > 120 ? name.Substring(0, 120) : name,
+                ["count"] = count, ["size"] = bytes.Length, ["once"] = once
+            });
+            for (var i = 0; i < count; i++)
+            {
+                var start = i * ChunkChars;
+                await Write($"worlds/{Room}/media/{id}/chunks/{i}", new JValue(encoded.Substring(start, Math.Min(ChunkChars, encoded.Length - start))));
+                progress?.Invoke((i + 1f) / count);
+            }
+            await Write($"worlds/{Room}/mediaIndex/{id}/ready", new JValue(true));
+            return id;
+        }
+
+        internal Task<JToken> MediaInfo(string id) => Read($"worlds/{Room}/mediaIndex/{id}");
+
+        /// <summary>Tek gösterimlik medyayı açıldı olarak işaretler; ikinci kez açılamaz.</summary>
+        internal Task MarkOpened(string id) =>
+            Write($"worlds/{Room}/mediaIndex/{id}/openedAt", new JObject { [".sv"] = "timestamp" });
+
+        internal async Task<byte[]> DownloadMedia(string id, int count, Action<float> progress)
+        {
+            var builder = new StringBuilder(count * ChunkChars);
+            for (var i = 0; i < count; i++)
+            {
+                builder.Append((string)await Read($"worlds/{Room}/media/{id}/chunks/{i}"));
+                progress?.Invoke((i + 1f) / count);
+            }
+            return Convert.FromBase64String(builder.ToString());
+        }
+
+        internal async Task DeleteMedia(string id, int count)
+        {
+            for (var i = 0; i < count; i++)
+                await Write($"worlds/{Room}/media/{id}/chunks/{i}", null);
+        }
+
         internal Task EditNote(string id, string text) => Write($"worlds/{Room}/notes/{id}/text", new JValue(text));
         internal Task DeleteNote(string id) => Write($"worlds/{Room}/notes/{id}", null);
 

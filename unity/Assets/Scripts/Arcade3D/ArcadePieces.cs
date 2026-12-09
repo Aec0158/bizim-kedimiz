@@ -43,14 +43,14 @@ namespace BizimKedimiz.Arcade3D
             Rows = rows;
             var width = columns * Pitch + .55f;
             var depth = rows * Pitch + .55f;
-            Tray = stage.Box("Tepsi", null, new Vector3(0, -.2f, 0), new Vector3(width, .4f, depth), .32f, tray).transform;
+            Tray = stage.Box("Tepsi", null, new Vector3(0, -.2f, 0), new Vector3(width, .4f, depth), .32f, tray, false, .35f).transform;
             stage.Box("Tepsi içi", Tray, new Vector3(0, .19f, 0), new Vector3(width - .32f, .06f, depth - .32f), .03f,
-                Color.Lerp(tray, Color.white, .35f));
+                Color.Lerp(tray, Color.white, .35f), false, .2f);
             stage.Shadow(null, new Vector3(0, -.42f, 0), new Vector2(width * 1.25f, depth * 1.25f), .18f);
             var total = count < 0 ? columns * rows : count;
             for (var i = 0; i < total; i++)
             {
-                var piece = stage.Box("Taş " + i, null, Position(i, total), new Vector3(.96f, tileHeight, .96f), .2f, tile, true);
+                var piece = stage.Box("Taş " + i, null, Position(i, total), new Vector3(.96f, tileHeight, .96f), .22f, tile, true, .65f, true);
                 Tiles.Add(piece.transform);
             }
         }
@@ -157,7 +157,7 @@ namespace BizimKedimiz.Arcade3D
             pivot.SetParent(Root, false);
             pivot.localPosition = new Vector3(0, .12f, 0);
             var size = new Vector3(.98f, .2f, 1.18f);
-            var card = stage.Box("Kart gövdesi", pivot, Vector3.zero, size, .2f, ArcadePalette.Card, true);
+            var card = stage.Box("Kart gövdesi", pivot, Vector3.zero, size, .2f, ArcadePalette.Card, true, .75f);
             card.GetComponent<BoxCollider>().size = size + Vector3.up * .3f;
             stage.Decal("Pati", pivot, ArcadeStage.IconArt("paw"), new Color(1, 1, 1, .92f), new Vector3(0, .101f, 0), new Vector2(.62f, .62f));
             var plate = stage.Box("Krem yüz", pivot, new Vector3(0, -.09f, 0), new Vector3(.84f, .04f, 1.04f), .02f, ArcadePalette.Cream);
@@ -210,7 +210,7 @@ namespace BizimKedimiz.Arcade3D
         {
             this.stage = stage;
             var plank = stage.Box("Ahşap taban", null, new Vector3(0, -.28f, 0), new Vector3(Span * 1.18f, .4f, Depth * 1.5f), .14f,
-                ArcadePalette.Wood);
+                ArcadePalette.Wood, false, .15f);
             for (var i = -1; i <= 1; i++)
                 stage.Box("Tahta çizgisi", plank.transform, new Vector3(0, .201f, i * Depth * .42f), new Vector3(Span * 1.12f, .01f, .03f), 0,
                     ArcadeStage.Hex("#D8BC8E"));
@@ -229,10 +229,10 @@ namespace BizimKedimiz.Arcade3D
             var colour = ArcadePalette.Bricks[(colourIndex < 0 ? count++ : colourIndex) % ArcadePalette.Bricks.Length];
             var w = Mathf.Max(.05f, WorldWidth(width));
             var brick = stage.Box("Tuğla " + floor, null, new Vector3(WorldX(left) + w / 2, floor * BrickHeight + BrickHeight / 2, 0),
-                new Vector3(w, BrickHeight - .02f, Depth), .09f, colour);
+                new Vector3(w, BrickHeight - .02f, Depth), .09f, colour, false, .6f, true);
             if (w > .7f)
                 stage.Decal("Kedi yüzü", brick.transform, ArcadeStage.Art("cat-face"), Color.white,
-                    new Vector3(0, -.01f, -Depth / 2 - .002f), new Vector2(Mathf.Min(.9f, w * .6f), Mathf.Min(.45f, w * .3f)),
+                    new Vector3(0, 0, -Depth / 2 - .004f), new Vector2(Mathf.Min(.56f, w * .5f), Mathf.Min(.28f, w * .25f)),
                     Quaternion.identity);
             return brick;
         }
@@ -264,7 +264,8 @@ namespace BizimKedimiz.Arcade3D
         public static GameObject Create(ArcadeStage stage, Vector3 local, bool host)
         {
             var colour = host ? ArcadePalette.PinkDeep : ArcadePalette.Card;
-            var token = stage.Box(host ? "Pati pulu" : "Kalp pulu", null, local + Vector3.up * 2.5f, new Vector3(.78f, .22f, .78f), .3f, colour);
+            var token = stage.Box(host ? "Pati pulu" : "Kalp pulu", null, local + Vector3.up * 2.5f, new Vector3(.78f, .22f, .78f), .3f, colour,
+                false, .7f, true);
             stage.Decal("Pul simgesi", token.transform, ArcadeStage.IconArt(host ? "paw" : "heartfill"), Color.white,
                 new Vector3(0, .111f, 0), new Vector2(.5f, .5f));
             var target = local + Vector3.up * .3f;

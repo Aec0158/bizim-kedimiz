@@ -25,8 +25,9 @@ namespace BizimKedimiz
             if (page.panel == null) return;
             if (restored)
             {
+                await EnsureHome();
                 avatarLetter.text = ProfileInitial();
-                await ImportLegacy(null);
+                if (!Shared) await ImportLegacy(null);
                 return;
             }
             if (PlayerPrefs.GetInt(GuestKey) != 1 && section == null) ShowLogin();
@@ -118,7 +119,8 @@ namespace BizimKedimiz
             PlayerPrefs.DeleteKey(GuestKey);
             avatarLetter.text = ProfileInitial();
             status.text = "Hoş geldin! Evin hazırlanıyor…";
-            await ImportLegacy(status);
+            await EnsureHome();
+            if (!Shared) await ImportLegacy(status);
             if (page.panel == null) return;
             // A new account without a room continues to the shared-home setup.
             if (cloud.Room == null)

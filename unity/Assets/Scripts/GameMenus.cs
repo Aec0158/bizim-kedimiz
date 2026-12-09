@@ -154,6 +154,7 @@ namespace BizimKedimiz
                 return;
             }
             section = tab.Id;
+            _ = EnsureHome();
             title.text = tab.Title;
             titleIcon.style.backgroundImage = IconTexture("icon-" + tab.TitleIcon);
             avatarLetter.text = ProfileInitial();
@@ -242,10 +243,10 @@ namespace BizimKedimiz
         {
             var shared = Card(null, null, "menu-chat-head");
             var head = Row(shared, "menu-profile-row");
-            head.Add(Avatar("P", "menu-avatar-soft"));
+            head.Add(Avatar(Shared ? Initial(PartnerName) : "P", "menu-avatar-soft"));
             var who = new VisualElement();
             who.AddToClassList("menu-list-copy");
-            who.Add(Text("Partnerin", "menu-list-title"));
+            who.Add(Text(PartnerName, "menu-list-title"));
             who.Add(Text(cloud?.SignedIn == true && cloud.Room != null ? "Ortak sohbetiniz" : "Ortak eve katılınca yazışabilirsiniz", "menu-list-detail"));
             head.Add(who);
             head.Add(IconButton("Aç", "chat", () =>
@@ -348,7 +349,7 @@ namespace BizimKedimiz
             var copy = new VisualElement();
             copy.AddToClassList("menu-list-copy");
             var signedIn = cloud?.SignedIn == true;
-            copy.Add(Text(signedIn ? cloud.Email : "Bizim Kedimiz", "menu-list-title"));
+            copy.Add(Text(signedIn ? MyName : "Bizim Kedimiz", "menu-list-title"));
             copy.Add(Text(signedIn && cloud.Room != null ? $"Ortak ev · {cloud.Room}" : "Kişisel ev · bu cihazda", "menu-list-detail"));
             row.Add(copy);
             row.Add(IconButton("Hesap", "user", ShowAccount, "menu-soft-button"));
@@ -462,6 +463,7 @@ namespace BizimKedimiz
             Close();
             DisconnectSharedLayout();
             localAlbum?.Dispose();
+            DisconnectHome();
             cloud?.Detach();
             page.RemoveFromHierarchy();
             UnityEngine.Object.Destroy(pageObject);

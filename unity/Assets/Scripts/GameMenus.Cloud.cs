@@ -84,6 +84,7 @@ namespace BizimKedimiz
                     if (sharedFurnishings?.HasPending == true)
                         throw new InvalidOperationException("Önce bekleyen ortak değişikliklerin eşitlenmesini bekle.");
                     DisconnectSharedLayout();
+                    DisconnectHome();
                     cloud.SignOut();
                     avatarLetter.text = ProfileInitial();
                     ShowLogin();
@@ -93,7 +94,7 @@ namespace BizimKedimiz
                     ShowWorldSetup();
                 else
                 {
-                    _ = ImportLegacy(signOutStatus);
+                    AddNameCard();
                     ShowWorldAccess();
                 }
                 return;
@@ -126,6 +127,27 @@ namespace BizimKedimiz
                 password.SetValueWithoutNotify("");
                 if (form.parent != null) ShowAccount();
             }
+        }
+
+        /// <summary>Partnerinin gördüğü adın (ortak evde saklanır).</summary>
+        private async void AddNameCard()
+        {
+            var card = Card("Adın", "Partnerin seni bu adla görür.");
+            var field = new TextField { maxLength = 24 };
+            field.textEdition.placeholder = "Örneğin Ahmet";
+            card.Add(field);
+            var status = Text("", "menu-status");
+            card.Add(status);
+            CloudButton(card, "Adı kaydet", status, async () =>
+            {
+                var name = field.value.Trim();
+                if (name.Length == 0) throw new InvalidOperationException("Bir ad yaz.");
+                await EnsureHome();
+                await SaveMyName(name);
+                status.text = "Adın kaydedildi.";
+            }, "menu-secondary");
+            await EnsureHome();
+            if (card.panel != null && string.IsNullOrEmpty(field.value)) field.value = MyName;
         }
 
         private void ShowWorldSetup()

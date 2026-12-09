@@ -170,10 +170,9 @@ namespace BizimKedimiz
                 element.AddToClassList(name);
         }
 
-        private string ProfileInitial()
-        {
-            var email = cloud?.SignedIn == true ? cloud.Email : null;
-            return string.IsNullOrEmpty(email) ? "B" : email.Substring(0, 1).ToUpperInvariant();
-        }
+        private string ProfileInitial() => cloud?.SignedIn == true ? Initial(MyName) : "B";
+
+        private static string Initial(string name) =>
+            string.IsNullOrWhiteSpace(name) ? "?" : name.Trim().Substring(0, 1).ToUpper(new System.Globalization.CultureInfo("tr-TR"));
     }
 }

@@ -31,10 +31,12 @@ namespace BizimKedimiz
             HideHeading();
             var head = Card(null, null, "chat-head");
             var row = Row(head, "menu-profile-row");
-            row.Add(Avatar("P", "menu-avatar-soft"));
+            var partnerAvatar = Avatar(Initial(PartnerName), "menu-avatar-soft");
+            row.Add(partnerAvatar);
             var who = new VisualElement();
             who.AddToClassList("menu-list-copy");
-            who.Add(Text("Partnerin", "menu-list-title"));
+            var partnerLabel = Text(PartnerName, "menu-list-title");
+            who.Add(partnerLabel);
             var presence = Text("Ortak sohbetiniz", "menu-list-detail");
             who.Add(presence);
             row.Add(who);
@@ -58,7 +60,10 @@ namespace BizimKedimiz
                     return;
                 }
                 partner = owner == cloud.UserId ? (string)await cloud.Partner() : owner;
+                await EnsureHome();
                 if (list.panel == null) return;
+                partnerLabel.text = PartnerName;
+                partnerAvatar.Q<Label>().text = Initial(PartnerName);
                 if (partner == null)
                 {
                     status.text = "Partnerin ortak eve katılınca burada yazışabilirsiniz.";
@@ -110,8 +115,8 @@ namespace BizimKedimiz
             {
                 var empty = new VisualElement();
                 empty.AddToClassList("menu-empty");
-                empty.Add(Avatar("P", "menu-empty-avatar"));
-                empty.Add(Text("Partnerin", "menu-empty-title"));
+                empty.Add(Avatar(Initial(PartnerName), "menu-empty-avatar"));
+                empty.Add(Text(PartnerName, "menu-empty-title"));
                 empty.Add(Text("Bir mesaj, gününü güzelleştirebilir.\nİlk küçük notunu bırak ♡", "menu-empty-copy"));
                 list.Add(empty);
                 return;

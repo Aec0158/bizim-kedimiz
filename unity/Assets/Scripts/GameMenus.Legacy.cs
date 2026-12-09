@@ -14,7 +14,8 @@ namespace BizimKedimiz
 
         private async Task ImportLegacy(Label status)
         {
-            if (cloud?.SignedIn != true || cloud.Room == null) return;
+            // With a shared home the cat and pantry come from the room itself, not from a device copy.
+            if (cloud?.SignedIn != true || cloud.Room == null || Shared) return;
             var uid = cloud.UserId;
             var key = LegacyKey(uid, cloud.Room);
             if (PlayerPrefs.GetInt(key) == 1) return;

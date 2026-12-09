@@ -18,15 +18,7 @@ namespace BizimKedimiz
         private static DecorWallet Wallet() =>
             JsonUtility.FromJson<DecorWallet>(PlayerPrefs.GetString(DecorWalletKey, "{}")) ?? new DecorWallet();
 
-        private static bool OwnsDecoration(string id) => Wallet().purchases.Any(p => p.id == id);
-
-        private static (int Coins, int Stars) Funds(int careCount, DecorWallet wallet)
-        {
-            var gameStars = ArcadeGames.Sum(game => Enumerable.Range(0, Challenges.Length)
-                .Sum(level => Math.Min(100, (BestScore(game.Id, level) ?? 0) / 20)));
-            return (Math.Max(0, careCount * 3 + gameStars - wallet.purchases.Sum(p => p.paid)),
-                careCount * 5 + gameStars);
-        }
+        private static bool OwnsDecoration(string id) => SharedOwned.Contains(id) || Wallet().purchases.Any(p => p.id == id);
 
         private int shopTab;
 
@@ -59,30 +51,31 @@ namespace BizimKedimiz
             var body = new VisualElement();
             content.Add(body);
 
-            var count = 0;
-            try
-            {
-                var pet = await PantryAccess.LocalDatabase.Read("rooms/" + LocalPantryDatabase.RoomId + "/pet");
-                count = (int?)pet?["careCount"] ?? 0;
-            }
+            Ledger ledger;
+            try { ledger = await LoadLedger(); }
             catch (Exception ex)
             {
                 Debug.LogWarning(ex.Message);
+                ledger = new Ledger();
             }
             if (head.panel == null) return;
-            var (coins, stars) = Funds(count, Wallet());
-            coinsChip.Q<Label>().text = coins.ToString();
-            starsChip.Q<Label>().text = stars.ToString();
-            help.text = $"{stars} yıldız · Nasıl kazanırım?";
-            if (shopTab == 0) ShowDecor(body, count, coinsChip.Q<Label>(), starsChip.Q<Label>());
+            SharedOwned.UnionWith(ledger.Owned);
+            coinsChip.Q<Label>().text = ledger.Coins.ToString();
+            starsChip.Q<Label>().text = ledger.Stars.ToString();
+            help.text = $"{ledger.Stars} yıldız · Nasıl kazanırım?";
+            if (shopTab == 0) ShowDecor(body, ledger);
             else ShowPlacement(body);
 
-            var purchases = Wallet().purchases;
-            var history = new Foldout { text = "Son satın almalar", value = false };
+            var history = new Foldout { text = Shared ? "Ortak satın almalar" : "Son satın almalar", value = false };
             history.AddToClassList("menu-fold");
-            if (purchases.Count == 0) history.Add(Text("Henüz bir şey almadın."));
-            foreach (var purchase in Enumerable.Reverse(purchases).Take(12))
-                history.Add(Text($"{ItemCatalog.Get(purchase.id)?.title ?? purchase.id} · {purchase.paid} Pati Parası"));
+            var rows = HouseJson.Entries(ledger.Purchases).Select(e => e.Value).Reverse().Take(12).ToArray();
+            if (rows.Length == 0) history.Add(Text("Henüz bir şey almadınız."));
+            foreach (var row in rows)
+            {
+                var title = ItemCatalog.Get((string)row["item"])?.title ?? (string)row["item"];
+                var who = NameOf((string)row["by"], (string)row["by"] == HomeUser ? "Sen" : "Partnerin");
+                history.Add(Text($"{title} · {(int?)row["price"] ?? 0} Pati Parası · {who}"));
+            }
             content.Add(history);
         }
 
@@ -113,12 +106,10 @@ namespace BizimKedimiz
             }
         }
 
-        private void ShowDecor(VisualElement body, int careCount, Label coinsLabel, Label starsLabel)
+        private void ShowDecor(VisualElement body, Ledger ledger)
         {
-            var wallet = Wallet();
-            var (coins, stars) = Funds(careCount, wallet);
             var offers = ItemCatalog.All.Where(item => item.price > 0).ToArray();
-            var heading = Section(null, "Mobilya ve dekor", $"{offers.Length} ürün", body);
+            Section(null, "Mobilya ve dekor", $"{offers.Length} ürün", body);
             var grid = Row(body, "menu-shop-grid");
             var previews = UnityEngine.Object.FindFirstObjectByType<ItemPreviewRenderer>();
             var pending = new Queue<(ItemDef Item, VisualElement Target)>();
@@ -140,9 +131,13 @@ namespace BizimKedimiz
                 var detail = Text("", "menu-product-note");
                 card.Add(detail);
                 grid.Add(card);
-                var owned = OwnsDecoration(item.id);
-                UpdateOffer();
-                buy.clicked += () =>
+                var owned = ledger.Owned.Contains(item.id) || OwnsDecoration(item.id);
+                detail.text = owned ? (Shared ? "Ortak envanterinizde. Oda düzenleyiciden yerleştirebilirsiniz." : "Envanterinde. Oda düzenleyiciden yerleştirebilirsin.") :
+                    ledger.Stars < item.stars ? $"{item.stars} yıldızda açılır. {item.stars - ledger.Stars} yıldız kaldı." :
+                    ledger.Coins < item.price ? $"{item.price - ledger.Coins} Pati Parası eksik." : "Satın almaya hazır.";
+                buy.SetEnabled(!owned && ledger.Stars >= item.stars && ledger.Coins >= item.price);
+                buy.text = owned ? "Sahipsiniz" : "Satın al";
+                buy.clicked += async () =>
                 {
                     if (buy.text == "Satın al")
                     {
@@ -150,30 +145,20 @@ namespace BizimKedimiz
                         buy.AddToClassList("menu-primary");
                         return;
                     }
-                    wallet = Wallet();
-                    (coins, stars) = Funds(careCount, wallet);
-                    if (coins < item.price || stars < item.stars || OwnsDecoration(item.id))
+                    buy.SetEnabled(false);
+                    try
                     {
-                        owned = OwnsDecoration(item.id);
-                        UpdateOffer();
-                        return;
+                        await Buy(item);
+                        ResetContent();
+                        ShowShop();
                     }
-                    wallet.purchases.Add(new DecorPurchase { id = item.id, paid = item.price });
-                    PlayerPrefs.SetString(DecorWalletKey, JsonUtility.ToJson(wallet));
-                    PlayerPrefs.Save();
-                    ResetContent();
-                    ShowShop();
+                    catch (Exception error)
+                    {
+                        detail.text = error.Message;
+                        buy.RemoveFromClassList("menu-primary");
+                        buy.text = "Satın al";
+                    }
                 };
-
-                void UpdateOffer()
-                {
-                    detail.text = owned ? "Envanterinde. Oda düzenleyiciden yerleştirebilirsin." :
-                        stars < item.stars ? $"{item.stars} yıldızda açılır. {item.stars - stars} yıldız kaldı." :
-                        coins < item.price ? $"{item.price - coins} Pati Parası eksik." : "Satın almaya hazır.";
-                    buy.RemoveFromClassList("menu-primary");
-                    buy.SetEnabled(!owned && stars >= item.stars && coins >= item.price);
-                    buy.text = owned ? "Sahipsin" : "Satın al";
-                }
             }
 
             // Render real 3D thumbnails one per frame so the page opens instantly.

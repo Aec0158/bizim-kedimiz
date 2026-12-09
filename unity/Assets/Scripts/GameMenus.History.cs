@@ -29,8 +29,8 @@ namespace BizimKedimiz
         {
             SettingsDetail("Bakım geçmişi");
             var summary = Card("Bakım geçmişi", "Bakımlar yükleniyor…", "menu-card-sage");
-            var database = PantryAccess.LocalDatabase;
-            var path = "rooms/" + LocalPantryDatabase.RoomId;
+            var database = HomeDb;
+            var path = HomePath;
             try
             {
                 var pet = await database.Read(path + "/pet");
@@ -38,6 +38,21 @@ namespace BizimKedimiz
                 if (summary.parent == null) return;
                 var rows = HouseJson.Entries(entries).Select(e => e.Value)
                     .OrderByDescending(e => (long?)e["at"] ?? 0).ToArray();
+                if (Shared)
+                {
+                    // Who looked after the cat: count care events per member.
+                    var people = Card("Kişiler", null);
+                    var byUser = rows.GroupBy(r => (string)r["actorUid"] ?? (string)r["uid"] ?? "").Where(g => g.Key.Length > 0)
+                        .OrderByDescending(g => g.Count()).ToArray();
+                    var total = Math.Max(1, byUser.Sum(g => g.Count()));
+                    foreach (var group in byUser)
+                    {
+                        var who = NameOf(group.Key, group.Key == cloud.UserId ? "Sen" : "Partnerin");
+                        people.Add(new ProgressBar { lowValue = 0, highValue = 100, value = group.Count() * 100f / total,
+                            title = $"{who} · {group.Count()} bakım" });
+                    }
+                    if (byUser.Length == 0) people.Add(Text("Henüz kayıtlı bakım yok."));
+                }
                 var count = ((int?)pet?["careCount"] ?? 0);
                 var xp = count * 10;
                 summary.Q<Label>(className: "menu-copy").text = $"Seviye {1 + xp / 100} · {xp} XP · {count} bakım";
@@ -77,12 +92,13 @@ namespace BizimKedimiz
             SettingsDetail("Anı albümü");
             localAlbum ??= new AlbumService(PantryAccess.LocalDatabase, LocalPantryDatabase.RoomId,
                 LocalPantryDatabase.UserId, () => true);
+            var album = HouseServices.Album ?? localAlbum;
             var composer = Card("Anı albümü", null, "menu-card-sage");
             var status = Text("", "menu-status");
             composer.Add(status);
             try
             {
-                var photos = await localAlbum.List();
+                var photos = await album.List();
                 if (composer.parent == null) return;
                 const int perPage = 4;
                 var pages = Math.Max(1, (photos.Count + perPage - 1) / perPage);
@@ -97,7 +113,7 @@ namespace BizimKedimiz
                     capture.SetEnabled(false);
                     try
                     {
-                        await localAlbum.Upload(house.cameraRig.GetComponent<Camera>(), caption.value.Trim());
+                        await album.Upload(house.cameraRig.GetComponent<Camera>(), caption.value.Trim());
                         if (composer.parent != null) ShowAlbum(0);
                     }
                     catch (Exception ex)
@@ -164,7 +180,7 @@ namespace BizimKedimiz
                 delete.SetEnabled(false);
                 try
                 {
-                    await localAlbum.Delete(photo.Id);
+                    await (HouseServices.Album ?? localAlbum).Delete(photo.Id);
                     if (card.parent != null) ShowAlbum(pageIndex);
                 }
                 catch (Exception ex)

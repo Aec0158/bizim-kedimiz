@@ -55,7 +55,7 @@ namespace BizimKedimiz
 
             var together = Card(null, null, "menu-together-card");
             var top = Row(together, "menu-together-head");
-            top.Add(Avatar("P", "menu-avatar-soft"));
+            top.Add(Avatar(Shared ? Initial(PartnerName) : "P", "menu-avatar-soft"));
             var copy = new VisualElement();
             copy.AddToClassList("menu-together-copy");
             copy.Add(Text("BİRLİKTE OYNA", "menu-eyebrow"));
@@ -184,8 +184,9 @@ namespace BizimKedimiz
             var me = Row(players, "arcade-player");
             me.Add(Avatar(ProfileInitial(), "arcade-avatar"));
             var meCopy = new VisualElement();
-            meCopy.Add(Text("Sen · Rekor", "arcade-player-name"));
-            meCopy.Add(Text(best?.ToString() ?? "—", "arcade-player-score"));
+            meCopy.Add(Text($"{MyName} · Sen", "arcade-player-name"));
+            var myScore = Text(best?.ToString() ?? "—", "arcade-player-score");
+            meCopy.Add(myScore);
             me.Add(meCopy);
             var middle = new VisualElement();
             middle.AddToClassList("arcade-versus-middle");
@@ -197,17 +198,37 @@ namespace BizimKedimiz
             var them = Row(players, "arcade-player arcade-player-right");
             var themCopy = new VisualElement();
             themCopy.AddToClassList("arcade-player-copy");
-            themCopy.Add(Text("Son oyun", "arcade-player-name"));
-            themCopy.Add(Text(last?.score.ToString() ?? "—", "arcade-player-score"));
+            var themName = Text(Shared ? PartnerName : "Son oyun", "arcade-player-name");
+            var themScore = Text(Shared ? "—" : last?.score.ToString() ?? "—", "arcade-player-score");
+            themCopy.Add(themName);
+            themCopy.Add(themScore);
             them.Add(themCopy);
-            them.Add(Avatar("?", "arcade-avatar arcade-avatar-soft"));
+            var themAvatar = Avatar(Shared ? Initial(PartnerName) : "?", "arcade-avatar arcade-avatar-soft");
+            them.Add(themAvatar);
             var track = new VisualElement();
             track.AddToClassList("arcade-progress");
             var fill = new VisualElement();
             fill.AddToClassList("arcade-progress-fill");
             track.Add(fill);
             versus.Add(track);
-            versus.Add(Text(best.HasValue ? $"Rekor {best}" : "İlk rekorunu kur!", "arcade-progress-note"));
+            var note = Text(best.HasValue ? $"Rekor {best}" : "İlk rekorunu kur!", "arcade-progress-note");
+            versus.Add(note);
+            _ = FillRecords();
+
+            async System.Threading.Tasks.Task FillRecords()
+            {
+                try
+                {
+                    var (mine, partner) = await Records(game.Id, level);
+                    if (versus.panel == null) return;
+                    myScore.text = mine?.ToString() ?? "—";
+                    if (Shared) themScore.text = partner?.ToString() ?? "—";
+                    var top = Math.Max(mine ?? 0, partner ?? 0);
+                    note.text = top == 0 ? "İlk rekoru kur!" :
+                        Shared && partner > (mine ?? 0) ? $"{PartnerName} önde · Rekor {partner}" : $"Rekor {top}";
+                }
+                catch (Exception error) { Debug.LogWarning(error.Message); }
+            }
 
             var chips = Row(content, "arcade-chips");
             chips.Add(Chip(challenge.Name, "paw", "arcade-chip"));
@@ -259,6 +280,7 @@ namespace BizimKedimiz
             var record = score > 0 && (!previous.HasValue || score > previous.Value);
             if (!previous.HasValue || score > previous.Value)
                 PlayerPrefs.SetInt(RecordKey(game.Id, level), score);
+            _ = SaveRecord(game.Id, level, score);
             PlayerPrefs.SetString(ScoresKey, JsonUtility.ToJson(scores));
             PlayerPrefs.Save();
 

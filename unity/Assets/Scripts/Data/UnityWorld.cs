@@ -38,6 +38,8 @@ namespace BizimKedimiz.Data
         public string UserId { get; private set; }
         public string Email { get; private set; }
         public string Room { get; private set; }
+        /// <summary>Google hesabındaki ad (yalnızca Google girişinde gelir).</summary>
+        public string DisplayName { get; private set; }
         public bool Configured => config != null && !string.IsNullOrWhiteSpace(config.apiKey) &&
             Uri.TryCreate(config.databaseUrl, UriKind.Absolute, out var uri) && uri.Scheme == "https";
         public bool SignedIn => UserId != null;
@@ -78,6 +80,7 @@ namespace BizimKedimiz.Data
             CheckSession(run);
             UserId = (string)data["localId"];
             Email = (string)data["email"];
+            DisplayName = (string)data["firstName"] ?? (string)data["displayName"] ?? (string)data["fullName"];
             ReadTokens(data, "idToken", "refreshToken", "expiresIn");
             try
             {
@@ -260,6 +263,11 @@ namespace BizimKedimiz.Data
             await Write($"worlds/{Room}/mediaIndex/{id}/ready", new JValue(true));
             return id;
         }
+
+        // Ortak ev verisi (kedi, kiler, bakım, mağaza, rekorlar, profiller) için ham erişim.
+        internal Task<JToken> ReadPath(string path) => Read(path);
+        internal Task PatchPath(string path, JObject values) =>
+            Database(path, "PATCH", values.ToString(Newtonsoft.Json.Formatting.None));
 
         internal Task<JToken> MediaInfo(string id) => Read($"worlds/{Room}/mediaIndex/{id}");
 

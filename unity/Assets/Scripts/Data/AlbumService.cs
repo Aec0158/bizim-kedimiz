@@ -60,6 +60,42 @@ namespace BizimKedimiz.Data
             return Save(Capture(camera, extraUiLayers), caption);
         }
 
+        /// <summary>Telefon galerisinden seçilen bir fotoğrafı (en fazla 900 px, JPEG) albüme ekler.</summary>
+        public Task<string> UploadImage(Texture2D source, string caption = "")
+        {
+            CheckOnline();
+            if (source == null) throw new ArgumentNullException(nameof(source));
+            if (caption == null || caption.Length > 200)
+                throw new ArgumentException("Fotoğraf açıklaması en fazla 200 karakter olabilir.", nameof(caption));
+            return Save(Encode(source), caption);
+        }
+
+        public static string Encode(Texture2D source)
+        {
+            var size = Fit(source.width, source.height);
+            var target = RenderTexture.GetTemporary(size.x, size.y, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            var texture = new Texture2D(size.x, size.y, TextureFormat.RGB24, false);
+            var previous = RenderTexture.active;
+            try
+            {
+                Graphics.Blit(source, target);
+                RenderTexture.active = target;
+                texture.ReadPixels(new Rect(0, 0, size.x, size.y), 0, 0);
+                foreach (var quality in new[] { 82, 70, 58, 45, 32, 20 })
+                {
+                    var bytes = texture.EncodeToJPG(quality);
+                    if (FitsPayload(bytes.Length)) return Prefix + Convert.ToBase64String(bytes);
+                }
+                throw new InvalidOperationException("Fotoğraf albüm boyut sınırına sığmadı.");
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                UnityEngine.Object.Destroy(texture);
+                RenderTexture.ReleaseTemporary(target);
+            }
+        }
+
         private async Task<string> Save(string image, string caption)
         {
             for (var attempt = 0; ; attempt++)

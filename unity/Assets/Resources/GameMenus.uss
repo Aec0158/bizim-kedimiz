@@ -1387,3 +1387,32 @@
     background-color: #fffaf6;
 }
 #menu-page .chat-once-toggle:checked .unity-toggle__checkmark { background-color: #94434e; border-color: #94434e; -unity-background-image-tint-color: #ffffff; }
+
+/* ---------- Elmas, Pass, Kedilerim, Kedimiz ---------- */
+#menu-page .shop-promo {
+    flex-direction: row;
+    align-items: center;
+    min-height: 76px;
+    margin-bottom: 14px;
+    padding: 10px 16px;
+    border-radius: 26px;
+    border-width: 0;
+    background-color: #94434e;
+}
+.shop-promo-icon { width: 34px; height: 34px; -unity-background-image-tint-color: #ffe3a8; }
+#menu-page .shop-promo .menu-list-title { color: #ffffff; }
+#menu-page .shop-promo .menu-list-detail { color: #f6dde2; }
+.shop-promo .menu-list-caret { -unity-background-image-tint-color: #ffffff; }
+.elmas-test-note { flex-direction: row-reverse; align-items: center; background-color: #fff6e3; border-color: #f0dca8; }
+.elmas-test-note .menu-copy { flex-shrink: 1; margin: 0 0 0 10px; font-size: 14px; }
+.elmas-test-icon { width: 22px; height: 22px; -unity-background-image-tint-color: #c28a17; }
+.elmas-pass-active { background-color: #fbecc8; border-color: #f0d48d; }
+.menu-product.elmas-pass { min-height: 330px; }
+.cat-card-current { border-color: #94434e; border-width: 2px; }
+.cat-page-portrait { width: 84px; height: 84px; border-radius: 42px; overflow: hidden; background-color: #f3ebe4; }
+.cat-page-head .menu-list-copy { margin-left: 16px; }
+#menu-page .cat-bond-title { font-size: 17px; color: #94434e; -unity-font: resource("Fonts/DMSans-Bold"); }
+.cat-bond-sulking { background-color: #f3e3e5; border-color: #e3bcc2; }
+.cat-bond-angry { background-color: #fbe9e2; border-color: #efc4b3; }
+.cat-bond-love { background-color: #fdf0f2; border-color: #f2ccd3; }
+.cat-bond-card .menu-list-copy { margin-left: 14px; }

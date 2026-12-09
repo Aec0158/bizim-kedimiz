@@ -128,3 +128,18 @@
 .cat-primary { background-color: #a85141; color: #fff5e6; }
 .cat-secondary { background-color: #e5d0b7; color: #5b4537; }
 .cat-hidden { display: none; }
+
+/* ---------- 2026 görünüm yenilemesi ---------- */
+.cat-root Label, .cat-root Button {
+    -unity-font-definition: initial;
+    -unity-font: resource("Fonts/DMSans-Bold");
+}
+/* The home card replaces the old "Kedim" pill. */
+.cat-open { display: none; }
+.cat-speech, .cat-ring, .cat-wardrobe {
+    background-color: rgba(255, 250, 246, 0.97);
+    border-color: rgba(230, 219, 216, 0.95);
+    color: #5b4537;
+}
+.cat-ring { border-radius: 30px; }
+.cat-wardrobe { border-radius: 28px; }

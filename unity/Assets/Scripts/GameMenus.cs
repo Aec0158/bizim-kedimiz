@@ -105,6 +105,7 @@ namespace BizimKedimiz
             });
             updateInsets = page.schedule.Execute(SetSafeArea).Every(250);
             Close();
+            BuildHomeCard();
             _ = StartupAuth();
         }
 
@@ -354,6 +355,9 @@ namespace BizimKedimiz
             row.Add(copy);
             row.Add(IconButton("Hesap", "user", ShowAccount, "menu-soft-button"));
 
+            ListRow("heartfill", "berry", "Kedimiz", "Kişiliği ve ikinize karşı duyguları", ShowCatPage);
+            ListRow("cat", "honey", "Kedilerim", "Kedini seç, adını değiştir", ShowMyCats);
+            ListRow("diamond", "sky", "Elmas ve Pass", "Elmas, Pass ve Pati Parası", ShowElmas);
             ListRow("images", "honey", "Anı albümü", "Birlikte biriktirdiğiniz kareler", () => ShowAlbum(0));
             ListRow("chart", "sage", "Bakım geçmişi", "İkinizin bakım özeti", ShowCareHistory);
             ListRow("door", "sage", "Oda yönetimi", "Üyelik ve ortak eviniz", ShowAccount);
@@ -464,6 +468,7 @@ namespace BizimKedimiz
             DisconnectSharedLayout();
             localAlbum?.Dispose();
             DisconnectHome();
+            DisposeHomeCard();
             cloud?.Detach();
             page.RemoveFromHierarchy();
             UnityEngine.Object.Destroy(pageObject);

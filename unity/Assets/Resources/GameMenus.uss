@@ -1237,3 +1237,31 @@
 .login-divider { align-items: center; margin: 18px 0 8px; }
 #menu-page .login-divider-label { font-size: 14px; color: #9a8577; }
 #menu-page #login-guest { align-self: center; margin-top: 6px; color: #725a4b; }
+
+/* ---------- 3B mini oyun sahneleri ---------- */
+.arcade-board3d {
+    height: 440px;
+    margin: 0 -16px;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.arcade-board3d-stack { height: 520px; }
+.arcade-stage-stack {
+    background-image: resource("ArcadeArt/sky");
+    -unity-background-scale-mode: scale-and-crop;
+    border-color: #ecd6d6;
+}
+.arcade-stage-catch { background-color: #f6ecef; }
+.arcade-stage-memory { background-color: #eee6f6; }
+.arcade-stage-number { background-color: #f8efe2; }
+#menu-page .arcade-pop {
+    font-size: 30px;
+    color: #f2b84b;
+    -unity-font: resource("Fonts/Rye-Regular");
+    -unity-text-outline-width: 1.4px;
+    -unity-text-outline-color: #7a3540;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+#menu-page .arcade-pop-soft { color: #ffffff; -unity-text-outline-color: #94434e; }
+.arcade-stage-stack .arcade-score,
+.arcade-stage-stack .arcade-score-caption { -unity-text-outline-width: 1px; -unity-text-outline-color: #fff6ee; }

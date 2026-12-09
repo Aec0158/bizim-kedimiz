@@ -63,6 +63,22 @@ namespace BizimKedimiz.Data
             _ = Update($"rooms/{RoomId}", PantryModel.Starter(null, UserId));
         }
 
+        /// <summary>
+        /// Eski uygulamadaki odanın kedi, kiler, bakım ve mağaza bölümlerini bu cihazdaki eve yazar.
+        /// Önceki kayıt "unity-local-house.json.before-import" olarak saklanır.
+        /// </summary>
+        public Task ImportRoom(JObject room)
+        {
+            if (room == null || !room.HasValues) return Task.CompletedTask;
+            if (persistent && File.Exists(savePath))
+            {
+                try { File.Copy(savePath, savePath + ".before-import", true); }
+                catch (IOException error) { Debug.LogWarning("Yerel ev yedeklenemedi: " + error.Message); }
+            }
+            var values = room.Properties().ToDictionary(p => p.Name, p => (object)p.Value.DeepClone());
+            return Update(RoomPath, values);
+        }
+
         /// <summary>Testler ve ekran görüntüleri için stoka ürün ekler.</summary>
         public void Grant(string variety, int amount)
         {

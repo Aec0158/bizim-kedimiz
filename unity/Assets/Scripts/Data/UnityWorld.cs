@@ -188,6 +188,9 @@ namespace BizimKedimiz.Data
 
         internal Task<JToken> ReadFurnishings(string room) => Read($"worlds/{room}/furnishings");
 
+        /// <summary>Eski uygulamadan taşınan oda kaydı (yalnızca okunur, sunucu tarafında yazıldı).</summary>
+        internal Task<JToken> ReadLegacy() => Read($"worlds/{Room}/legacy");
+
         internal Task WriteFurnishings(string room, JObject changes) =>
             Database($"worlds/{room}/furnishings", "PATCH", changes.ToString(Newtonsoft.Json.Formatting.None));
 

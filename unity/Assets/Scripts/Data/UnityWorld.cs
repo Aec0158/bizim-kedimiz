@@ -18,6 +18,15 @@ namespace BizimKedimiz.Data
         {
             public string apiKey;
             public string databaseUrl;
+            public string googleClientId;
+        }
+
+        private const string SessionKey = "unity-cloud-session";
+
+        [Serializable]
+        private sealed class Session
+        {
+            public string uid, email, refresh;
         }
 
         private readonly Config config;
@@ -32,6 +41,7 @@ namespace BizimKedimiz.Data
         public bool Configured => config != null && !string.IsNullOrWhiteSpace(config.apiKey) &&
             Uri.TryCreate(config.databaseUrl, UriKind.Absolute, out var uri) && uri.Scheme == "https";
         public bool SignedIn => UserId != null;
+        public string GoogleClientId => config?.googleClientId;
 
         internal UnityWorld()
         {
@@ -46,6 +56,25 @@ namespace BizimKedimiz.Data
             {
                 ["email"] = email.Trim(), ["password"] = password, ["returnSecureToken"] = true
             });
+            await CompleteSignIn(run, data);
+        }
+
+        /// <summary>Google kimlik jetonuyla giriş. Eski uygulamadan taşınan Google hesapları aynı kimlikle açılır.</summary>
+        internal async Task SignInWithGoogle(string idToken)
+        {
+            var run = ++generation;
+            var data = await Auth("signInWithIdp", new JObject
+            {
+                ["postBody"] = "id_token=" + Uri.EscapeDataString(idToken) + "&providerId=google.com",
+                ["requestUri"] = "http://localhost",
+                ["returnSecureToken"] = true,
+                ["returnIdpCredential"] = true
+            });
+            await CompleteSignIn(run, data);
+        }
+
+        private async Task CompleteSignIn(int run, JToken data)
+        {
             CheckSession(run);
             UserId = (string)data["localId"];
             Email = (string)data["email"];
@@ -54,6 +83,7 @@ namespace BizimKedimiz.Data
             {
                 Room = (string)await Read($"worldByUser/{UserId}");
                 CheckSession(run);
+                Persist();
             }
             catch
             {
@@ -62,12 +92,59 @@ namespace BizimKedimiz.Data
             }
         }
 
+        /// <summary>Önceki oturumu cihazdan geri yükler. Çevrimdışıysa oturum açık kalır, yenileme sonra denenir.</summary>
+        internal async Task<bool> TryRestore()
+        {
+            if (!Configured || SignedIn) return SignedIn;
+            Session saved;
+            try { saved = JsonUtility.FromJson<Session>(PlayerPrefs.GetString(SessionKey, "")); }
+            catch (ArgumentException) { saved = null; }
+            if (saved == null || string.IsNullOrEmpty(saved.uid) || string.IsNullOrEmpty(saved.refresh)) return false;
+            var run = ++generation;
+            UserId = saved.uid;
+            Email = saved.email;
+            refresh = saved.refresh;
+            expiry = DateTimeOffset.MinValue;
+            try
+            {
+                Room = (string)await Read($"worldByUser/{UserId}");
+                CheckSession(run);
+                Persist();
+                return true;
+            }
+            catch (CloudError error) when (error.Code is 400 or 401 or 403)
+            {
+                if (run == generation) SignOut();
+                return false;
+            }
+            catch (CloudError)
+            {
+                return run == generation && SignedIn;
+            }
+        }
+
+        private void Persist()
+        {
+            if (!SignedIn || string.IsNullOrEmpty(refresh)) return;
+            PlayerPrefs.SetString(SessionKey, JsonUtility.ToJson(new Session { uid = UserId, email = Email, refresh = refresh }));
+            PlayerPrefs.Save();
+        }
+
         internal Task ResetPassword(string email) => Auth("sendOobCode", new JObject
         {
             ["email"] = email.Trim(), ["requestType"] = "PASSWORD_RESET"
         });
 
+        /// <summary>Hesaptan çıkar ve cihazdaki oturumu siler.</summary>
         internal void SignOut()
+        {
+            Detach();
+            PlayerPrefs.DeleteKey(SessionKey);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>Sahne kapanırken bellekteki oturumu bırakır; cihazdaki oturum kalır.</summary>
+        internal void Detach()
         {
             generation++;
             UserId = Email = Room = token = refresh = null;
@@ -271,12 +348,16 @@ namespace BizimKedimiz.Data
                     {
                         var obj = JObject.Parse(raw);
                         if (obj["error"] is JObject error)
-                            message = (string)error["message"] switch
+                            message = ((string)error["message"] ?? "").Split(':')[0].Trim() switch
                             {
                                 "INVALID_LOGIN_CREDENTIALS" or "INVALID_PASSWORD" or "EMAIL_NOT_FOUND" => "E-posta veya şifre hatalı.",
                                 "EMAIL_EXISTS" => "Bu e-posta zaten kayıtlı.",
+                                "INVALID_IDP_RESPONSE" or "INVALID_ID_TOKEN" => "Google girişi doğrulanamadı. Tekrar dene.",
+                                "OPERATION_NOT_ALLOWED" => "Bu giriş yöntemi şu an kapalı.",
+                                "USER_DISABLED" => "Bu hesap devre dışı bırakılmış.",
                                 "INVALID_EMAIL" => "Geçerli bir e-posta yaz.",
-                                "WEAK_PASSWORD : Password should be at least 6 characters" => "En az 6 karakterli bir şifre yaz.",
+                                "WEAK_PASSWORD" => "En az 6 karakterli bir şifre yaz.",
+                                "TOO_MANY_ATTEMPTS_TRY_LATER" => "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.",
                                 _ => message
                             };
                         else if (request.responseCode is 401 or 403)

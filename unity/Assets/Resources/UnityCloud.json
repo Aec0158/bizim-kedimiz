@@ -1,4 +1,5 @@
 {
   "apiKey": "AIzaSyC5qeUOrsYEkeeo9VAM9zrHwwUSNMnseGU",
-  "databaseUrl": "https://bizim-kedimiz-unity-default-rtdb.europe-west1.firebasedatabase.app"
+  "databaseUrl": "https://bizim-kedimiz-unity-default-rtdb.europe-west1.firebasedatabase.app",
+  "googleClientId": "28724468949-vl23jm1fku5dcol6tpfnllgvqlrdvc97.apps.googleusercontent.com"
 }

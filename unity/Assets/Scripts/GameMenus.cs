@@ -105,6 +105,7 @@ namespace BizimKedimiz
             });
             updateInsets = page.schedule.Execute(SetSafeArea).Every(250);
             Close();
+            _ = StartupAuth();
         }
 
         private VisualElement BuildDock(string name, bool onPage)
@@ -445,7 +446,7 @@ namespace BizimKedimiz
             Close();
             DisconnectSharedLayout();
             localAlbum?.Dispose();
-            cloud?.SignOut();
+            cloud?.Detach();
             page.RemoveFromHierarchy();
             UnityEngine.Object.Destroy(pageObject);
         }

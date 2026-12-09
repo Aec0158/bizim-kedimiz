@@ -34,33 +34,114 @@ namespace BizimKedimiz
         private const string ScoresKey = "unity-arcade-history";
         private int difficulty = 1;
 
+        private static readonly string[] LiveIcons = { "grid", "stack", "yarn" };
+        private static readonly string[] LiveTints = { "sage", "berry", "honey" };
+        private static readonly string[] ArcadeTints = { "sky", "berry", "lilac", "honey" };
+        private int gamesTab;
+
         private void ShowGames()
         {
-            content.Add(ActionButton("Ortak oyunlar", ShowLiveLobby, "menu-secondary"));
-            var choices = Card("Zorluk seviyesi");
-            var row = new VisualElement();
-            row.AddToClassList("menu-row");
-            choices.Add(row);
-            for (var i = 0; i < Challenges.Length; i++)
+            Pills(new[] { "Oyunlar", "Gelişim" }, gamesTab, picked =>
             {
-                var level = i;
-                row.Add(ActionButton(Challenges[i].Name, () =>
-                {
-                    difficulty = level;
-                    ResetContent();
-                    ShowGames();
-                }, i == difficulty ? "menu-primary" : "menu-secondary"));
+                gamesTab = picked;
+                ResetContent();
+                ShowGames();
+            }, new[] { "gamepad", "trend" });
+            if (gamesTab == 1)
+            {
+                ShowGameProgress();
+                return;
             }
-            var challenge = Challenges[difficulty];
-            foreach (var game in ArcadeGames)
+
+            var together = Card(null, null, "menu-together-card");
+            var top = Row(together, "menu-together-head");
+            top.Add(Avatar("P", "menu-avatar-soft"));
+            var copy = new VisualElement();
+            copy.AddToClassList("menu-together-copy");
+            copy.Add(Text("BİRLİKTE OYNA", "menu-eyebrow"));
+            copy.Add(Text("Birlikte oyna", "menu-together-title"));
+            var connected = cloud?.SignedIn == true && cloud.Room != null;
+            copy.Add(Text(connected ? "Ortak evdesiniz · davet gönderebilirsin" : "Ortak ev kurunca davet gönderebilirsin.",
+                "menu-list-detail"));
+            top.Add(copy);
+            for (var i = 0; i < LiveGames.Length; i++)
             {
+                var game = LiveGames[i];
+                var row = Row(together, "menu-live-row");
+                var tile = new VisualElement();
+                tile.AddToClassList("menu-live-icon");
+                tile.AddToClassList("tint-" + LiveTints[i]);
+                tile.Add(Icon(LiveIcons[i], "menu-live-glyph"));
+                row.Add(tile);
+                var text = new VisualElement();
+                text.AddToClassList("menu-list-copy");
+                text.Add(Text(game.Title, "menu-list-title"));
+                text.Add(Text(game.Description, "menu-list-detail"));
+                row.Add(text);
+                row.Add(ActionButton(connected ? "Davet et" : "Ortak ev", ShowLiveLobby, "menu-outline"));
+            }
+
+            Section("Tek başına", "Tek başına", "En iyi skorlar cihazında");
+            var levels = new VisualElement();
+            levels.AddToClassList("menu-segment-box");
+            levels.Add(Text("Zorluk seviyesi", "menu-segment-label"));
+            content.Add(levels);
+            Pills(Challenges.Select(c => c.Name).ToArray(), difficulty, picked =>
+            {
+                difficulty = picked;
+                ResetContent();
+                ShowGames();
+            }, null, levels);
+
+            var challenge = Challenges[difficulty];
+            var grid = Row(content, "menu-game-cards");
+            for (var i = 0; i < ArcadeGames.Length; i++)
+            {
+                var game = ArcadeGames[i];
                 var best = BestScore(game.Id, difficulty);
-                var duration = game.Id == "stack" ? "Süresiz" : $"{challenge.Seconds} sn";
-                var tile = Card(game.Title, $"{game.Instructions}\n{duration} · Rekor: {best?.ToString() ?? "—"}",
-                    game.Id is "stack" or "number" ? "menu-card-sage" : "menu-card-berry");
-                var start = ActionButton("Oyna", () => StartArcade(game, difficulty));
+                var card = new VisualElement();
+                card.AddToClassList("menu-game-card");
+                var badge = new VisualElement();
+                badge.AddToClassList("menu-game-badge");
+                badge.AddToClassList("tint-" + ArcadeTints[i]);
+                badge.Add(Art("game-" + game.Id, "menu-game-art"));
+                card.Add(badge);
+                card.Add(Text(game.Title, "menu-game-title"));
+                card.Add(Text(game.Instructions, "menu-game-copy"));
+                card.Add(Chip(game.Id == "stack" ? "Süresiz" : $"{challenge.Seconds} sn", null, "menu-chip-soft"));
+                var start = IconButton("Oyna", "play", () => StartArcade(game, difficulty));
                 start.name = "arcade-start-" + game.Id;
-                tile.Add(start);
+                start.AddToClassList("menu-play");
+                card.Add(start);
+                card.Add(Text($"En iyi: Sen {best?.ToString() ?? "—"}", "menu-game-best"));
+                grid.Add(card);
+            }
+        }
+
+        private void ShowGameProgress()
+        {
+            var scores = JsonUtility.FromJson<Scores>(PlayerPrefs.GetString(ScoresKey, "{}")) ?? new Scores();
+            scores.rounds ??= new List<Result>();
+            var summary = Card(null, null, "menu-hero-card");
+            summary.Add(Text("GELİŞİM", "menu-eyebrow"));
+            summary.Add(Text($"{scores.rounds.Count} oyun oynandı", "menu-card-title"));
+            summary.Add(Text($"{scores.rounds.Count(r => r.won)} tamamlanan tur · en yüksek {(scores.rounds.Count == 0 ? 0 : scores.rounds.Max(r => r.score))} puan"));
+            for (var i = 0; i < ArcadeGames.Length; i++)
+            {
+                var game = ArcadeGames[i];
+                var card = Card();
+                var head = Row(card, "menu-progress-head");
+                var badge = new VisualElement();
+                badge.AddToClassList("menu-game-badge-small");
+                badge.AddToClassList("tint-" + ArcadeTints[i]);
+                badge.Add(Art("game-" + game.Id, "menu-game-art"));
+                head.Add(badge);
+                head.Add(Text(game.Title, "menu-list-title"));
+                var chips = Row(card, "menu-chip-row");
+                for (var level = 0; level < Challenges.Length; level++)
+                    chips.Add(Chip($"{Challenges[level].Name} · {BestScore(game.Id, level)?.ToString() ?? "—"}", "trophy", "menu-chip-soft"));
+                var recent = scores.rounds.Where(r => r.game == game.Id).Take(6).Select(r => r.score.ToString()).ToArray();
+                card.Add(Text(recent.Length == 0 ? "Henüz oynanmadı." : "Son oyunlar: " + string.Join(" · ", recent), "menu-list-detail"));
             }
         }
 
@@ -75,16 +156,97 @@ namespace BizimKedimiz
         private void StartArcade((string Id, string Title, string Instructions) game, int level)
         {
             ResetContent();
-            content.Add(ActionButton("Oyunlara dön", () =>
+            HideHeading();
+            SetImmersive(true);
+            var challenge = Challenges[level];
+            var index = Array.FindIndex(ArcadeGames, g => g.Id == game.Id);
+
+            var bar = Row(content, "arcade-topbar");
+            var badge = new VisualElement();
+            badge.AddToClassList("arcade-title-badge");
+            badge.AddToClassList("tint-" + ArcadeTints[Math.Max(0, index)]);
+            badge.Add(Art("game-" + game.Id, "menu-game-art"));
+            bar.Add(badge);
+            bar.Add(Text(game.Title, "arcade-title"));
+            var quit = IconButton("Çık", "close", () =>
             {
                 ResetContent();
                 ShowGames();
-            }, "menu-secondary"));
-            var challenge = Challenges[level];
-            var frame = Card(game.Title, $"{challenge.Name} · {game.Instructions}", "menu-card-sage");
-            frame.name = "arcade-round";
-            var round = new ArcadeRound(frame, game, challenge, (score, won) => ShowArcadeResult(frame, game, level, score, won));
+            }, "arcade-quit");
+            quit.name = "arcade-quit";
+            bar.Add(quit);
+
+            var best = BestScore(game.Id, level);
+            var versus = new VisualElement();
+            versus.AddToClassList("arcade-versus");
+            content.Add(versus);
+            var players = Row(versus, "arcade-versus-row");
+            var me = Row(players, "arcade-player");
+            me.Add(Avatar(ProfileInitial(), "arcade-avatar"));
+            var meCopy = new VisualElement();
+            meCopy.Add(Text("Sen · Rekor", "arcade-player-name"));
+            meCopy.Add(Text(best?.ToString() ?? "—", "arcade-player-score"));
+            me.Add(meCopy);
+            var middle = new VisualElement();
+            middle.AddToClassList("arcade-versus-middle");
+            middle.Add(Icon("trophy", "arcade-trophy"));
+            middle.Add(Chip(challenge.Name, null, "menu-chip-soft"));
+            players.Add(middle);
+            var last = JsonUtility.FromJson<Scores>(PlayerPrefs.GetString(ScoresKey, "{}"))?.rounds?
+                .FirstOrDefault(r => r.game == game.Id && r.level == level);
+            var them = Row(players, "arcade-player arcade-player-right");
+            var themCopy = new VisualElement();
+            themCopy.AddToClassList("arcade-player-copy");
+            themCopy.Add(Text("Son oyun", "arcade-player-name"));
+            themCopy.Add(Text(last?.score.ToString() ?? "—", "arcade-player-score"));
+            them.Add(themCopy);
+            them.Add(Avatar("?", "arcade-avatar arcade-avatar-soft"));
+            var track = new VisualElement();
+            track.AddToClassList("arcade-progress");
+            var fill = new VisualElement();
+            fill.AddToClassList("arcade-progress-fill");
+            track.Add(fill);
+            versus.Add(track);
+            versus.Add(Text(best.HasValue ? $"Rekor {best}" : "İlk rekorunu kur!", "arcade-progress-note"));
+
+            var chips = Row(content, "arcade-chips");
+            chips.Add(Chip(challenge.Name, "paw", "arcade-chip"));
+            var time = Chip(game.Id == "stack" ? "Süresiz" : $"{challenge.Seconds} sn", "timer", "arcade-chip arcade-chip-timer");
+            chips.Add(time);
+            Label extra = null;
+            if (game.Id is "memory" or "number" or "catch")
+            {
+                var chip = Chip("", "star", "arcade-chip");
+                extra = chip.Q<Label>();
+                chips.Add(chip);
+            }
+            var hint = Text(game.Id == "stack" ? "Süre sınırı yok" : game.Instructions, "arcade-hint");
+            content.Add(hint);
+
+            var frame = new VisualElement { name = "arcade-round" };
+            frame.AddToClassList("arcade-stage");
+            frame.AddToClassList("arcade-stage-" + game.Id);
+            content.Add(frame);
+            var hud = new ArcadeHud(time.Q<Label>(), extra, fill, best ?? 0, hint);
+            var round = new ArcadeRound(frame, game, challenge, hud,
+                (score, won) => ShowArcadeResult(frame, game, level, score, won));
             round.Build();
+        }
+
+        private sealed class ArcadeHud
+        {
+            public readonly Label Time, Extra, Hint;
+            public readonly VisualElement Progress;
+            public readonly int Best;
+
+            public ArcadeHud(Label time, Label extra, VisualElement progress, int best, Label hint)
+            {
+                Time = time;
+                Extra = extra;
+                Progress = progress;
+                Best = best;
+                Hint = hint;
+            }
         }
 
         private void ShowArcadeResult(VisualElement frame, (string Id, string Title, string Instructions) game, int level, int score, bool won)
@@ -94,23 +256,38 @@ namespace BizimKedimiz
             scores.rounds.Insert(0, new Result { game = game.Id, level = level, score = score, won = won });
             if (scores.rounds.Count > 128) scores.rounds.RemoveRange(128, scores.rounds.Count - 128);
             var previous = BestScore(game.Id, level);
+            var record = score > 0 && (!previous.HasValue || score > previous.Value);
             if (!previous.HasValue || score > previous.Value)
                 PlayerPrefs.SetInt(RecordKey(game.Id, level), score);
             PlayerPrefs.SetString(ScoresKey, JsonUtility.ToJson(scores));
             PlayerPrefs.Save();
 
+            content.Q("arcade-controls")?.RemoveFromHierarchy();
+            var timer = content.Q(className: "arcade-chip-timer")?.Q<Label>();
+            if (timer != null) timer.text = "Bitti";
             frame.Clear();
-            frame.Add(Text(won ? "Oyun tamamlandı" : game.Id == "stack" ? "Kule devrildi" : "Süre doldu", "menu-card-title"));
-            frame.Add(Text($"{score} puan{(score > 0 && (!previous.HasValue || score > previous.Value) ? " · Yeni rekor" : "")}", "menu-game-score"));
-            var care = Text("", "menu-status");
+            frame.AddToClassList("arcade-stage-result");
+            frame.Add(Text(won ? "Oyun tamamlandı" : game.Id == "stack" ? "Kule devrildi" : "Süre doldu", "arcade-result-title"));
+            frame.Add(Text(score.ToString(), "arcade-score"));
+            frame.Add(Text("PUAN", "arcade-score-caption"));
+            if (record) frame.Add(Chip("Yeni rekor!", "trophy", "arcade-record"));
+            var care = Text("", "arcade-hint");
             frame.Add(care);
             CountPlayCare(care);
-            frame.Add(ActionButton("Yeniden oyna", () => StartArcade(game, level)));
+            var actions = Row(frame, "arcade-actions");
+            actions.Add(IconButton("Yeniden oyna", "play", () => StartArcade(game, level), "arcade-primary"));
+            actions.Add(ActionButton("Oyunlara dön", () => { ResetContent(); ShowGames(); }, "arcade-secondary"));
 
-            Card("Rekor tablosu", string.Join("\n", Challenges.Select((c, i) =>
-                $"{c.Name} · {BestScore(game.Id, i)?.ToString() ?? "—"}")));
+            var table = new VisualElement();
+            table.AddToClassList("arcade-records");
+            table.Add(Text("Rekor tablosu", "menu-list-title"));
+            var chips = Row(table, "menu-chip-row");
+            for (var i = 0; i < Challenges.Length; i++)
+                chips.Add(Chip($"{Challenges[i].Name} · {BestScore(game.Id, i)?.ToString() ?? "—"}", "trophy",
+                    i == level ? "menu-chip-accent" : "menu-chip-soft"));
             var recent = scores.rounds.Where(r => r.game == game.Id && r.level == level).Take(8).Reverse();
-            Card("Son oyunların", string.Join(" · ", recent.Select(r => r.score)));
+            table.Add(Text("Son oyunların: " + string.Join(" · ", recent.Select(r => r.score)), "menu-list-detail"));
+            content.Add(table);
         }
 
         private static async void CountPlayCare(Label feedback)
@@ -133,7 +310,9 @@ namespace BizimKedimiz
             private readonly (string Id, string Title, string Instructions) game;
             private readonly (string Name, int Seconds, int Pairs, int Multiplier, float Speed, float Tolerance) challenge;
             private readonly Action<int, bool> completed;
-            private readonly Label status = Text("", "menu-game-score");
+            private readonly ArcadeHud hud;
+            private readonly Label status = Text("0", "arcade-score");
+            private readonly Label caption = Text("HAZIR OL", "arcade-score-caption");
             private readonly VisualElement board = new() { name = "arcade-board" };
             private readonly double readyAt, ends;
             private IVisualElementScheduledItem timer;
@@ -142,14 +321,15 @@ namespace BizimKedimiz
             private double lastTick;
             private float blockX, topX = 30f, topWidth = 40f, direction = 1f;
             private VisualElement moving;
-            private Label towerHint;
             private Button drop, pause;
+            private static readonly string[] Faces = { "paw", "heartfill", "star", "yarn", "cat", "moon", "coin", "diamond" };
 
-            public ArcadeRound(VisualElement frame, (string Id, string Title, string Instructions) game, (string Name, int Seconds, int Pairs, int Multiplier, float Speed, float Tolerance) challenge, Action<int, bool> completed)
+            public ArcadeRound(VisualElement frame, (string Id, string Title, string Instructions) game, (string Name, int Seconds, int Pairs, int Multiplier, float Speed, float Tolerance) challenge, ArcadeHud hud, Action<int, bool> completed)
             {
                 this.frame = frame;
                 this.game = game;
                 this.challenge = challenge;
+                this.hud = hud;
                 this.completed = completed;
                 readyAt = Time.realtimeSinceStartupAsDouble + 1.8d;
                 ends = readyAt + challenge.Seconds;
@@ -158,13 +338,14 @@ namespace BizimKedimiz
             public void Build()
             {
                 frame.Add(status);
+                frame.Add(caption);
                 frame.Add(board);
                 if (game.Id == "stack")
                     BuildTower();
                 else
                 {
-                    board.AddToClassList("menu-game-grid");
-                    if (game.Id is "catch" or "number") board.AddToClassList("arcade-grid-three");
+                    board.AddToClassList("arcade-grid");
+                    board.AddToClassList(game.Id is "catch" or "number" ? "arcade-grid-three" : "arcade-grid-four");
                     switch (game.Id)
                     {
                         case "catch": BuildCatch(); break;
@@ -183,15 +364,16 @@ namespace BizimKedimiz
                 var now = Time.realtimeSinceStartupAsDouble;
                 if (now < readyAt)
                 {
-                    SetStatus($"Hazır ol · {Math.Ceiling((readyAt - now) / .6d)}");
+                    SetStatus(Math.Ceiling((readyAt - now) / .6d).ToString(), "HAZIR OL");
                     lastTick = now;
                     return;
                 }
                 if (!board.enabledSelf) board.SetEnabled(true);
+                hud.Progress.style.width = Length.Percent(hud.Best <= 0 ? Math.Min(100, score) : Math.Min(100f, score * 100f / hud.Best));
 
                 if (game.Id == "stack")
                 {
-                    SetStatus($"{floors} kat · {score} puan");
+                    SetStatus(score.ToString(), $"{floors} KAT");
                     if (!paused && Application.isFocused)
                     {
                         var (min, max) = LaneLimits(topWidth);
@@ -216,15 +398,19 @@ namespace BizimKedimiz
                 var detail = game.Id switch
                 {
                     "memory" => $"{pairs}/{challenge.Pairs} çift",
-                    "number" => $"Sıradaki sayı: {nextNumber}",
+                    "number" => $"Sıradaki: {nextNumber}",
                     _ => $"{hits} yakalama"
                 };
-                SetStatus($"{Math.Ceiling(ends - now)} sn · {score} puan · {detail}");
+                var seconds = $"{Math.Ceiling(ends - now)} sn";
+                if (hud.Time.text != seconds) hud.Time.text = seconds;
+                if (hud.Extra != null && hud.Extra.text != detail) hud.Extra.text = detail;
+                SetStatus(score.ToString(), "PUAN");
             }
 
-            private void SetStatus(string value)
+            private void SetStatus(string value, string label)
             {
                 if (status.text != value) status.text = value;
+                if (caption.text != label) caption.text = label;
             }
 
             private bool CanPlay()
@@ -239,14 +425,15 @@ namespace BizimKedimiz
                 var active = UnityEngine.Random.Range(0, tiles.Length);
                 void Target(int index, bool value)
                 {
-                    tiles[index].text = value ? "Oyuncak" : "·";
-                    tiles[index].EnableInClassList("menu-tile-active", value);
+                    tiles[index].Clear();
+                    if (value) tiles[index].Add(Icon("yarn", "arcade-tile-glyph"));
+                    tiles[index].EnableInClassList("arcade-tile-active", value);
                 }
 
                 for (var i = 0; i < tiles.Length; i++)
                 {
                     var index = i;
-                    tiles[i] = ActionButton("·", () =>
+                    tiles[i] = ActionButton("", () =>
                     {
                         if (!CanPlay() || index != active) return;
                         Target(active, false);
@@ -266,6 +453,8 @@ namespace BizimKedimiz
                 foreach (var number in Shuffled(Enumerable.Range(1, challenge.Pairs + 4).ToArray()))
                 {
                     var button = new Button { text = number.ToString() };
+                    button.AddToClassList("arcade-tile");
+                    button.AddToClassList("arcade-number");
                     button.clicked += () =>
                     {
                         if (!CanPlay() || number != nextNumber) return;
@@ -287,13 +476,16 @@ namespace BizimKedimiz
                 for (var i = 0; i < cards.Length; i++)
                 {
                     var index = i;
-                    var tile = new Button { text = "?" };
+                    var tile = new Button();
+                    tile.AddToClassList("arcade-tile");
+                    tile.AddToClassList("arcade-card");
+                    tile.Add(Icon("paw", "arcade-card-glyph"));
                     tiles[i] = tile;
                     board.Add(tile);
                     tile.clicked += () =>
                     {
-                        if (!CanPlay() || comparing || first == index) return;
-                        tile.text = cards[index].ToString();
+                        if (!CanPlay() || comparing || first == index || tile.ClassListContains("arcade-card-open")) return;
+                        Reveal(tile, cards[index]);
                         if (first < 0) { first = index; return; }
 
                         var previous = tiles[first];
@@ -312,10 +504,27 @@ namespace BizimKedimiz
                         comparing = true;
                         board.schedule.Execute(() =>
                         {
-                            previous.text = tile.text = "?";
+                            Hide(previous);
+                            Hide(tile);
                             comparing = false;
                         }).StartingIn(1000);
                     };
+                }
+
+                static void Reveal(Button tile, int face)
+                {
+                    tile.Clear();
+                    tile.AddToClassList("arcade-card-open");
+                    tile.AddToClassList("arcade-face-" + (face - 1) % Faces.Length);
+                    tile.Add(Icon(Faces[(face - 1) % Faces.Length], "arcade-face-glyph"));
+                }
+
+                static void Hide(Button tile)
+                {
+                    tile.Clear();
+                    tile.RemoveFromClassList("arcade-card-open");
+                    for (var i = 0; i < Faces.Length; i++) tile.RemoveFromClassList("arcade-face-" + i);
+                    tile.Add(Icon("paw", "arcade-card-glyph"));
                 }
             }
 
@@ -344,20 +553,21 @@ namespace BizimKedimiz
                 moving.AddToClassList("arcade-moving-block");
                 board.Add(moving);
                 Place(moving, blockX, topWidth, 0);
-                towerHint = Text("Hizala ve bırak.", "menu-status");
-                frame.Add(towerHint);
-                drop = ActionButton("Tuğlayı bırak", DropBlock);
-                var controls = new VisualElement();
-                controls.AddToClassList("menu-row");
+                hud.Hint.text = "Hizala ve dokun!";
+                board.RegisterCallback<PointerDownEvent>(_ => DropBlock());
+                drop = IconButton("Tuğlayı bırak", "down", DropBlock, "arcade-primary");
+                drop.name = "arcade-drop";
+                var controls = Row(null, "arcade-actions");
+                controls.name = "arcade-controls";
                 controls.Add(drop);
                 pause = ActionButton("Duraklat", () =>
                 {
                     paused = !paused;
                     pause.text = paused ? "Devam et" : "Duraklat";
                     drop.SetEnabled(!paused);
-                }, "menu-secondary");
+                }, "arcade-secondary");
                 controls.Add(pause);
-                frame.Add(controls);
+                frame.parent.Add(controls);
             }
 
             private static (float Min, float Max) LaneLimits(float width)
@@ -414,7 +624,7 @@ namespace BizimKedimiz
                 direction = floors % 2 == 0 ? 1f : -1f;
                 blockX = direction > 0 ? min : max;
                 score = Math.Min(100000, floors * 10);
-                towerHint.text = growth > 0 ? "Mükemmel seri! Tuğla %10 büyüdü." :
+                hud.Hint.text = growth > 0 ? "Mükemmel seri! Tuğla %10 büyüdü." :
                     perfect ? $"Mükemmel hizalama · Seri {streak}/3" : "Bir kat daha!";
                 Tick();
             }

@@ -62,7 +62,7 @@ namespace BizimKedimiz
 
         private void ShowAccount()
         {
-            SettingsDetail();
+            SettingsDetail("Hesabım ve ortak ev");
             cloud ??= new UnityWorld();
             if (!cloud.Configured)
             {
@@ -222,12 +222,11 @@ namespace BizimKedimiz
 
         private async void ShowSharedNotes()
         {
-            ResetContent();
-            content.Add(ActionButton("Yerel notlara dön", () =>
+            Nested("Ortak notlar", () =>
             {
                 ResetContent();
                 ShowNotes();
-            }, "menu-secondary"));
+            });
             var panel = Card("Ortak notlar", null, "menu-card-sage");
             var status = Text("", "menu-status");
             panel.Add(status);

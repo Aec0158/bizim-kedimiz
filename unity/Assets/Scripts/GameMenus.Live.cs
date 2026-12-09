@@ -28,8 +28,7 @@ namespace BizimKedimiz
 
         private void ShowLiveLobby()
         {
-            ResetContent();
-            content.Add(ActionButton("Tek kişilik oyunlara dön", () => { ResetContent(); ShowGames(); }, "menu-secondary"));
+            Nested("Birlikte oyna", () => { ResetContent(); ShowGames(); });
             var header = Card("Ortak oyunlar", null, "menu-card-berry");
             var status = Text("", "menu-status");
             header.Add(status);
@@ -110,8 +109,7 @@ namespace BizimKedimiz
 
         private void ShowLiveSession(string id)
         {
-            ResetContent();
-            content.Add(ActionButton("Ortak oyunlara dön", ShowLiveLobby, "menu-secondary"));
+            Nested("Ortak oyun", ShowLiveLobby);
             var top = Card("Ortak oyun", null, "menu-card-sage");
             var headline = top.Q<Label>(className: "menu-card-title");
             var status = Text("Oyun yükleniyor…", "menu-game-score");

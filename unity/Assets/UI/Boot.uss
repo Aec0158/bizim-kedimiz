@@ -1,40 +1,87 @@
+/* Açılış ekranı: menülerle aynı marka dili (krem zemin, pati deseni, bordo düğme). */
 .screen {
     flex-grow: 1;
-    background-color: #fbf3e8;
-    color: #30231e;
+    background-color: #f8f1ea;
+    background-image: resource("MenuIcons/paw-pattern");
+    background-repeat: repeat repeat;
+    background-size: 94px 94px;
+    color: #5b4537;
     font-size: 18px;
+}
+
+.screen Label,
+.screen Button {
+    -unity-font-definition: initial;
+    -unity-font: resource("Fonts/DMSans-Regular");
 }
 
 .content {
     align-self: center;
+    align-items: center;
     width: 90%;
     max-width: 420px;
-    margin-top: 64px;
+    margin-top: 150px;
     margin-bottom: 32px;
 }
 
-.title {
-    font-size: 34px;
-    -unity-font-style: bold;
+.mark {
+    width: 96px;
+    height: 96px;
+    margin-bottom: 22px;
+    border-radius: 32px;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    background-color: #fffaf6;
+    align-items: center;
+    justify-content: center;
 }
 
-.status {
+.mark-glyph {
+    width: 50px;
+    height: 50px;
+    background-image: resource("MenuIcons/icon-paw");
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: #94434e;
+}
+
+.screen .eyebrow {
+    font-size: 13px;
+    letter-spacing: 2.2px;
+    color: #725a4b;
+    -unity-font: resource("Fonts/DMSans-Bold");
+}
+
+.screen .title {
     margin-top: 8px;
-    margin-bottom: 28px;
+    font-size: 44px;
+    color: #5b4537;
+    letter-spacing: -1.5px;
+    -unity-font: resource("Fonts/Manrope-ExtraBold");
 }
 
-.field {
-    min-height: 46px;
-    margin-bottom: 16px;
+.screen .status {
+    margin-top: 10px;
+    margin-bottom: 34px;
+    color: #725a4b;
+    -unity-text-align: middle-center;
 }
 
-.submit {
-    min-height: 48px;
-    color: white;
-    background-color: #633c72;
+.screen .submit {
+    align-self: stretch;
+    min-height: 60px;
+    border-width: 0;
+    border-radius: 30px;
+    color: #ffffff;
+    background-color: #94434e;
+    font-size: 20px;
+    -unity-font: resource("Fonts/DMSans-Bold");
 }
 
-.result {
-    margin-top: 16px;
-    white-space: normal;
+.screen .submit:active { background-color: #7a3540; }
+
+.screen .foot {
+    margin-top: 26px;
+    font-size: 14px;
+    color: #9a8577;
+    -unity-text-align: middle-center;
 }

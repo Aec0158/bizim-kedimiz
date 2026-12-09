@@ -2,9 +2,14 @@
     <Style src="Boot.uss" />
     <ui:ScrollView class="screen">
         <ui:VisualElement class="content">
+            <ui:VisualElement class="mark">
+                <ui:VisualElement class="mark-glyph" />
+            </ui:VisualElement>
+            <ui:Label text="UZAKLAR YAKIN OLSUN" class="eyebrow" />
             <ui:Label text="Bizim Kedimiz" class="title" />
             <ui:Label text="Kedinin seni beklediği eve dön." class="status" />
             <ui:Button name="enter-house" text="Eve gir" class="submit" />
+            <ui:Label text="İki insan, bir pati. Birlikte kurulan bir ev." class="foot" />
         </ui:VisualElement>
     </ui:ScrollView>
 </ui:UXML>

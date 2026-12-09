@@ -110,15 +110,20 @@ namespace BizimKedimiz
         private void ShowLiveSession(string id)
         {
             Nested("Ortak oyun", ShowLiveLobby);
-            var top = Card("Ortak oyun", null, "menu-card-sage");
-            var headline = top.Q<Label>(className: "menu-card-title");
-            var status = Text("Oyun yükleniyor…", "menu-game-score");
+            var top = Card(null, null, "arcade-stage");
+            var headline = Text("Ortak oyun", "arcade-result-title");
+            top.Add(headline);
+            var status = Text("Oyun yükleniyor…", "arcade-hint");
             var error = Text("", "menu-status");
             var board = new VisualElement();
+            var scene = new VisualElement { name = "live-scene" };
+            scene.AddToClassList("arcade-board3d");
+            scene.style.display = DisplayStyle.None;
             top.Add(status);
             top.Add(error);
+            top.Add(scene);
             top.Add(board);
-            var session = new LiveMatch(cloud, id, top, headline, status, error, board, ShowLiveSession);
+            var session = new LiveMatch(cloud, id, top, headline, status, error, board, scene, ShowLiveSession);
             session.Connect();
         }
 
@@ -126,7 +131,7 @@ namespace BizimKedimiz
         {
             private readonly UnityWorld client;
             private readonly string id;
-            private readonly VisualElement panel, board;
+            private readonly VisualElement panel, board, scene;
             private readonly Label headline, status, error;
             private readonly Action<string> rematch;
             private JToken state;
@@ -135,14 +140,25 @@ namespace BizimKedimiz
             private long startedAt;
             private bool loading, complete, accepted, closed, recorded;
             private int yarnSlot = -1, lastTapSlot = -1;
-            private Button yarnTarget;
-            private VisualElement sliding;
+            private bool racing;
             private int blockLeft = 30, blockWidth = 40;
             private readonly string[] xox = new string[9];
 
+            // 3B sahne: oturum boyunca bir kez kurulur, hamlelerde yalnızca değişen parçalar eklenir.
+            private Arcade3D.ArcadeStage stage;
+            private Arcade3D.TileBoard tiles;
+            private Arcade3D.TowerScene tower;
+            private Arcade3D.YarnBall yarn;
+            private GameObject movingBrick;
+            private readonly GameObject[] tokens = new GameObject[9];
+            private int builtBricks;
+            private bool celebrated;
+            private Button dropButton;
+
             public LiveMatch(UnityWorld client, string id, VisualElement panel,
-                Label headline, Label status, Label error, VisualElement board, Action<string> rematch)
+                Label headline, Label status, Label error, VisualElement board, VisualElement scene, Action<string> rematch)
             {
+                this.scene = scene;
                 this.client = client;
                 this.id = id;
                 this.panel = panel;
@@ -188,8 +204,8 @@ namespace BizimKedimiz
                 headline.text = LiveGames.Single(g => g.Id == kind).Title;
                 moves = HouseJson.Entries(state["moves"]).OrderBy(m => int.Parse(m.Key)).Select(m => m.Value).ToArray();
                 board.Clear();
-                sliding = null;
-                yarnTarget = null;
+                racing = false;
+                dropButton = null;
                 complete = closed;
                 if (startedAt == 0)
                 {
@@ -216,6 +232,52 @@ namespace BizimKedimiz
 
             private bool OwnTurn() => client.UserId == (moves.Length % 2 == 0 ? host : guest);
 
+            private void EnsureStage()
+            {
+                if (stage != null) return;
+                scene.style.display = DisplayStyle.Flex;
+                scene.AddToClassList("arcade-board3d-" + kind);
+                if (kind == "tower") panel.AddToClassList("arcade-stage-stack");
+                stage = Arcade3D.ArcadeStage.Create(scene, kind, kind == "tower" ? new Vector3(20, -28, 0) : new Vector3(52, -22, 0));
+                stage.Tapped += OnTap;
+                switch (kind)
+                {
+                    case "xox":
+                        tiles = new Arcade3D.TileBoard(stage, 3, 3, Arcade3D.ArcadePalette.Cream, Arcade3D.ArcadePalette.Tray, .26f);
+                        stage.Frame(new Vector3(0, .2f, -.1f), tiles.Radius * 1.05f);
+                        break;
+                    case "tower":
+                        tower = new Arcade3D.TowerScene(stage);
+                        tower.Brick(30, 40, 0);
+                        stage.Frame(new Vector3(0, .8f, 0), 3.4f);
+                        break;
+                    case "yarn":
+                        tiles = new Arcade3D.TileBoard(stage, 5, 5, Arcade3D.ArcadePalette.Pink, Arcade3D.ArcadePalette.Tray);
+                        yarn = new Arcade3D.YarnBall(stage, tiles.Position(12) + Vector3.up * .13f);
+                        stage.Frame(new Vector3(0, .2f, -.2f), tiles.Radius * .92f);
+                        break;
+                }
+            }
+
+            private void OnTap(GameObject target)
+            {
+                if (target == null || closed || complete) return;
+                switch (kind)
+                {
+                    case "xox":
+                        var cell = tiles.Tiles.IndexOf(target.transform);
+                        if (cell >= 0 && xox[cell] == null && OwnTurn()) _ = PlaceXox(cell);
+                        else if (cell >= 0) tiles.Press(target.transform);
+                        break;
+                    case "tower":
+                        if (OwnTurn()) _ = DropTower();
+                        break;
+                    case "yarn":
+                        if (target.transform == yarn.Root) _ = CatchYarn();
+                        break;
+                }
+            }
+
             private void DrawXox()
             {
                 Array.Clear(xox, 0, xox.Length);
@@ -223,33 +285,35 @@ namespace BizimKedimiz
                 winner = Winner(xox);
                 complete |= winner != null || moves.Length == 9;
                 status.text = closed ? "Oyun kapatıldı." : winner != null ? winner == client.UserId ? "Kazandın!" : "Partnerin kazandı." :
-                    complete ? "Berabere." : OwnTurn() ? "Sıra sende." : "Partnerinin sırası.";
-
-                var grid = new VisualElement();
-                grid.AddToClassList("menu-game-grid");
-                grid.AddToClassList("arcade-grid-three");
-                board.Add(grid);
+                    complete ? "Berabere." : OwnTurn() ? "Sıra sende. Bir taşa dokun." : "Partnerinin sırası.";
+                EnsureStage();
                 for (var i = 0; i < xox.Length; i++)
-                {
-                    var cell = i;
-                    var player = xox[i];
-                    var tile = ActionButton(player == host ? "X" : player == guest ? "O" : "·", null, "menu-secondary");
-                    tile.SetEnabled(!complete && player == null && OwnTurn());
-                    tile.clicked += async () =>
-                    {
-                        await RunCloudAction(panel, error, async () =>
+                    if (xox[i] != null && tokens[i] == null)
+                        tokens[i] = Arcade3D.XoxToken.Create(stage, tiles.Position(i), xox[i] == host);
+                if (winner == null || celebrated) return;
+                celebrated = true;
+                foreach (var line in WinLines)
+                    if (xox[line[0]] == winner && xox[line[1]] == winner && xox[line[2]] == winner)
+                        foreach (var cell in line)
                         {
-                            var trial = (string[])xox.Clone();
-                            trial[cell] = client.UserId;
-                            await client.MoveLive(id, moves.Length, new JObject
-                            {
-                                ["cell"] = cell, ["ended"] = Winner(trial) != null || moves.Length == 8
-                            });
-                            await Poll();
-                        });
-                    };
-                    grid.Add(tile);
-                }
+                            stage.Punch(tokens[cell].transform, .3f, .5f);
+                            stage.Sparkle(tiles.Position(cell) + Vector3.up * .6f, 10);
+                        }
+                stage.Pop(Vector3.up * 1.2f, winner == client.UserId ? "Kazandın!" : "Partnerin kazandı!");
+            }
+
+            private async Task PlaceXox(int cell)
+            {
+                await RunCloudAction(panel, error, async () =>
+                {
+                    var trial = (string[])xox.Clone();
+                    trial[cell] = client.UserId;
+                    await client.MoveLive(id, moves.Length, new JObject
+                    {
+                        ["cell"] = cell, ["ended"] = Winner(trial) != null || moves.Length == 8
+                    });
+                    await Poll();
+                });
             }
 
             private static string Winner(string[] cells)
@@ -269,34 +333,51 @@ namespace BizimKedimiz
                 complete |= blockWidth == 0 || moves.Length == 20;
                 status.text = closed ? "Oyun kapatıldı." : complete ? $"{layers.Length} kat · Oyun bitti." :
                     $"{layers.Length} kat · {(OwnTurn() ? "Sıra sende" : "Partnerinin sırası")}";
-                var arena = new VisualElement();
-                arena.AddToClassList("arcade-tower");
-                board.Add(arena);
-                if (layers.Length < 9) DrawBlock(arena, 30, 40, layers.Length + 1, false);
-                var height = 1;
-                foreach (var layer in layers.Reverse().Take(9))
-                    DrawBlock(arena, (int)layer["left"], (int)layer["width"], height++, false);
+                EnsureStage();
+                for (; builtBricks < layers.Length; builtBricks++)
+                {
+                    var layer = layers[builtBricks];
+                    var brick = tower.Brick((int)layer["left"], (int)layer["width"], builtBricks + 1);
+                    tower.Land(brick);
+                }
+                var missed = moves.LastOrDefault(m => (int)m["width"] == 0);
+                if (missed != null && movingBrick != null)
+                {
+                    tower.Drop(movingBrick, (int)missed["x"] > blockLeft ? 1 : -1);
+                    movingBrick = null;
+                }
+                if (movingBrick != null) { UnityEngine.Object.Destroy(movingBrick); movingBrick = null; }
                 if (!complete)
                 {
-                    sliding = DrawBlock(arena, MovingX(), blockWidth, 0, true);
-                    var button = AddAction("Tuğlayı bırak", async () =>
-                    {
-                        var x = MovingX();
-                        var left = Math.Max(x, blockLeft);
-                        var width = Math.Max(0, Math.Min(x, blockLeft) + blockWidth - left);
-                        await client.MoveLive(id, moves.Length, new JObject
-                        {
-                            ["x"] = x, ["left"] = left, ["width"] = width, ["ended"] = width == 0 || moves.Length == 19
-                        });
-                        await Poll();
-                    });
-                    button.SetEnabled(OwnTurn());
+                    movingBrick = tower.Brick(MovingX(), blockWidth, layers.Length + 1);
+                    movingBrick.transform.localPosition += Vector3.up * .55f;
+                    dropButton = AddAction("Tuğlayı bırak", DropTower);
+                    dropButton.SetEnabled(OwnTurn());
                 }
-                else if (!closed && !recorded)
+                stage.Frame(new Vector3(0, Mathf.Max(.8f, tower.TopY(layers.Length + 1) - .9f), 0), 3.4f, true);
+                if (complete && !closed && !recorded)
                 {
                     recorded = true;
+                    stage.Pop(new Vector3(0, tower.TopY(layers.Length) + .5f, 0), $"{layers.Length} kat!");
                     _ = RecordTower(layers.Length);
                 }
+            }
+
+            private async Task DropTower()
+            {
+                if (!OwnTurn() || complete) return;
+                await RunCloudAction(panel, error, async () =>
+                {
+                    var x = MovingX();
+                    var left = Math.Max(x, blockLeft);
+                    var width = Math.Max(0, Math.Min(x, blockLeft) + blockWidth - left);
+                    await client.MoveLive(id, moves.Length, new JObject
+                    {
+                        ["x"] = x, ["left"] = left, ["width"] = width, ["ended"] = width == 0 || moves.Length == 19
+                    });
+                    if (width == blockWidth) stage?.Pop(new Vector3(0, tower.TopY(builtBricks + 1) + .4f, 0), "Tam isabet!");
+                    await Poll();
+                });
             }
 
             private async Task RecordTower(int floors)
@@ -314,44 +395,32 @@ namespace BizimKedimiz
 
             private int MovingX() => (int)Math.Round((Math.Sin((Clock - startedAt) / 650d) + 1d) * 50d);
 
-            private static VisualElement DrawBlock(VisualElement arena, int x, int width, int layer, bool moving)
-            {
-                var block = new VisualElement();
-                block.AddToClassList(moving ? "arcade-moving-block" : "arcade-block");
-                block.style.left = Length.Percent(x / 1.45f);
-                block.style.width = Length.Percent(width / 1.45f);
-                block.style.top = Length.Percent(9 + layer * 7.8f);
-                arena.Add(block);
-                return block;
-            }
-
             private void DrawRace()
             {
                 if (closed) { status.text = "Oyun kapatıldı."; return; }
+                EnsureStage();
                 if (Clock >= startedAt + 20000)
                 {
                     complete = true;
                     RenderRaceStatus(0);
                     return;
                 }
-                var arena = new VisualElement();
-                arena.AddToClassList("arcade-tower");
-                board.Add(arena);
-                yarnTarget = ActionButton("Yumak", null);
-                yarnTarget.AddToClassList("arcade-yarn-target");
-                arena.Add(yarnTarget);
-                yarnTarget.clicked += async () =>
-                {
-                    var slot = (int)((Clock - startedAt) / 500L);
-                    if (slot < 0 || slot >= 40 || slot == lastTapSlot || state["moves"] is JArray arr && slot < arr.Count && arr[slot]?.Type != JTokenType.Null ||
-                        state["moves"] is JObject obj && obj[slot.ToString()] != null) return;
-                    lastTapSlot = slot;
-                    try { await client.MoveLive(id, slot, new JObject()); await Poll(); }
-                    catch (OperationCanceledException) { }
-                    catch (Exception ex) { error.text = ex.Message; }
-                };
+                racing = true;
                 yarnSlot = -1;
                 Tick();
+            }
+
+            private async Task CatchYarn()
+            {
+                var slot = (int)((Clock - startedAt) / 500L);
+                if (slot < 0 || slot >= 40 || slot == lastTapSlot || state["moves"] is JArray arr && slot < arr.Count && arr[slot]?.Type != JTokenType.Null ||
+                    state["moves"] is JObject obj && obj[slot.ToString()] != null) return;
+                lastTapSlot = slot;
+                stage.Sparkle(yarn.Root.localPosition + Vector3.up * .9f, 12);
+                stage.Pop(yarn.Root.localPosition + Vector3.up * .9f, "+1");
+                try { await client.MoveLive(id, slot, new JObject()); await Poll(); }
+                catch (OperationCanceledException) { }
+                catch (Exception ex) { error.text = ex.Message; }
             }
 
             private void Tick()
@@ -364,8 +433,13 @@ namespace BizimKedimiz
                     return;
                 }
                 if (closed || complete) return;
-                if (sliding != null) sliding.style.left = Length.Percent(MovingX() / 1.45f);
-                if (yarnTarget == null) return;
+                if (movingBrick != null)
+                {
+                    var w = Arcade3D.TowerScene.WorldWidth(blockWidth);
+                    var p = movingBrick.transform.localPosition;
+                    movingBrick.transform.localPosition = new Vector3(Arcade3D.TowerScene.WorldX(MovingX()) + w / 2, p.y, p.z);
+                }
+                if (!racing || yarn == null) return;
                 var remaining = Math.Max(0, startedAt + 20000L - Clock);
                 if (remaining == 0) { Render(); return; }
                 RenderRaceStatus((remaining + 999) / 1000);
@@ -375,8 +449,10 @@ namespace BizimKedimiz
                 var seed = (uint)(int)state["seed"];
                 var random = unchecked(seed + (uint)slot * 2654435761u);
                 random = unchecked((random ^ (random >> 16)) * 2246822507u);
-                yarnTarget.style.left = Length.Percent(8 + random % 65u);
-                yarnTarget.style.top = Length.Percent(8 + (random >> 8) % 65u);
+                // Same seeded spot on both phones, mapped from the old 8–73 % range onto the 5×5 tray.
+                var x = ((random % 65u) / 64f - .5f) * Arcade3D.TileBoard.Pitch * 4;
+                var z = (((random >> 8) % 65u) / 64f - .5f) * Arcade3D.TileBoard.Pitch * 4;
+                yarn.HopTo(new Vector3(x, .29f, -z), .3f);
             }
 
             private void RenderRaceStatus(long seconds)

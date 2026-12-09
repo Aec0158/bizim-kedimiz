@@ -306,6 +306,14 @@ namespace BizimKedimiz
 
         private sealed class ArcadeRound
         {
+            private static readonly string[] Faces = { "paw", "heartfill", "star", "yarn", "cat", "moon", "coin", "diamond" };
+            private static readonly Color[] FaceTints =
+            {
+                Arcade3D.ArcadeStage.Hex("#C46A74"), Arcade3D.ArcadeStage.Hex("#E0566D"), Arcade3D.ArcadeStage.Hex("#E7B43F"),
+                Arcade3D.ArcadeStage.Hex("#D97C95"), Arcade3D.ArcadeStage.Hex("#7B63A6"), Arcade3D.ArcadeStage.Hex("#6F8FC9"),
+                Arcade3D.ArcadeStage.Hex("#C28A17"), Arcade3D.ArcadeStage.Hex("#3FA3B8")
+            };
+
             private readonly VisualElement frame;
             private readonly (string Id, string Title, string Instructions) game;
             private readonly (string Name, int Seconds, int Pairs, int Multiplier, float Speed, float Tolerance) challenge;
@@ -316,13 +324,20 @@ namespace BizimKedimiz
             private readonly VisualElement board = new() { name = "arcade-board" };
             private readonly double readyAt, ends;
             private IVisualElementScheduledItem timer;
-            private int score, hits, nextNumber = 1, first = -1, pairs, floors, streak;
+            private int score, hits, nextNumber = 1, first = -1, pairs, floors, streak, active;
             private bool finished, paused, comparing;
-            private double lastTick;
+            private double lastTick, nextHop;
             private float blockX, topX = 30f, topWidth = 40f, direction = 1f;
-            private VisualElement moving;
             private Button drop, pause;
-            private static readonly string[] Faces = { "paw", "heartfill", "star", "yarn", "cat", "moon", "coin", "diamond" };
+
+            private Arcade3D.ArcadeStage stage;
+            private Arcade3D.TileBoard tiles;
+            private Arcade3D.YarnBall yarn;
+            private Arcade3D.TowerScene tower;
+            private GameObject moving;
+            private readonly List<Arcade3D.MemoryCard> cards = new();
+            private readonly HashSet<int> matched = new();
+            private int[] values;
 
             public ArcadeRound(VisualElement frame, (string Id, string Title, string Instructions) game, (string Name, int Seconds, int Pairs, int Multiplier, float Speed, float Tolerance) challenge, ArcadeHud hud, Action<int, bool> completed)
             {
@@ -335,27 +350,27 @@ namespace BizimKedimiz
                 ends = readyAt + challenge.Seconds;
             }
 
+            private double HopInterval => 1.6d - challenge.Multiplier * .3d;
+
             public void Build()
             {
                 frame.Add(status);
                 frame.Add(caption);
                 frame.Add(board);
-                if (game.Id == "stack")
-                    BuildTower();
-                else
+                board.AddToClassList("arcade-board3d");
+                board.AddToClassList("arcade-board3d-" + game.Id);
+                var angles = game.Id == "stack" ? new Vector3(20, -28, 0) : new Vector3(52, -22, 0);
+                stage = Arcade3D.ArcadeStage.Create(board, game.Title, angles);
+                stage.Tapped += OnTap;
+                switch (game.Id)
                 {
-                    board.AddToClassList("arcade-grid");
-                    board.AddToClassList(game.Id is "catch" or "number" ? "arcade-grid-three" : "arcade-grid-four");
-                    switch (game.Id)
-                    {
-                        case "catch": BuildCatch(); break;
-                        case "number": BuildNumbers(); break;
-                        case "memory": BuildMemory(); break;
-                    }
+                    case "stack": BuildTower(); break;
+                    case "catch": BuildCatch(); break;
+                    case "number": BuildNumbers(); break;
+                    case "memory": BuildMemory(); break;
                 }
-                board.SetEnabled(false);
                 frame.RegisterCallback<DetachFromPanelEvent>(_ => timer?.Pause());
-                timer = frame.schedule.Execute(Tick).Every(game.Id == "stack" ? 16 : 65);
+                timer = frame.schedule.Execute(Tick).Every(16);
                 Tick();
             }
 
@@ -368,13 +383,12 @@ namespace BizimKedimiz
                     lastTick = now;
                     return;
                 }
-                if (!board.enabledSelf) board.SetEnabled(true);
                 hud.Progress.style.width = Length.Percent(hud.Best <= 0 ? Math.Min(100, score) : Math.Min(100f, score * 100f / hud.Best));
 
                 if (game.Id == "stack")
                 {
                     SetStatus(score.ToString(), $"{floors} KAT");
-                    if (!paused && Application.isFocused)
+                    if (!paused && Application.isFocused && moving != null)
                     {
                         var (min, max) = LaneLimits(topWidth);
                         blockX += direction * (float)Math.Min(now - lastTick, .05d) *
@@ -384,7 +398,9 @@ namespace BizimKedimiz
                             blockX = Mathf.Clamp(blockX, min, max);
                             direction = blockX >= max ? -1f : 1f;
                         }
-                        Place(moving, blockX, topWidth, 0);
+                        var w = Arcade3D.TowerScene.WorldWidth(topWidth);
+                        var p = moving.transform.localPosition;
+                        moving.transform.localPosition = new Vector3(Arcade3D.TowerScene.WorldX(blockX) + w / 2, p.y, p.z);
                     }
                     lastTick = now;
                     return;
@@ -394,6 +410,11 @@ namespace BizimKedimiz
                 {
                     Finish(game.Id == "catch" && hits >= 5);
                     return;
+                }
+                if (game.Id == "catch" && now >= nextHop && !finished)
+                {
+                    Hop();
+                    nextHop = now + HopInterval;
                 }
                 var detail = game.Id switch
                 {
@@ -419,113 +440,149 @@ namespace BizimKedimiz
                 return !finished && now >= readyAt && (game.Id == "stack" || now < ends);
             }
 
+            private void OnTap(GameObject target)
+            {
+                if (!CanPlay()) return;
+                switch (game.Id)
+                {
+                    case "stack":
+                        if (!paused) DropBlock();
+                        break;
+                    case "catch":
+                        if (target == null) return;
+                        if (target.transform == yarn.Root || target.transform == tiles.Tiles[active]) Catch();
+                        else if (tiles.Tiles.Contains(target.transform)) tiles.Press(target.transform);
+                        break;
+                    case "number":
+                        if (target != null) TapNumber(tiles.Tiles.IndexOf(target.transform));
+                        break;
+                    case "memory":
+                        if (target != null) TapCard(cards.FindIndex(c => target.transform.IsChildOf(c.Root)));
+                        break;
+                }
+            }
+
+            // ---------- Oyuncağı yakala ----------
+
             private void BuildCatch()
             {
-                var tiles = new Button[9];
-                var active = UnityEngine.Random.Range(0, tiles.Length);
-                void Target(int index, bool value)
-                {
-                    tiles[index].Clear();
-                    if (value) tiles[index].Add(Icon("yarn", "arcade-tile-glyph"));
-                    tiles[index].EnableInClassList("arcade-tile-active", value);
-                }
-
-                for (var i = 0; i < tiles.Length; i++)
-                {
-                    var index = i;
-                    tiles[i] = ActionButton("", () =>
-                    {
-                        if (!CanPlay() || index != active) return;
-                        Target(active, false);
-                        active = (active + UnityEngine.Random.Range(1, tiles.Length)) % tiles.Length;
-                        Target(active, true);
-                        hits++;
-                        score += 10 * challenge.Multiplier;
-                        Tick();
-                    }, "arcade-tile");
-                    board.Add(tiles[i]);
-                }
-                Target(active, true);
+                tiles = new Arcade3D.TileBoard(stage, 5, 5, Arcade3D.ArcadePalette.Pink, Arcade3D.ArcadePalette.Tray);
+                active = UnityEngine.Random.Range(0, tiles.Tiles.Count);
+                yarn = new Arcade3D.YarnBall(stage, tiles.Position(active) + Vector3.up * .13f, .56f);
+                stage.Frame(new Vector3(0, .3f, -.1f), tiles.Radius * 1.02f);
+                nextHop = readyAt + HopInterval;
             }
+
+            private void Hop()
+            {
+                var next = (active + UnityEngine.Random.Range(1, tiles.Tiles.Count)) % tiles.Tiles.Count;
+                active = next;
+                yarn.HopTo(tiles.Position(next) + Vector3.up * .13f, Mathf.Min(.34f, (float)HopInterval * .45f));
+            }
+
+            private void Catch()
+            {
+                hits++;
+                var gain = 10 * challenge.Multiplier;
+                score += gain;
+                var at = yarn.Root.localPosition + Vector3.up * .9f;
+                stage.Sparkle(at, 14);
+                stage.Pop(at, hits % 5 == 0 ? $"Harika! +{gain}" : $"+{gain}");
+                Hop();
+                nextHop = Time.realtimeSinceStartupAsDouble + HopInterval;
+                Tick();
+            }
+
+            // ---------- Pati sıralaması ----------
 
             private void BuildNumbers()
             {
-                foreach (var number in Shuffled(Enumerable.Range(1, challenge.Pairs + 4).ToArray()))
-                {
-                    var button = new Button { text = number.ToString() };
-                    button.AddToClassList("arcade-tile");
-                    button.AddToClassList("arcade-number");
-                    button.clicked += () =>
-                    {
-                        if (!CanPlay() || number != nextNumber) return;
-                        score += 20 * challenge.Multiplier;
-                        button.SetEnabled(false);
-                        if (++nextNumber > challenge.Pairs + 4)
-                            Finish(true, true);
-                        else
-                            Tick();
-                    };
-                    board.Add(button);
-                }
+                var count = challenge.Pairs + 4;
+                var columns = count == 10 ? 5 : 4;
+                var rows = (count + columns - 1) / columns;
+                tiles = new Arcade3D.TileBoard(stage, columns, rows, Arcade3D.ArcadePalette.Honey, Arcade3D.ArcadePalette.Tray, .3f, count);
+                values = Shuffled(Enumerable.Range(1, count).ToArray());
+                for (var i = 0; i < count; i++)
+                    stage.Decal("Sayı", tiles.Tiles[i], Arcade3D.ArcadeStage.Art("num-" + values[i]), Arcade3D.ArcadePalette.Ink,
+                        new Vector3(0, .151f, 0), new Vector2(.82f, .82f));
+                stage.Frame(new Vector3(0, .2f, -.15f), tiles.Radius * .95f);
             }
+
+            private void TapNumber(int index)
+            {
+                if (index < 0) return;
+                var tile = tiles.Tiles[index];
+                if (values[index] != nextNumber)
+                {
+                    if (values[index] > nextNumber) stage.Shake(tile);
+                    return;
+                }
+                score += 20 * challenge.Multiplier;
+                tiles.Paint(tile, Arcade3D.ArcadePalette.Sage);
+                stage.MoveTo(tile, tile.localPosition + Vector3.down * .12f, .18f);
+                stage.Sparkle(tile.localPosition + Vector3.up * .4f, 8, "star", Arcade3D.ArcadePalette.Gold);
+                if (++nextNumber > values.Length)
+                {
+                    stage.Pop(Vector3.up, "Mükemmel sıra!");
+                    Finish(true, true);
+                }
+                else Tick();
+            }
+
+            // ---------- Pati hafızası ----------
 
             private void BuildMemory()
             {
-                var cards = Shuffled(Enumerable.Range(1, challenge.Pairs).Concat(Enumerable.Range(1, challenge.Pairs)).ToArray());
-                var tiles = new Button[cards.Length];
-                for (var i = 0; i < cards.Length; i++)
+                var deck = Shuffled(Enumerable.Range(0, challenge.Pairs).Concat(Enumerable.Range(0, challenge.Pairs)).ToArray());
+                const int columns = 4;
+                var rows = deck.Length / columns;
+                var width = columns * 1.12f + .5f;
+                var depth = rows * 1.34f + .5f;
+                stage.Box("Kart tablası", null, new Vector3(0, -.2f, 0), new Vector3(width, .4f, depth), .32f, Arcade3D.ArcadePalette.Tray);
+                stage.Shadow(null, new Vector3(0, -.42f, 0), new Vector2(width * 1.25f, depth * 1.25f), .18f);
+                values = deck;
+                for (var i = 0; i < deck.Length; i++)
                 {
-                    var index = i;
-                    var tile = new Button();
-                    tile.AddToClassList("arcade-tile");
-                    tile.AddToClassList("arcade-card");
-                    tile.Add(Icon("paw", "arcade-card-glyph"));
-                    tiles[i] = tile;
-                    board.Add(tile);
-                    tile.clicked += () =>
+                    var x = (i % columns - (columns - 1) / 2f) * 1.12f;
+                    var z = ((rows - 1) / 2f - i / columns) * 1.34f;
+                    var face = deck[i] % Faces.Length;
+                    cards.Add(new Arcade3D.MemoryCard(stage, new Vector3(x, 0, z), Faces[face], FaceTints[face]));
+                }
+                stage.Frame(new Vector3(0, .2f, -.15f), new Vector2(width, depth).magnitude / 2 * .95f);
+            }
+
+            private void TapCard(int index)
+            {
+                if (index < 0 || comparing || matched.Contains(index) || cards[index].Open) return;
+                cards[index].Flip(true);
+                if (first < 0) { first = index; return; }
+                var previous = first;
+                first = -1;
+                comparing = true;
+                stage.Delay(.4f, () =>
+                {
+                    if (values[previous] == values[index])
                     {
-                        if (!CanPlay() || comparing || first == index || tile.ClassListContains("arcade-card-open")) return;
-                        Reveal(tile, cards[index]);
-                        if (first < 0) { first = index; return; }
-
-                        var previous = tiles[first];
-                        var matches = cards[first] == cards[index];
-                        first = -1;
-                        if (matches)
-                        {
-                            previous.SetEnabled(false);
-                            tile.SetEnabled(false);
-                            score += 50 * challenge.Multiplier;
-                            if (++pairs == challenge.Pairs) { Finish(true, true); return; }
-                            Tick();
-                            return;
-                        }
-
-                        comparing = true;
-                        board.schedule.Execute(() =>
-                        {
-                            Hide(previous);
-                            Hide(tile);
-                            comparing = false;
-                        }).StartingIn(1000);
-                    };
-                }
-
-                static void Reveal(Button tile, int face)
-                {
-                    tile.Clear();
-                    tile.AddToClassList("arcade-card-open");
-                    tile.AddToClassList("arcade-face-" + (face - 1) % Faces.Length);
-                    tile.Add(Icon(Faces[(face - 1) % Faces.Length], "arcade-face-glyph"));
-                }
-
-                static void Hide(Button tile)
-                {
-                    tile.Clear();
-                    tile.RemoveFromClassList("arcade-card-open");
-                    for (var i = 0; i < Faces.Length; i++) tile.RemoveFromClassList("arcade-face-" + i);
-                    tile.Add(Icon("paw", "arcade-card-glyph"));
-                }
+                        matched.Add(previous);
+                        matched.Add(index);
+                        cards[previous].Celebrate();
+                        cards[index].Celebrate();
+                        stage.Sparkle(cards[index].Root.localPosition + Vector3.up * .6f, 16);
+                        stage.Sparkle(cards[previous].Root.localPosition + Vector3.up * .6f, 10);
+                        score += 50 * challenge.Multiplier;
+                        stage.Pop((cards[index].Root.localPosition + cards[previous].Root.localPosition) / 2 + Vector3.up,
+                            $"+{50 * challenge.Multiplier}");
+                        comparing = false;
+                        if (++pairs == challenge.Pairs) Finish(true, true);
+                        else Tick();
+                        return;
+                    }
+                    stage.Delay(.6f, () =>
+                    {
+                        cards[previous].Flip(false);
+                        cards[index].Flip(false, () => comparing = false);
+                    });
+                });
             }
 
             private static int[] Shuffled(int[] values)
@@ -538,23 +595,16 @@ namespace BizimKedimiz
                 return values;
             }
 
-            private readonly List<VisualElement> levels = new();
+            // ---------- Pati kulesi ----------
 
             private void BuildTower()
             {
-                board.AddToClassList("arcade-tower");
-                var foundation = new VisualElement();
-                foundation.AddToClassList("arcade-block");
-                levels.Add(foundation);
-                board.Add(foundation);
-                Place(foundation, topX, topWidth, 1);
-                foundation.userData = 100f;
-                moving = new VisualElement();
-                moving.AddToClassList("arcade-moving-block");
-                board.Add(moving);
-                Place(moving, blockX, topWidth, 0);
+                board.AddToClassList("arcade-sky");
+                tower = new Arcade3D.TowerScene(stage);
+                tower.Brick(topX, topWidth, 0);
+                NewMovingBrick();
+                FrameTower(false);
                 hud.Hint.text = "Hizala ve dokun!";
-                board.RegisterCallback<PointerDownEvent>(_ => DropBlock());
                 drop = IconButton("Tuğlayı bırak", "down", DropBlock, "arcade-primary");
                 drop.name = "arcade-drop";
                 var controls = Row(null, "arcade-actions");
@@ -570,62 +620,77 @@ namespace BizimKedimiz
                 frame.parent.Add(controls);
             }
 
+            private void NewMovingBrick()
+            {
+                var (min, max) = LaneLimits(topWidth);
+                blockX = direction > 0 ? min : max;
+                moving = tower.Brick(blockX, topWidth, floors + 1);
+                moving.transform.localPosition += Vector3.up * .55f;
+            }
+
+            private void FrameTower(bool smooth)
+            {
+                var top = tower.TopY(floors + 1);
+                stage.Frame(new Vector3(0, Mathf.Max(.8f, top - .9f), 0), 3.4f, smooth);
+            }
+
             private static (float Min, float Max) LaneLimits(float width)
             {
                 var arena = Mathf.Max(100, width * 1.55f);
                 return (50 - arena / 2, 50 + arena / 2 - width);
             }
 
-            private void Place(VisualElement brick, float x, float width, int distanceFromTop)
-            {
-                var arena = Mathf.Max(100, topWidth * 1.55f);
-                brick.style.left = Length.Percent(50 + (x - 50) * 100 / arena);
-                brick.style.width = Length.Percent(width * 100 / arena);
-                brick.style.top = Length.Percent(9 + distanceFromTop * 7.8f);
-            }
-
             private void DropBlock()
             {
-                if (!CanPlay() || paused) return;
+                if (!CanPlay() || paused || moving == null) return;
 
                 var arena = Mathf.Max(100, topWidth * 1.55f);
                 var perfect = Mathf.Abs(topX - blockX) <= challenge.Tolerance * arena / 100f;
                 var left = perfect ? topX : Mathf.Max(topX, blockX);
                 var width = perfect ? topWidth : Mathf.Max(0, Mathf.Min(topX, blockX) + topWidth - left);
-                if (width <= 0f) { Finish(floors >= 3); return; }
+                UnityEngine.Object.Destroy(moving);
+                moving = null;
+                if (width <= 0f)
+                {
+                    var lost = tower.Brick(blockX, topWidth, floors + 1);
+                    tower.Drop(lost, blockX > topX ? 1 : -1);
+                    stage.Pop(new Vector3(0, tower.TopY(floors + 1), 0), "Kaçtı!", "arcade-pop arcade-pop-soft");
+                    Finish(floors >= 3);
+                    return;
+                }
+
+                if (!perfect && topWidth - width > .5f)
+                {
+                    // The part hanging over the edge breaks off and falls.
+                    var cutLeft = blockX < topX ? blockX : left + width;
+                    var piece = tower.Brick(cutLeft, topWidth - width, floors + 1);
+                    tower.Drop(piece, blockX < topX ? -1 : 1);
+                }
 
                 streak = perfect ? streak + 1 : 0;
                 var growth = streak >= 3 ? width * .1f : 0f;
                 topX = left - growth / 2f;
                 topWidth = width + growth;
-                var landed = new VisualElement();
-                landed.AddToClassList("arcade-block");
-                landed.EnableInClassList("arcade-block-perfect", perfect);
-                board.Add(landed);
-                levels.Add(landed);
-                for (var i = 0; i < levels.Count - 1; i++)
-                {
-                    var brick = levels[i];
-                    var oldArena = (float)brick.userData;
-                    var oldX = (brick.style.left.value.value - 50) * oldArena / 100 + 50;
-                    var oldWidth = brick.style.width.value.value * oldArena / 100;
-                    Place(brick, oldX, oldWidth, levels.Count - i);
-                    brick.userData = Mathf.Max(100, topWidth * 1.55f);
-                }
-                Place(landed, topX, topWidth, 1);
-                landed.userData = Mathf.Max(100, topWidth * 1.55f);
-                if (levels.Count > 10)
-                {
-                    levels[0].RemoveFromHierarchy();
-                    levels.RemoveAt(0);
-                }
-                var (min, max) = LaneLimits(topWidth);
                 floors++;
+                var landed = tower.Brick(topX, topWidth, floors);
+                tower.Land(landed);
+                var top = new Vector3(0, tower.TopY(floors) + .4f, 0);
+                if (growth > 0)
+                {
+                    stage.Pop(top, $"Mükemmel! Combo x{streak}");
+                    stage.Sparkle(top, 22);
+                }
+                else if (perfect)
+                {
+                    stage.Pop(top, streak >= 2 ? $"Harika! Combo x{streak}" : "Tam isabet!");
+                    stage.Sparkle(top, 14);
+                }
                 direction = floors % 2 == 0 ? 1f : -1f;
-                blockX = direction > 0 ? min : max;
                 score = Math.Min(100000, floors * 10);
                 hud.Hint.text = growth > 0 ? "Mükemmel seri! Tuğla %10 büyüdü." :
                     perfect ? $"Mükemmel hizalama · Seri {streak}/3" : "Bir kat daha!";
+                NewMovingBrick();
+                FrameTower(true);
                 Tick();
             }
 
@@ -636,7 +701,8 @@ namespace BizimKedimiz
                 timer?.Pause();
                 if (timeBonus)
                     score += Mathf.Max(0, (int)Math.Ceiling(ends - Time.realtimeSinceStartupAsDouble)) * challenge.Multiplier;
-                completed(score, won);
+                // Leave the last move visible for a moment before the result card.
+                stage.Delay(won ? 1.1f : .9f, () => completed(score, won));
             }
         }
     }

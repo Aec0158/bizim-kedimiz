@@ -231,28 +231,31 @@ namespace BizimKedimiz.Editing
         /// <summary>Çalışma kopyasını depoya yazar (yalnızca değişenler).</summary>
         public int Commit(ILayoutStore store)
         {
-            var changes = 0;
-            foreach (var id in baseline.Keys.Where(id => items.All(i => i.id != id)).ToList())
-            {
-                store.Remove(id);
-                changes++;
-            }
+            var changes = new Dictionary<string, PlacedItem>();
+            foreach (var id in baseline.Keys.Where(id => items.All(i => i.id != id)))
+                changes[id] = null;
             var latest = store.Current.ToDictionary(item => item.id);
             foreach (var item in items)
             {
                 if (!baseline.TryGetValue(item.id, out var before))
-                    store.Upsert(item);
+                    changes[item.id] = item;
                 else if (latest.TryGetValue(item.id, out var remote) && !Same(item, before))
-                    store.Upsert(Merge(item, before, remote));
-                else
-                    continue;
-                changes++;
+                    changes[item.id] = Merge(item, before, remote);
+            }
+            if (changes.Count > 0)
+            {
+                if (store is ILayoutBatchStore batch) batch.Apply(changes);
+                else foreach (var (id, item) in changes)
+                {
+                    if (item == null) store.Remove(id);
+                    else store.Upsert(item);
+                }
             }
             baseline.Clear();
             foreach (var i in items)
                 baseline[i.id] = LocalLayoutStore.Clone(i);
             undo.Clear();
-            return changes;
+            return changes.Count;
         }
 
         private static PlacedItem Merge(PlacedItem item, PlacedItem before, PlacedItem remote)

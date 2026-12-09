@@ -11,6 +11,54 @@ namespace BizimKedimiz
     internal sealed partial class GameMenus
     {
         private UnityWorld cloud;
+        private SharedFurnishings sharedFurnishings;
+        private IVisualElementScheduledItem sharedLayoutRefresh;
+
+        private void DisconnectSharedLayout()
+        {
+            if (sharedFurnishings == null) return;
+            sharedLayoutRefresh?.Pause();
+            sharedFurnishings.Dispose();
+            sharedFurnishings = null;
+            HouseServices.SetLayout(null);
+        }
+
+        private void AddSharedLayoutControl(VisualElement panel)
+        {
+            var status = Text(sharedFurnishings != null ? "Ortak düzen açık." : "Kişisel düzen açık.", "menu-status");
+            panel.Add(status);
+            if (sharedFurnishings != null)
+            {
+                CloudButton(panel, "Kişisel düzene dön", status, () =>
+                {
+                    if (sharedFurnishings.HasPending)
+                        throw new InvalidOperationException("Önce bekleyen ortak değişikliklerin eşitlenmesini bekle.");
+                    DisconnectSharedLayout();
+                    ShowAccount();
+                    return Task.CompletedTask;
+                }, "menu-secondary");
+                return;
+            }
+
+            CloudButton(panel, "Ortak 3B evi aç", status, async () =>
+            {
+                var store = new SharedFurnishings(cloud, house.rooms.Select(room => room.id));
+                try
+                {
+                    await store.Load();
+                    if (panel.panel == null) { store.Dispose(); return; }
+                    sharedFurnishings = store;
+                    HouseServices.SetLayout(store);
+                    sharedLayoutRefresh = page.parent.schedule.Execute(() => _ = store.Tick()).Every(3000);
+                    Close();
+                }
+                catch
+                {
+                    store.Dispose();
+                    throw;
+                }
+            });
+        }
 
         private void ShowAccount()
         {
@@ -23,8 +71,18 @@ namespace BizimKedimiz
             }
             if (cloud.SignedIn)
             {
-                Card("Hesabın", cloud.Email)
-                    .Add(ActionButton("Çıkış yap", () => { cloud.SignOut(); ShowAccount(); }, "menu-secondary"));
+                var account = Card("Hesabın", cloud.Email);
+                var signOutStatus = Text("", "menu-status");
+                account.Add(signOutStatus);
+                CloudButton(account, "Çıkış yap", signOutStatus, () =>
+                {
+                    if (sharedFurnishings?.HasPending == true)
+                        throw new InvalidOperationException("Önce bekleyen ortak değişikliklerin eşitlenmesini bekle.");
+                    DisconnectSharedLayout();
+                    cloud.SignOut();
+                    ShowAccount();
+                    return Task.CompletedTask;
+                }, "menu-secondary");
                 if (cloud.Room == null)
                     ShowWorldSetup();
                 else
@@ -121,6 +179,7 @@ namespace BizimKedimiz
                     Open(2);
                     ShowSharedNotes();
                 }));
+                AddSharedLayoutControl(room);
                 if (owner != cloud.UserId) return;
 
                 var partner = await cloud.Partner();

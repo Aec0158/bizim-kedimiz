@@ -1187,3 +1187,53 @@
 #menu-page-dock .menu-tab-selected .dock-icon { -unity-background-image-tint-color: #94434e; }
 #menu-page #menu-page-dock .menu-tab-selected { background-color: rgba(0, 0, 0, 0); }
 #menu-page #menu-page-dock .menu-tab-selected .dock-label { color: #94434e; -unity-font: resource("Fonts/DMSans-Bold"); }
+
+/* ---------- Giriş ekranı (eski uygulamanın karşılama kartı) ---------- */
+.menu-immersive .login-hero { align-items: center; margin: 46px 0 22px; }
+.login-mark {
+    width: 84px;
+    height: 84px;
+    margin-bottom: 18px;
+    border-radius: 28px;
+    background-color: #fffaf6;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    align-items: center;
+    justify-content: center;
+}
+.login-mark-glyph { width: 44px; height: 44px; -unity-background-image-tint-color: #94434e; }
+#menu-page .login-title {
+    margin: 6px 0 10px;
+    font-size: 42px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/Manrope-ExtraBold");
+    letter-spacing: -1.5px;
+    -unity-text-align: middle-center;
+}
+#menu-page .login-copy { font-size: 17px; color: #725a4b; -unity-text-align: middle-center; max-width: 360px; }
+.login-card { padding: 24px 22px; border-radius: 30px; }
+#menu-page .login-google {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    min-height: 58px;
+    border-radius: 29px;
+    border-color: #ddd0cc;
+    background-color: #ffffff;
+}
+#menu-page .login-google:active { background-color: #f6efe9; }
+#menu-page .login-google-mark {
+    width: 30px;
+    height: 30px;
+    margin-right: 12px;
+    border-radius: 15px;
+    background-color: #f3ebe4;
+    font-size: 18px;
+    color: #4285f4;
+    -unity-font: resource("Fonts/DMSans-Bold");
+    -unity-text-align: middle-center;
+}
+#menu-page .login-google-label { font-size: 18px; color: #3c3c3c; -unity-font: resource("Fonts/DMSans-Bold"); }
+.login-divider { align-items: center; margin: 18px 0 8px; }
+#menu-page .login-divider-label { font-size: 14px; color: #9a8577; }
+#menu-page #login-guest { align-self: center; margin-top: 6px; color: #725a4b; }

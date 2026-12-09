@@ -62,8 +62,13 @@ namespace BizimKedimiz
 
         private void ShowAccount()
         {
-            SettingsDetail("Hesabım ve ortak ev");
             cloud ??= new UnityWorld();
+            if (cloud.Configured && !cloud.SignedIn)
+            {
+                ShowLogin();
+                return;
+            }
+            SettingsDetail("Hesabım ve ortak ev");
             if (!cloud.Configured)
             {
                 Card("Ortak ev", "Bu derlemede çevrimiçi hizmet ayarlanmadı.");
@@ -80,7 +85,8 @@ namespace BizimKedimiz
                         throw new InvalidOperationException("Önce bekleyen ortak değişikliklerin eşitlenmesini bekle.");
                     DisconnectSharedLayout();
                     cloud.SignOut();
-                    ShowAccount();
+                    avatarLetter.text = ProfileInitial();
+                    ShowLogin();
                     return Task.CompletedTask;
                 }, "menu-secondary");
                 if (cloud.Room == null)

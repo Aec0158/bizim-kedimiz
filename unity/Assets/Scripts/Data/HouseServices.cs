@@ -17,7 +17,7 @@ namespace BizimKedimiz.Data
         public static AlbumService Album { get; internal set; }
         public static event Action Changed;
 
-        internal static void SetLayout(FirebaseLayoutStore remote)
+        internal static void SetLayout(ILayoutStore remote)
         {
             _ = Layout;
             layout.Bind(remote);
@@ -38,7 +38,7 @@ namespace BizimKedimiz.Data
         }
 
         // Editors may bind before Firebase resolves membership. Keep the public store identity stable.
-        private sealed class LayoutRegistration : ILayoutStore, ILayoutStoreFeedback, IStockLayoutStore
+        private sealed class LayoutRegistration : ILayoutStore, ILayoutStoreFeedback, IStockLayoutStore, ILayoutBatchStore
         {
             private readonly ILayoutStore guest = new LocalLayoutStore();
             private ILayoutStore active;
@@ -55,9 +55,9 @@ namespace BizimKedimiz.Data
                 active.Changed += Forward;
             }
 
-            public void Bind(FirebaseLayoutStore remote)
+            public void Bind(ILayoutStore remote)
             {
-                var next = (ILayoutStore)remote ?? guest;
+                var next = remote ?? guest;
                 if (active == next) return;
                 active.Changed -= Forward;
                 if (active is ILayoutStoreFeedback previous) previous.Failed -= ForwardFailure;
@@ -76,6 +76,16 @@ namespace BizimKedimiz.Data
 
             private void Forward(IReadOnlyList<PlacedItem> items) => Changed?.Invoke(items);
             private void ForwardFailure(string message) => Failed?.Invoke(message);
+            public void Apply(IReadOnlyDictionary<string, PlacedItem> changes)
+            {
+                if (active is ILayoutBatchStore batch) batch.Apply(changes);
+                else foreach (var (id, item) in changes)
+                {
+                    if (item == null) active.Remove(id);
+                    else active.Upsert(item);
+                }
+            }
+
             public void Upsert(PlacedItem item) => active.Upsert(item);
             public void Remove(string id) => active.Remove(id);
         }

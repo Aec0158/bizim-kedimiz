@@ -14,6 +14,9 @@ namespace BizimKedimiz.Editing {
   public interface IStockLayoutStore {
     void SeedStock(IReadOnlyList<PlacedItem> defaults);
   }
+  public interface ILayoutBatchStore {
+    void Apply(IReadOnlyDictionary<string, PlacedItem> changes);
+  }
   public interface ILayoutStore {
     event Action<IReadOnlyList<PlacedItem>> Changed;
     IReadOnlyList<PlacedItem> Current { get; }

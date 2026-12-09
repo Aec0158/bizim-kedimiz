@@ -377,6 +377,7 @@ namespace BizimKedimiz
         public void Dispose()
         {
             Close();
+            DisconnectSharedLayout();
             localAlbum?.Dispose();
             cloud?.SignOut();
             page.RemoveFromHierarchy();

@@ -186,6 +186,11 @@ namespace BizimKedimiz.Data
 
         private static JObject ServerTimestamp() => new() { [".sv"] = "timestamp" };
 
+        internal Task<JToken> ReadFurnishings(string room) => Read($"worlds/{room}/furnishings");
+
+        internal Task WriteFurnishings(string room, JObject changes) =>
+            Database($"worlds/{room}/furnishings", "PATCH", changes.ToString(Newtonsoft.Json.Formatting.None));
+
         private Task<JToken> Auth(string command, JObject payload)
         {
             if (!Configured) throw new InvalidOperationException("Çevrimiçi yapılandırma yüklenemedi.");
@@ -282,7 +287,7 @@ namespace BizimKedimiz.Data
             return data.Type == JTokenType.Null ? null : data;
         }
 
-        private sealed class CloudError : InvalidOperationException
+        internal sealed class CloudError : InvalidOperationException
         {
             public long Code { get; }
             public CloudError(long code, string message) : base(message) => Code = code;

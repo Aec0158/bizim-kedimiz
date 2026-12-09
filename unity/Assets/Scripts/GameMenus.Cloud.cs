@@ -86,7 +86,10 @@ namespace BizimKedimiz
                 if (cloud.Room == null)
                     ShowWorldSetup();
                 else
+                {
+                    _ = ImportLegacy(signOutStatus);
                     ShowWorldAccess();
+                }
                 return;
             }
 
@@ -106,6 +109,7 @@ namespace BizimKedimiz
                 await cloud.ResetPassword(email.value);
                 status.text = "Adres kayıtlıysa şifre sıfırlama e-postası gönderildi.";
             }, "menu-secondary");
+            AddLegacySignInHelp(email, status);
             return;
 
             async Task Authenticate(bool register)

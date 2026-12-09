@@ -44,8 +44,9 @@ namespace BizimKedimiz
                 foreach (var provider in insetProviders)
                 {
                     var inset = provider();
-                    bottom = Mathf.Max(bottom, inset.x);
-                    top = Mathf.Max(top, inset.y);
+                    // A HUD that has not been laid out yet reports NaN; it must never reach the camera.
+                    if (float.IsFinite(inset.x)) bottom = Mathf.Max(bottom, inset.x);
+                    if (float.IsFinite(inset.y)) top = Mathf.Max(top, inset.y);
                 }
                 return new Vector2(Mathf.Clamp(bottom, .06f, .7f), Mathf.Clamp(top, .02f, .3f));
             }
@@ -110,8 +111,12 @@ namespace BizimKedimiz
             lighting = cameraRig.GetComponent<HouseLighting>();
             viewControls = new VisualElement { name = "view-controls" };
             root.Add(viewControls);
-            AddButton(viewControls, "↻", false, () => cameraRig.ResetView());
+            AddButton(viewControls, "", false, () => cameraRig.ResetView());
             viewControls[0].tooltip = "Görünümü sıfırla";
+            var resetIcon = new VisualElement { pickingMode = PickingMode.Ignore };
+            resetIcon.AddToClassList("view-reset-icon");
+            resetIcon.style.backgroundImage = Resources.Load<Texture2D>("MenuIcons/icon-reset");
+            viewControls[0].Add(resetIcon);
             if (lighting != null)
             {
                 lightingButton = new Button(() => lighting.SelectPeriod((lighting.SelectedPeriod + 1) % PeriodNames.Length))

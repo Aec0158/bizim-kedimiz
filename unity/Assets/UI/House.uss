@@ -201,3 +201,6 @@
     -unity-font: resource("Fonts/DMSans-Bold");
 }
 #cat-level { display: none; }
+
+.view-reset-icon { width: 22px; height: 22px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #5b4537; }
+#view-controls Button { align-items: center; justify-content: center; }

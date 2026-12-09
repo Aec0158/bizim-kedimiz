@@ -127,7 +127,10 @@ namespace BizimKedimiz
         {
             if (homeCard?.panel == null) return Vector2.zero;
             var height = homeCard.panel.visualTree.layout.height;
-            return height > 0 ? new Vector2(0, (homeCard.layout.yMax + 8) / height) : Vector2.zero;
+            var bottom = homeCard.layout.yMax;
+            if (!float.IsFinite(height) || !float.IsFinite(bottom) || height <= 0 || bottom <= 0 ||
+                homeCard.resolvedStyle.display == DisplayStyle.None) return Vector2.zero;
+            return new Vector2(0, Mathf.Clamp01((bottom + 8) / height));
         }
 
         private async Task RefreshHome()

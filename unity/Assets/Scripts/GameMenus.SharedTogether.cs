@@ -11,17 +11,8 @@ namespace BizimKedimiz
     {
         private async void ShowSharedTogether(int tab)
         {
-            ResetContent();
-            content.Add(ActionButton("Cihazdaki günlüğe dön", ReloadTogether, "menu-secondary"));
-            var choices = new VisualElement();
-            choices.AddToClassList("menu-row");
-            content.Add(choices);
-            for (var i = 0; i < TogetherTabs.Length; i++)
-            {
-                var picked = i;
-                choices.Add(ActionButton(TogetherTabs[i], () => ShowSharedTogether(picked),
-                    tab == i ? "menu-primary" : "menu-secondary"));
-            }
+            Nested("Ortak günlük", ReloadTogether);
+            Pills(TogetherTabs, tab, picked => ShowSharedTogether(picked));
             var panel = Card("Ortak günlük", null, "menu-card-sage");
             var status = Text("Ortak ev yükleniyor…", "menu-status");
             panel.Add(status);

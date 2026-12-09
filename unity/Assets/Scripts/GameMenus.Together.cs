@@ -63,20 +63,14 @@ namespace BizimKedimiz
 
         private void ShowHouse()
         {
-            if (cloud?.SignedIn == true && cloud.Room != null)
-                content.Add(ActionButton("Ortak günlüğü aç", () => ShowSharedTogether(0), "menu-secondary"));
-            var tabs = new VisualElement { name = "together-tabs" };
-            tabs.AddToClassList("menu-row");
-            content.Add(tabs);
-            for (var i = 0; i < TogetherTabs.Length; i++)
+            var tabs = Pills(TogetherTabs, togetherTab, selected =>
             {
-                var selected = i;
-                tabs.Add(ActionButton(TogetherTabs[i], () =>
-                {
-                    togetherTab = selected;
-                    ReloadTogether();
-                }, togetherTab == i ? "menu-primary" : "menu-secondary"));
-            }
+                togetherTab = selected;
+                ReloadTogether();
+            });
+            tabs.name = "together-tabs";
+            if (cloud?.SignedIn == true && cloud.Room != null)
+                ListRow("users", "berry", "Ortak günlük", "Partnerinle birlikte yazdıklarınız", () => ShowSharedTogether(0));
 
             switch (togetherTab)
             {
@@ -102,7 +96,20 @@ namespace BizimKedimiz
                 draftDate = day.day;
                 questionDraft = "";
             }
-            var card = Card(DailyQuestion(today), today.ToString("dddd, d MMMM", Turkish), "menu-card-berry");
+            var card = Card(null, null, "menu-question-card");
+            var stamp = Row(card, "menu-profile-row");
+            var calendar = new VisualElement();
+            calendar.AddToClassList("menu-square-icon");
+            calendar.Add(Icon("calendar", "menu-round-glyph"));
+            stamp.Add(calendar);
+            var when = new VisualElement();
+            when.Add(Text("GÜNÜN SORUSU", "menu-eyebrow"));
+            when.Add(Text(today.ToString("d MMMM dddd", Turkish), "menu-list-detail"));
+            stamp.Add(when);
+            card.Add(Text(DailyQuestion(today), "menu-question"));
+            var lockRow = Row(card, "menu-lock-row");
+            lockRow.Add(Icon("lock", "menu-lock-glyph"));
+            lockRow.Add(Text("Cevabın bu cihazda saklanır; ortak günlükte ikiniz de yazınca görünür.", "menu-list-detail"));
             if (!string.IsNullOrEmpty(day.answer))
             {
                 card.Add(Text("Cevabın", "menu-section-title"));
@@ -110,10 +117,12 @@ namespace BizimKedimiz
                 return;
             }
 
-            var field = new TextField("Cevabın") { value = questionDraft, multiline = true, maxLength = 500 };
+            var field = new TextField { value = questionDraft, multiline = true, maxLength = 500 };
+            field.textEdition.placeholder = "Aklından geçenleri yaz…";
+            field.AddToClassList("menu-question-field");
             field.RegisterValueChangedCallback(evt => questionDraft = evt.newValue);
             card.Add(field);
-            var save = ActionButton("Cevabımı kaydet", () =>
+            var save = IconButton("Cevabımı kilitle", "lock", () =>
             {
                 day.answer = field.value.Trim();
                 SaveDaily(data, day);

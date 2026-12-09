@@ -1,12 +1,29 @@
+/* Bizim Kedimiz menüleri: eski uygulamanın (React) görünümü.
+   Renkler eski "varsayılan" temadan: zemin #f8f1ea, kart #fffaf6, vurgu #c46a74, mürekkep #94434e,
+   çizgi #e2d6d3, ikincil yazı #725a4b, ana yazı #5b4537. Ölçüler 390 px CSS genişliğinden 480 px panele (x1.23). */
+
 #menu-page {
     position: absolute;
     left: 0;
     right: 0;
     top: 0;
     bottom: 0;
-    background-color: #f8f1e8;
-    color: #382822;
+    background-color: #f8f1ea;
+    background-image: resource("MenuIcons/paw-pattern");
+    background-repeat: repeat repeat;
+    background-size: 94px 94px;
+    color: #5b4537;
     font-size: 17px;
+    -unity-font-definition: initial;
+    -unity-font: resource("Fonts/DMSans-Regular");
+}
+
+#menu-page Label,
+#menu-page Button,
+#menu-page TextField,
+#menu-page .unity-text-element {
+    -unity-font-definition: initial;
+    -unity-font: resource("Fonts/DMSans-Regular");
 }
 
 #menu-safe-area {
@@ -14,51 +31,73 @@
     min-height: 0;
 }
 
-#menu-header,
-#menu-footer {
+/* ---------- Üst çubuk ---------- */
+#menu-header {
     flex-shrink: 0;
     align-items: center;
-    background-color: #fffaf3;
-    border-color: #e8d9cb;
+    background-color: #fffaf6;
+    border-bottom-width: 1px;
+    border-color: #e9dedb;
 }
 
-#menu-header { border-bottom-width: 1px; }
-#menu-footer { border-top-width: 1px; }
-
-#menu-heading,
-.menu-content-column,
-#menu-page-dock {
+#menu-brand {
     width: 100%;
     max-width: 680px;
+    height: 72px;
+    padding: 0 22px 0 18px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
 }
 
-#menu-heading {
-    padding: 14px 20px 20px;
-}
-
-#menu-title,
-#menu-subtitle,
-.menu-copy,
-.menu-card-title,
-.menu-section-title,
-.menu-status,
-.menu-game-score {
+#menu-page #menu-close {
+    flex-direction: row;
+    align-items: center;
+    min-height: 48px;
     margin: 0;
     padding: 0;
-    white-space: normal;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
 }
 
-#menu-title {
-    margin-top: 8px;
-    font-size: 38px;
-    -unity-font-style: bold;
+#menu-brand-mark {
+    width: 42px;
+    height: 42px;
+    margin-right: 12px;
+    border-radius: 21px;
+    background-color: #f3ebe4;
+    align-items: center;
+    justify-content: center;
 }
 
-#menu-subtitle {
-    margin-top: 4px;
-    color: #6e5548;
+.menu-brand-glyph {
+    width: 24px;
+    height: 24px;
+    -unity-background-image-tint-color: #94434e;
 }
 
+#menu-page .menu-brand-word,
+#menu-page .menu-brand-accent {
+    margin: 0;
+    padding: 0;
+    font-size: 24px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/Manrope-ExtraBold");
+    letter-spacing: -0.5px;
+}
+
+#menu-page .menu-brand-accent { color: #94434e; }
+
+.menu-brand-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 21px;
+    background-color: #94434e;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ---------- Sayfa başlığı ---------- */
 #menu-content {
     flex-grow: 1;
     flex-shrink: 1;
@@ -67,199 +106,1084 @@
 
 #menu-content .unity-scroll-view__content-container {
     align-self: center;
-    padding: 18px 18px 26px;
+    padding: 0 20px 34px;
 }
 
-.menu-card {
-    padding: 17px;
-    margin-bottom: 12px;
-    border-radius: 18px;
-    border-width: 1px;
-    border-color: #eadccd;
-    background-color: #fffaf3;
+.menu-content-column {
+    width: 100%;
+    max-width: 680px;
 }
 
-.menu-card-berry {
-    background-color: #f5e3e5;
-    border-color: #e9cfd3;
+#menu-heading {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 26px 2px 18px;
 }
 
-.menu-card-sage {
-    background-color: #e8ede0;
-    border-color: #d5dfcd;
+#menu-page .menu-title {
+    margin: 0;
+    padding: 0;
+    font-size: 34px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/Manrope-ExtraBold");
+    letter-spacing: -1px;
 }
 
-.menu-card-title {
-    margin-bottom: 7px;
-    font-size: 23px;
-    -unity-font-style: bold;
+.menu-title-icon {
+    width: 38px;
+    height: 38px;
+    -unity-background-image-tint-color: #94434e;
+}
+
+/* ---------- Genel yazılar ---------- */
+#menu-page Label {
+    margin: 0;
+    padding: 0;
+    white-space: normal;
 }
 
 .menu-copy {
     margin-bottom: 10px;
-    color: #6e5548;
+    color: #725a4b;
+    font-size: 16px;
 }
 
-.menu-section-title {
-    margin: 10px 0;
+#menu-page .menu-card-title {
+    margin-bottom: 8px;
+    font-size: 21px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/DMSans-Bold");
+}
+
+#menu-page .menu-section-title {
+    margin: 12px 0 10px;
     font-size: 19px;
-    -unity-font-style: bold;
+    -unity-font: resource("Fonts/DMSans-Bold");
 }
 
 .menu-status {
-    color: #514335;
+    color: #725a4b;
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+#menu-page .menu-eyebrow {
+    font-size: 12px;
+    letter-spacing: 2.2px;
+    color: #725a4b;
+    -unity-font: resource("Fonts/DMSans-Bold");
+    margin-bottom: 4px;
+}
+
+.menu-footnote {
+    margin-top: 14px;
+    color: #9a8577;
+    font-size: 13px;
+    -unity-text-align: middle-center;
+}
+
+/* ---------- Kartlar ---------- */
+.menu-card {
+    padding: 20px;
+    margin-bottom: 14px;
+    border-radius: 26px;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    background-color: #fffaf6;
+}
+
+.menu-card-berry { background-color: #fbeff0; border-color: #efd9dc; }
+.menu-card-sage { background-color: #f3f5ee; border-color: #dfe5d8; }
+
+/* ---------- Düğmeler ---------- */
+#menu-page Button {
+    min-height: 48px;
+    margin: 0;
+    padding: 6px 16px;
+    border-radius: 24px;
+    border-width: 1px;
+    border-color: #e3d7d4;
+    background-color: #fffaf6;
+    color: #5b4537;
+    font-size: 16px;
+    white-space: normal;
+    -unity-font: resource("Fonts/DMSans-Bold");
+}
+
+#menu-page Button:active { background-color: #f3e9e3; }
+
+#menu-page .menu-primary,
+#menu-page .menu-tab-selected {
+    border-color: #94434e;
+    background-color: #94434e;
+    color: #ffffff;
+}
+
+#menu-page .menu-primary:active { background-color: #7a3540; }
+
+#menu-page .menu-primary:disabled {
+    border-color: #d3a5ab;
+    background-color: #d3a5ab;
+    color: #fff6f6;
+    opacity: 1;
+}
+
+#menu-page .menu-secondary {
+    border-color: #e3d7d4;
+    background-color: #fffaf6;
+    color: #5b4537;
+}
+
+#menu-page .menu-outline {
+    border-color: #e5b9bf;
+    background-color: rgba(0, 0, 0, 0);
+    color: #c46a74;
+    font-size: 15px;
+    -unity-font: resource("Fonts/DMSans-Regular");
+}
+
+#menu-page .menu-outline:disabled {
+    opacity: 0.6;
+}
+
+#menu-page .menu-soft-button {
+    border-color: #e6d5d2;
+    background-color: #f5ece6;
+    color: #94434e;
+    padding: 6px 16px;
+}
+
+#menu-page .menu-text-button {
+    border-width: 0;
+    min-height: 36px;
+    padding: 4px 10px;
+    background-color: rgba(0, 0, 0, 0);
+    color: #94434e;
     font-size: 14px;
 }
 
-#menu-page Button {
-    min-height: 44px;
-    margin: 0;
-    padding: 5px 10px;
-    border-radius: 12px;
-    border-width: 1px;
-    -unity-font-style: bold;
-    white-space: normal;
-}
-
-#menu-page .menu-primary,
-#menu-page .menu-tab-selected,
-#menu-page .menu-tile-active {
-    border-color: #843a50;
-    background-color: #843a50;
-    color: #fffaf3;
-}
-
-#menu-page .menu-primary:active,
-#menu-page .menu-tab-selected:active,
-#menu-page .menu-tile-active:active {
-    background-color: #64273a;
-}
-
-#menu-page .menu-secondary,
-#menu-page-dock Button,
-.menu-game-grid Button {
-    border-color: #e5d4c5;
-    background-color: #fffaf3;
-    color: #594136;
-}
-
-#menu-page .menu-secondary:active,
-#menu-page-dock Button:active,
-.menu-game-grid Button:active {
-    background-color: #f0e2d5;
-}
-
-#menu-page .menu-primary:disabled {
-    border-color: #e5d4c5;
-    background-color: #e5d4c5;
-    color: #654d44;
-}
-
-#menu-close,
-.menu-content-column > .menu-secondary {
-    align-self: flex-start;
-}
-
-.menu-content-column > .menu-secondary { margin-bottom: 12px; }
-#menu-page #menu-close { min-width: 98px; }
-
-#menu-page-dock {
+#menu-page .menu-icon-button {
     flex-direction: row;
-    padding: 7px 8px 9px;
+    align-items: center;
+    justify-content: center;
 }
 
-#menu-page #menu-page-dock Button {
+.menu-button-icon {
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+    flex-shrink: 0;
+    -unity-background-image-tint-color: #ffffff;
+}
+
+#menu-page .menu-button-label {
+    color: #5b4537;
+    -unity-font: resource("Fonts/DMSans-Bold");
+}
+
+#menu-page .menu-primary .menu-button-label { color: #ffffff; }
+
+#menu-page .menu-soft-button .menu-button-icon,
+#menu-page .menu-outline .menu-button-icon { -unity-background-image-tint-color: #94434e; }
+#menu-page .menu-soft-button .menu-button-label { color: #94434e; }
+
+/* ---------- Hap sekmeler ---------- */
+.menu-pills {
+    flex-direction: row;
+    margin-bottom: 16px;
+}
+
+#menu-page .menu-pill {
     flex-grow: 1;
     flex-basis: 0;
     min-width: 0;
-    min-height: 49px;
-    margin: 0 2px;
-    padding: 4px 0;
-    font-size: 14px;
+    min-height: 54px;
+    margin: 0 4px;
+    padding: 4px 8px;
+    border-radius: 27px;
+    border-color: #e3d7d4;
+    background-color: #fffaf6;
+    color: #5b4537;
+    font-size: 16px;
     white-space: nowrap;
-    border-width: 0;
 }
 
-#menu-page .unity-text-field {
-    margin: 0 0 10px;
+#menu-page .menu-pills > .menu-pill-first { margin-left: 0; }
+#menu-page .menu-pills > .menu-pill-last { margin-right: 0; }
+
+#menu-page .menu-pill .menu-button-icon { -unity-background-image-tint-color: #5b4537; }
+
+#menu-page .menu-pill-selected {
+    border-color: #94434e;
+    background-color: #94434e;
+    color: #ffffff;
 }
 
-#menu-page .unity-text-field__input {
-    min-height: 45px;
-    padding: 9px;
-    border-width: 1px;
-    border-color: #ceb9ac;
-    border-radius: 10px;
-    background-color: #fffdf9;
-    color: #382822;
-    font-size: 17px;
+#menu-page .menu-pill-selected .menu-button-icon { -unity-background-image-tint-color: #ffffff; }
+#menu-page .menu-pill-selected .menu-button-label { color: #ffffff; }
+
+.menu-pill-strip {
+    margin: 0 -20px 16px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    height: 56px;
 }
 
-#menu-page .unity-text-field__input:focus { border-color: #843a50; }
-#menu-page .unity-base-text-field__input--multiline { min-height: 86px; }
-
-.menu-row {
+.menu-pill-strip .unity-scroll-view__content-container {
     flex-direction: row;
+    padding: 0 20px;
 }
 
-#menu-page .menu-row Button {
+#menu-page .menu-pill-strip .menu-pill {
+    flex-grow: 0;
+    flex-basis: auto;
+    margin: 0 8px 0 0;
+    padding: 4px 22px;
+}
+
+.menu-segment-box {
+    margin-bottom: 16px;
+    padding: 4px 4px 4px;
+    border-radius: 30px;
+    border-width: 1px;
+    border-color: #e6dbd8;
+}
+
+.menu-segment-box .menu-segment-label {
+    position: absolute;
+    top: -22px;
+    left: 18px;
+    font-size: 14px;
+    color: #725a4b;
+    -unity-font: resource("Fonts/DMSans-Bold");
+}
+
+.menu-segment-box .menu-pills { margin-bottom: 0; }
+#menu-page .menu-segment-box .menu-pill { border-width: 0; background-color: #fffaf6; }
+#menu-page .menu-segment-box .menu-pill-selected { background-color: #94434e; }
+
+/* ---------- Bölüm başlığı ---------- */
+.menu-section {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin: 18px 2px 14px;
+}
+
+.menu-section-copy { flex-shrink: 1; }
+
+#menu-page .menu-section-heading {
+    font-size: 26px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/DMSans-Regular");
+}
+
+.menu-section-aside {
+    font-size: 14px;
+    color: #725a4b;
+    margin-bottom: 4px;
+}
+
+/* Tek başına bölümünde ayrıca "Zorluk seviyesi" etiketi için yer bırak */
+.menu-segment-box { margin-top: 30px; }
+
+/* ---------- Simgeler ve renk tonları ---------- */
+.menu-icon {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.tint-sage { background-color: #e7ece3; }
+.tint-berry { background-color: #f6e4e7; }
+.tint-honey { background-color: #f5e8d9; }
+.tint-lilac { background-color: #ebe6f2; }
+.tint-sky { background-color: #e2ebf4; }
+.tint-sage .menu-icon { -unity-background-image-tint-color: #5e7d61; }
+.tint-berry .menu-icon { -unity-background-image-tint-color: #b4566a; }
+.tint-honey .menu-icon { -unity-background-image-tint-color: #b07a3d; }
+.tint-lilac .menu-icon { -unity-background-image-tint-color: #7b63a6; }
+.tint-sky .menu-icon { -unity-background-image-tint-color: #57809f; }
+
+.menu-round-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 28px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.menu-round-glyph { width: 28px; height: 28px; }
+
+.menu-square-icon {
+    width: 46px;
+    height: 46px;
+    margin-right: 14px;
+    border-radius: 14px;
+    background-color: #f5ede7;
+    align-items: center;
+    justify-content: center;
+}
+
+.menu-square-icon .menu-icon { -unity-background-image-tint-color: #725a4b; }
+
+/* ---------- Liste satırları (Diğer) ---------- */
+#menu-page .menu-list-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 84px;
+    margin: 0 0 12px;
+    padding: 12px 18px 12px 16px;
+    border-radius: 28px;
+    border-color: #e6dbd8;
+    background-color: #fffaf6;
+    -unity-text-align: middle-left;
+}
+
+.menu-list-copy {
     flex-grow: 1;
-    flex-basis: 0;
-    margin-right: 4px;
+    flex-shrink: 1;
+    margin: 0 12px 0 16px;
 }
 
-.menu-category-grid,
-.menu-game-grid {
+#menu-page .menu-list-title {
+    font-size: 19px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/DMSans-Bold");
+}
+
+#menu-page .menu-list-detail {
+    margin-top: 2px;
+    font-size: 16px;
+    color: #725a4b;
+}
+
+.menu-list-caret {
+    width: 16px;
+    height: 16px;
+    -unity-background-image-tint-color: #b9a59a;
+}
+
+/* ---------- Geri başlığı ---------- */
+.menu-back-header {
+    flex-direction: row;
+    align-items: center;
+    padding: 18px 0 16px;
+}
+
+#menu-page .menu-back-button {
+    width: 48px;
+    height: 48px;
+    min-height: 48px;
+    padding: 0;
+    margin-right: 10px;
+    border-radius: 24px;
+    align-items: center;
+    justify-content: center;
+}
+
+.menu-back-glyph {
+    width: 24px;
+    height: 24px;
+    -unity-background-image-tint-color: #5b4537;
+}
+
+#menu-page .menu-back-title {
+    font-size: 27px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/Manrope-ExtraBold");
+}
+
+/* ---------- Avatarlar ve çipler ---------- */
+.menu-avatar,
+.menu-avatar-soft,
+.menu-profile-avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 29px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.menu-avatar { background-color: #94434e; }
+.menu-avatar-soft { background-color: #f5ede7; border-width: 1px; border-color: #e0d3cf; }
+.menu-profile-avatar { width: 70px; height: 70px; border-radius: 35px; background-color: #c46a74; }
+
+#menu-page .menu-avatar-letter {
+    font-size: 21px;
+    color: #ffffff;
+    -unity-font: resource("Fonts/DMSans-Bold");
+    -unity-text-align: middle-center;
+}
+
+#menu-page .menu-avatar-soft .menu-avatar-letter { color: #94434e; }
+#menu-page .menu-profile-avatar .menu-avatar-letter { font-size: 30px; }
+
+.menu-chip {
+    flex-direction: row;
+    align-items: center;
+    align-self: flex-start;
+    height: 34px;
+    margin: 0 8px 8px 0;
+    padding: 0 14px;
+    border-radius: 17px;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    background-color: #fffaf6;
+}
+
+.menu-chip-icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    -unity-background-image-tint-color: #94434e;
+}
+
+#menu-page .menu-chip-label {
+    font-size: 15px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/DMSans-Bold");
+    white-space: nowrap;
+}
+
+.menu-chip-soft { background-color: #f3ebe4; border-width: 0; }
+.menu-chip-accent { background-color: #94434e; border-color: #94434e; }
+#menu-page .menu-chip-accent .menu-chip-label { color: #ffffff; }
+.menu-chip-accent .menu-chip-icon { -unity-background-image-tint-color: #ffffff; }
+.menu-chip-plain { border-width: 0; background-color: rgba(0, 0, 0, 0); padding: 0; height: 26px; }
+.menu-chip-plain .menu-chip-icon { -unity-background-image-tint-color: #e7a93c; }
+#menu-page .menu-chip-plain .menu-chip-label { -unity-font: resource("Fonts/DMSans-Regular"); color: #725a4b; }
+.menu-chip-wallet { height: 46px; border-radius: 23px; padding: 0 18px; margin: 0 0 0 8px; }
+.menu-chip-wallet .menu-chip-icon { width: 20px; height: 20px; -unity-background-image-tint-color: #6d4a8f; }
+.menu-chip-star .menu-chip-icon { -unity-background-image-tint-color: #4aa3d8; }
+.menu-chip-row { flex-direction: row; flex-wrap: wrap; }
+
+.menu-row { flex-direction: row; }
+#menu-page .menu-row > Button { flex-grow: 1; flex-basis: 0; margin-right: 6px; }
+
+.menu-profile-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.menu-profile-card { padding: 22px 20px; border-radius: 30px; margin-bottom: 18px; }
+
+/* ---------- Oyunlar ---------- */
+.menu-together-card { padding: 22px 20px 12px; border-radius: 30px; }
+.menu-together-head { flex-direction: row; align-items: center; margin-bottom: 16px; }
+.menu-together-copy { flex-shrink: 1; flex-grow: 1; margin-left: 16px; }
+#menu-page .menu-together-title { font-size: 24px; color: #5b4537; }
+
+.menu-live-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 14px 12px 14px 14px;
+    border-radius: 24px;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    background-color: #f7f1ec;
+}
+
+.menu-live-row .menu-list-copy { margin-left: 14px; }
+#menu-page .menu-live-row .menu-list-title { -unity-font: resource("Fonts/DMSans-Regular"); font-size: 18px; }
+#menu-page .menu-live-row .menu-list-detail { font-size: 15px; }
+
+.menu-live-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.menu-live-glyph { width: 26px; height: 26px; }
+
+.menu-game-cards {
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: space-between;
 }
 
-#menu-page .menu-category-grid Button {
-    width: 48%;
-    margin-bottom: 8px;
+.menu-game-card {
+    width: 48.5%;
+    margin-bottom: 14px;
+    padding: 18px 16px 16px;
+    border-radius: 30px;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    background-color: #fffaf6;
 }
 
-.menu-game-score {
+.menu-game-badge,
+.menu-game-badge-small,
+.arcade-title-badge {
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+
+.menu-game-badge-small { width: 44px; height: 44px; border-radius: 14px; margin: 0 12px 0 0; }
+
+.menu-game-art {
+    width: 82%;
+    height: 82%;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+#menu-page .menu-game-title {
+    font-size: 21px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/DMSans-Bold");
+    margin-bottom: 4px;
+}
+
+#menu-page .menu-game-copy {
+    font-size: 14px;
+    color: #725a4b;
     margin-bottom: 10px;
-    color: #6e5548;
-    -unity-font-style: bold;
+    min-height: 38px;
 }
 
-#menu-page .menu-game-grid Button {
-    width: 23%;
-    min-height: 74px;
-    margin-bottom: 10px;
-    font-size: 15px;
+#menu-page .menu-play {
+    margin: 4px 0 10px;
+    min-height: 54px;
+    border-radius: 27px;
+    font-size: 18px;
 }
 
-#menu-page .arcade-grid-three Button { width: 31%; }
-.arcade-tower {
-    height: 260px;
-    margin-bottom: 9px;
-    border-radius: 12px;
-    background-color: #f9f6ee;
+#menu-page .menu-game-best { font-size: 15px; color: #725a4b; }
+
+.menu-progress-head { flex-direction: row; align-items: center; margin-bottom: 12px; }
+
+.menu-hero-card { background-color: #fbf1ef; border-color: #efdcdc; }
+
+/* ---------- Oyun ekranı ---------- */
+.menu-immersive #menu-content .unity-scroll-view__content-container { padding-top: 14px; }
+
+.arcade-topbar {
+    flex-direction: row;
+    align-items: center;
+    margin: 6px 0 12px;
+}
+
+.arcade-title-badge { width: 52px; height: 52px; border-radius: 16px; margin: 0 14px 0 0; }
+
+#menu-page .arcade-title {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin-right: 10px;
+    font-size: 28px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/Rye-Regular");
+}
+
+#menu-page .arcade-quit {
+    min-height: 56px;
+    padding: 0 22px;
+    border-radius: 28px;
+    border-bottom-width: 4px;
+    border-color: #e5dbd8;
+    background-color: #fffaf6;
+}
+
+#menu-page .arcade-quit .menu-button-icon { -unity-background-image-tint-color: #5b4537; width: 16px; height: 16px; }
+#menu-page .arcade-quit .menu-button-label { color: #5b4537; -unity-font: resource("Fonts/Rye-Regular"); font-size: 18px; }
+
+.arcade-versus {
+    padding: 16px 18px 14px;
+    margin-bottom: 14px;
+    border-radius: 26px;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    background-color: #fffaf6;
+}
+
+.arcade-versus-row { flex-direction: row; align-items: center; justify-content: space-between; }
+.arcade-player { flex-direction: row; align-items: center; flex-basis: 0; flex-grow: 1; }
+.arcade-player-right { justify-content: flex-end; }
+.arcade-player-right .arcade-player-copy { align-items: flex-end; margin-right: 10px; }
+
+.arcade-avatar {
+    width: 52px;
+    height: 52px;
+    margin-right: 10px;
+    border-radius: 26px;
+    border-width: 3px;
+    border-color: #d9a9b0;
+    background-color: #f6e4e7;
+    align-items: center;
+    justify-content: center;
+}
+
+.arcade-avatar-soft { margin-right: 0; border-color: #e3d9d5; background-color: #f6f0eb; }
+#menu-page .arcade-avatar .menu-avatar-letter { color: #5b4537; }
+
+#menu-page .arcade-player-name { font-size: 15px; color: #725a4b; }
+#menu-page .arcade-player-score { font-size: 20px; color: #5b4537; -unity-font: resource("Fonts/DMSans-Bold"); }
+
+.arcade-versus-middle { align-items: center; }
+.arcade-trophy { width: 26px; height: 26px; margin-bottom: 4px; -unity-background-image-tint-color: #e7b43f; }
+.arcade-versus-middle .menu-chip { margin: 0; align-self: center; height: 30px; }
+
+.arcade-progress {
+    height: 10px;
+    margin-top: 12px;
+    border-radius: 5px;
+    background-color: #ebe3e2;
     overflow: hidden;
 }
+
+.arcade-progress-fill { height: 100%; width: 0; border-radius: 5px; background-color: #c46a74; }
+
+#menu-page .arcade-progress-note {
+    margin-top: 6px;
+    font-size: 14px;
+    color: #5b4537;
+    -unity-text-align: upper-right;
+}
+
+.arcade-chips { flex-direction: row; justify-content: center; margin-bottom: 4px; }
+
+.arcade-chip {
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 22px;
+    border-bottom-width: 3px;
+    border-color: #e4dad6;
+    background-color: #fffaf6;
+}
+
+.arcade-chip .menu-chip-icon { width: 18px; height: 18px; }
+#menu-page .arcade-chip .menu-chip-label { font-size: 18px; -unity-font: resource("Fonts/Rye-Regular"); }
+.arcade-chip-timer { border-bottom-color: #d9826f; }
+
+#menu-page .arcade-hint {
+    margin: 6px 0 12px;
+    font-size: 17px;
+    color: #725a4b;
+    -unity-font: resource("Fonts/Rye-Regular");
+    -unity-text-align: middle-center;
+}
+
+.arcade-stage {
+    padding: 18px 16px 22px;
+    margin-bottom: 14px;
+    border-radius: 30px;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    background-color: #f4e9ee;
+    align-items: stretch;
+}
+
+.arcade-stage-stack { background-color: #e8dce8; }
+.arcade-stage-result { background-color: #fffaf6; align-items: center; }
+
+#menu-page .arcade-score {
+    font-size: 72px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/Rye-Regular");
+    -unity-text-align: middle-center;
+}
+
+#menu-page .arcade-score-caption {
+    margin-bottom: 14px;
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: #725a4b;
+    -unity-font: resource("Fonts/DMSans-Bold");
+    -unity-text-align: middle-center;
+}
+
+#menu-page .arcade-result-title {
+    font-size: 26px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/Rye-Regular");
+    -unity-text-align: middle-center;
+}
+
+.arcade-record { align-self: center; background-color: #fbecc8; border-color: #f0d48d; }
+.arcade-record .menu-chip-icon { -unity-background-image-tint-color: #c28a17; }
+
+.arcade-actions {
+    flex-direction: row;
+    justify-content: center;
+    margin: 4px 0 14px;
+}
+
+#menu-page .arcade-primary,
+#menu-page .arcade-secondary {
+    min-height: 62px;
+    margin: 0 6px;
+    padding: 0 24px;
+    border-radius: 18px;
+    border-bottom-width: 5px;
+    font-size: 20px;
+    -unity-font: resource("Fonts/Rye-Regular");
+}
+
+#menu-page .arcade-primary {
+    border-color: #7a3540;
+    background-color: #94434e;
+    color: #ffffff;
+}
+
+#menu-page .arcade-primary .menu-button-label { -unity-font: resource("Fonts/Rye-Regular"); color: #ffffff; }
+#menu-page .arcade-primary:disabled { opacity: 0.55; }
+
+#menu-page .arcade-secondary {
+    border-color: #e1d6d2;
+    background-color: #fffaf6;
+    color: #5b4537;
+    font-size: 17px;
+}
+
+.arcade-records {
+    padding: 18px;
+    border-radius: 24px;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    background-color: #fffaf6;
+}
+
+.arcade-records .menu-chip-row { margin: 10px 0 6px; }
+
+/* Oyun tahtaları */
+.arcade-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 16px;
+    border-radius: 26px;
+    background-color: #fbf7f4;
+    border-width: 2px;
+    border-color: #efe3e1;
+}
+
+#menu-page .arcade-tile {
+    width: 31%;
+    height: 96px;
+    margin: 0 0 10px;
+    padding: 0;
+    border-radius: 18px;
+    border-width: 1px;
+    border-bottom-width: 5px;
+    border-color: #e2d6d2;
+    background-color: #fffaf6;
+    align-items: center;
+    justify-content: center;
+}
+
+#menu-page .arcade-grid-four .arcade-tile { width: 23%; height: 92px; }
+.arcade-stage-number .arcade-grid { justify-content: center; }
+#menu-page .arcade-stage-number .arcade-tile { width: 22%; height: 86px; margin: 0 1.5% 10px; }
+
+#menu-page .arcade-tile-active {
+    border-color: #d2828f;
+    background-color: #f7dde1;
+}
+
+.arcade-tile-glyph { width: 48px; height: 48px; -unity-background-image-tint-color: #c46a74; }
+
+#menu-page .arcade-number {
+    font-size: 34px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/Rye-Regular");
+    background-color: #fdf3dc;
+    border-color: #ecd49a;
+}
+
+#menu-page .arcade-number:disabled { opacity: 0.35; }
+
+#menu-page .arcade-card {
+    background-color: #b59ae0;
+    border-color: #8064b0;
+}
+
+.arcade-card-glyph { width: 34px; height: 34px; -unity-background-image-tint-color: #fdf8ff; }
+
+#menu-page .arcade-card-open { background-color: #fffaf6; border-color: #d8cfe6; }
+#menu-page .arcade-card:disabled { opacity: 0.6; }
+.arcade-face-glyph { width: 40px; height: 40px; }
+.arcade-face-0 .arcade-face-glyph { -unity-background-image-tint-color: #c46a74; }
+.arcade-face-1 .arcade-face-glyph { -unity-background-image-tint-color: #e0566d; }
+.arcade-face-2 .arcade-face-glyph { -unity-background-image-tint-color: #e7b43f; }
+.arcade-face-3 .arcade-face-glyph { -unity-background-image-tint-color: #d97c95; }
+.arcade-face-4 .arcade-face-glyph { -unity-background-image-tint-color: #7b63a6; }
+.arcade-face-5 .arcade-face-glyph { -unity-background-image-tint-color: #57809f; }
+.arcade-face-6 .arcade-face-glyph { -unity-background-image-tint-color: #c28a17; }
+.arcade-face-7 .arcade-face-glyph { -unity-background-image-tint-color: #3fa3b8; }
+
+.arcade-tower {
+    height: 360px;
+    margin-bottom: 4px;
+    border-radius: 22px;
+    background-color: #efe6f1;
+    overflow: hidden;
+}
+
 .arcade-block,
 .arcade-moving-block {
     position: absolute;
     height: 7%;
-    border-radius: 5px;
-    background-color: #8a5c55;
+    border-radius: 8px;
+    border-width: 2px;
+    border-bottom-width: 5px;
+    border-color: #c9a96e;
+    background-color: #f4d98f;
 }
-.arcade-block-perfect { background-color: #647454; }
-.arcade-moving-block { background-color: #d68d48; }
 
-#together-tabs { margin-bottom: 12px; }
+.arcade-block-perfect { background-color: #9cc5ea; border-color: #6b93bd; }
+.arcade-moving-block { background-color: #f2eff2; border-color: #c9c1cf; }
+
+/* ---------- Mağaza ---------- */
+.menu-shop-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 22px;
+    padding: 18px 18px 18px 24px;
+    border-radius: 28px;
+}
+
+#menu-page .menu-shop-title {
+    font-size: 34px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/Manrope-ExtraBold");
+}
+
+.menu-shop-head .menu-chip-row { flex-wrap: nowrap; }
+
+.menu-fold {
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    border-radius: 26px;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    background-color: #fffaf6;
+}
+
+.menu-fold .unity-foldout__toggle { margin: 0; min-height: 40px; }
+#menu-page .menu-fold .unity-toggle__text { font-size: 16px; color: #5b4537; }
+.menu-fold .unity-foldout__content { margin-left: 8px; padding-bottom: 6px; }
+
+.menu-shop-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.menu-product,
+#menu-page .menu-category-card {
+    width: 48.5%;
+    margin: 0 0 14px;
+    padding: 18px 16px 16px;
+    border-radius: 30px;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    background-color: #fffaf6;
+    align-items: flex-start;
+    -unity-text-align: upper-left;
+}
+
+#menu-page .menu-category-card { min-height: 150px; }
+#menu-page .menu-category-card .menu-round-icon { margin-bottom: 12px; }
+
+.menu-product-thumb {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 12px;
+    border-radius: 20px;
+    align-items: center;
+    justify-content: center;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.menu-product-rendered { width: 96px; height: 96px; }
+.menu-product-glyph { width: 36px; height: 36px; }
+
+#menu-page .menu-product-title {
+    font-size: 19px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/DMSans-Bold");
+    margin-bottom: 8px;
+}
+
+#menu-page .menu-product-price {
+    font-size: 19px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/DMSans-Bold");
+    margin-bottom: 8px;
+}
+
+.menu-product .menu-outline { align-self: stretch; margin: 4px 0 10px; min-height: 52px; border-radius: 26px; }
+#menu-page .menu-product-note { font-size: 14px; color: #725a4b; }
+
+/* ---------- Notlar ---------- */
+.menu-chat-head { padding: 16px 18px; border-radius: 28px; }
+.menu-chat-head .menu-list-copy { margin-left: 14px; }
+
+.menu-composer {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 6px;
+    padding: 6px 6px 6px 18px;
+    border-radius: 32px;
+    border-width: 1px;
+    border-color: #e0d4d1;
+    background-color: #fffaf6;
+}
+
+#menu-page .menu-composer-field { flex-grow: 1; flex-shrink: 1; margin: 0; }
+#menu-page .menu-composer-field .unity-text-field__input {
+    min-height: 44px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    padding: 10px 6px;
+}
+
+#menu-page .menu-send {
+    width: 52px;
+    height: 52px;
+    min-height: 52px;
+    padding: 0;
+    border-radius: 26px;
+    border-color: #94434e;
+    background-color: #94434e;
+}
+
+#menu-page .menu-send .menu-button-icon { margin: 0; }
+#menu-page .menu-send:disabled { background-color: #d9b2b7; border-color: #d9b2b7; opacity: 1; }
+
+.menu-empty { align-items: center; margin-top: 46px; }
+.menu-empty-avatar { width: 96px; height: 96px; border-radius: 48px; background-color: #f5ede7; border-width: 1px; border-color: #e0d3cf; align-items: center; justify-content: center; margin-bottom: 16px; }
+#menu-page .menu-empty-avatar .menu-avatar-letter { font-size: 40px; color: #94434e; }
+#menu-page .menu-empty-title { font-size: 24px; color: #5b4537; margin-bottom: 8px; }
+#menu-page .menu-empty-copy { font-size: 16px; color: #725a4b; -unity-text-align: middle-center; }
+
+.menu-bubble {
+    align-self: flex-end;
+    max-width: 88%;
+    margin: 8px 0;
+    padding: 6px 8px 4px;
+    border-radius: 22px;
+    border-top-right-radius: 6px;
+    background-color: #f3e3e5;
+}
+
+#menu-page .menu-bubble-field { margin: 0; }
+#menu-page .menu-bubble-field .unity-text-field__input { border-width: 0; background-color: rgba(0, 0, 0, 0); min-height: 30px; padding: 6px 8px; }
+.menu-bubble-actions { flex-direction: row; justify-content: flex-end; align-items: center; }
+.menu-bubble-actions .menu-status { flex-grow: 1; margin: 0 0 0 8px; }
+
+/* ---------- Biz ---------- */
+.menu-question-card { padding: 26px 24px; border-radius: 30px; }
+#menu-page .menu-question { margin: 22px 0 16px; font-size: 30px; color: #5b4537; -unity-font: resource("Fonts/Manrope-ExtraBold"); }
+.menu-lock-row { flex-direction: row; align-items: center; margin-bottom: 14px; }
+.menu-lock-glyph { width: 18px; height: 18px; margin-right: 10px; flex-shrink: 0; -unity-background-image-tint-color: #725a4b; }
+.menu-lock-row Label { flex-shrink: 1; }
+#menu-page .menu-question-field .unity-text-field__input { min-height: 140px; border-radius: 22px; background-color: #f6efe9; }
+.menu-question-card .menu-primary { align-self: flex-end; margin-top: 6px; padding: 0 26px; min-height: 56px; border-radius: 28px; }
+.menu-question-card .menu-button-label { color: #ffffff; }
+
+/* ---------- Form alanları ---------- */
+#menu-page .unity-text-field { margin: 0 0 12px; flex-direction: column; align-items: stretch; }
+#menu-page .unity-text-field > Label { font-size: 15px; color: #725a4b; min-width: 0; margin: 4px 0 6px 2px; -unity-font: resource("Fonts/DMSans-Bold"); }
+#menu-page .unity-text-field > .unity-text-field__input { flex-grow: 0; }
+#menu-page .menu-card > Button { margin-top: 10px; }
+.menu-card > .menu-copy { margin-bottom: 14px; }
+
+#menu-page .unity-text-field__input {
+    min-height: 50px;
+    padding: 10px 14px;
+    border-width: 1px;
+    border-color: #ddd0cc;
+    border-radius: 16px;
+    background-color: #fffdfb;
+    color: #5b4537;
+    font-size: 17px;
+}
+
+#menu-page .unity-text-field__input:focus { border-color: #c46a74; }
+#menu-page .unity-base-text-field__input--multiline { min-height: 96px; }
+
+.menu-category-grid { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+#menu-page .menu-category-grid Button { width: 48%; margin-bottom: 8px; }
 
 .menu-album-photo {
-    height: 220px;
+    height: 240px;
     margin-bottom: 10px;
+    border-radius: 18px;
     background-color: #f1e5d8;
 }
 
-#menu-page .arcade-yarn-target {
-    position: absolute;
-    width: 80px;
+#menu-page ProgressBar { margin-bottom: 10px; }
+#menu-page .unity-progress-bar__background { border-radius: 8px; background-color: #efe6e3; border-width: 0; min-height: 14px; }
+#menu-page .unity-progress-bar__progress { border-radius: 8px; background-color: #c46a74; }
+#menu-page .unity-progress-bar__title { font-size: 13px; color: #5b4537; }
+
+/* ---------- Alt menü (sayfa içi) ---------- */
+#menu-footer {
+    flex-shrink: 0;
+    align-items: center;
+    background-color: #fffaf6;
+    border-top-width: 1px;
+    border-color: #e6dbd8;
 }
+
+#menu-page-dock {
+    width: 100%;
+    max-width: 680px;
+    flex-direction: row;
+    padding: 8px 6px 10px;
+}
+
+#menu-page #menu-page-dock .dock-button {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    min-height: 70px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 18px;
+    background-color: rgba(0, 0, 0, 0);
+    align-items: center;
+    justify-content: center;
+}
+
+.dock-glyph {
+    width: 58px;
+    height: 36px;
+    border-radius: 18px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+
+.dock-icon {
+    width: 28px;
+    height: 28px;
+    -unity-background-image-tint-color: #5b4537;
+}
+
+#menu-page .dock-label {
+    font-size: 15px;
+    color: #5b4537;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+#menu-page-dock .menu-tab-selected .dock-glyph { background-color: #f3ebe4; }
+#menu-page-dock .menu-tab-selected .dock-icon { -unity-background-image-tint-color: #94434e; }
+#menu-page #menu-page-dock .menu-tab-selected { background-color: rgba(0, 0, 0, 0); }
+#menu-page #menu-page-dock .menu-tab-selected .dock-label { color: #94434e; -unity-font: resource("Fonts/DMSans-Bold"); }

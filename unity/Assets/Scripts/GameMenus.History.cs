@@ -19,19 +19,15 @@ namespace BizimKedimiz
             AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetInt(VolumeKey, 100) / 100f);
         }
 
-        private void SettingsDetail()
+        private void SettingsDetail(string heading) => Nested(heading, () =>
         {
             ResetContent();
-            content.Add(ActionButton("Diğer menüsüne dön", () =>
-            {
-                ResetContent();
-                ShowSettings();
-            }, "menu-secondary"));
-        }
+            ShowSettings();
+        });
 
         private async void ShowCareHistory()
         {
-            SettingsDetail();
+            SettingsDetail("Bakım geçmişi");
             var summary = Card("Bakım geçmişi", "Bakımlar yükleniyor…", "menu-card-sage");
             var database = PantryAccess.LocalDatabase;
             var path = "rooms/" + LocalPantryDatabase.RoomId;
@@ -78,7 +74,7 @@ namespace BizimKedimiz
 
         private async void ShowAlbum(int pageIndex)
         {
-            SettingsDetail();
+            SettingsDetail("Anı albümü");
             localAlbum ??= new AlbumService(PantryAccess.LocalDatabase, LocalPantryDatabase.RoomId,
                 LocalPantryDatabase.UserId, () => true);
             var composer = Card("Anı albümü", null, "menu-card-sage");

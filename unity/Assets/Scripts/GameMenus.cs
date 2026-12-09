@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BizimKedimiz.Editing;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -12,14 +13,14 @@ namespace BizimKedimiz
         private const string NotesKey = "home-journal";
         private const string SoundKey = "home-sound-muted";
 
-        private static readonly (string Id, string Label, string Subtitle)[] Tabs =
+        private static readonly (string Id, string Label, string Title, string Icon, string TitleIcon)[] Tabs =
         {
-            ("cat", "Kedim", ""),
-            ("games", "Oyunlar", "Kısa bir oyun molası ver."),
-            ("notes", "Notlar", "Aklında kalanları evinin defterine yaz."),
-            ("us", "Biz", "Evimizin adı ve biriktirdiğimiz anılar."),
-            ("shop", "Mağaza", "Evine uygun eşyaları keşfet."),
-            ("more", "Diğer", "Oyun ayarlarını düzenle.")
+            ("cat", "Kedim", "Kedim", "paw", "paw"),
+            ("games", "Oyunlar", "Oyun alanı", "gamepad", "gamepad"),
+            ("notes", "Notlar", "Notlarımız", "chat", "chat"),
+            ("us", "Biz", "İkiniz için", "heart", "heart"),
+            ("shop", "Mağaza", "Mağaza", "store", "store"),
+            ("more", "Diğer", "Diğer", "more", "paw")
         };
 
         [Serializable]
@@ -31,7 +32,10 @@ namespace BizimKedimiz
         private readonly VisualElement safeArea;
         private readonly ScrollView content;
         private readonly Label title;
-        private readonly Label subtitle;
+        private readonly VisualElement titleIcon;
+        private readonly VisualElement header;
+        private readonly VisualElement footer;
+        private readonly Label avatarLetter;
         private readonly Button back;
         private readonly Button[] mainTabs = new Button[Tabs.Length];
         private readonly IVisualElementScheduledItem updateInsets;
@@ -61,24 +65,34 @@ namespace BizimKedimiz
 
             safeArea = new VisualElement { name = "menu-safe-area" };
             page.Add(safeArea);
-            var header = new VisualElement { name = "menu-header" };
-            var heading = new VisualElement { name = "menu-heading" };
-            back = ActionButton("Eve dön", Close, "menu-secondary");
-            back.name = "menu-close";
-            heading.Add(back);
-            title = Text("", "menu-title");
-            heading.Add(title);
-            subtitle = Text("", "menu-subtitle");
-            heading.Add(subtitle);
-            header.Add(heading);
+            header = new VisualElement { name = "menu-header" };
+            var brand = new VisualElement { name = "menu-brand" };
+            back = new Button(Close) { name = "menu-close", tooltip = "Eve dön" };
+            var mark = new VisualElement { name = "menu-brand-mark" };
+            mark.Add(Icon("paw", "menu-brand-glyph"));
+            back.Add(mark);
+            back.Add(Text("bizim", "menu-brand-word"));
+            back.Add(Text("kedimiz", "menu-brand-accent"));
+            brand.Add(back);
+            var avatar = Avatar("B", "menu-brand-avatar");
+            avatarLetter = avatar.Q<Label>();
+            brand.Add(avatar);
+            header.Add(brand);
             safeArea.Add(header);
 
             ApplyDevicePreferences();
             content = new ScrollView { name = "menu-content" };
             content.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            content.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             content.contentContainer.AddToClassList("menu-content-column");
+            var heading = new VisualElement { name = "menu-heading" };
+            title = Text("", "menu-title");
+            heading.Add(title);
+            titleIcon = Icon("paw", "menu-title-icon");
+            heading.Add(titleIcon);
+            content.Add(heading);
             safeArea.Add(content);
-            var footer = new VisualElement { name = "menu-footer" };
+            footer = new VisualElement { name = "menu-footer" };
             footer.Add(BuildDock("menu-page-dock", true));
             safeArea.Add(footer);
 
@@ -102,9 +116,14 @@ namespace BizimKedimiz
                 var tab = Tabs[i];
                 var button = new Button(() => Open(index))
                 {
-                    text = tab.Label,
                     name = (onPage ? "menu-tab-" : "game-menu-") + tab.Id
                 };
+                button.AddToClassList("dock-button");
+                var glyph = new VisualElement();
+                glyph.AddToClassList("dock-glyph");
+                glyph.Add(Icon(tab.Icon, "dock-icon"));
+                button.Add(glyph);
+                button.Add(Text(tab.Label, "dock-label"));
                 if (onPage)
                     mainTabs[i] = button;
                 dock.Add(button);
@@ -134,8 +153,10 @@ namespace BizimKedimiz
                 return;
             }
             section = tab.Id;
-            title.text = tab.Label;
-            subtitle.text = tab.Subtitle;
+            title.text = tab.Title;
+            titleIcon.style.backgroundImage = IconTexture("icon-" + tab.TitleIcon);
+            avatarLetter.text = ProfileInitial();
+            SetImmersive(false);
             for (var i = 0; i < mainTabs.Length; i++)
                 mainTabs[i].EnableInClassList("menu-tab-selected", i == index);
             page.style.display = DisplayStyle.Flex;
@@ -154,9 +175,24 @@ namespace BizimKedimiz
             back.Focus();
         }
 
+        /// <summary>Games take the whole screen, like the original arcade view.</summary>
+        private void SetImmersive(bool value)
+        {
+            header.style.display = value ? DisplayStyle.None : DisplayStyle.Flex;
+            footer.style.display = value ? DisplayStyle.None : DisplayStyle.Flex;
+            page.EnableInClassList("menu-immersive", value);
+        }
+
         private void ResetContent()
         {
+            SetImmersive(false);
+            var heading = content.Q("menu-heading");
             content.Clear();
+            if (heading != null)
+            {
+                heading.style.display = DisplayStyle.Flex;
+                content.Add(heading);
+            }
             content.scrollOffset = Vector2.zero;
         }
 
@@ -192,15 +228,26 @@ namespace BizimKedimiz
 
         private void ShowNotes()
         {
-            Card("Ortak notlar", "Ortak evde partnerinle yazış.")
-                .Add(ActionButton("Ortak notları aç", ShowSharedNotes, "menu-secondary"));
+            var shared = Card(null, null, "menu-chat-head");
+            var head = Row(shared, "menu-profile-row");
+            head.Add(Avatar("P", "menu-avatar-soft"));
+            var who = new VisualElement();
+            who.AddToClassList("menu-list-copy");
+            who.Add(Text("Partnerin", "menu-list-title"));
+            who.Add(Text(cloud?.SignedIn == true && cloud.Room != null ? "Ortak sohbetiniz" : "Ortak eve katılınca yazışabilirsiniz", "menu-list-detail"));
+            head.Add(who);
+            head.Add(IconButton("Aç", "chat", ShowSharedNotes, "menu-soft-button"));
+
             var journal = JsonUtility.FromJson<Journal>(PlayerPrefs.GetString(NotesKey, "{}")) ?? new Journal();
             journal.notes ??= new List<string>();
-            var composer = Card("Yeni not", null, "menu-card-berry");
+            Section("Kendi defterin", "Evin defteri", $"{journal.notes.Count} not");
+            var composer = Row(content, "menu-composer");
             var input = new TextField { maxLength = 300, multiline = true };
+            input.AddToClassList("menu-composer-field");
+            input.textEdition.placeholder = "Kendine küçük bir not bırak…";
             composer.Add(input);
             var status = Text("", "menu-status");
-            var add = ActionButton("Notu ekle", () =>
+            var add = IconButton("", "send", () =>
             {
                 if (journal.notes.Count >= 100)
                 {
@@ -209,25 +256,31 @@ namespace BizimKedimiz
                 }
                 journal.notes.Insert(0, input.value.Trim());
                 SaveNotes(journal);
-            });
+            }, "menu-send");
             composer.Add(add);
-            composer.Add(status);
+            content.Add(status);
             RequireText(input, add);
 
-            content.Add(Text("Kaydedilen notlar", "menu-section-title"));
             if (journal.notes.Count == 0)
             {
-                Card("Defterin boş", "İlk notunu yukarıdaki alana yaz.");
+                var empty = new VisualElement();
+                empty.AddToClassList("menu-empty");
+                empty.Add(Avatar("♡", "menu-empty-avatar"));
+                empty.Add(Text("Defterin boş", "menu-empty-title"));
+                empty.Add(Text("Bir not, günü güzelleştirebilir.\nİlk küçük notunu bırak ♡", "menu-empty-copy"));
+                content.Add(empty);
                 return;
             }
             for (var index = 0; index < journal.notes.Count; index++)
             {
                 var position = index;
-                var card = Card();
+                var bubble = new VisualElement();
+                bubble.AddToClassList("menu-bubble");
+                content.Add(bubble);
                 var field = new TextField { value = journal.notes[index], maxLength = 300, multiline = true };
-                card.Add(field);
-                var actions = new VisualElement();
-                actions.AddToClassList("menu-row");
+                field.AddToClassList("menu-bubble-field");
+                bubble.Add(field);
+                var actions = Row(bubble, "menu-bubble-actions");
                 var saved = Text("", "menu-status");
                 var save = ActionButton("Kaydet", () =>
                 {
@@ -235,16 +288,17 @@ namespace BizimKedimiz
                     PlayerPrefs.SetString(NotesKey, JsonUtility.ToJson(journal));
                     PlayerPrefs.Save();
                     saved.text = "Not güncellendi.";
-                });
+                }, "menu-text-button");
                 RequireText(field, save);
+                actions.Add(saved);
                 actions.Add(save);
-                var remove = ActionButton("Sil", null, "menu-secondary");
+                var remove = ActionButton("Sil", null, "menu-text-button");
                 remove.clicked += () =>
                 {
                     if (remove.text == "Sil")
                     {
                         remove.text = "Silmeyi onayla";
-                        saved.text = "Notu silmek için tekrar dokun.";
+                        saved.text = "Tekrar dokun.";
                         return;
                     }
                     journal.notes.RemoveAt(position);
@@ -252,8 +306,6 @@ namespace BizimKedimiz
                 };
                 save.clicked += () => remove.text = "Sil";
                 actions.Add(remove);
-                card.Add(actions);
-                card.Add(saved);
             }
         }
 
@@ -271,33 +323,32 @@ namespace BizimKedimiz
             ShowNotes();
         }
 
-        private void ShowShop()
-        {
-            AddWallet();
-            var featured = Card("Ev dekorasyonu", "Kategoriyi seç, eşyaları odanda dene.", "menu-card-sage");
-            var catalog = new VisualElement();
-            catalog.AddToClassList("menu-category-grid");
-            foreach (var (id, label) in ItemCatalog.Categories)
-            {
-                var button = ActionButton(label, () =>
-                {
-                    var editor = UnityEngine.Object.FindFirstObjectByType<EditModeController>();
-                    if (editor == null) return;
-                    if (house.ActiveLevel < 0) house.SelectLevel(0);
-                    Close();
-                    editor.Enter();
-                    editor.GetComponent<EditHud>().OpenCategory(id);
-                }, "menu-secondary");
-                catalog.Add(button);
-            }
-            featured.Add(catalog);
-        }
-
         private void ShowSettings()
         {
-            Card("Hesap ve ortak ev", cloud?.SignedIn == true ? cloud.Email : "Hesap oluştur veya giriş yap.")
-                .Add(ActionButton("Hesabı aç", ShowAccount, "menu-secondary"));
-            var sound = Card("Oyun sesi", null, "menu-card-sage");
+            var profile = Card(null, null, "menu-profile-card");
+            var row = Row(profile, "menu-profile-row");
+            row.Add(Avatar(ProfileInitial(), "menu-profile-avatar"));
+            var copy = new VisualElement();
+            copy.AddToClassList("menu-list-copy");
+            var signedIn = cloud?.SignedIn == true;
+            copy.Add(Text(signedIn ? cloud.Email : "Bizim Kedimiz", "menu-list-title"));
+            copy.Add(Text(signedIn && cloud.Room != null ? $"Ortak ev · {cloud.Room}" : "Kişisel ev · bu cihazda", "menu-list-detail"));
+            row.Add(copy);
+            row.Add(IconButton("Hesap", "user", ShowAccount, "menu-soft-button"));
+
+            ListRow("images", "honey", "Anı albümü", "Birlikte biriktirdiğiniz kareler", () => ShowAlbum(0));
+            ListRow("chart", "sage", "Bakım geçmişi", "İkinizin bakım özeti", ShowCareHistory);
+            ListRow("door", "sage", "Oda yönetimi", "Üyelik ve ortak eviniz", ShowAccount);
+            ListRow("user", "lilac", "Hesabım", signedIn ? "Hesap güvenliği ve çıkış" : "Giriş yap veya hesap oluştur", ShowAccount);
+            ListRow("speaker", "berry", "Ses", AudioListener.pause ? "Ses kapalı" : $"Ses açık · %{Mathf.RoundToInt(AudioListener.volume * 100)}", ShowSound);
+            ListRow("gauge", "lilac", "Performans", $"Kare hızı · {Application.targetFrameRate} FPS", ShowPerformance);
+            content.Add(Text($"Bizim Kedimiz · Sürüm {Application.version}", "menu-footnote"));
+        }
+
+        private void ShowSound()
+        {
+            SettingsDetail("Ses");
+            var sound = Card("Oyun sesi", null);
             var state = Text(AudioListener.pause ? "Ses kapalı" : "Ses açık");
             sound.Add(state);
             var toggle = ActionButton(AudioListener.pause ? "Sesi aç" : "Sesi kapat", null);
@@ -319,26 +370,20 @@ namespace BizimKedimiz
             });
             volume.RegisterCallback<DetachFromPanelEvent>(_ => PlayerPrefs.Save());
             sound.Add(volume);
-            Card("Bakım geçmişi", "Bakım, günlük görev ve gelişim kayıtları.")
-                .Add(ActionButton("Bakım geçmişini aç", ShowCareHistory));
-            Card("Anı albümü", "Evden fotoğraf çek ve anılarını sakla.")
-                .Add(ActionButton("Albümü aç", () => ShowAlbum(0)));
-            var performance = Card("Performans", "Kare hızı sınırını seç.");
-            var speeds = new VisualElement();
-            speeds.AddToClassList("menu-row");
-            foreach (var limit in new[] { 24, 30, 60 })
+        }
+
+        private void ShowPerformance()
+        {
+            SettingsDetail("Performans");
+            var performance = Card("Kare hızı", "Düşük değerler pili korur, yüksek değerler daha akıcıdır.");
+            var speeds = new[] { 24, 30, 60 };
+            Pills(speeds.Select(limit => $"{limit} FPS").ToArray(), Array.IndexOf(speeds, Application.targetFrameRate), picked =>
             {
-                speeds.Add(ActionButton($"{limit} FPS", () =>
-                {
-                    PlayerPrefs.SetInt(FrameRateKey, limit);
-                    PlayerPrefs.Save();
-                    ApplyDevicePreferences();
-                    ResetContent();
-                    ShowSettings();
-                }, Application.targetFrameRate == limit ? "menu-primary" : "menu-secondary"));
-            }
-            performance.Add(speeds);
-            Card("Bizim Kedimiz", $"Sürüm {Application.version}");
+                PlayerPrefs.SetInt(FrameRateKey, speeds[picked]);
+                PlayerPrefs.Save();
+                ApplyDevicePreferences();
+                ShowPerformance();
+            }, null, performance);
         }
 
         private static Label Text(string text, string style = "menu-copy")
@@ -366,11 +411,32 @@ namespace BizimKedimiz
             return card;
         }
 
+        /// <summary>Starts a nested page: clears content, hides the page title and adds "← title".</summary>
+        private void Nested(string heading, Action back)
+        {
+            ResetContent();
+            HideHeading();
+            BackHeader(heading, back);
+        }
+
+        /// <summary>Nested pages hide the big page title; they draw a back header instead.</summary>
+        private void HideHeading()
+        {
+            var heading = content.Q("menu-heading");
+            if (heading != null) heading.style.display = DisplayStyle.None;
+        }
+
+        private void ShowHeading()
+        {
+            var heading = content.Q("menu-heading");
+            if (heading != null) heading.style.display = DisplayStyle.Flex;
+        }
+
         private void Close()
         {
             section = null;
             updateInsets.Pause();
-            content.Clear();
+            ResetContent();
             page.style.display = DisplayStyle.None;
         }
 

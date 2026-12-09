@@ -112,3 +112,45 @@
     background-color: #843a50;
     color: #fff7eb;
 }
+
+/* Ev ekranındaki alt menü: eski uygulamanın simgeli sekmeleri */
+#game-menu .dock-button {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    height: 62px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 14px;
+    background-color: rgba(0, 0, 0, 0);
+    align-items: center;
+    justify-content: center;
+}
+#game-menu .dock-glyph {
+    width: 50px;
+    height: 32px;
+    border-radius: 16px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2px;
+}
+#game-menu .dock-icon {
+    width: 25px;
+    height: 25px;
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: #5b4537;
+}
+#game-menu .dock-label {
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    color: #5b4537;
+    -unity-text-align: middle-center;
+    -unity-font-definition: initial;
+    -unity-font: resource("Fonts/DMSans-Regular");
+}
+#rooms #game-menu-cat { background-color: rgba(0, 0, 0, 0); }
+#rooms #game-menu-cat .dock-glyph { background-color: #f3ebe4; }
+#rooms #game-menu-cat .dock-icon { -unity-background-image-tint-color: #94434e; }
+#rooms #game-menu-cat .dock-label { color: #94434e; -unity-font: resource("Fonts/DMSans-Bold"); }

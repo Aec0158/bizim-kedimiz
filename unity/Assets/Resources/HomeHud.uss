@@ -1,0 +1,74 @@
+/* Ana ekran: kedi kartı ve yan düğmeler (menülerle aynı marka dili). */
+.home-card, .home-card Label, .home-fabs, .home-fabs Label {
+    -unity-font-definition: initial;
+    -unity-font: resource("Fonts/DMSans-Regular");
+}
+.home-card {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    padding: 12px 14px 12px 12px;
+    border-radius: 26px;
+    border-width: 1px;
+    border-color: rgba(230, 219, 216, 0.9);
+    background-color: rgba(255, 250, 246, 0.94);
+}
+.home-card-top { flex-direction: row; align-items: center; }
+.home-portrait {
+    width: 62px;
+    height: 62px;
+    border-radius: 31px;
+    border-width: 3px;
+    border-color: #f6dde2;
+    background-color: #f3ebe4;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+.home-copy { flex-grow: 1; flex-shrink: 1; margin-left: 12px; }
+.home-card .home-name { font-size: 22px; color: #5b4537; -unity-font: resource("Fonts/Manrope-ExtraBold"); margin: 0; padding: 0; }
+.home-card .home-mood {
+    align-self: flex-start;
+    margin: 3px 0 0;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background-color: #f3ebe4;
+    font-size: 14px;
+    color: #725a4b;
+    -unity-font: resource("Fonts/DMSans-Bold");
+}
+.home-card .home-mood-warm { background-color: #f6dde2; color: #94434e; }
+.home-card .home-mood-bad { background-color: #94434e; color: #ffffff; }
+.home-detail { margin: 4px 0 0; padding: 0; font-size: 13px; color: #8a7466; white-space: normal; }
+.home-bars { flex-direction: row; margin-top: 10px; }
+.home-bar { flex-grow: 1; flex-basis: 0; margin: 0 4px; }
+.home-bar-head { flex-direction: row; align-items: center; margin-bottom: 4px; }
+.home-bar-icon { width: 14px; height: 14px; margin-right: 4px; -unity-background-scale-mode: scale-to-fit; }
+.home-bar-label { flex-grow: 1; margin: 0; padding: 0; font-size: 12px; color: #725a4b; }
+.home-card .home-bar-value { margin: 0; padding: 0; font-size: 12px; color: #5b4537; -unity-font: resource("Fonts/DMSans-Bold"); }
+.home-track { height: 8px; border-radius: 4px; background-color: #efe5e2; overflow: hidden; }
+.home-fill { height: 100%; border-radius: 4px; }
+.home-bar-hunger .home-fill { background-color: #f2a65a; }
+.home-bar-joy .home-fill { background-color: #e8798a; }
+.home-bar-energy .home-fill { background-color: #7aa6dc; }
+.home-bar-hunger .home-bar-icon { -unity-background-image-tint-color: #e08a35; }
+.home-bar-joy .home-bar-icon { -unity-background-image-tint-color: #d85d73; }
+.home-bar-energy .home-bar-icon { -unity-background-image-tint-color: #5b88c4; }
+.home-fill-low { background-color: #d9534f; }
+
+.home-fabs { position: absolute; right: 12px; top: 196px; }
+.home-fab {
+    width: 64px;
+    height: 64px;
+    margin: 0 0 10px;
+    padding: 0;
+    border-radius: 22px;
+    border-width: 1px;
+    border-color: rgba(230, 219, 216, 0.9);
+    background-color: rgba(255, 250, 246, 0.94);
+    align-items: center;
+    justify-content: center;
+}
+.home-fab:active { background-color: #f3e9e3; }
+.home-fab-icon { width: 24px; height: 24px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #94434e; }
+.home-fabs .home-fab-label { margin: 3px 0 0; padding: 0; font-size: 11px; color: #5b4537; -unity-font: resource("Fonts/DMSans-Bold"); }

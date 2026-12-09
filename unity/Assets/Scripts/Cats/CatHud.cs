@@ -33,6 +33,7 @@ namespace BizimKedimiz.Cats
         public CatAppearance Appearance => appearance;
         public CatBehaviour Behaviour => behaviour;
         public bool CareMenuOpen => radialOpen;
+        public bool WardrobeOpen => wardrobeOpen;
         public void ShowCareMenu(bool value) => SetRadial(value);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

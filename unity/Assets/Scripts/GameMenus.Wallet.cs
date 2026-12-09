@@ -38,6 +38,17 @@ namespace BizimKedimiz
             var starsChip = Chip("…", "star", "menu-chip-wallet menu-chip-star");
             wallet.Add(coinsChip);
             wallet.Add(starsChip);
+            head.RegisterCallback<ClickEvent>(_ => ShowElmas());
+            var promo = new Button(ShowElmas);
+            promo.AddToClassList("shop-promo");
+            promo.Add(Icon("diamond", "shop-promo-icon"));
+            var promoCopy = new VisualElement();
+            promoCopy.AddToClassList("menu-list-copy");
+            promoCopy.Add(Text("Elmas, Pass ve Pati Parası", "menu-list-title"));
+            promoCopy.Add(Text("Pati Parası al, Pass ile her gün ödül kazan", "menu-list-detail"));
+            promo.Add(promoCopy);
+            promo.Add(Icon("caret", "menu-list-caret"));
+            content.Add(promo);
             var help = new Foldout { text = "Yıldızlar · Nasıl kazanırım?", value = false };
             help.AddToClassList("menu-fold");
             help.Add(Text("Her bakım 3 Pati Parası ve 5 yıldız kazandırır. Oyunlarda her 20 puan bir yıldız ve bir Pati Parası daha ekler. Bazı eşyalar yeterli yıldıza ulaşınca açılır."));

@@ -93,7 +93,7 @@ namespace BizimKedimiz
             localAlbum ??= new AlbumService(PantryAccess.LocalDatabase, LocalPantryDatabase.RoomId,
                 LocalPantryDatabase.UserId, () => true);
             var album = HouseServices.Album ?? localAlbum;
-            var composer = Card("Anı albümü", null, "menu-card-sage");
+            var composer = Card("Anı albümü", Shared ? "İkinizin galerisinden seçtiğiniz kareler burada birlikte durur." : "Telefonundaki galeriden kareler ekle.", "menu-card-sage");
             var status = Text("", "menu-status");
             composer.Add(status);
             try
@@ -106,23 +106,50 @@ namespace BizimKedimiz
                 status.text = $"{photos.Count} / {AlbumService.Capacity} fotoğraf";
                 var caption = new TextField("Fotoğraf açıklaması") { maxLength = 200 };
                 composer.Add(caption);
-                var capture = ActionButton("Evin fotoğrafını çek", null);
+                // Photos come from each partner's own phone gallery, not from the house camera.
+                var capture = IconButton("Galeriden fotoğraf ekle", "images", null);
                 capture.SetEnabled(photos.Count < AlbumService.Capacity);
-                capture.clicked += async () =>
+                capture.clicked += () =>
                 {
                     capture.SetEnabled(false);
+#if UNITY_ANDROID || UNITY_IOS
+                    NativeGallery.GetImageFromGallery(path => _ = AddFromGallery(path), "Anı albümüne fotoğraf seç");
+#elif UNITY_EDITOR
+                    _ = AddFromGallery(UnityEditor.EditorUtility.OpenFilePanel("Albüme fotoğraf", "", "jpg,jpeg,png"));
+#endif
+                };
+                async System.Threading.Tasks.Task AddFromGallery(string path)
+                {
+                    if (string.IsNullOrEmpty(path))
+                    {
+                        capture.SetEnabled(true);
+                        return;
+                    }
+                    Texture2D texture = null;
                     try
                     {
-                        await album.Upload(house.cameraRig.GetComponent<Camera>(), caption.value.Trim());
+                        status.text = "Fotoğraf ekleniyor…";
+#if UNITY_ANDROID || UNITY_IOS
+                        texture = NativeGallery.LoadImageAtPath(path, 1800, false, false);
+#else
+                        texture = new Texture2D(2, 2);
+                        texture.LoadImage(System.IO.File.ReadAllBytes(path));
+#endif
+                        if (texture == null) throw new InvalidOperationException("Fotoğraf okunamadı.");
+                        await album.UploadImage(texture, caption.value.Trim());
                         if (composer.parent != null) ShowAlbum(0);
                     }
                     catch (Exception ex)
                     {
-                        status.text = "Fotoğraf kaydedilemedi.";
+                        status.text = ex is InvalidOperationException ? ex.Message : "Fotoğraf kaydedilemedi.";
                         capture.SetEnabled(true);
                         Debug.LogWarning(ex.Message);
                     }
-                };
+                    finally
+                    {
+                        if (texture != null) Destroy(texture);
+                    }
+                }
                 composer.Add(capture);
                 foreach (var photo in photos.Skip(pageIndex * perPage).Take(perPage))
                     ShowAlbumPhoto(photo, pageIndex);
@@ -150,8 +177,9 @@ namespace BizimKedimiz
         private void ShowAlbumPhoto(AlbumService.Photo photo, int pageIndex)
         {
             var date = DateTimeOffset.FromUnixTimeMilliseconds(photo.At).ToOffset(TimeSpan.FromHours(3));
-            var card = Card(string.IsNullOrWhiteSpace(photo.Caption) ? "Evden bir an" : photo.Caption,
-                date.ToString("d MMMM yyyy", Turkish));
+            var who = photo.Uid == HomeUser ? "Sen" : NameOf(photo.Uid, "Partnerin");
+            var card = Card(string.IsNullOrWhiteSpace(photo.Caption) ? "Bir anı" : photo.Caption,
+                $"{date.ToString("d MMMM yyyy", Turkish)} · {who} ekledi");
             var texture = new Texture2D(2, 2);
             try
             {

@@ -208,3 +208,23 @@ Button:disabled {
 #catalog.compact .item-thumb {
     height: 34px;
 }
+
+/* ---------- 2026 görünüm yenilemesi ---------- */
+#editRoot Label, #editRoot Button {
+    -unity-font-definition: initial;
+    -unity-font: resource("Fonts/DMSans-Bold");
+}
+.pill {
+    left: 12px;
+    top: 306px;
+    height: 44px;
+    padding: 0 16px;
+    border-width: 1px;
+    border-color: rgba(230, 219, 216, 0.9);
+    background-color: rgba(255, 250, 246, 0.94);
+    color: #5b4537;
+}
+.card { background-color: rgba(255, 250, 246, 0.97); border-radius: 22px; border-width: 1px; border-color: #e6dbd8; }
+Button { border-radius: 16px; background-color: #f3ebe4; color: #5b4537; -unity-font-style: normal; }
+Button.primary { background-color: #94434e; color: #ffffff; }
+Button.selected { background-color: #94434e; color: #ffffff; }

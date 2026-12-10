@@ -95,17 +95,19 @@ namespace BizimKedimiz
             var root = GetComponent<UIDocument>().rootVisualElement;
             root.pickingMode = PickingMode.Ignore;
             navigation = root.Q("rooms");
+            // Oda gezinmesi her zaman açık: üstte kat seçimi, altında kaydırılabilir oda çipleri.
+            // Evin içinde başka bir odanın zeminine dokunmak da o odaya geçirir.
             levelMenu = new VisualElement { name = "levels" };
-            roomMenu = new ScrollView { name = "room-list" };
-            roomMenu.verticalScrollerVisibility = ScrollerVisibility.Auto;
+            roomMenu = new ScrollView(ScrollViewMode.Horizontal) { name = "room-list" };
+            roomMenu.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            roomMenu.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             roomPicker = new VisualElement { name = "room-picker" };
             roomPicker.Add(levelMenu);
             roomPicker.Add(roomMenu);
-            roomToggle = new Button(() => SetRoomPicker(!pickerOpen)) { name = "room-toggle" };
+            roomToggle = new Button { name = "room-toggle" };
             catStatus = new Label { name = "cat-level" };
-            navigation.Add(roomToggle);
             navigation.Add(roomPicker);
-            SetRoomPicker(false);
+            SetRoomPicker(true);
             navigation.Add(catStatus);
             gameMenus = new GameMenus(navigation, this);
             lighting = cameraRig.GetComponent<HouseLighting>();
@@ -225,7 +227,6 @@ namespace BizimKedimiz
         private void SetView(int level, HouseRoom room, bool instant)
         {
             ActiveRoom = room;
-            if (room != null) SetRoomPicker(false);
             ActiveLevel = level;
             ApplyVisibility();
             UpdateButtons();
@@ -242,7 +243,6 @@ namespace BizimKedimiz
             var room = rooms.FirstOrDefault(r => r.level == CatLevel && r.Contains(position));
             ActiveLevel = CatLevel;
             ActiveRoom = room;
-            if (room != null) SetRoomPicker(false);
             ApplyVisibility();
             UpdateButtons();
             cameraRig.FrameVilla(room, ActiveLevel, LevelElevation(ActiveLevel), false, true);
@@ -280,7 +280,23 @@ namespace BizimKedimiz
                     () => SelectLevel(level));
             }
             foreach (var room in rooms.Where(room => ActiveLevel < 0 ? IsSiteRoom(room) : room.level == ActiveLevel && !IsSiteRoom(room)))
-                AddButton(roomMenu, room.title, room == ActiveRoom, () => Select(room));
+            {
+                AddButton(roomMenu, room.title, room == ActiveRoom, () => Pick(room, null));
+                if (room == ActiveRoom)
+                {
+                    var chip = roomMenu.contentContainer[roomMenu.contentContainer.childCount - 1];
+                    roomMenu.schedule.Execute(() => roomMenu.ScrollTo(chip)).StartingIn(30);
+                }
+            }
+        }
+
+        /// <summary>Kullanıcı bir oda seçti (çipten ya da zemine dokunarak): kamera odaya geçer, karakter yürür.</summary>
+        public event System.Action<HouseRoom, Vector3?> RoomPicked;
+
+        private void Pick(HouseRoom room, Vector3? point)
+        {
+            Select(room);
+            RoomPicked?.Invoke(room, point);
         }
 
         private void SetRoomPicker(bool open)
@@ -398,8 +414,7 @@ namespace BizimKedimiz
             var distance = 140f;
             foreach (var room in rooms)
             {
-                if ((ActiveRoom != null && ActiveRoom != room) ||
-                    (ActiveLevel >= 0 && room.level != ActiveLevel) ||
+                if ((ActiveLevel >= 0 && room.level != ActiveLevel) ||
                     (ActiveLevel < 0 && !IsSiteRoom(room)))
                     continue;
                 foreach (var floor in room.surfaces)
@@ -414,7 +429,7 @@ namespace BizimKedimiz
 
             if (nearest == null)
                 return false;
-            if (ActiveRoom != null || ActiveLevel < 0)
+            if (nearest == ActiveRoom || ActiveLevel < 0)
             {
                 if (Physics.RaycastAll(ray, Mathf.Max(0, closest.distance - .06f))
                     .Any(hit => ActiveRoom != null && hit.transform.IsChildOf(ActiveRoom.transform)))
@@ -424,8 +439,9 @@ namespace BizimKedimiz
                         return true;
                 return cat.WalkTo(closest.point);
             }
-            Select(nearest);
-            cat.WalkTo(closest.point);
+            // Başka bir odaya dokunuldu: o odaya geç; karakter (yoksa kedi) oraya yürür.
+            Pick(nearest, closest.point);
+            if (RoomPicked == null) cat.WalkTo(closest.point);
             return true;
         }
     }

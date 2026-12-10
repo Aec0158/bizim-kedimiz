@@ -83,6 +83,7 @@ namespace BizimKedimiz
 
             homeFabs = new VisualElement { name = "home-fabs" };
             homeFabs.AddToClassList("home-fabs");
+            homeFabs.Add(Fab("user", "Ben", () => { Open(5); ShowCharacter(); }));
             homeFabs.Add(Fab("heartfill", "Kedimiz", () => { Open(5); ShowCatPage(); }));
             homeFabs.Add(Fab("cat", "Gardırop", () => CatHud.Current?.OpenWardrobe()));
             homeFabs.Add(Fab("paw", "Bakım", () => CatHud.Current?.ShowCareMenu(!CatHud.Current.CareMenuOpen)));
@@ -101,6 +102,7 @@ namespace BizimKedimiz
             }).Every(300);
             HouseServices.Changed += OnHomeChanged;
             _ = RefreshHome();
+            ConnectPeople();
         }
 
         private static Button Fab(string icon, string label, Action action)
@@ -152,6 +154,7 @@ namespace BizimKedimiz
                     fill.EnableInClassList("home-fill-low", value < 30);
                     label.text = $"%{value}";
                 }
+                _ = RefreshPeople();
                 var portrait = CatHud.Current?.Appearance?.Portrait;
                 if (portrait != null) homePortrait.image = portrait;
 
@@ -180,6 +183,7 @@ namespace BizimKedimiz
 
         private void DisposeHomeCard()
         {
+            DisposePeople();
             HouseServices.Changed -= OnHomeChanged;
             if (house != null)
             {

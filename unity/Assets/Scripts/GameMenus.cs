@@ -189,6 +189,7 @@ namespace BizimKedimiz
         private void ResetContent()
         {
             ClearChat();
+            CloseCharacter(false);
             SetImmersive(false);
             var heading = content.Q("menu-heading");
             content.Clear();
@@ -355,6 +356,7 @@ namespace BizimKedimiz
             row.Add(copy);
             row.Add(IconButton("Hesap", "user", ShowAccount, "menu-soft-button"));
 
+            ListRow("user", "honey", "Karakterim", "Yüzün, saçın, kıyafetlerin: evdeki seni tasarla", ShowCharacter);
             ListRow("heartfill", "berry", "Kedimiz", "Kişiliği ve ikinize karşı duyguları", ShowCatPage);
             ListRow("cat", "honey", "Kedilerim", "Kedini seç, adını değiştir", ShowMyCats);
             ListRow("diamond", "sky", "Elmas ve Pass", "Elmas, Pass ve Pati Parası", ShowElmas);
@@ -364,6 +366,7 @@ namespace BizimKedimiz
             ListRow("user", "lilac", "Hesabım", signedIn ? "Hesap güvenliği ve çıkış" : "Giriş yap veya hesap oluştur", ShowAccount);
             ListRow("speaker", "berry", "Ses", AudioListener.pause ? "Ses kapalı" : $"Ses açık · %{Mathf.RoundToInt(AudioListener.volume * 100)}", ShowSound);
             ListRow("gauge", "lilac", "Performans", $"Kare hızı · {Application.targetFrameRate} FPS", ShowPerformance);
+            ListRow("info", "sage", "Teşekkürler", "Kullanılan ücretsiz varlıklar ve lisansları", ShowCredits);
             content.Add(Text($"Bizim Kedimiz · Sürüm {Application.version}", "menu-footnote"));
         }
 

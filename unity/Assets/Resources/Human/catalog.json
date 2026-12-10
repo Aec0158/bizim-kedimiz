@@ -1,0 +1,4942 @@
+{
+"items": [
+{
+"id": "afro01",
+"slot": "hair",
+"name": "Afro",
+"tex": "afro01",
+"alpha": true,
+"cull": false,
+"lum": 0.029,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "afro01",
+"transparent": true
+},
+{
+"id": "elvs_micky_afro",
+"slot": "hair",
+"name": "Kısa afro",
+"tex": "elvs_micky_afro",
+"alpha": true,
+"cull": false,
+"lum": 0.054,
+"color": [
+0.5,
+0.5,
+0.5
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_micky_afro",
+"transparent": false
+},
+{
+"id": "bob01",
+"slot": "hair",
+"name": "Küt kesim",
+"tex": "bob01",
+"alpha": true,
+"cull": false,
+"lum": 0.132,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "bob01",
+"transparent": true
+},
+{
+"id": "bob02",
+"slot": "hair",
+"name": "Düz küt",
+"tex": "bob02",
+"alpha": true,
+"cull": false,
+"lum": 0.598,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "bob02",
+"transparent": true
+},
+{
+"id": "braid01",
+"slot": "hair",
+"name": "Tek örgü",
+"tex": "braid01",
+"alpha": true,
+"cull": false,
+"lum": 0.08,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "braid01",
+"transparent": true
+},
+{
+"id": "cortu_straight_bangs",
+"slot": "hair",
+"name": "Kâküllü düz",
+"tex": "cortu_straight_bangs",
+"alpha": true,
+"cull": false,
+"lum": 0.168,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "Cortu",
+"source": "cortu_straight_bangs",
+"transparent": true
+},
+{
+"id": "culturalibre_hair_01",
+"slot": "hair",
+"name": "Uzun düz",
+"tex": "culturalibre_hair_01",
+"alpha": true,
+"cull": false,
+"lum": 0.069,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "culturalibre",
+"source": "culturalibre_hair_01",
+"transparent": true
+},
+{
+"id": "culturalibre_hair_02",
+"slot": "hair",
+"name": "Kısa dağınık",
+"tex": "culturalibre_hair_02",
+"alpha": true,
+"cull": false,
+"lum": 0.166,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "culturalibre",
+"source": "culturalibre_hair_02",
+"transparent": true
+},
+{
+"id": "culturalibre_hair_14",
+"slot": "hair",
+"name": "Kısa yana",
+"tex": "culturalibre_hair_14",
+"alpha": true,
+"cull": false,
+"lum": 0.0,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "culturalibre",
+"source": "culturalibre_hair_14",
+"transparent": false
+},
+{
+"id": "culturalibre_hair_17",
+"slot": "hair",
+"name": "Uzun dalgalı",
+"tex": "culturalibre_hair_17",
+"alpha": false,
+"cull": true,
+"lum": 0.529,
+"color": [
+0.5,
+0.5,
+0.5
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "culturalibre",
+"source": "culturalibre_hair_17",
+"transparent": false
+},
+{
+"id": "culturalibre_hair_18",
+"slot": "hair",
+"name": "Perçemli uzun",
+"tex": "culturalibre_hair_18",
+"alpha": false,
+"cull": true,
+"lum": 0.433,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "culturalibre",
+"source": "culturalibre_hair_18",
+"transparent": false
+},
+{
+"id": "elvs_50s_updo",
+"slot": "hair",
+"name": "50'ler topuz",
+"tex": "elvs_50s_updo",
+"alpha": true,
+"cull": false,
+"lum": 0.465,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 53,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_50s_updo",
+"transparent": true
+},
+{
+"id": "elvs_adrienne_hair",
+"slot": "hair",
+"name": "Yarım toplu",
+"tex": "elvs_adrienne_hair",
+"alpha": true,
+"cull": false,
+"lum": 0.444,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 57,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_adrienne_hair",
+"transparent": true
+},
+{
+"id": "elvs_ashley_may_hair",
+"slot": "hair",
+"name": "Dalgalı orta",
+"tex": "elvs_ashley_may_hair",
+"alpha": true,
+"cull": false,
+"lum": 0.449,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 57,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_ashley_may_hair",
+"transparent": true
+},
+{
+"id": "elvs_braid_bun",
+"slot": "hair",
+"name": "Örgülü topuz",
+"tex": "elvs_braid_bun",
+"alpha": true,
+"cull": false,
+"lum": 0.73,
+"color": [
+0.5,
+0.5,
+0.5
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_braid_bun",
+"transparent": true
+},
+{
+"id": "elvs_braided_rows",
+"slot": "hair",
+"name": "Sıra örgü",
+"tex": "elvs_braided_rows",
+"alpha": true,
+"cull": false,
+"lum": 0.14,
+"color": [
+0.741,
+0.6957,
+0.7879
+],
+"z": 57,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_braided_rows",
+"transparent": true
+},
+{
+"id": "elvs_daisy_hair",
+"slot": "hair",
+"name": "Uzun katlı",
+"tex": "elvs_daisy_hair",
+"alpha": true,
+"cull": false,
+"lum": 0.462,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 57,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_daisy_hair",
+"transparent": true
+},
+{
+"id": "elvs_double_mh_braid",
+"slot": "hair",
+"name": "Çift örgü",
+"tex": "elvs_double_mh_braid",
+"alpha": true,
+"cull": false,
+"lum": 0.052,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "Elvaerwyn",
+"source": "elvs_double_mh_braid",
+"transparent": false
+},
+{
+"id": "elvs_french_braid_variation",
+"slot": "hair",
+"name": "Fransız örgü",
+"tex": "elvs_french_braid_variation",
+"alpha": true,
+"cull": false,
+"lum": 0.07,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "Elvaerwyn",
+"source": "elvs_french_braid_variation",
+"transparent": false
+},
+{
+"id": "elvs_grump_hair",
+"slot": "hair",
+"name": "Kısa erkek",
+"tex": "elvs_grump_hair",
+"alpha": true,
+"cull": false,
+"lum": 0.457,
+"color": [
+0.5,
+0.5,
+0.5
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_grump_hair",
+"transparent": true
+},
+{
+"id": "elvs_hazel_hair",
+"slot": "hair",
+"name": "Katlı dalgalı",
+"tex": "elvs_hazel_hair",
+"alpha": true,
+"cull": false,
+"lum": 0.45,
+"color": [
+0.5,
+0.5,
+0.5
+],
+"z": 55,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_hazel_hair",
+"transparent": false
+},
+{
+"id": "elvs_inverted_curly_bob",
+"slot": "hair",
+"name": "Kıvırcık küt",
+"tex": "elvs_inverted_curly_bob",
+"alpha": true,
+"cull": false,
+"lum": 0.438,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_inverted_curly_bob",
+"transparent": true
+},
+{
+"id": "elvs_island_princess_hair",
+"slot": "hair",
+"name": "Yarım topuz uzun",
+"tex": "elvs_island_princess_hair",
+"alpha": true,
+"cull": false,
+"lum": 0.189,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 53,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_island_princess_hair",
+"transparent": true
+},
+{
+"id": "elvs_katherine_hair",
+"slot": "hair",
+"name": "Kâküllü orta",
+"tex": "elvs_katherine_hair",
+"alpha": true,
+"cull": false,
+"lum": 0.471,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 57,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_katherine_hair",
+"transparent": true
+},
+{
+"id": "elvs_keylth_hair",
+"slot": "hair",
+"name": "Yandan uzun",
+"tex": "elvs_keylth_hair",
+"alpha": true,
+"cull": false,
+"lum": 0.441,
+"color": [
+0.5,
+0.5,
+0.5
+],
+"z": 52,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_keylth_hair",
+"transparent": true
+},
+{
+"id": "elvs_lady_hippy_hair",
+"slot": "hair",
+"name": "Hippi",
+"tex": "elvs_lady_hippy_hair",
+"alpha": true,
+"cull": false,
+"lum": 0.503,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 53,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_lady_hippy_hair",
+"transparent": true
+},
+{
+"id": "elvs_lara_hair",
+"slot": "hair",
+"name": "Uzun tek örgü",
+"tex": "elvs_lara_hair",
+"alpha": true,
+"cull": false,
+"lum": 0.089,
+"color": [
+0.5,
+0.5,
+0.5
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_lara_hair",
+"transparent": true
+},
+{
+"id": "elvs_maxwell_hair",
+"slot": "hair",
+"name": "Yana taralı",
+"tex": "elvs_maxwell_hair",
+"alpha": true,
+"cull": false,
+"lum": 0.161,
+"color": [
+0.611764705882,
+0.611764705882,
+0.611764705882
+],
+"z": 57,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_maxwell_hair",
+"transparent": true
+},
+{
+"id": "elvs_reverse_french_braid_bun",
+"slot": "hair",
+"name": "Ters örgü topuz",
+"tex": "elvs_reverse_french_braid_bun",
+"alpha": true,
+"cull": false,
+"lum": 0.061,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "Elvaerwyn",
+"source": "elvs_reverse_french_braid_bun",
+"transparent": false
+},
+{
+"id": "elvs_short_daisy_hair",
+"slot": "hair",
+"name": "Omuz boyu",
+"tex": "elvs_short_daisy_hair",
+"alpha": true,
+"cull": false,
+"lum": 0.462,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 57,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_short_daisy_hair",
+"transparent": true
+},
+{
+"id": "elvs_short_side_do",
+"slot": "hair",
+"name": "Yan perçem",
+"tex": "elvs_short_side_do",
+"alpha": true,
+"cull": false,
+"lum": 0.111,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_short_side_do",
+"transparent": true
+},
+{
+"id": "elvs_that_80s_babe_hair",
+"slot": "hair",
+"name": "80'ler",
+"tex": "elvs_that_80s_babe_hair",
+"alpha": true,
+"cull": false,
+"lum": 0.155,
+"color": [
+0.5,
+0.5,
+0.5
+],
+"z": 52,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_that_80s_babe_hair",
+"transparent": true
+},
+{
+"id": "elvs_unkempt_french_braid",
+"slot": "hair",
+"name": "Dağınık örgü",
+"tex": "elvs_unkempt_french_braid",
+"alpha": true,
+"cull": false,
+"lum": 0.119,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "Elvaerwyn",
+"source": "elvs_unkempt_french_braid",
+"transparent": false
+},
+{
+"id": "elvs_wavy_bob",
+"slot": "hair",
+"name": "Dalgalı küt",
+"tex": "elvs_wavy_bob",
+"alpha": false,
+"cull": false,
+"lum": 0.112,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_wavy_bob",
+"transparent": false
+},
+{
+"id": "elvs_witchy_lil_bob",
+"slot": "hair",
+"name": "Kâküllü küt",
+"tex": "elvs_witchy_lil_bob",
+"alpha": true,
+"cull": false,
+"lum": 0.519,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_witchy_lil_bob",
+"transparent": true
+},
+{
+"id": "littleright_bobcut_hair",
+"slot": "hair",
+"name": "Bob",
+"tex": "littleright_bobcut_hair",
+"alpha": true,
+"cull": false,
+"lum": 0.109,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "littleright",
+"source": "littleright_bobcut_hair",
+"transparent": false
+},
+{
+"id": "long01",
+"slot": "hair",
+"name": "Uzun",
+"tex": "long01",
+"alpha": true,
+"cull": false,
+"lum": 0.132,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "long01",
+"transparent": true
+},
+{
+"id": "o4saken_chinesebob01",
+"slot": "hair",
+"name": "Asimetrik küt",
+"tex": "o4saken_chinesebob01",
+"alpha": true,
+"cull": false,
+"lum": 0.082,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "o4saken_chinesebob01",
+"transparent": true
+},
+{
+"id": "o4saken_curly01",
+"slot": "hair",
+"name": "Kıvırcık uzun",
+"tex": "o4saken_curly01",
+"alpha": true,
+"cull": false,
+"lum": 0.082,
+"color": [
+0.498039215686,
+0.498039215686,
+0.498039215686
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "o4saken_curly01",
+"transparent": true
+},
+{
+"id": "o4saken_long01",
+"slot": "hair",
+"name": "Uzun katlı düz",
+"tex": "o4saken_long01",
+"alpha": true,
+"cull": false,
+"lum": 0.082,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "punkduck",
+"source": "o4saken_long01",
+"transparent": true
+},
+{
+"id": "ponytail01",
+"slot": "hair",
+"name": "At kuyruğu",
+"tex": "ponytail01",
+"alpha": true,
+"cull": false,
+"lum": 0.253,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "ponytail01",
+"transparent": true
+},
+{
+"id": "punkduck_alpha7_curly",
+"slot": "hair",
+"name": "Bukle",
+"tex": "punkduck_alpha7_curly",
+"alpha": true,
+"cull": false,
+"lum": 0.056,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_alpha7_curly",
+"transparent": true
+},
+{
+"id": "punkduck_alpha7_curly2",
+"slot": "hair",
+"name": "Bol bukle",
+"tex": "punkduck_alpha7_curly2",
+"alpha": true,
+"cull": false,
+"lum": 0.137,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_alpha7_curly2",
+"transparent": true
+},
+{
+"id": "punkduck_alpha7_long",
+"slot": "hair",
+"name": "Uzun ince",
+"tex": "punkduck_alpha7_long",
+"alpha": true,
+"cull": false,
+"lum": 0.149,
+"color": [
+0.329411764706,
+0.133333333333,
+0.0313725490196
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_alpha7_long",
+"transparent": true
+},
+{
+"id": "punkduck_alpha7_long2",
+"slot": "hair",
+"name": "Uzun dağınık",
+"tex": "punkduck_alpha7_long2",
+"alpha": true,
+"cull": false,
+"lum": 0.108,
+"color": [
+0.529411764706,
+0.333333333333,
+0.243137254902
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_alpha7_long2",
+"transparent": true
+},
+{
+"id": "rehmanpolanski_hair_bun_brown",
+"slot": "hair",
+"name": "Topuz",
+"tex": "rehmanpolanski_hair_bun_brown",
+"alpha": true,
+"cull": false,
+"lum": 0.224,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "RehmanPolanski",
+"source": "rehmanpolanski_hair_bun_brown",
+"transparent": false
+},
+{
+"id": "short01",
+"slot": "hair",
+"name": "Kısa klasik",
+"tex": "short01",
+"alpha": true,
+"cull": false,
+"lum": 0.105,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "short01",
+"transparent": true
+},
+{
+"id": "short02",
+"slot": "hair",
+"name": "Kısa dalgalı",
+"tex": "short02",
+"alpha": true,
+"cull": false,
+"lum": 0.248,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "short02",
+"transparent": true
+},
+{
+"id": "short03",
+"slot": "hair",
+"name": "Kısa dik",
+"tex": "short03",
+"alpha": true,
+"cull": false,
+"lum": 0.227,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "short03",
+"transparent": true
+},
+{
+"id": "short04",
+"slot": "hair",
+"name": "Kısa yan",
+"tex": "short04",
+"alpha": true,
+"cull": false,
+"lum": 0.141,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "short04",
+"transparent": true
+},
+{
+"id": "sonntag78_blond_with_headband",
+"slot": "hair",
+"name": "Bandanalı",
+"tex": "sonntag78_blond_with_headband",
+"alpha": true,
+"cull": false,
+"lum": 0.491,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "sonntag78",
+"source": "sonntag78_blond_with_headband",
+"transparent": true
+},
+{
+"id": "sonntag78_junglebook_hair",
+"slot": "hair",
+"name": "Dağınık orta",
+"tex": "sonntag78_junglebook_hair",
+"alpha": true,
+"cull": false,
+"lum": 0.092,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "sonntag78",
+"source": "sonntag78_junglebook_hair",
+"transparent": true
+},
+{
+"id": "toigo_blunt_bob",
+"slot": "hair",
+"name": "Küt bob",
+"tex": "toigo_blunt_bob",
+"alpha": true,
+"cull": false,
+"lum": 0.556,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_blunt_bob",
+"transparent": false
+},
+{
+"id": "toigo_blunt_bob_with_bangs",
+"slot": "hair",
+"name": "Kâküllü bob",
+"tex": "toigo_blunt_bob_with_bangs",
+"alpha": true,
+"cull": false,
+"lum": 0.254,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_blunt_bob_with_bangs",
+"transparent": false
+},
+{
+"id": "toigo_curled_under_bob",
+"slot": "hair",
+"name": "İçe kıvrık bob",
+"tex": "toigo_curled_under_bob",
+"alpha": true,
+"cull": false,
+"lum": 0.387,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_curled_under_bob",
+"transparent": false
+},
+{
+"id": "toigo_curled_under_bob_with_bangs",
+"slot": "hair",
+"name": "Kâküllü kıvrık bob",
+"tex": "toigo_curled_under_bob_with_bangs",
+"alpha": true,
+"cull": false,
+"lum": 0.511,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_curled_under_bob_with_bangs",
+"transparent": false
+},
+{
+"id": "toigo_inverted_bob",
+"slot": "hair",
+"name": "Ters bob",
+"tex": "toigo_inverted_bob",
+"alpha": true,
+"cull": false,
+"lum": 0.744,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_inverted_bob",
+"transparent": false
+},
+{
+"id": "toigo_inverted_bob_with_bangs",
+"slot": "hair",
+"name": "Kâküllü ters bob",
+"tex": "toigo_inverted_bob_with_bangs",
+"alpha": true,
+"cull": false,
+"lum": 0.144,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_inverted_bob_with_bangs",
+"transparent": false
+},
+{
+"id": "elvs_crude_t_shirt_male",
+"slot": "top",
+"name": "Basic tişört",
+"tex": "elvs_crude_t_shirt_male",
+"alpha": false,
+"cull": false,
+"lum": 0.648,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "Elvaerwyn",
+"source": "elvs_crude_t-shirt_male",
+"transparent": false
+},
+{
+"id": "joepal_crude_t_shirt_female",
+"slot": "top",
+"name": "Kadın tişört",
+"tex": "joepal_crude_t_shirt_female",
+"alpha": false,
+"cull": false,
+"lum": 0.518,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "Joel Palmius",
+"source": "joepal_crude_t-shirt_female",
+"transparent": false
+},
+{
+"id": "toigo_basic_tucked_t_shirt",
+"slot": "top",
+"name": "İçe sokuk tişört",
+"tex": "toigo_basic_tucked_t_shirt",
+"alpha": false,
+"cull": false,
+"lum": 0.513,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_basic_tucked_t-shirt",
+"transparent": false
+},
+{
+"id": "elvs_male_logo_tshirt1",
+"slot": "top",
+"name": "Logolu tişört",
+"tex": "elvs_male_logo_tshirt1",
+"alpha": false,
+"cull": false,
+"lum": 0.059,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 53,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_male_logo_tshirt1",
+"transparent": false
+},
+{
+"id": "drednicolson_short_tail_camo_tee",
+"slot": "top",
+"name": "Kamuflaj tişört",
+"tex": "drednicolson_short_tail_camo_tee",
+"alpha": false,
+"cull": false,
+"lum": 0.096,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 47,
+"license": "CC-BY 4.0",
+"author": "DredNicolson",
+"source": "drednicolson_short-tail_camo_tee",
+"transparent": false
+},
+{
+"id": "punkduck_deathnote_t_shirt",
+"slot": "top",
+"name": "Baskılı uzun kol",
+"tex": "punkduck_deathnote_t_shirt",
+"alpha": false,
+"cull": false,
+"lum": 0.567,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 61,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_deathnote_t-shirt",
+"transparent": false
+},
+{
+"id": "elvs_male_muscle_shirt1",
+"slot": "top",
+"name": "Kolsuz tişört",
+"tex": "elvs_male_muscle_shirt1",
+"alpha": false,
+"cull": false,
+"lum": 0.347,
+"color": [
+0.8,
+0.03204,
+0.06279
+],
+"z": 47,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_male_muscle_shirt1",
+"transparent": false
+},
+{
+"id": "elvs_male_tankshirt1",
+"slot": "top",
+"name": "Atlet",
+"tex": "elvs_male_tankshirt1",
+"alpha": false,
+"cull": false,
+"lum": 0.356,
+"color": [
+0.8,
+0.03204,
+0.06279
+],
+"z": 47,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_male_tankshirt1",
+"transparent": false
+},
+{
+"id": "elvs_male_athletic_tank1",
+"slot": "top",
+"name": "Spor atlet",
+"tex": "elvs_male_athletic_tank1",
+"alpha": false,
+"cull": false,
+"lum": 0.865,
+"color": [
+0.392156862745,
+0.392156862745,
+0.392156862745
+],
+"z": 60,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_male_athletic_tank1",
+"transparent": false
+},
+{
+"id": "elvs_ladies_tank1",
+"slot": "top",
+"name": "Askılı bluz",
+"tex": "elvs_ladies_tank1",
+"alpha": false,
+"cull": false,
+"lum": 0.208,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_ladies_tank1",
+"transparent": false
+},
+{
+"id": "elvs_lara_tank1",
+"slot": "top",
+"name": "Dar atlet",
+"tex": "elvs_lara_tank1",
+"alpha": true,
+"cull": false,
+"lum": 0.183,
+"color": [
+0.5,
+0.5,
+0.5
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_lara_tank1",
+"transparent": true
+},
+{
+"id": "mindfront_tank_top_01",
+"slot": "top",
+"name": "Fileli atlet",
+"tex": "mindfront_tank_top_01",
+"alpha": false,
+"cull": false,
+"lum": 0.056,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 47,
+"license": "CC-BY 4.0",
+"author": "Mindfront",
+"source": "mindfront_tank_top_01",
+"transparent": false
+},
+{
+"id": "toigo_keyhole_tank_top",
+"slot": "top",
+"name": "Damla yaka atlet",
+"tex": "toigo_keyhole_tank_top",
+"alpha": false,
+"cull": false,
+"lum": 0.378,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_keyhole_tank_top",
+"transparent": false
+},
+{
+"id": "punkduck_spaghetti_strap_tank_top",
+"slot": "top",
+"name": "İp askılı",
+"tex": "punkduck_spaghetti_strap_tank_top",
+"alpha": true,
+"cull": false,
+"lum": 0.915,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_spaghetti_strap_tank_top",
+"transparent": true
+},
+{
+"id": "punkduck_v_neck_top",
+"slot": "top",
+"name": "V yaka",
+"tex": "punkduck_v_neck_top",
+"alpha": false,
+"cull": false,
+"lum": 0.511,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_v_neck_top",
+"transparent": false
+},
+{
+"id": "punkduck_sleeveless_shirt",
+"slot": "top",
+"name": "Kolsuz gömlek",
+"tex": "punkduck_sleeveless_shirt",
+"alpha": false,
+"cull": false,
+"lum": 0.507,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_sleeveless_shirt",
+"transparent": false
+},
+{
+"id": "punkduck_sleeveless_crop_top",
+"slot": "top",
+"name": "Kolsuz crop",
+"tex": "punkduck_sleeveless_crop_top",
+"alpha": false,
+"cull": false,
+"lum": 0.974,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_sleeveless_crop_top",
+"transparent": false
+},
+{
+"id": "punkduck_high_neck_crop_top",
+"slot": "top",
+"name": "Dik yaka crop",
+"tex": "punkduck_high_neck_crop_top",
+"alpha": false,
+"cull": false,
+"lum": 0.411,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_high_neck_crop_top",
+"transparent": false
+},
+{
+"id": "punkduck_tube_top",
+"slot": "top",
+"name": "Straplez",
+"tex": "punkduck_tube_top",
+"alpha": false,
+"cull": false,
+"lum": 0.59,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_tube_top",
+"transparent": false
+},
+{
+"id": "punkduck_retro_top",
+"slot": "top",
+"name": "Retro bluz",
+"tex": "punkduck_retro_top",
+"alpha": false,
+"cull": false,
+"lum": 0.153,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_retro_top",
+"transparent": false
+},
+{
+"id": "punkduck_off_shoulder_long_sleeve_top",
+"slot": "top",
+"name": "Omzu açık bluz",
+"tex": "punkduck_off_shoulder_long_sleeve_top",
+"alpha": true,
+"cull": false,
+"lum": 0.95,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_off-shoulder_long-sleeve_top",
+"transparent": true
+},
+{
+"id": "punkduck_lace_up_blouse",
+"slot": "top",
+"name": "Bağcıklı bluz",
+"tex": "punkduck_lace_up_blouse",
+"alpha": true,
+"cull": false,
+"lum": 0.929,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 60,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_lace_up_blouse",
+"transparent": true
+},
+{
+"id": "elvs_ruffle_sleeve_peasant_blouse_1",
+"slot": "top",
+"name": "Fırfırlı bluz",
+"tex": "elvs_ruffle_sleeve_peasant_blouse_1",
+"alpha": false,
+"cull": false,
+"lum": 0.085,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 47,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_ruffle_sleeve_peasant_blouse_1",
+"transparent": false
+},
+{
+"id": "elvs_disco_top2",
+"slot": "top",
+"name": "Bol bluz",
+"tex": "elvs_disco_top2",
+"alpha": true,
+"cull": false,
+"lum": 0.488,
+"color": [
+0.5,
+0.5,
+0.5
+],
+"z": 55,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_disco_top2",
+"transparent": true
+},
+{
+"id": "toigo_camisole_top",
+"slot": "top",
+"name": "Kaşkorse",
+"tex": "toigo_camisole_top",
+"alpha": false,
+"cull": false,
+"lum": 0.157,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_camisole_top",
+"transparent": false
+},
+{
+"id": "toigo_bodice_style_top",
+"slot": "top",
+"name": "Korse bluz",
+"tex": "toigo_bodice_style_top",
+"alpha": false,
+"cull": false,
+"lum": 0.174,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_bodice-style_top",
+"transparent": false
+},
+{
+"id": "toigo_turtleneck_halter_top",
+"slot": "top",
+"name": "Balıkçı halter",
+"tex": "toigo_turtleneck_halter_top",
+"alpha": false,
+"cull": false,
+"lum": 0.58,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_turtleneck_halter_top",
+"transparent": false
+},
+{
+"id": "namuhekam_male_polo_shirt",
+"slot": "top",
+"name": "Polo yaka",
+"tex": "namuhekam_male_polo_shirt",
+"alpha": false,
+"cull": false,
+"lum": 0.569,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "namuhekam",
+"source": "namuhekam_male_polo_shirt",
+"transparent": false
+},
+{
+"id": "elvs_male_shirt_tie_tucked1",
+"slot": "top",
+"name": "Kravatlı gömlek",
+"tex": "elvs_male_shirt_tie_tucked1",
+"alpha": false,
+"cull": false,
+"lum": 0.147,
+"color": [
+0.2476,
+0.0,
+0.6393
+],
+"z": 47,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_male_shirt_tie_tucked1",
+"transparent": false
+},
+{
+"id": "elvs_male_shirt_untucked_bd1",
+"slot": "top",
+"name": "Gömlek",
+"tex": "elvs_male_shirt_untucked_bd1",
+"alpha": false,
+"cull": false,
+"lum": 0.125,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 47,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_male_shirt_untucked_bd1",
+"transparent": false
+},
+{
+"id": "ews_striped_shirt",
+"slot": "top",
+"name": "Çizgili kazak",
+"tex": "ews_striped_shirt",
+"alpha": false,
+"cull": false,
+"lum": 0.543,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "EWS",
+"source": "ews_striped_shirt",
+"transparent": false
+},
+{
+"id": "elvs_male_boho_top1",
+"slot": "top",
+"name": "Bohem gömlek",
+"tex": "elvs_male_boho_top1",
+"alpha": false,
+"cull": false,
+"lum": 0.134,
+"color": [
+0.762,
+0.6818,
+0.8
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_male_boho_top1",
+"transparent": false
+},
+{
+"id": "toigo_fisherman_sweater",
+"slot": "top",
+"name": "Balıkçı kazak",
+"tex": "toigo_fisherman_sweater",
+"alpha": false,
+"cull": false,
+"lum": 0.199,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_fisherman_sweater",
+"transparent": false
+},
+{
+"id": "mindfront_knitted_sweater_01",
+"slot": "top",
+"name": "Örgü kazak",
+"tex": "mindfront_knitted_sweater_01",
+"alpha": false,
+"cull": false,
+"lum": 0.569,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Mindfront",
+"source": "mindfront_knitted_sweater_01",
+"transparent": false
+},
+{
+"id": "mindfront_knitted_sweater_02",
+"slot": "top",
+"name": "Yün kazak",
+"tex": "mindfront_knitted_sweater_02",
+"alpha": false,
+"cull": false,
+"lum": 0.385,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Mindfront",
+"source": "mindfront_knitted_sweater_02",
+"transparent": false
+},
+{
+"id": "janexx_old_female_sweater",
+"slot": "top",
+"name": "Kadın kazak",
+"tex": "janexx_old_female_sweater",
+"alpha": false,
+"cull": true,
+"lum": 0.165,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 53,
+"license": "CC-BY 4.0",
+"author": "janexx",
+"source": "janexx_old_female_sweater",
+"transparent": false
+},
+{
+"id": "mindfront_lusekofta",
+"slot": "top",
+"name": "Norveç hırka",
+"tex": "mindfront_lusekofta",
+"alpha": false,
+"cull": false,
+"lum": 0.26,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Mindfront",
+"source": "mindfront_lusekofta",
+"transparent": false
+},
+{
+"id": "elvs_hooded_sweat_jacket1",
+"slot": "top",
+"name": "Kapüşonlu",
+"tex": "elvs_hooded_sweat_jacket1",
+"alpha": false,
+"cull": false,
+"lum": 0.18,
+"color": [
+0.4023,
+0.08955,
+0.3928
+],
+"z": 61,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_hooded_sweat_jacket1",
+"transparent": false
+},
+{
+"id": "mindfront_cardigan_long_open_front",
+"slot": "top",
+"name": "Uzun hırka",
+"tex": "mindfront_cardigan_long_open_front",
+"alpha": false,
+"cull": false,
+"lum": 0.572,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Mindfront",
+"source": "mindfront_cardigan_long_open_front",
+"transparent": false
+},
+{
+"id": "cortu_cargo_pants",
+"slot": "bottom",
+"name": "Kargo pantolon",
+"tex": "cortu_cargo_pants",
+"alpha": false,
+"cull": false,
+"lum": 0.046,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "Cortu",
+"source": "cortu_cargo_pants",
+"transparent": false
+},
+{
+"id": "cortu_jeans_shorts",
+"slot": "bottom",
+"name": "Kot şort",
+"tex": "cortu_jeans_shorts",
+"alpha": false,
+"cull": false,
+"lum": 0.095,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "Cortu",
+"source": "cortu_jeans_shorts",
+"transparent": false
+},
+{
+"id": "elvs_jeans_bootcut",
+"slot": "bottom",
+"name": "İspanyol paça kot",
+"tex": "elvs_jeans_bootcut",
+"alpha": false,
+"cull": false,
+"lum": 0.162,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_jeans_bootcut",
+"transparent": false
+},
+{
+"id": "elvs_jeans_straight_leg",
+"slot": "bottom",
+"name": "Düz kot",
+"tex": "elvs_jeans_straight_leg",
+"alpha": false,
+"cull": false,
+"lum": 0.162,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 47,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_jeans_straight_leg",
+"transparent": false
+},
+{
+"id": "punkduck_female_tight_jeans",
+"slot": "bottom",
+"name": "Dar kot",
+"tex": "punkduck_female_tight_jeans",
+"alpha": false,
+"cull": false,
+"lum": 0.189,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 51,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_female_tight_jeans",
+"transparent": false
+},
+{
+"id": "punkduck_male_classic_jeans",
+"slot": "bottom",
+"name": "Klasik kot",
+"tex": "punkduck_male_classic_jeans",
+"alpha": false,
+"cull": false,
+"lum": 0.299,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 52,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_male_classic_jeans",
+"transparent": false
+},
+{
+"id": "elvs_male_trouser",
+"slot": "bottom",
+"name": "Kumaş pantolon",
+"tex": "elvs_male_trouser",
+"alpha": false,
+"cull": false,
+"lum": 0.13,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 47,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_male_trouser",
+"transparent": false
+},
+{
+"id": "elvs_male_trouser_with_chain",
+"slot": "bottom",
+"name": "Zincirli pantolon",
+"tex": "elvs_male_trouser_with_chain",
+"alpha": false,
+"cull": false,
+"lum": 0.23,
+"color": [
+0.0551,
+0.2102,
+0.242
+],
+"z": 47,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_male_trouser_with_chain",
+"transparent": false
+},
+{
+"id": "mindfront_male_trousers_1",
+"slot": "bottom",
+"name": "Chino",
+"tex": "mindfront_male_trousers_1",
+"alpha": false,
+"cull": false,
+"lum": 0.41,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 47,
+"license": "CC-BY 4.0",
+"author": "Mindfront",
+"source": "mindfront_male_trousers_1",
+"transparent": false
+},
+{
+"id": "mindfront_male_trousers_2",
+"slot": "bottom",
+"name": "Keten pantolon",
+"tex": "mindfront_male_trousers_2",
+"alpha": false,
+"cull": false,
+"lum": 0.296,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 47,
+"license": "CC-BY 4.0",
+"author": "Mindfront",
+"source": "mindfront_male_trousers_2",
+"transparent": false
+},
+{
+"id": "mindfront_female_trousers_1",
+"slot": "bottom",
+"name": "Kadın pantolon",
+"tex": "mindfront_female_trousers_1",
+"alpha": false,
+"cull": false,
+"lum": 0.418,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 47,
+"license": "CC-BY 4.0",
+"author": "Mindfront",
+"source": "mindfront_female_trousers_1",
+"transparent": false
+},
+{
+"id": "toigo_wool_pants",
+"slot": "bottom",
+"name": "Yün pantolon",
+"tex": "toigo_wool_pants",
+"alpha": false,
+"cull": false,
+"lum": 0.23,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_wool_pants",
+"transparent": false
+},
+{
+"id": "toigo_harem_pants",
+"slot": "bottom",
+"name": "Şalvar",
+"tex": "toigo_harem_pants",
+"alpha": false,
+"cull": false,
+"lum": 0.529,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_harem_pants",
+"transparent": false
+},
+{
+"id": "elvs_gored_elephant_pants",
+"slot": "bottom",
+"name": "Bol paça",
+"tex": "elvs_gored_elephant_pants",
+"alpha": true,
+"cull": false,
+"lum": 0.262,
+"color": [
+0.5,
+0.5,
+0.5
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_gored_elephant_pants",
+"transparent": true
+},
+{
+"id": "elvs_disco_pants_skinny",
+"slot": "bottom",
+"name": "Tayt",
+"tex": "elvs_disco_pants_skinny",
+"alpha": false,
+"cull": false,
+"lum": 0.161,
+"color": [
+0.5,
+0.5,
+0.5
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_disco_pants_skinny",
+"transparent": false
+},
+{
+"id": "callharvey3d_harvey_pskirt01",
+"slot": "bottom",
+"name": "Ekose etek",
+"tex": "callharvey3d_harvey_pskirt01",
+"alpha": false,
+"cull": false,
+"lum": 0.185,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "callharvey3d",
+"source": "callharvey3d_harvey_pskirt01",
+"transparent": false
+},
+{
+"id": "elvs_asymmetrical_skirt",
+"slot": "bottom",
+"name": "Asimetrik etek",
+"tex": "elvs_asymmetrical_skirt",
+"alpha": false,
+"cull": false,
+"lum": 0.081,
+"color": [
+0.64,
+0.6264,
+0.5867
+],
+"z": 47,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_asymmetrical_skirt",
+"transparent": false
+},
+{
+"id": "elvs_disco_mini_skirt",
+"slot": "bottom",
+"name": "Mini etek",
+"tex": "elvs_disco_mini_skirt",
+"alpha": true,
+"cull": false,
+"lum": 0.164,
+"color": [
+0.5,
+0.5,
+0.5
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_disco_mini_skirt",
+"transparent": true
+},
+{
+"id": "elvs_gored_midi_skirt",
+"slot": "bottom",
+"name": "Midi etek",
+"tex": "elvs_gored_midi_skirt",
+"alpha": true,
+"cull": false,
+"lum": 0.331,
+"color": [
+0.5,
+0.5,
+0.5
+],
+"z": 55,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_gored_midi_skirt",
+"transparent": true
+},
+{
+"id": "elvs_pencil_skirt",
+"slot": "bottom",
+"name": "Kalem etek",
+"tex": "elvs_pencil_skirt",
+"alpha": true,
+"cull": false,
+"lum": 0.156,
+"color": [
+0.5,
+0.5,
+0.5
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_pencil_skirt",
+"transparent": true
+},
+{
+"id": "elvs_pleated_plaid_mini_skirt",
+"slot": "bottom",
+"name": "Pileli ekose",
+"tex": "elvs_pleated_plaid_mini_skirt",
+"alpha": false,
+"cull": false,
+"lum": 0.302,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 47,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_pleated_plaid_mini_skirt",
+"transparent": false
+},
+{
+"id": "frankyaye_mini_skirt_01",
+"slot": "bottom",
+"name": "Ekose mini",
+"tex": "frankyaye_mini_skirt_01",
+"alpha": false,
+"cull": false,
+"lum": 0.099,
+"color": [
+0.409,
+0.409,
+0.409
+],
+"z": 50,
+"license": "CC0",
+"author": "frankyaye",
+"source": "frankyaye_mini_skirt_01",
+"transparent": false
+},
+{
+"id": "mtknife_pleated_mini_skirt",
+"slot": "bottom",
+"name": "Pileli mini",
+"tex": "mtknife_pleated_mini_skirt",
+"alpha": false,
+"cull": false,
+"lum": 0.923,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "MTKnife",
+"source": "mtknife_pleated_mini_skirt",
+"transparent": false
+},
+{
+"id": "punkduck_black_mini_skirt",
+"slot": "bottom",
+"name": "Siyah mini",
+"tex": "punkduck_black_mini_skirt",
+"alpha": false,
+"cull": false,
+"lum": 0.09,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_black_mini_skirt",
+"transparent": false
+},
+{
+"id": "punkduck_jeans_skirt",
+"slot": "bottom",
+"name": "Kot etek",
+"tex": "punkduck_jeans_skirt",
+"alpha": true,
+"cull": false,
+"lum": 0.631,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_jeans_skirt",
+"transparent": true
+},
+{
+"id": "punkduck_retro_polka_dot_skirt",
+"slot": "bottom",
+"name": "Puantiyeli etek",
+"tex": "punkduck_retro_polka_dot_skirt",
+"alpha": false,
+"cull": false,
+"lum": 0.429,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_retro_polka_dot_skirt",
+"transparent": false
+},
+{
+"id": "scsouza_mini_denin_skirt",
+"slot": "bottom",
+"name": "Kot mini",
+"tex": "scsouza_mini_denin_skirt",
+"alpha": false,
+"cull": false,
+"lum": 0.107,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "scsouza",
+"source": "scsouza_mini_denin_skirt",
+"transparent": false
+},
+{
+"id": "sonicteam998_maria_skirt",
+"slot": "bottom",
+"name": "Kloş etek",
+"tex": "sonicteam998_maria_skirt",
+"alpha": false,
+"cull": false,
+"lum": 0.784,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "sonicteam998",
+"source": "sonicteam998_maria_skirt",
+"transparent": false
+},
+{
+"id": "toigo_long_full_skirt",
+"slot": "bottom",
+"name": "Uzun etek",
+"tex": "toigo_long_full_skirt",
+"alpha": false,
+"cull": false,
+"lum": 0.297,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_long_full_skirt",
+"transparent": false
+},
+{
+"id": "toigo_skirt_with_lace_ruffle",
+"slot": "bottom",
+"name": "Dantelli etek",
+"tex": "toigo_skirt_with_lace_ruffle",
+"alpha": false,
+"cull": false,
+"lum": 0.548,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_skirt_with_lace_ruffle",
+"transparent": false
+},
+{
+"id": "toigo_tiered_mini_skirt",
+"slot": "bottom",
+"name": "Katlı mini",
+"tex": "toigo_tiered_mini_skirt",
+"alpha": false,
+"cull": false,
+"lum": 0.24,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_tiered_mini_skirt",
+"transparent": false
+},
+{
+"id": "toigo_tiered_skirt",
+"slot": "bottom",
+"name": "Katlı etek",
+"tex": "toigo_tiered_skirt",
+"alpha": false,
+"cull": false,
+"lum": 0.58,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_tiered_skirt",
+"transparent": false
+},
+{
+"id": "aethelraed_flapper_dress",
+"slot": "dress",
+"name": "Flapper elbise",
+"tex": "aethelraed_flapper_dress",
+"alpha": false,
+"cull": false,
+"lum": 0.295,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "Aethelraed_Unraed",
+"source": "aethelraed_flapper_dress",
+"transparent": false
+},
+{
+"id": "toigo_bodice_dress_with_lace_ruffle_skirt",
+"slot": "dress",
+"name": "Dantelli elbise",
+"tex": "toigo_bodice_dress_with_lace_ruffle_skirt",
+"alpha": false,
+"cull": false,
+"lum": 0.508,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_bodice_dress_with_lace_ruffle_skirt",
+"transparent": false
+},
+{
+"id": "toigo_camisole_dress_with_full_skirt",
+"slot": "dress",
+"name": "Askılı kloş",
+"tex": "toigo_camisole_dress_with_full_skirt",
+"alpha": false,
+"cull": false,
+"lum": 0.551,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_camisole_dress_with_full_skirt",
+"transparent": false
+},
+{
+"id": "toigo_cut_out_dress",
+"slot": "dress",
+"name": "Dekolteli elbise",
+"tex": "toigo_cut_out_dress",
+"alpha": false,
+"cull": false,
+"lum": 0.386,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_cut_out_dress",
+"transparent": false
+},
+{
+"id": "toigo_dress_with_tiered_skirt",
+"slot": "dress",
+"name": "Katlı elbise",
+"tex": "toigo_dress_with_tiered_skirt",
+"alpha": false,
+"cull": false,
+"lum": 0.751,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_dress_with_tiered_skirt",
+"transparent": false
+},
+{
+"id": "toigo_halter_dress_knee_length",
+"slot": "dress",
+"name": "Halter diz boyu",
+"tex": "toigo_halter_dress_knee_length",
+"alpha": false,
+"cull": false,
+"lum": 0.331,
+"color": [
+0.08369,
+0.005596,
+0.005999
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_halter_dress_knee_length",
+"transparent": false
+},
+{
+"id": "toigo_halter_dress_midi",
+"slot": "dress",
+"name": "Halter midi",
+"tex": "toigo_halter_dress_midi",
+"alpha": false,
+"cull": false,
+"lum": 0.202,
+"color": [
+0.52,
+0.0125,
+0.01819
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_halter_dress_midi",
+"transparent": false
+},
+{
+"id": "toigo_halter_dress_with_fluted_skirt",
+"slot": "dress",
+"name": "Uzun halter",
+"tex": "toigo_halter_dress_with_fluted_skirt",
+"alpha": false,
+"cull": false,
+"lum": 0.257,
+"color": [
+0.06401,
+0.002897,
+0.002897
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_halter_dress_with_fluted_skirt",
+"transparent": false
+},
+{
+"id": "toigo_keyhole_neck_dress",
+"slot": "dress",
+"name": "Damla yaka elbise",
+"tex": "toigo_keyhole_neck_dress",
+"alpha": false,
+"cull": false,
+"lum": 0.306,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_keyhole_neck_dress",
+"transparent": false
+},
+{
+"id": "toigo_shift_dress",
+"slot": "dress",
+"name": "Düz elbise",
+"tex": "toigo_shift_dress",
+"alpha": false,
+"cull": false,
+"lum": 0.296,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_shift_dress",
+"transparent": false
+},
+{
+"id": "toigo_strapless_ruffle_top_dress",
+"slot": "dress",
+"name": "Straplez elbise",
+"tex": "toigo_strapless_ruffle_top_dress",
+"alpha": false,
+"cull": false,
+"lum": 0.336,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_strapless_ruffle_top_dress",
+"transparent": false
+},
+{
+"id": "mindfront_kimono",
+"slot": "dress",
+"name": "Sabahlık",
+"tex": "mindfront_kimono",
+"alpha": false,
+"cull": false,
+"lum": 0.603,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 61,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_kimono",
+"transparent": false
+},
+{
+"id": "wdg_mycenaean_tunic",
+"slot": "dress",
+"name": "Tunik",
+"tex": "wdg_mycenaean_tunic",
+"alpha": false,
+"cull": true,
+"lum": 0.895,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "WDG",
+"source": "wdg_mycenaean_tunic",
+"transparent": false
+},
+{
+"id": "female_casualsuit01",
+"slot": "dress",
+"name": "Günlük takım",
+"tex": "female_casualsuit01",
+"alpha": false,
+"cull": true,
+"lum": 0.527,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "female_casualsuit01",
+"transparent": false
+},
+{
+"id": "female_casualsuit02",
+"slot": "dress",
+"name": "Şort takım",
+"tex": "female_casualsuit02",
+"alpha": false,
+"cull": true,
+"lum": 0.555,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "female_casualsuit02",
+"transparent": false
+},
+{
+"id": "female_elegantsuit01",
+"slot": "dress",
+"name": "Şık takım",
+"tex": "female_elegantsuit01",
+"alpha": false,
+"cull": false,
+"lum": 0.257,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "female_elegantsuit01",
+"transparent": false
+},
+{
+"id": "female_sportsuit01",
+"slot": "dress",
+"name": "Eşofman",
+"tex": "female_sportsuit01",
+"alpha": false,
+"cull": false,
+"lum": 0.483,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "female_sportsuit01",
+"transparent": false
+},
+{
+"id": "male_casualsuit01",
+"slot": "dress",
+"name": "Kot ve gömlek",
+"tex": "male_casualsuit01",
+"alpha": false,
+"cull": false,
+"lum": 0.287,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "male_casualsuit01",
+"transparent": false
+},
+{
+"id": "male_casualsuit02",
+"slot": "dress",
+"name": "Kot ve sweat",
+"tex": "male_casualsuit02",
+"alpha": false,
+"cull": true,
+"lum": 0.332,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "male_casualsuit02",
+"transparent": false
+},
+{
+"id": "male_casualsuit03",
+"slot": "dress",
+"name": "Kot ve ceket",
+"tex": "male_casualsuit03",
+"alpha": false,
+"cull": true,
+"lum": 0.185,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "male_casualsuit03",
+"transparent": false
+},
+{
+"id": "male_casualsuit04",
+"slot": "dress",
+"name": "Kot ve tişört",
+"tex": "male_casualsuit04",
+"alpha": false,
+"cull": true,
+"lum": 0.348,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "male_casualsuit04",
+"transparent": false
+},
+{
+"id": "male_casualsuit05",
+"slot": "dress",
+"name": "Mont ve kot",
+"tex": "male_casualsuit05",
+"alpha": false,
+"cull": false,
+"lum": 0.133,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "male_casualsuit05",
+"transparent": false
+},
+{
+"id": "male_casualsuit06",
+"slot": "dress",
+"name": "Tişört ve kot",
+"tex": "male_casualsuit06",
+"alpha": false,
+"cull": true,
+"lum": 0.686,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "male_casualsuit06",
+"transparent": false
+},
+{
+"id": "male_elegantsuit01",
+"slot": "dress",
+"name": "Takım elbise",
+"tex": "male_elegantsuit01",
+"alpha": false,
+"cull": false,
+"lum": 0.154,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "male_elegantsuit01",
+"transparent": false
+},
+{
+"id": "male_worksuit01",
+"slot": "dress",
+"name": "İş tulumu",
+"tex": "male_worksuit01",
+"alpha": false,
+"cull": true,
+"lum": 0.329,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "male_worksuit01",
+"transparent": false
+},
+{
+"id": "shoes01",
+"slot": "shoes",
+"name": "Kahverengi ayakkabı",
+"tex": "shoes01",
+"alpha": false,
+"cull": true,
+"lum": 0.278,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "shoes01",
+"transparent": false
+},
+{
+"id": "shoes02",
+"slot": "shoes",
+"name": "Gri ayakkabı",
+"tex": "shoes02",
+"alpha": false,
+"cull": false,
+"lum": 0.237,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "shoes02",
+"transparent": false
+},
+{
+"id": "shoes03",
+"slot": "shoes",
+"name": "Siyah bot",
+"tex": "shoes03",
+"alpha": false,
+"cull": true,
+"lum": 0.029,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "shoes03",
+"transparent": false
+},
+{
+"id": "shoes04",
+"slot": "shoes",
+"name": "Klasik",
+"tex": "shoes04",
+"alpha": false,
+"cull": true,
+"lum": 0.13,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "shoes04",
+"transparent": false
+},
+{
+"id": "shoes05",
+"slot": "shoes",
+"name": "Spor",
+"tex": "shoes05",
+"alpha": false,
+"cull": false,
+"lum": 0.238,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "shoes05",
+"transparent": false
+},
+{
+"id": "shoes06",
+"slot": "shoes",
+"name": "Lacivert spor",
+"tex": "shoes06",
+"alpha": false,
+"cull": false,
+"lum": 0.216,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "shoes06",
+"transparent": false
+},
+{
+"id": "culturalibre_sneakers",
+"slot": "shoes",
+"name": "Sneaker",
+"tex": "culturalibre_sneakers",
+"alpha": false,
+"cull": false,
+"lum": 0.138,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 30,
+"license": "CC-BY 4.0",
+"author": "culturalibre",
+"source": "culturalibre_sneakers",
+"transparent": false
+},
+{
+"id": "punkduck_running_shoes_01",
+"slot": "shoes",
+"name": "Koşu ayakkabısı",
+"tex": "punkduck_running_shoes_01",
+"alpha": false,
+"cull": false,
+"lum": 0.215,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_running_shoes_01",
+"transparent": false
+},
+{
+"id": "punkduck_comfortable_sneakers",
+"slot": "shoes",
+"name": "Rahat sneaker",
+"tex": "punkduck_comfortable_sneakers",
+"alpha": false,
+"cull": false,
+"lum": 0.238,
+"color": [
+0.8,
+0.752941176471,
+0.76862745098
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_comfortable_sneakers",
+"transparent": false
+},
+{
+"id": "punkduck_tennis_shoes",
+"slot": "shoes",
+"name": "Tenis ayakkabısı",
+"tex": "punkduck_tennis_shoes",
+"alpha": false,
+"cull": false,
+"lum": 0.572,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 45,
+"license": "CC-BY 4.0",
+"author": "punkduck",
+"source": "punkduck_tennis_shoes",
+"transparent": false
+},
+{
+"id": "elvs_zombie_killer_sneakers",
+"slot": "shoes",
+"name": "Boğazlı sneaker",
+"tex": "elvs_zombie_killer_sneakers",
+"alpha": true,
+"cull": false,
+"lum": 0.498,
+"color": [
+0.5,
+0.5,
+0.5
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_zombie_killer_sneakers",
+"transparent": true
+},
+{
+"id": "toigo_ankle_boots_female",
+"slot": "shoes",
+"name": "Kadın bot",
+"tex": "toigo_ankle_boots_female",
+"alpha": false,
+"cull": false,
+"lum": 0.673,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_ankle_boots_female",
+"transparent": false
+},
+{
+"id": "toigo_ankle_boots_male",
+"slot": "shoes",
+"name": "Erkek bot",
+"tex": "toigo_ankle_boots_male",
+"alpha": false,
+"cull": false,
+"lum": 0.3,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_ankle_boots_male",
+"transparent": false
+},
+{
+"id": "toigo_ballet_flats",
+"slot": "shoes",
+"name": "Babet",
+"tex": "toigo_ballet_flats",
+"alpha": false,
+"cull": false,
+"lum": 0.233,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_ballet_flats",
+"transparent": false
+},
+{
+"id": "toigo_ballet_flats_with_bows",
+"slot": "shoes",
+"name": "Fiyonklu babet",
+"tex": "toigo_ballet_flats_with_bows",
+"alpha": false,
+"cull": false,
+"lum": 0.303,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_ballet_flats_with_bows",
+"transparent": false
+},
+{
+"id": "toigo_flats",
+"slot": "shoes",
+"name": "Düz babet",
+"tex": "toigo_flats",
+"alpha": false,
+"cull": false,
+"lum": 0.344,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_flats",
+"transparent": false
+},
+{
+"id": "dressupdoc_maryjane1",
+"slot": "shoes",
+"name": "Mary Jane",
+"tex": "dressupdoc_maryjane1",
+"alpha": false,
+"cull": false,
+"lum": 0.205,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "DressUpDoc",
+"source": "dressupdoc_maryjane1",
+"transparent": false
+},
+{
+"id": "dressupdoc_sandals1",
+"slot": "shoes",
+"name": "Sandalet",
+"tex": "dressupdoc_sandals1",
+"alpha": false,
+"cull": false,
+"lum": 0.289,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "DressUpDoc",
+"source": "dressupdoc_sandals1",
+"transparent": false
+},
+{
+"id": "elvs_male_flip_flop_sandals1",
+"slot": "shoes",
+"name": "Terlik",
+"tex": "elvs_male_flip_flop_sandals1",
+"alpha": false,
+"cull": false,
+"lum": 0.293,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 57,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_male_flip_flop_sandals1",
+"transparent": false
+},
+{
+"id": "mindfront_shoes_oxford_male",
+"slot": "shoes",
+"name": "Oxford",
+"tex": "mindfront_shoes_oxford_male",
+"alpha": false,
+"cull": false,
+"lum": 0.301,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 43,
+"license": "CC-BY 4.0",
+"author": "Mindfront",
+"source": "mindfront_shoes_oxford_male",
+"transparent": false
+},
+{
+"id": "mindfront_shoes_oxford_female",
+"slot": "shoes",
+"name": "Kadın oxford",
+"tex": "mindfront_shoes_oxford_female",
+"alpha": false,
+"cull": false,
+"lum": 0.301,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 43,
+"license": "CC-BY 4.0",
+"author": "Mindfront",
+"source": "mindfront_shoes_oxford_female",
+"transparent": false
+},
+{
+"id": "mindfront_shoes_monk_strap_male",
+"slot": "shoes",
+"name": "Tokalı ayakkabı",
+"tex": "mindfront_shoes_monk_strap_male",
+"alpha": false,
+"cull": false,
+"lum": 0.418,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 43,
+"license": "CC-BY 4.0",
+"author": "Mindfront",
+"source": "mindfront_shoes_monk_strap_male",
+"transparent": false
+},
+{
+"id": "toigo_stiletto_booties",
+"slot": "shoes",
+"name": "Topuklu bot",
+"tex": "toigo_stiletto_booties",
+"alpha": false,
+"cull": false,
+"lum": 0.142,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_stiletto_booties",
+"transparent": false
+},
+{
+"id": "callharvey3d_harvey_saddleshoes1",
+"slot": "shoes",
+"name": "İki renkli",
+"tex": "callharvey3d_harvey_saddleshoes1",
+"alpha": false,
+"cull": true,
+"lum": 0.169,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC-BY 4.0",
+"author": "callharvey3d",
+"source": "callharvey3d_harvey_saddleshoes1",
+"transparent": false
+},
+{
+"id": "cortu_t_bar",
+"slot": "shoes",
+"name": "T-bantlı",
+"tex": "cortu_t_bar",
+"alpha": false,
+"cull": true,
+"lum": 0.041,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "Cortu",
+"source": "cortu_t-bar",
+"transparent": false
+},
+{
+"id": "grinsegold_female_pirate_boots",
+"slot": "shoes",
+"name": "Uzun çizme",
+"tex": "grinsegold_female_pirate_boots",
+"alpha": false,
+"cull": true,
+"lum": 0.591,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "grinsegold",
+"source": "grinsegold_female_pirate_boots",
+"transparent": false
+},
+{
+"id": "toigo_mj_cloth_shoes",
+"slot": "shoes",
+"name": "Bez ayakkabı",
+"tex": "toigo_mj_cloth_shoes",
+"alpha": false,
+"cull": false,
+"lum": 0.148,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_mj_cloth_shoes",
+"transparent": false
+},
+{
+"id": "elvs_flatshoe_plain1",
+"slot": "shoes",
+"name": "Sade babet",
+"tex": "elvs_flatshoe_plain1",
+"alpha": false,
+"cull": false,
+"lum": 0.358,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 57,
+"license": "CC-BY 4.0",
+"author": "Elvaerwyn",
+"source": "elvs_flatshoe_plain1",
+"transparent": false
+},
+{
+"id": "fedora01",
+"slot": "hat",
+"name": "Fötr",
+"tex": "fedora01",
+"alpha": false,
+"cull": false,
+"lum": 0.416,
+"color": [
+0.96862745098,
+0.96862745098,
+0.96862745098
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "fedora01",
+"transparent": false
+},
+{
+"id": "fedora_cocked",
+"slot": "hat",
+"name": "Yan fötr",
+"tex": "fedora_cocked",
+"alpha": false,
+"cull": false,
+"lum": 0.416,
+"color": [
+0.96862745098,
+0.96862745098,
+0.96862745098
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "fedora_cocked",
+"transparent": false
+},
+{
+"id": "jujube_newsboy_cap",
+"slot": "hat",
+"name": "Kasket",
+"tex": "",
+"alpha": false,
+"cull": true,
+"lum": 0.5,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "jujube",
+"source": "jujube_newsboy_cap",
+"transparent": false
+},
+{
+"id": "aethelraed_unraed_cloche_hat",
+"slot": "hat",
+"name": "Kloş şapka",
+"tex": "aethelraed_unraed_cloche_hat",
+"alpha": false,
+"cull": false,
+"lum": 0.296,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "Aethelraed_Unraed",
+"source": "aethelraed_unraed_cloche_hat",
+"transparent": false
+},
+{
+"id": "joepal_xmas_cap",
+"slot": "hat",
+"name": "Yılbaşı şapkası",
+"tex": "joepal_xmas_cap",
+"alpha": false,
+"cull": false,
+"lum": 0.218,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "Joel Palmius",
+"source": "joepal_xmas_cap",
+"transparent": false
+},
+{
+"id": "toigo_round_glasses_leopard",
+"slot": "glasses",
+"name": "Yuvarlak",
+"tex": "toigo_round_glasses_leopard",
+"alpha": true,
+"cull": false,
+"lum": 0.452,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 69,
+"license": "CC0",
+"author": "MargaretToigo",
+"source": "toigo_round_glasses_leopard",
+"transparent": true
+},
+{
+"id": "spamrakuen_sagerfrogs_glasses_01",
+"slot": "glasses",
+"name": "Klasik",
+"tex": "spamrakuen_sagerfrogs_glasses_01",
+"alpha": true,
+"cull": false,
+"lum": 0.453,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "spamrakuen",
+"source": "spamrakuen_sagerfrogs_glasses_01",
+"transparent": true
+},
+{
+"id": "spamrakuen_sagerfrogs_glasses_02",
+"slot": "glasses",
+"name": "İnce",
+"tex": "spamrakuen_sagerfrogs_glasses_02",
+"alpha": true,
+"cull": false,
+"lum": 0.453,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "spamrakuen",
+"source": "spamrakuen_sagerfrogs_glasses_02",
+"transparent": true
+},
+{
+"id": "spamrakuen_sagerfrogs_glasses_03",
+"slot": "glasses",
+"name": "Oval",
+"tex": "spamrakuen_sagerfrogs_glasses_03",
+"alpha": true,
+"cull": false,
+"lum": 0.453,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "spamrakuen",
+"source": "spamrakuen_sagerfrogs_glasses_03",
+"transparent": true
+},
+{
+"id": "spamrakuen_sagerfrogs_glasses_04",
+"slot": "glasses",
+"name": "Çerçevesiz",
+"tex": "spamrakuen_sagerfrogs_glasses_04",
+"alpha": true,
+"cull": false,
+"lum": 0.453,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "spamrakuen",
+"source": "spamrakuen_sagerfrogs_glasses_04",
+"transparent": true
+},
+{
+"id": "spamrakuen_tbm_glasses_frames_01",
+"slot": "glasses",
+"name": "Kalın çerçeve",
+"tex": "spamrakuen_tbm_glasses_frames_01",
+"alpha": true,
+"cull": false,
+"lum": 0.093,
+"color": [
+0.8,
+0.8,
+0.8
+],
+"z": 50,
+"license": "CC0",
+"author": "spamrakuen",
+"source": "spamrakuen_tbm_glasses_frames_01",
+"transparent": true
+},
+{
+"id": "kwnet_at_optical_glasses",
+"slot": "glasses",
+"name": "Metal çerçeve",
+"tex": "kwnet_at_optical_glasses",
+"alpha": true,
+"cull": false,
+"lum": 0.653,
+"color": [
+0.2688,
+0.2688,
+0.2688
+],
+"z": 50,
+"license": "CC0",
+"author": "kwnet_at",
+"source": "kwnet_at_optical_glasses",
+"transparent": true
+},
+{
+"id": "frankyaye_glasses_library_male",
+"slot": "glasses",
+"name": "Kütüphane",
+"tex": "frankyaye_glasses_library_male",
+"alpha": true,
+"cull": false,
+"lum": 0.038,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 50,
+"license": "CC0",
+"author": "frankyaye",
+"source": "frankyaye_glasses_library_male",
+"transparent": true
+},
+{
+"id": "wdg_scruffy_beard",
+"slot": "beard",
+"name": "Dağınık sakal",
+"tex": "wdg_scruffy_beard",
+"alpha": true,
+"cull": false,
+"lum": 0.046,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "WDG",
+"source": "wdg_scruffy_beard",
+"transparent": false
+},
+{
+"id": "rehmanpolanski_beard_viking",
+"slot": "beard",
+"name": "Uzun sakal",
+"tex": "rehmanpolanski_beard_viking",
+"alpha": true,
+"cull": false,
+"lum": 0.299,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "RehmanPolanski",
+"source": "rehmanpolanski_beard_viking",
+"transparent": true
+},
+{
+"id": "rehmanpolanski_moustache_viking",
+"slot": "beard",
+"name": "Bıyık",
+"tex": "rehmanpolanski_moustache_viking",
+"alpha": true,
+"cull": false,
+"lum": 0.261,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "RehmanPolanski",
+"source": "rehmanpolanski_moustache_viking",
+"transparent": true
+},
+{
+"id": "grinsegold_beard_sigmund_wip",
+"slot": "beard",
+"name": "Dolgun sakal",
+"tex": "grinsegold_beard_sigmund_wip",
+"alpha": true,
+"cull": false,
+"lum": 0.511,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "grinsegold",
+"source": "grinsegold_beard_sigmund_wip",
+"transparent": true
+},
+{
+"id": "eyebrow001",
+"slot": "eyebrows",
+"name": "Kaş 1",
+"tex": "eyebrow001",
+"alpha": true,
+"cull": false,
+"lum": 0.03,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "eyebrow001",
+"transparent": true
+},
+{
+"id": "eyebrow002",
+"slot": "eyebrows",
+"name": "Kaş 2",
+"tex": "eyebrow002",
+"alpha": true,
+"cull": false,
+"lum": 0.036,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "eyebrow002",
+"transparent": true
+},
+{
+"id": "eyebrow003",
+"slot": "eyebrows",
+"name": "Kaş 3",
+"tex": "eyebrow003",
+"alpha": true,
+"cull": false,
+"lum": 0.029,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "eyebrow003",
+"transparent": true
+},
+{
+"id": "eyebrow004",
+"slot": "eyebrows",
+"name": "Kaş 4",
+"tex": "eyebrow004",
+"alpha": true,
+"cull": false,
+"lum": 0.037,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "eyebrow004",
+"transparent": true
+},
+{
+"id": "eyebrow005",
+"slot": "eyebrows",
+"name": "Kaş 5",
+"tex": "eyebrow005",
+"alpha": true,
+"cull": false,
+"lum": 0.038,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "eyebrow005",
+"transparent": true
+},
+{
+"id": "eyebrow006",
+"slot": "eyebrows",
+"name": "Kaş 6",
+"tex": "eyebrow006",
+"alpha": true,
+"cull": false,
+"lum": 0.0,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "eyebrow006",
+"transparent": true
+},
+{
+"id": "eyebrow007",
+"slot": "eyebrows",
+"name": "Kaş 7",
+"tex": "eyebrow007",
+"alpha": true,
+"cull": false,
+"lum": 0.0,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "eyebrow007",
+"transparent": true
+},
+{
+"id": "eyebrow008",
+"slot": "eyebrows",
+"name": "Kaş 8",
+"tex": "eyebrow008",
+"alpha": true,
+"cull": false,
+"lum": 0.028,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "eyebrow008",
+"transparent": true
+},
+{
+"id": "eyebrow009",
+"slot": "eyebrows",
+"name": "Kaş 9",
+"tex": "eyebrow009",
+"alpha": true,
+"cull": false,
+"lum": 0.082,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "eyebrow009",
+"transparent": true
+},
+{
+"id": "eyebrow010",
+"slot": "eyebrows",
+"name": "Kaş 10",
+"tex": "eyebrow010",
+"alpha": true,
+"cull": false,
+"lum": 0.014,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "eyebrow010",
+"transparent": true
+},
+{
+"id": "eyebrow011",
+"slot": "eyebrows",
+"name": "Kaş 11",
+"tex": "eyebrow011",
+"alpha": true,
+"cull": false,
+"lum": 0.0,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "eyebrow011",
+"transparent": true
+},
+{
+"id": "eyebrow012",
+"slot": "eyebrows",
+"name": "Kaş 12",
+"tex": "eyebrow012",
+"alpha": true,
+"cull": false,
+"lum": 0.009,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "eyebrow012",
+"transparent": true
+},
+{
+"id": "mindfront_eyebrows_01",
+"slot": "eyebrows",
+"name": "Kaş 13",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyebrows_01",
+"transparent": false
+},
+{
+"id": "mindfront_eyebrows_02",
+"slot": "eyebrows",
+"name": "Kaş 14",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyebrows_02",
+"transparent": false
+},
+{
+"id": "mindfront_eyebrows_03",
+"slot": "eyebrows",
+"name": "Kaş 15",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyebrows_03",
+"transparent": false
+},
+{
+"id": "mindfront_eyebrows_04",
+"slot": "eyebrows",
+"name": "Kaş 16",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyebrows_04",
+"transparent": false
+},
+{
+"id": "mindfront_eyebrows_05",
+"slot": "eyebrows",
+"name": "Kaş 17",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyebrows_05",
+"transparent": false
+},
+{
+"id": "mindfront_eyebrows_06",
+"slot": "eyebrows",
+"name": "Kaş 18",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyebrows_06",
+"transparent": false
+},
+{
+"id": "mindfront_eyebrows_07",
+"slot": "eyebrows",
+"name": "Kaş 19",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyebrows_07",
+"transparent": false
+},
+{
+"id": "mindfront_eyebrows_08",
+"slot": "eyebrows",
+"name": "Kaş 20",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyebrows_08",
+"transparent": false
+},
+{
+"id": "mindfront_eyebrows_09",
+"slot": "eyebrows",
+"name": "Kaş 21",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyebrows_09",
+"transparent": false
+},
+{
+"id": "mindfront_eyebrows_10",
+"slot": "eyebrows",
+"name": "Kaş 22",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyebrows_10",
+"transparent": false
+},
+{
+"id": "mindfront_eyebrows_11",
+"slot": "eyebrows",
+"name": "Kaş 23",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyebrows_11",
+"transparent": false
+},
+{
+"id": "mindfront_eyebrows_12",
+"slot": "eyebrows",
+"name": "Kaş 24",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyebrows_12",
+"transparent": false
+},
+{
+"id": "mindfront_eyebrows_13",
+"slot": "eyebrows",
+"name": "Kaş 25",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyebrows_13",
+"transparent": false
+},
+{
+"id": "mindfront_eyebrows_14",
+"slot": "eyebrows",
+"name": "Kaş 26",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyebrows_14",
+"transparent": false
+},
+{
+"id": "eyelashes01",
+"slot": "eyelashes",
+"name": "Kirpik 1",
+"tex": "eyelashes01",
+"alpha": true,
+"cull": false,
+"lum": 0.016,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "eyelashes01",
+"transparent": true
+},
+{
+"id": "eyelashes02",
+"slot": "eyelashes",
+"name": "Kirpik 2",
+"tex": "eyelashes02",
+"alpha": true,
+"cull": false,
+"lum": 0.004,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "eyelashes02",
+"transparent": true
+},
+{
+"id": "eyelashes03",
+"slot": "eyelashes",
+"name": "Kirpik 3",
+"tex": "eyelashes03",
+"alpha": true,
+"cull": false,
+"lum": 0.004,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "eyelashes03",
+"transparent": true
+},
+{
+"id": "eyelashes04",
+"slot": "eyelashes",
+"name": "Kirpik 4",
+"tex": "eyelashes04",
+"alpha": true,
+"cull": false,
+"lum": 0.0,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 5,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "eyelashes04",
+"transparent": true
+},
+{
+"id": "mindfront_eyelashes_01",
+"slot": "eyelashes",
+"name": "Kirpik 5",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyelashes_01",
+"transparent": false
+},
+{
+"id": "mindfront_eyelashes_02",
+"slot": "eyelashes",
+"name": "Kirpik 6",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyelashes_02",
+"transparent": false
+},
+{
+"id": "mindfront_eyelashes_03",
+"slot": "eyelashes",
+"name": "Kirpik 7",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyelashes_03",
+"transparent": false
+},
+{
+"id": "mindfront_eyelashes_04",
+"slot": "eyelashes",
+"name": "Kirpik 8",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyelashes_04",
+"transparent": false
+},
+{
+"id": "mindfront_eyelashes_05",
+"slot": "eyelashes",
+"name": "Kirpik 9",
+"tex": "",
+"alpha": false,
+"cull": false,
+"lum": 0.5,
+"color": [
+0.0,
+0.0,
+0.0
+],
+"z": 31,
+"license": "CC0",
+"author": "Mindfront",
+"source": "mindfront_eyelashes_05",
+"transparent": false
+},
+{
+"id": "high_poly",
+"slot": "eyes",
+"name": "eyes",
+"tex": "",
+"alpha": true,
+"cull": false,
+"lum": 0.5,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "high-poly",
+"transparent": true
+},
+{
+"id": "teeth_base",
+"slot": "teeth",
+"name": "teeth",
+"tex": "teeth_base",
+"alpha": true,
+"cull": false,
+"lum": 0.393,
+"color": [
+0.64,
+0.64,
+0.64
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "teeth_base",
+"transparent": false
+},
+{
+"id": "tongue01",
+"slot": "tongue",
+"name": "tongue",
+"tex": "tongue01",
+"alpha": false,
+"cull": true,
+"lum": 0.626,
+"color": [
+1.0,
+1.0,
+1.0
+],
+"z": 50,
+"license": "CC0",
+"author": "makehuman_system",
+"source": "tongue01",
+"transparent": false
+}
+],
+"skins": [
+{
+"id": "young_african_female",
+"lum": 0.259
+},
+{
+"id": "young_african_male",
+"lum": 0.25
+},
+{
+"id": "young_asian_female",
+"lum": 0.661
+},
+{
+"id": "young_asian_male",
+"lum": 0.649
+},
+{
+"id": "young_caucasian_female",
+"lum": 0.664
+},
+{
+"id": "young_caucasian_female2",
+"lum": 0.65
+},
+{
+"id": "young_caucasian_male",
+"lum": 0.711
+},
+{
+"id": "young_caucasian_male2",
+"lum": 0.648
+}
+],
+"eyes": [
+"blue",
+"bluegreen",
+"brown",
+"brownlight",
+"deepblue",
+"green",
+"grey",
+"ice",
+"lightblue"
+],
+"sliders": [
+{
+"id": "shoulders",
+"name": "Omuz genişliği",
+"group": "body",
+"targets": "torso/measure-shoulder-dist-decr|torso/measure-shoulder-dist-incr"
+},
+{
+"id": "chest",
+"name": "Göğüs çevresi",
+"group": "body",
+"targets": "torso/measure-bust-circ-decr|torso/measure-bust-circ-incr"
+},
+{
+"id": "waist",
+"name": "Bel",
+"group": "body",
+"targets": "torso/measure-waist-circ-decr|torso/measure-waist-circ-incr"
+},
+{
+"id": "hips",
+"name": "Kalça",
+"group": "body",
+"targets": "torso/measure-hips-circ-decr|torso/measure-hips-circ-incr"
+},
+{
+"id": "belly",
+"name": "Karın",
+"group": "body",
+"targets": "stomach/stomach-pregnant-decr|stomach/stomach-pregnant-incr"
+},
+{
+"id": "glutes",
+"name": "Basen",
+"group": "body",
+"targets": "buttocks/buttocks-volume-decr|buttocks/buttocks-volume-incr"
+},
+{
+"id": "vshape",
+"name": "V vücut",
+"group": "body",
+"targets": "torso/torso-vshape-decr|torso/torso-vshape-incr"
+},
+{
+"id": "neckWidth",
+"name": "Boyun kalınlığı",
+"group": "body",
+"targets": "neck/measure-neck-circ-decr|neck/measure-neck-circ-incr"
+},
+{
+"id": "neckLength",
+"name": "Boyun uzunluğu",
+"group": "body",
+"targets": "neck/measure-neck-height-decr|neck/measure-neck-height-incr"
+},
+{
+"id": "arms",
+"name": "Kol kalınlığı",
+"group": "body",
+"targets": "arms/measure-upperarm-circ-decr|arms/measure-upperarm-circ-incr"
+},
+{
+"id": "thighs",
+"name": "Bacak kalınlığı",
+"group": "body",
+"targets": "legs/measure-thigh-circ-decr|legs/measure-thigh-circ-incr"
+},
+{
+"id": "legLength",
+"name": "Bacak uzunluğu",
+"group": "body",
+"targets": "legs/upperlegs-height-decr|legs/upperlegs-height-incr"
+},
+{
+"id": "headSize",
+"name": "Kafa büyüklüğü",
+"group": "head",
+"targets": "head/head-scale-horiz-decr|head/head-scale-horiz-incr"
+},
+{
+"id": "faceLength",
+"name": "Yüz uzunluğu",
+"group": "head",
+"targets": "head/head-scale-vert-decr|head/head-scale-vert-incr"
+},
+{
+"id": "headFat",
+"name": "Yüz dolgunluğu",
+"group": "head",
+"targets": "head/head-fat-decr|head/head-fat-incr"
+},
+{
+"id": "forehead",
+"name": "Alın yüksekliği",
+"group": "head",
+"targets": "forehead/forehead-scale-vert-decr|forehead/forehead-scale-vert-incr"
+},
+{
+"id": "temples",
+"name": "Şakaklar",
+"group": "head",
+"targets": "forehead/forehead-temple-decr|forehead/forehead-temple-incr"
+},
+{
+"id": "cheekBones",
+"name": "Elmacık kemiği",
+"group": "head",
+"targets": "cheek/l-cheek-bones-decr|cheek/l-cheek-bones-incr"
+},
+{
+"id": "cheekVolume",
+"name": "Yanak dolgunluğu",
+"group": "head",
+"targets": "cheek/l-cheek-volume-decr|cheek/l-cheek-volume-incr"
+},
+{
+"id": "jawWidth",
+"name": "Çene genişliği",
+"group": "head",
+"targets": "chin/chin-width-decr|chin/chin-width-incr"
+},
+{
+"id": "chinProminent",
+"name": "Çene çıkıklığı",
+"group": "head",
+"targets": "chin/chin-prominent-decr|chin/chin-prominent-incr"
+},
+{
+"id": "chinHeight",
+"name": "Çene yüksekliği",
+"group": "head",
+"targets": "chin/chin-height-decr|chin/chin-height-incr"
+},
+{
+"id": "chinBones",
+"name": "Çene kemiği",
+"group": "head",
+"targets": "chin/chin-bones-decr|chin/chin-bones-incr"
+},
+{
+"id": "chinCleft",
+"name": "Çene gamzesi",
+"group": "head",
+"targets": "|chin/chin-cleft-incr"
+},
+{
+"id": "eyeSize",
+"name": "Göz büyüklüğü",
+"group": "eyes",
+"targets": "eyes/l-eye-scale-decr|eyes/l-eye-scale-incr"
+},
+{
+"id": "eyeSpacing",
+"name": "Göz aralığı",
+"group": "eyes",
+"targets": "eyes/l-eye-trans-in|eyes/l-eye-trans-out"
+},
+{
+"id": "eyeHeight",
+"name": "Göz yüksekliği",
+"group": "eyes",
+"targets": "eyes/l-eye-trans-down|eyes/l-eye-trans-up"
+},
+{
+"id": "eyeOpen",
+"name": "Göz açıklığı",
+"group": "eyes",
+"targets": "eyes/l-eye-height2-decr|eyes/l-eye-height2-incr"
+},
+{
+"id": "eyeTilt",
+"name": "Göz eğimi",
+"group": "eyes",
+"targets": "eyes/l-eye-corner1-down|eyes/l-eye-corner1-up"
+},
+{
+"id": "eyeFold",
+"name": "Göz kapağı",
+"group": "eyes",
+"targets": "eyes/l-eye-eyefold-down|eyes/l-eye-eyefold-up"
+},
+{
+"id": "epicanthus",
+"name": "Çekik göz",
+"group": "eyes",
+"targets": "eyes/l-eye-epicanthus-out|eyes/l-eye-epicanthus-in"
+},
+{
+"id": "eyeBags",
+"name": "Göz altı",
+"group": "eyes",
+"targets": "eyes/l-eye-bag-decr|eyes/l-eye-bag-incr"
+},
+{
+"id": "browHeight",
+"name": "Kaş yüksekliği",
+"group": "eyes",
+"targets": "eyebrows/eyebrows-trans-down|eyebrows/eyebrows-trans-up"
+},
+{
+"id": "browAngle",
+"name": "Kaş açısı",
+"group": "eyes",
+"targets": "eyebrows/eyebrows-angle-down|eyebrows/eyebrows-angle-up"
+},
+{
+"id": "browDepth",
+"name": "Kaş kemiği",
+"group": "eyes",
+"targets": "eyebrows/eyebrows-trans-backward|eyebrows/eyebrows-trans-forward"
+},
+{
+"id": "noseSize",
+"name": "Burun büyüklüğü",
+"group": "nose",
+"targets": "nose/nose-volume-decr|nose/nose-volume-incr"
+},
+{
+"id": "noseWidth",
+"name": "Burun genişliği",
+"group": "nose",
+"targets": "nose/nose-scale-horiz-decr|nose/nose-scale-horiz-incr"
+},
+{
+"id": "noseLength",
+"name": "Burun uzunluğu",
+"group": "nose",
+"targets": "nose/nose-scale-vert-decr|nose/nose-scale-vert-incr"
+},
+{
+"id": "noseDepth",
+"name": "Burun çıkıklığı",
+"group": "nose",
+"targets": "nose/nose-scale-depth-decr|nose/nose-scale-depth-incr"
+},
+{
+"id": "noseHump",
+"name": "Burun kemeri",
+"group": "nose",
+"targets": "nose/nose-hump-decr|nose/nose-hump-incr"
+},
+{
+"id": "noseTip",
+"name": "Burun ucu",
+"group": "nose",
+"targets": "nose/nose-point-down|nose/nose-point-up"
+},
+{
+"id": "noseTipWidth",
+"name": "Uç genişliği",
+"group": "nose",
+"targets": "nose/nose-point-width-decr|nose/nose-point-width-incr"
+},
+{
+"id": "nostrils",
+"name": "Burun delikleri",
+"group": "nose",
+"targets": "nose/nose-nostrils-width-decr|nose/nose-nostrils-width-incr"
+},
+{
+"id": "noseFlare",
+"name": "Burun kanatları",
+"group": "nose",
+"targets": "nose/nose-flaring-decr|nose/nose-flaring-incr"
+},
+{
+"id": "noseCurve",
+"name": "Burun kavisi",
+"group": "nose",
+"targets": "nose/nose-curve-concave|nose/nose-curve-convex"
+},
+{
+"id": "noseHeight",
+"name": "Burun konumu",
+"group": "nose",
+"targets": "nose/nose-trans-down|nose/nose-trans-up"
+},
+{
+"id": "mouthWidth",
+"name": "Ağız genişliği",
+"group": "mouth",
+"targets": "mouth/mouth-scale-horiz-decr|mouth/mouth-scale-horiz-incr"
+},
+{
+"id": "upperLip",
+"name": "Üst dudak",
+"group": "mouth",
+"targets": "mouth/mouth-upperlip-volume-decr|mouth/mouth-upperlip-volume-incr"
+},
+{
+"id": "lowerLip",
+"name": "Alt dudak",
+"group": "mouth",
+"targets": "mouth/mouth-lowerlip-volume-decr|mouth/mouth-lowerlip-volume-incr"
+},
+{
+"id": "lipHeight",
+"name": "Dudak kalınlığı",
+"group": "mouth",
+"targets": "mouth/mouth-upperlip-height-decr|mouth/mouth-upperlip-height-incr"
+},
+{
+"id": "cupidsBow",
+"name": "Kupid yayı",
+"group": "mouth",
+"targets": "mouth/mouth-cupidsbow-decr|mouth/mouth-cupidsbow-incr"
+},
+{
+"id": "mouthCorners",
+"name": "Ağız köşeleri",
+"group": "mouth",
+"targets": "mouth/mouth-angles-down|mouth/mouth-angles-up"
+},
+{
+"id": "dimples",
+"name": "Gamze",
+"group": "mouth",
+"targets": "mouth/mouth-dimples-out|mouth/mouth-dimples-in"
+},
+{
+"id": "mouthHeight",
+"name": "Ağız konumu",
+"group": "mouth",
+"targets": "mouth/mouth-trans-down|mouth/mouth-trans-up"
+},
+{
+"id": "mouthDepth",
+"name": "Ağız çıkıklığı",
+"group": "mouth",
+"targets": "mouth/mouth-trans-backward|mouth/mouth-trans-forward"
+},
+{
+"id": "earSize",
+"name": "Kulak büyüklüğü",
+"group": "ears",
+"targets": "ears/l-ear-scale-decr|ears/l-ear-scale-incr"
+},
+{
+"id": "earFlap",
+"name": "Kepçe kulak",
+"group": "ears",
+"targets": "ears/l-ear-flap-decr|ears/l-ear-flap-incr"
+},
+{
+"id": "earLobe",
+"name": "Kulak memesi",
+"group": "ears",
+"targets": "ears/l-ear-lobe-decr|ears/l-ear-lobe-incr"
+},
+{
+"id": "earPoint",
+"name": "Sivri kulak",
+"group": "ears",
+"targets": "|ears/l-ear-shape-pointed"
+}
+],
+"headShapes": [
+{
+"id": "none",
+"name": "Doğal"
+},
+{
+"id": "head-oval",
+"name": "Oval"
+},
+{
+"id": "head-round",
+"name": "Yuvarlak"
+},
+{
+"id": "head-square",
+"name": "Köşeli"
+},
+{
+"id": "head-rectangular",
+"name": "Uzun köşeli"
+},
+{
+"id": "head-triangular",
+"name": "Üçgen"
+},
+{
+"id": "head-invertedtriangular",
+"name": "Kalp"
+},
+{
+"id": "head-diamond",
+"name": "Elmas"
+}
+]
+}

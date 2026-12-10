@@ -85,7 +85,7 @@ namespace BizimKedimiz.Human
                 if (info.Slot == "hair") material.SetFloat("_Sheen", 0.35f);
                 if (info.Slot is "eyebrows" or "eyelashes") material.SetFloat("_Cutoff", 0.22f);
                 var rank = layers.IndexOf(asset.Id);
-                AddPart(info.Slot + "_" + info.Id, asset.Mesh, fitted, fittedBlink, weights, null, material, false, rank > 0 ? rank * 0.0025f : 0);
+                AddPart(info.Slot + "_" + info.Id, asset.Mesh, fitted, fittedBlink, weights, null, material, false, rank > 0 ? rank * 0.006f : 0);
             }
 
             motion = GetComponent<HumanMotion>() ?? gameObject.AddComponent<HumanMotion>();

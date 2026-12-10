@@ -382,6 +382,15 @@ namespace BizimKedimiz
                 navigation.style.display != DisplayStyle.None && navigation.worldBound.Contains(point);
         }
 
+        /// <summary>Etkin odada boş zemine dokunulunca (önce bunlar sorulur; biri true dönerse kedi yürümez).</summary>
+        public readonly List<System.Func<Vector3, bool>> groundHandlers = new();
+
+        public event System.Func<Vector3, bool> GroundTapped
+        {
+            add => groundHandlers.Add(value);
+            remove => groundHandlers.Remove(value);
+        }
+
         public bool TapGround(Ray ray)
         {
             HouseRoom nearest = null;
@@ -410,6 +419,9 @@ namespace BizimKedimiz
                 if (Physics.RaycastAll(ray, Mathf.Max(0, closest.distance - .06f))
                     .Any(hit => ActiveRoom != null && hit.transform.IsChildOf(ActiveRoom.transform)))
                     return false;
+                foreach (var handler in groundHandlers)
+                    if (handler(closest.point))
+                        return true;
                 return cat.WalkTo(closest.point);
             }
             Select(nearest);

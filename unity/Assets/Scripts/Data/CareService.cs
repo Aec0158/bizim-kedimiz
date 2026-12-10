@@ -40,7 +40,7 @@ namespace BizimKedimiz.Data
         internal Task<bool> Report(string action, string preferredVariety)
         {
             if (action == "food") action = "feed";
-            if (action == null || (!Actions.ContainsKey(action) && action is not ("water" or "litter")))
+            if (action == null || (!Actions.ContainsKey(action) && action is not ("water" or "litter" or "bowl")))
                 throw new ArgumentException("Bilinmeyen bakım türü.", nameof(action));
             return Run(() => BuildPatch(action, preferredVariety));
         }
@@ -95,7 +95,7 @@ namespace BizimKedimiz.Data
                 PantryModel.AddConsumption(patch, pantry, slot, preferred);
             }
 
-            if (action is "water" or "litter")
+            if (action is "water" or "litter" or "bowl")
             {
                 var old = await database.Read($"{path}/houseCare/{action}");
                 if (serverNow() - ((long?)old?["at"] ?? 0) < 60000) return null;

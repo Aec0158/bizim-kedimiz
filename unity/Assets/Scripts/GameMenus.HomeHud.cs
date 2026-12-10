@@ -174,7 +174,12 @@ namespace BizimKedimiz
                 }
                 var hunger = CatBond.Need(pet, "hunger", now);
                 var energy = CatBond.Need(pet, "energy", now);
+                var houseCare = await HomeDb.Read(HomePath + "/houseCare");
+                double Hours(string key) => (now - ((long?)houseCare?[key]?["at"] ?? 0)) / 3600000d;
                 if (hunger < 25) homeDetail.text = "Karnı acıkmış! Karta dokun ve besle.";
+                else if (Hours("litter") > 24) homeDetail.text = "Kum kabı kirlendi. Kum kabına dokun, değiştir.";
+                else if (Hours("water") > 12) homeDetail.text = "Suyu bayatladı. Su kabına dokun, tazele.";
+                else if (Hours("bowl") > 24) homeDetail.text = "Mama kabı yıkanmayı bekliyor. Kaba dokun.";
                 else if (energy < 20) homeDetail.text = "Çok yorgun. Uyuması iyi gelir.";
             }
             catch (Exception error) { Debug.LogWarning("Kedi kartı güncellenemedi: " + error.Message); }

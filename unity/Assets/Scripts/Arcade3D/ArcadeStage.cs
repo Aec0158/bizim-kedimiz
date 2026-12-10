@@ -16,7 +16,11 @@ namespace BizimKedimiz.Arcade3D
         private static int nextSlot;
         private static readonly Dictionary<Color, Material> Toon = new();
         private static readonly Dictionary<(Texture, Color), Material> Decals = new();
-        private static Texture2D shadow;
+        private static Texture2D shadow, ring;
+        private static readonly int GlowId = Shader.PropertyToID("_Glow");
+        private static readonly int GlowColorId = Shader.PropertyToID("_GlowColor");
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private float kick, kickStart;
 
         private readonly List<Tween> tweens = new();
         private VisualElement host, overlay;
@@ -30,6 +34,8 @@ namespace BizimKedimiz.Arcade3D
         public Camera Camera => cam;
         public Transform Root => transform;
         public event Action<GameObject> Tapped;
+        /// <summary>Her karede çağrılır (bekleme animasyonları için).</summary>
+        public event Action<float> Ticked;
 
         private sealed class Tween
         {
@@ -122,7 +128,25 @@ namespace BizimKedimiz.Arcade3D
         private void ApplyCamera()
         {
             if (cam == null) return;
-            cam.transform.position = focus - cam.transform.forward * distance;
+            var shake = Vector3.zero;
+            if (kick > 0)
+            {
+                var t = (Time.time - kickStart) / .4f;
+                if (t >= 1) kick = 0;
+                else
+                {
+                    var fade = (1 - t) * (1 - t) * kick;
+                    shake = cam.transform.right * Mathf.Sin(t * 52) * fade + cam.transform.up * Mathf.Cos(t * 41) * fade * .7f;
+                }
+            }
+            cam.transform.position = focus - cam.transform.forward * distance + shake;
+        }
+
+        /// <summary>Kamerayı kısa ve sönümlü sarsar (iniş, isabet).</summary>
+        public void Kick(float amount = .05f)
+        {
+            kick = Mathf.Max(kick, amount);
+            kickStart = Time.time;
         }
 
         private void Update()
@@ -137,6 +161,7 @@ namespace BizimKedimiz.Arcade3D
                 tweens.RemoveAt(i);
                 tween.Done?.Invoke();
             }
+            Ticked?.Invoke(now);
             var k = 1 - Mathf.Exp(-6 * Time.deltaTime);
             focus = Vector3.Lerp(focus, targetFocus, k);
             distance = Mathf.Lerp(distance, targetDistance, k);
@@ -198,6 +223,99 @@ namespace BizimKedimiz.Arcade3D
             var origin = target.localPosition;
             Animate(.35f, t => target.localPosition = origin + Vector3.right * Mathf.Sin(t * 30) * amount * (1 - t),
                 () => target.localPosition = origin, ("shake", target));
+        }
+
+        /// <summary>Nesneyi ölçek 0'dan esneyerek (isteğe bağlı yukarıdan düşerek) sahneye getirir.</summary>
+        public void PopIn(Transform target, float delay, float duration = .42f, float drop = 0)
+        {
+            var baseScale = target.localScale;
+            var basePosition = target.localPosition;
+            target.localScale = Vector3.zero;
+            var total = delay + duration;
+            Animate(total, t =>
+            {
+                if (target == null) return;
+                var k = Mathf.Clamp01((t * total - delay) / duration);
+                var s = k <= 0 ? 0 : Back(k);
+                target.localScale = new Vector3(baseScale.x * s, baseScale.y * Mathf.Lerp(s, 1, .35f) * (k <= 0 ? 0 : 1), baseScale.z * s);
+                if (drop != 0) target.localPosition = basePosition + Vector3.up * drop * (1 - EaseOut(k));
+            }, () =>
+            {
+                if (target == null) return;
+                target.localScale = baseScale;
+                if (drop != 0) target.localPosition = basePosition;
+            }, ("pop", target));
+        }
+
+        /// <summary>Nesnenin bütün parçalarını kısa süre verilen renge doğru parlatır.</summary>
+        public void Glow(Transform target, Color colour, float duration = .55f, float peak = .9f)
+        {
+            if (target == null) return;
+            var renderers = target.GetComponentsInChildren<MeshRenderer>();
+            var block = new MaterialPropertyBlock();
+            Animate(duration, t =>
+            {
+                var g = Mathf.Sin(Mathf.Sqrt(t) * Mathf.PI) * peak;
+                foreach (var renderer in renderers)
+                {
+                    if (renderer == null || renderer.sharedMaterial == null || !renderer.sharedMaterial.HasProperty(GlowId)) continue;
+                    block.Clear();
+                    block.SetFloat(GlowId, g);
+                    block.SetColor(GlowColorId, colour);
+                    renderer.SetPropertyBlock(block);
+                }
+            }, () =>
+            {
+                foreach (var renderer in renderers)
+                    if (renderer != null) renderer.SetPropertyBlock(null);
+            }, ("glow", target));
+        }
+
+        /// <summary>Yüzeyden dışa doğru genişleyip sönen halka (tam isabet, yakalama).</summary>
+        public void Ring(Vector3 localPosition, float size, Color colour, float duration = .6f)
+        {
+            var go = Decal("Halka", null, RingTexture(), colour, localPosition, Vector2.one * size * .3f);
+            var renderer = go.GetComponent<MeshRenderer>();
+            var block = new MaterialPropertyBlock();
+            Animate(duration, t =>
+            {
+                if (go == null) return;
+                var e = EaseOut(t);
+                go.transform.localScale = new Vector3(size * (.3f + .9f * e), size * (.3f + .9f * e), 1);
+                block.SetColor(ColorId, new Color(colour.r, colour.g, colour.b, colour.a * (1 - t)));
+                renderer.SetPropertyBlock(block);
+            }, () => { if (go != null) Destroy(go); });
+        }
+
+        /// <summary>Yere değen bir nesnenin iki yanından yükselen yumuşak toz bulutları.</summary>
+        public void Puff(Vector3 localPosition, float spread, int count = 8, Color? tint = null)
+        {
+            if (overlay?.panel == null) return;
+            var colour = tint ?? new Color(1, .98f, .95f, .9f);
+            var origin = ToHost(transform.position + localPosition);
+            for (var i = 0; i < count; i++)
+            {
+                var side = i % 2 == 0 ? 1 : -1;
+                var along = new Vector3(side * Random.Range(.5f, 1f) * spread, Random.Range(.05f, .3f), Random.Range(-.3f, .3f));
+                var end = ToHost(transform.position + localPosition + along);
+                var cloud = new VisualElement { pickingMode = PickingMode.Ignore };
+                cloud.style.position = Position.Absolute;
+                cloud.style.backgroundImage = ShadowTexture();
+                cloud.style.unityBackgroundImageTintColor = colour;
+                overlay.Add(cloud);
+                var from = Random.Range(10f, 18f);
+                var to = Random.Range(30f, 52f);
+                Animate(Random.Range(.45f, .7f), t =>
+                {
+                    var e = EaseOut(t);
+                    var size = Mathf.Lerp(from, to, e);
+                    var p = Vector2.Lerp(origin, end, e) + Vector2.down * 14 * e;
+                    cloud.style.width = cloud.style.height = size;
+                    cloud.style.left = p.x - size / 2;
+                    cloud.style.top = p.y - size / 2;
+                    cloud.style.opacity = (1 - t) * (1 - t);
+                }, cloud.RemoveFromHierarchy);
+            }
         }
 
         // ---------- Efektler (arayüz katmanında) ----------
@@ -343,6 +461,22 @@ namespace BizimKedimiz.Arcade3D
             }
             shadow.Apply();
             return shadow;
+        }
+
+        private static Texture2D RingTexture()
+        {
+            if (ring != null) return ring;
+            const int n = 128;
+            ring = new Texture2D(n, n, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, name = "Halka" };
+            for (var y = 0; y < n; y++)
+            for (var x = 0; x < n; x++)
+            {
+                var d = new Vector2(x - n / 2f + .5f, y - n / 2f + .5f).magnitude / (n / 2f);
+                var a = Mathf.Clamp01(1 - Mathf.Abs(d - .82f) / .12f);
+                ring.SetPixel(x, y, new Color(1, 1, 1, a * a * (3 - 2 * a)));
+            }
+            ring.Apply();
+            return ring;
         }
 
         private static Mesh litSphere;

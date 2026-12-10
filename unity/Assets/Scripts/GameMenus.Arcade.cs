@@ -357,6 +357,9 @@ namespace BizimKedimiz
             private Arcade3D.YarnBall yarn;
             private Arcade3D.TowerScene tower;
             private GameObject moving;
+            private float movingY;
+            /// <summary>Hareketli tuğlanın kulenin üstünde kaldığı boşluk (kuleye yakın).</summary>
+            private const float HoverGap = .12f;
             private readonly List<Arcade3D.MemoryCard> cards = new();
             private readonly HashSet<int> matched = new();
             private int[] values;
@@ -423,6 +426,7 @@ namespace BizimKedimiz
                         var w = Arcade3D.TowerScene.WorldWidth(topWidth);
                         var p = moving.transform.localPosition;
                         moving.transform.localPosition = new Vector3(Arcade3D.TowerScene.WorldX(blockX) + w / 2, p.y, p.z);
+                        Arcade3D.TowerScene.Hover(moving, movingY, (float)now, direction);
                     }
                     lastTick = now;
                     return;
@@ -452,7 +456,16 @@ namespace BizimKedimiz
 
             private void SetStatus(string value, string label)
             {
-                if (status.text != value) status.text = value;
+                if (status.text != value)
+                {
+                    status.text = value;
+                    // A little bounce on every change (countdown digits, new score).
+                    stage?.Animate(.32f, t =>
+                    {
+                        var s = 1 + .22f * Mathf.Sin(t * Mathf.PI) * (1 - t * .5f);
+                        status.style.scale = new Scale(new Vector3(s, s, 1));
+                    }, () => status.style.scale = new Scale(Vector3.one), status);
+                }
                 if (caption.text != label) caption.text = label;
             }
 
@@ -473,7 +486,11 @@ namespace BizimKedimiz
                     case "catch":
                         if (target == null) return;
                         if (target.transform == yarn.Root || target.transform == tiles.Tiles[active]) Catch();
-                        else if (tiles.Tiles.Contains(target.transform)) tiles.Press(target.transform);
+                        else if (tiles.Tiles.Contains(target.transform))
+                        {
+                            tiles.Press(target.transform);
+                            stage.Glow(target.transform, Arcade3D.ArcadeStage.Hex("#F3A6B3"), .35f, .4f);
+                        }
                         break;
                     case "number":
                         if (target != null) TapNumber(tiles.Tiles.IndexOf(target.transform));
@@ -489,8 +506,10 @@ namespace BizimKedimiz
             private void BuildCatch()
             {
                 tiles = new Arcade3D.TileBoard(stage, 5, 5, Arcade3D.ArcadePalette.Pink, Arcade3D.ArcadePalette.Tray);
+                IntroTiles();
                 active = UnityEngine.Random.Range(0, tiles.Tiles.Count);
                 yarn = new Arcade3D.YarnBall(stage, tiles.Position(active) + Vector3.up * .13f, .56f);
+                stage.PopIn(yarn.Root, 1.05f, .45f, 1.4f);
                 stage.Frame(new Vector3(0, .3f, -.1f), tiles.Radius * 1.02f);
                 nextHop = readyAt + HopInterval;
             }
@@ -509,6 +528,9 @@ namespace BizimKedimiz
                 score += gain;
                 var at = yarn.Root.localPosition + Vector3.up * .9f;
                 stage.Sparkle(at, 14);
+                yarn.Cheer();
+                stage.Ring(tiles.Position(active) + Vector3.up * .3f, 1.6f, new Color(1, .9f, .62f, .95f));
+                stage.Kick(.03f);
                 stage.Pop(at, hits % 5 == 0 ? $"Harika! +{gain}" : $"+{gain}");
                 Hop();
                 nextHop = Time.realtimeSinceStartupAsDouble + HopInterval;
@@ -527,7 +549,19 @@ namespace BizimKedimiz
                 for (var i = 0; i < count; i++)
                     stage.Decal("Sayı", tiles.Tiles[i], Arcade3D.ArcadeStage.Art("num-" + values[i]), Arcade3D.ArcadePalette.Ink,
                         new Vector3(0, .151f, 0), new Vector2(.82f, .82f));
+                IntroTiles();
                 stage.Frame(new Vector3(0, .2f, -.15f), tiles.Radius * .95f);
+            }
+
+            /// <summary>Taşlar oyun başında sırayla yukarıdan düşüp yerine oturur.</summary>
+            private void IntroTiles()
+            {
+                for (var i = 0; i < tiles.Tiles.Count; i++)
+                {
+                    var row = i / tiles.Columns;
+                    var column = i % tiles.Columns;
+                    stage.PopIn(tiles.Tiles[i], .1f + (row + column) * .07f, .42f, .9f);
+                }
             }
 
             private void TapNumber(int index)
@@ -536,11 +570,18 @@ namespace BizimKedimiz
                 var tile = tiles.Tiles[index];
                 if (values[index] != nextNumber)
                 {
-                    if (values[index] > nextNumber) stage.Shake(tile);
+                    if (values[index] > nextNumber)
+                    {
+                        stage.Shake(tile);
+                        stage.Glow(tile, Arcade3D.ArcadeStage.Hex("#F08A9A"), .4f, .5f);
+                    }
                     return;
                 }
                 score += 20 * challenge.Multiplier;
                 tiles.Paint(tile, Arcade3D.ArcadePalette.Sage);
+                stage.Glow(tile, Arcade3D.ArcadeStage.Hex("#E9FFD9"), .5f, .8f);
+                stage.Punch(tile, .16f, .26f);
+                stage.Ring(tile.localPosition + Vector3.up * .16f, 1.4f, new Color(.85f, 1, .8f, .9f), .5f);
                 stage.MoveTo(tile, tile.localPosition + Vector3.down * .12f, .18f);
                 stage.Sparkle(tile.localPosition + Vector3.up * .4f, 8, "star", Arcade3D.ArcadePalette.Gold);
                 if (++nextNumber > values.Length)
@@ -569,6 +610,8 @@ namespace BizimKedimiz
                     var z = ((rows - 1) / 2f - i / columns) * 1.34f;
                     var face = deck[i] % Faces.Length;
                     cards.Add(new Arcade3D.MemoryCard(stage, new Vector3(x, 0, z), Faces[face], FaceTints[face]));
+                    // Dealt onto the tray one by one.
+                    stage.PopIn(cards[^1].Root, .1f + i * .05f, .4f, 1.1f);
                 }
                 stage.Frame(new Vector3(0, .2f, -.15f), new Vector2(width, depth).magnitude / 2 * .95f);
             }
@@ -599,6 +642,8 @@ namespace BizimKedimiz
                         else Tick();
                         return;
                     }
+                    cards[previous].Wrong();
+                    cards[index].Wrong();
                     stage.Delay(.6f, () =>
                     {
                         cards[previous].Flip(false);
@@ -623,8 +668,9 @@ namespace BizimKedimiz
             {
                 board.AddToClassList("arcade-sky");
                 tower = new Arcade3D.TowerScene(stage);
-                tower.Brick(topX, topWidth, 0);
+                stage.PopIn(tower.Brick(topX, topWidth, 0).transform, .15f, .45f, 1.2f);
                 NewMovingBrick();
+                stage.PopIn(moving.transform, .7f, .4f);
                 FrameTower(false);
                 hud.Hint.text = "Hizala ve dokun!";
                 drop = IconButton("Tuğlayı bırak", "down", DropBlock, "arcade-primary");
@@ -647,13 +693,14 @@ namespace BizimKedimiz
                 var (min, max) = LaneLimits(topWidth);
                 blockX = direction > 0 ? min : max;
                 moving = tower.Brick(blockX, topWidth, floors + 1);
-                moving.transform.localPosition += Vector3.up * .55f;
+                moving.transform.localPosition += Vector3.up * HoverGap;
+                movingY = moving.transform.localPosition.y;
             }
 
             private void FrameTower(bool smooth)
             {
                 var top = tower.TopY(floors + 1);
-                stage.Frame(new Vector3(0, Mathf.Max(.8f, top - .9f), 0), 3.4f, smooth);
+                stage.Frame(new Vector3(0, Mathf.Max(.55f, top - .75f), 0), 2.95f, smooth);
             }
 
             private static (float Min, float Max) LaneLimits(float width)
@@ -675,6 +722,7 @@ namespace BizimKedimiz
                 if (width <= 0f)
                 {
                     var lost = tower.Brick(blockX, topWidth, floors + 1);
+                    lost.transform.localPosition += Vector3.up * HoverGap;
                     tower.Drop(lost, blockX > topX ? 1 : -1);
                     stage.Pop(new Vector3(0, tower.TopY(floors + 1), 0), "Kaçtı!", "arcade-pop arcade-pop-soft");
                     Finish(floors >= 3);
@@ -686,6 +734,7 @@ namespace BizimKedimiz
                     // The part hanging over the edge breaks off and falls.
                     var cutLeft = blockX < topX ? blockX : left + width;
                     var piece = tower.Brick(cutLeft, topWidth - width, floors + 1);
+                    piece.transform.localPosition += Vector3.up * HoverGap * .3f;
                     tower.Drop(piece, blockX < topX ? -1 : 1);
                 }
 
@@ -695,7 +744,7 @@ namespace BizimKedimiz
                 topWidth = width + growth;
                 floors++;
                 var landed = tower.Brick(topX, topWidth, floors);
-                tower.Land(landed);
+                tower.Land(landed, HoverGap, perfect);
                 var top = new Vector3(0, tower.TopY(floors) + .4f, 0);
                 if (growth > 0)
                 {
@@ -712,6 +761,7 @@ namespace BizimKedimiz
                 hud.Hint.text = growth > 0 ? "Mükemmel seri! Tuğla %10 büyüdü." :
                     perfect ? $"Mükemmel hizalama · Seri {streak}/3" : "Bir kat daha!";
                 NewMovingBrick();
+                stage.PopIn(moving.transform, .25f, .32f);
                 FrameTower(true);
                 Tick();
             }

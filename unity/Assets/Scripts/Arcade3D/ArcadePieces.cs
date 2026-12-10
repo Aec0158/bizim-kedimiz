@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace BizimKedimiz.Arcade3D
 {
@@ -80,13 +81,15 @@ namespace BizimKedimiz.Arcade3D
             tile.GetComponent<MeshRenderer>().sharedMaterial = ArcadeStage.ToonMaterial(colour);
     }
 
-    /// <summary>Yüzü olan pembe yumak; taşlar arasında zıplar.</summary>
+    /// <summary>Yüzü olan pembe yumak; taşlar arasında zıplar, beklerken nefes alır.</summary>
     public sealed class YarnBall
     {
         private static Texture2D yarnTexture;
         private readonly ArcadeStage stage;
         public Transform Root { get; }
-        private readonly Transform body;
+        private readonly Transform body, squash, shadow;
+        private readonly Vector3 shadowScale;
+        private bool hopping;
 
         public YarnBall(ArcadeStage stage, Vector3 local, float radius = .46f)
         {
@@ -94,29 +97,81 @@ namespace BizimKedimiz.Arcade3D
             Root = new GameObject("Yumak") { layer = ArcadeStage.Layer }.transform;
             Root.SetParent(stage.Root, false);
             Root.localPosition = local;
-            body = stage.Ball("Yumak gövdesi", Root, new Vector3(0, radius, 0), radius, ArcadePalette.Yarn, Texture()).transform;
+            // Squash and stretch happen on this pivot at the ball's foot, so the ball keeps touching the tile.
+            squash = new GameObject("Yumak esnemesi") { layer = ArcadeStage.Layer }.transform;
+            squash.SetParent(Root, false);
+            body = stage.Ball("Yumak gövdesi", squash, new Vector3(0, radius, 0), radius, ArcadePalette.Yarn, Texture()).transform;
             var collider = Root.gameObject.AddComponent<SphereCollider>();
             collider.center = new Vector3(0, radius, 0);
             collider.radius = radius * 1.25f;
-            // The face looks at the camera, the body rolls underneath it.
             // The face is a sticker turned towards the camera, so it reads clearly while the body rolls under it.
             var toCamera = -stage.Camera.transform.forward;
-            stage.Decal("Yumak yüzü", Root, ArcadeStage.Art("cat-face"), Color.white,
+            stage.Decal("Yumak yüzü", squash, ArcadeStage.Art("cat-face"), Color.white,
                 new Vector3(0, radius, 0) + toCamera * radius * 1.14f, new Vector2(radius * 1.45f, radius * .72f),
                 Quaternion.LookRotation(-toCamera, stage.Camera.transform.up));
-            var tail = stage.Box("Yumak ipi", Root, new Vector3(radius * .7f, .05f, -radius * .4f), new Vector3(radius * .9f, .05f, .05f), .02f,
+            var tail = stage.Box("Yumak ipi", squash, new Vector3(radius * .7f, .05f, -radius * .4f), new Vector3(radius * .9f, .05f, .05f), .02f,
                 ArcadePalette.Yarn);
             tail.transform.localRotation = Quaternion.Euler(0, 30, 0);
-            stage.Shadow(Root, new Vector3(0, .02f, 0), new Vector2(radius * 2.4f, radius * 2.4f));
+            shadow = stage.Shadow(Root, new Vector3(0, .02f, 0), new Vector2(radius * 2.4f, radius * 2.4f)).transform;
+            shadowScale = shadow.localScale;
+            stage.Ticked += Idle;
+        }
+
+        private void Idle(float now)
+        {
+            if (hopping || squash == null) return;
+            var breath = Mathf.Sin(now * 3.1f);
+            squash.localScale = new Vector3(1 + breath * .025f, 1 - breath * .035f, 1 + breath * .025f);
+            squash.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(now * 1.7f) * 3f);
         }
 
         public void HopTo(Vector3 local, float duration = .34f, Action done = null)
         {
+            hopping = true;
+            var from = Root.localPosition;
             var spinFrom = body.localRotation;
-            var axis = Vector3.Cross(Vector3.up, (local - Root.localPosition).normalized);
-            stage.MoveTo(Root, local, duration, .9f, done);
-            stage.Animate(duration, t => body.localRotation = Quaternion.AngleAxis(360 * t, axis) * spinFrom, null, body);
-            stage.Delay(duration, () => stage.Punch(Root, .18f, .25f));
+            var axis = Vector3.Cross(Vector3.up, (local - from).normalized);
+            const float crouch = .08f;
+            var total = crouch + duration;
+            stage.Animate(total, t =>
+            {
+                var time = t * total;
+                if (time < crouch)
+                {
+                    // Anticipation: the ball squats before it jumps.
+                    var a = Mathf.Sin(time / crouch * Mathf.PI / 2);
+                    squash.localScale = new Vector3(1 + .16f * a, 1 - .2f * a, 1 + .16f * a);
+                    squash.localRotation = Quaternion.identity;
+                    return;
+                }
+                var k = (time - crouch) / duration;
+                var height = .9f * 4 * k * (1 - k);
+                Root.localPosition = Vector3.Lerp(from, local, ArcadeStage.EaseInOut(k)) + Vector3.up * height;
+                var stretch = Mathf.Sin(k * Mathf.PI) * .14f;
+                squash.localScale = new Vector3(1 - stretch * .6f, 1 + stretch, 1 - stretch * .6f);
+                body.localRotation = Quaternion.AngleAxis(360 * k, axis) * spinFrom;
+                // The shadow stays on the ground and shrinks while the ball is in the air.
+                shadow.localPosition = new Vector3(0, .02f - height, 0);
+                shadow.localScale = shadowScale * (1 - .45f * height / .9f);
+            }, () =>
+            {
+                Root.localPosition = local;
+                shadow.localPosition = new Vector3(0, .02f, 0);
+                shadow.localScale = shadowScale;
+                // Landing squash, then back to idle breathing.
+                stage.Animate(.26f, t =>
+                {
+                    var s = Mathf.Sin(t * Mathf.PI) * (1 - t * .4f);
+                    squash.localScale = new Vector3(1 + .22f * s, 1 - .26f * s, 1 + .22f * s);
+                }, () => hopping = false, squash);
+                done?.Invoke();
+            }, Root);
+        }
+
+        /// <summary>Yakalanınca sevinç zıplaması.</summary>
+        public void Cheer()
+        {
+            stage.Glow(Root, ArcadeStage.Hex("#FFE7A8"), .5f, .8f);
         }
 
         private static Texture2D Texture()
@@ -187,8 +242,15 @@ namespace BizimKedimiz.Arcade3D
             }, pivot);
         }
 
+        public void Wrong()
+        {
+            stage.Shake(Root, .12f);
+            stage.Glow(pivot, ArcadeStage.Hex("#F08A9A"), .45f, .55f);
+        }
+
         public void Celebrate()
         {
+            stage.Glow(pivot, ArcadeStage.Hex("#FFE7A8"), .7f, .85f);
             var origin = Root.localPosition;
             stage.Animate(.45f, t => Root.localPosition = origin + Vector3.up * Mathf.Sin(t * Mathf.PI) * .35f, () => Root.localPosition = origin,
                 Root);
@@ -237,24 +299,60 @@ namespace BizimKedimiz.Arcade3D
             return brick;
         }
 
-        /// <summary>Kesilen parçayı düşürüp kaybeder.</summary>
+        /// <summary>Kesilen parçayı takla attırarak düşürür ve kaybeder.</summary>
         public void Drop(GameObject piece, float direction)
         {
             var from = piece.transform.localPosition;
-            var spin = Quaternion.Euler(0, 0, -direction * 70);
-            stage.Animate(.9f, t =>
+            var spin = Quaternion.Euler(Random.Range(-35f, 35f), Random.Range(-25f, 25f), -direction * Random.Range(120f, 200f));
+            var push = Random.Range(1f, 1.6f);
+            var baseScale = piece.transform.localScale;
+            stage.Animate(1.1f, t =>
             {
-                piece.transform.localPosition = from + new Vector3(direction * 1.2f * t, -6f * t * t, -.4f * t);
-                piece.transform.localRotation = Quaternion.Slerp(Quaternion.identity, spin, t);
+                if (piece == null) return;
+                // Tips over the edge first, then falls with gravity.
+                var tip = Mathf.Clamp01(t / .18f);
+                var fall = Mathf.Max(0, t - .1f);
+                piece.transform.localPosition = from + new Vector3(direction * (push * t + .15f * tip), .06f * tip - 7f * fall * fall, -.5f * t);
+                piece.transform.localRotation = Quaternion.SlerpUnclamped(Quaternion.identity, spin, ArcadeStage.EaseOut(t) * 1.2f);
+                piece.transform.localScale = baseScale * (t < .8f ? 1 : 1 - (t - .8f) / .2f);
             }, () => UnityEngine.Object.Destroy(piece), piece);
         }
 
-        public void Land(GameObject brick)
+        /// <summary>Tuğla yukarıdan iner, ezilip toparlanır ve iki yanından toz kalkar.</summary>
+        public void Land(GameObject brick, float height = .12f, bool perfect = false)
         {
             var target = brick.transform.localPosition;
-            brick.transform.localPosition = target + Vector3.up * .45f;
-            stage.Animate(.16f, t => brick.transform.localPosition = Vector3.Lerp(target + Vector3.up * .45f, target, t * t),
-                () => stage.Punch(brick.transform, .08f, .22f), brick);
+            var start = target + Vector3.up * height;
+            brick.transform.localPosition = start;
+            var width = brick.GetComponent<MeshFilter>().sharedMesh.bounds.size.x;
+            stage.Animate(.1f, t => brick.transform.localPosition = Vector3.Lerp(start, target, t * t), () =>
+            {
+                brick.transform.localPosition = target;
+                var baseScale = brick.transform.localScale;
+                stage.Animate(.34f, t =>
+                {
+                    // Damped squash: flattens on impact, overshoots a little, settles.
+                    var s = Mathf.Sin(t * Mathf.PI * 2.2f) * Mathf.Exp(-4.5f * t) * .11f;
+                    brick.transform.localScale = new Vector3(baseScale.x * (1 + s * .5f), baseScale.y * (1 - s), baseScale.z * (1 + s * .5f));
+                }, () => brick.transform.localScale = baseScale, ("punch", brick.transform));
+                var foot = target + Vector3.down * (BrickHeight / 2);
+                stage.Puff(foot, width / 2 + .25f, perfect ? 12 : 8);
+                stage.Kick(perfect ? .06f : .035f);
+                if (perfect)
+                {
+                    stage.Glow(brick.transform, ArcadeStage.Hex("#FFF4D6"), .6f, .9f);
+                    stage.Ring(target + Vector3.up * (BrickHeight / 2 + .01f), Mathf.Max(width, 1.6f) * 1.5f, new Color(1, .93f, .7f, .9f));
+                }
+            }, brick);
+        }
+
+        /// <summary>Hareketli tuğlanın hafif süzülmesi ve gidiş yönüne eğilmesi.</summary>
+        public static void Hover(GameObject brick, float baseY, float now, float direction)
+        {
+            var p = brick.transform.localPosition;
+            brick.transform.localPosition = new Vector3(p.x, baseY + Mathf.Sin(now * 4.2f) * .018f, p.z);
+            var tilt = Quaternion.Euler(0, 0, -direction * 1.6f + Mathf.Sin(now * 2.6f) * .6f);
+            brick.transform.localRotation = Quaternion.Slerp(brick.transform.localRotation, tilt, .15f);
         }
     }
 

@@ -72,3 +72,63 @@
 .home-fab:active { background-color: #f3e9e3; }
 .home-fab-icon { width: 24px; height: 24px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #94434e; }
 .home-fabs .home-fab-label { margin: 3px 0 0; padding: 0; font-size: 11px; color: #5b4537; -unity-font: resource("Fonts/DMSans-Bold"); }
+
+/* Kişi ve eşya eylemleri: alttan açılan sayfa. */
+.people-sheet, .people-sheet Label, .people-sheet Button, .people-toast {
+    -unity-font-definition: initial;
+    -unity-font: resource("Fonts/DMSans-Regular");
+}
+.people-sheet {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 150px;
+    padding: 14px 14px 8px 16px;
+    border-radius: 24px;
+    border-width: 1px;
+    border-color: rgba(230, 219, 216, 0.95);
+    background-color: rgba(255, 250, 246, 0.97);
+}
+.people-sheet-head { flex-direction: row; align-items: center; }
+.people-sheet .people-sheet-title {
+    flex-grow: 1;
+    margin: 0;
+    padding: 0;
+    font-size: 20px;
+    color: #5b4537;
+    -unity-font: resource("Fonts/Manrope-ExtraBold");
+}
+.people-sheet .people-sheet-close {
+    margin: 0;
+    padding: 6px 12px;
+    border-width: 0;
+    border-radius: 14px;
+    background-color: #f3ebe4;
+    color: #725a4b;
+    font-size: 14px;
+}
+.people-sheet .people-sheet-detail { margin: 2px 0 8px; padding: 0; font-size: 13px; color: #8a7466; white-space: normal; }
+.people-sheet-actions { flex-direction: row; flex-wrap: wrap; }
+.people-sheet .people-sheet-action {
+    margin: 0 8px 8px 0;
+    padding: 10px 16px;
+    border-width: 0;
+    border-radius: 18px;
+    background-color: #94434e;
+    color: #ffffff;
+    font-size: 15px;
+    -unity-font: resource("Fonts/DMSans-Bold");
+}
+.people-toast {
+    position: absolute;
+    left: 15%;
+    right: 15%;
+    bottom: 230px;
+    padding: 10px 14px;
+    border-radius: 18px;
+    background-color: rgba(70, 48, 40, 0.9);
+    color: #ffffff;
+    font-size: 15px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}

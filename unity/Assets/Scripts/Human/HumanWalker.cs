@@ -46,17 +46,19 @@ namespace BizimKedimiz.Human
         public bool WalkTo(Vector3 target, Action onArrive = null, Vector3? settle = null, Quaternion? face = null)
         {
             motion ??= GetComponent<HumanMotion>();
-            StandUp();
+            var getUp = StandUp();
             var filter = new NavMeshQueryFilter { agentTypeID = AgentType, areaMask = NavMesh.AllAreas };
             if (!NavMesh.SamplePosition(target, out var end, 2.5f, filter)) return false;
-            var start = transform.position;
+            var start = getUp ?? transform.position;
             if (NavMesh.SamplePosition(start, out var from, 2.5f, filter)) start = from.position;
             var path = new NavMeshPath();
             corners.Clear();
-            if (NavMesh.CalculatePath(start, end.position, filter, path) && path.status != NavMeshPathStatus.PathInvalid)
-                corners.AddRange(path.corners);
-            else
-                corners.Add(end.position);
+            // Işınlanma yok: yalnız yürünebilir yol izlenir. Yol yarımsa ulaşılabilen son noktaya kadar yürür.
+            if (!NavMesh.CalculatePath(start, end.position, filter, path) || path.status == NavMeshPathStatus.PathInvalid ||
+                path.corners.Length == 0)
+                return false;
+            if (getUp != null) corners.Add(getUp.Value);
+            corners.AddRange(path.corners);
             if (corners.Count > 0 && (corners[0] - transform.position).sqrMagnitude < 0.0004f) corners.RemoveAt(0);
             corner = 0;
             Destination = end.position;
@@ -70,7 +72,8 @@ namespace BizimKedimiz.Human
         /// <summary>Yürümeden doğrudan yerleştirir (uzak karakterin ilk görünüşü).</summary>
         public void Teleport(Vector3 position, Quaternion rotation)
         {
-            StandUp();
+            Anchor = null;
+            settleStart = -1;
             corners.Clear();
             corner = 0;
             transform.SetPositionAndRotation(position, rotation);
@@ -83,14 +86,25 @@ namespace BizimKedimiz.Human
             arrived = null;
         }
 
-        private void StandUp()
+        /// <summary>Oturuyor/uzanıyorsa kalkacağı kenar noktası (yürüyerek oraya iner); yoksa null.</summary>
+        private Vector3? StandUp()
         {
-            if (Anchor == null) return;
-            // Oturduğu/uzandığı yerden kenara geri gelir.
-            transform.position = Destination;
-            transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y, 0);
-            Anchor = null;
             settleStart = -1;
+            if (Anchor == null) return null;
+            Anchor = null;
+            finalPosition = null;
+            finalRotation = null;
+            return Destination;
+        }
+
+        /// <summary>Yerinde yavaşça döner (ışınlanmadan).</summary>
+        public void Face(Quaternion rotation)
+        {
+            settleFrom = transform.position;
+            settleRotationFrom = transform.rotation;
+            finalPosition = null;
+            finalRotation = rotation;
+            settleStart = Time.time;
         }
 
         private void Arrive()

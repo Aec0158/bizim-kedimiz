@@ -69,6 +69,7 @@ namespace BizimKedimiz
         {
             house.tapHandlers.Insert(0, TapPeopleAndThings);
             house.GroundTapped += TapGroundForMe;
+            house.RoomPicked += WalkToRoom;
             house.pointerBlockers.Add(BlocksSheet);
             CharacterSaved += OnCharacterSaved;
             peopleRoot = new GameObject("Evdeki insanlar").transform;
@@ -88,6 +89,7 @@ namespace BizimKedimiz
             {
                 house.tapHandlers.Remove(TapPeopleAndThings);
                 house.GroundTapped -= TapGroundForMe;
+                house.RoomPicked -= WalkToRoom;
                 house.pointerBlockers.Remove(BlocksSheet);
             }
             partnerWatch?.Dispose();
@@ -295,20 +297,21 @@ namespace BizimKedimiz
             switch (kind)
             {
                 case "move":
-                    if (initial || !fresh) partner.Walker.Teleport(at, Quaternion.Euler(0, (float?)state["yaw"] ?? 0, 0));
+                    if (initial) partner.Walker.Teleport(at, Quaternion.Euler(0, (float?)state["yaw"] ?? 0, 0));
                     else partner.Walker.WalkTo(at);
                     partner.Motion.Play(HumanMotion.Act.Idle);
                     break;
                 case "item":
                     var visual = EditingRig.Current?.Presenter?.Visual((string)state["item"]);
-                    if (visual != null || (string)state["action"] == "dance") DoItem(partner, visual, (string)state["action"], !fresh || initial, false);
+                    if (visual != null || (string)state["action"] == "dance") DoItem(partner, visual, (string)state["action"], initial, false);
                     break;
                 case "wave":
                     if (fresh) partner.Motion.Wave();
                     break;
                 case "pair":
                     if ((string)state["with"] == MyUid && fresh && Me != null) DoPair(partner, Me, (string)state["action"], false);
-                    else if (at != default) partner.Walker.Teleport(at, Quaternion.Euler(0, (float?)state["yaw"] ?? 0, 0));
+                    else if (initial && at != default) partner.Walker.Teleport(at, Quaternion.Euler(0, (float?)state["yaw"] ?? 0, 0));
+                    else if (at != default) partner.Walker.WalkTo(at);
                     break;
                 default:
                     if (at != default && (partner.Avatar.transform.position - at).sqrMagnitude > 0.25f) partner.Walker.WalkTo(at);
@@ -329,6 +332,43 @@ namespace BizimKedimiz
             me.Motion.EyesClosed = false;
             Announce("move");
             return true;
+        }
+
+        /// <summary>Seçilen odaya karakter yürür (dokunulan noktaya ya da odanın ortasına).</summary>
+        private void WalkToRoom(HouseRoom room, Vector3? point)
+        {
+            var me = Me;
+            if (me == null || Editing || room == null) return;
+            if (point == null && room.Contains(me.Avatar.transform.position)) return;
+            CloseSheet();
+            var target = point ?? RoomPoint(room);
+            if (target == null) return;
+            if (!me.Walker.WalkTo(target.Value))
+            {
+                HomeToast($"{room.title} odasına yürüyerek ulaşılamıyor.");
+                return;
+            }
+            me.Motion.EyesClosed = false;
+            Announce("move");
+        }
+
+        /// <summary>Odanın içinde yürünebilir bir nokta: önce ortası, olmazsa köşelere doğru.</summary>
+        private static Vector3? RoomPoint(HouseRoom room)
+        {
+            var y = room.transform.position.y;
+            var center = new Vector3(room.planBounds.center.x, y, room.planBounds.center.y);
+            var candidates = new List<Vector3> { center };
+            if (room.polygon != null)
+            {
+                var mean = Vector2.zero;
+                foreach (var p in room.polygon) mean += p;
+                mean /= Mathf.Max(1, room.polygon.Length);
+                candidates.Add(new Vector3(mean.x, y, mean.y));
+                foreach (var p in room.polygon) candidates.Add(Vector3.Lerp(new Vector3(mean.x, y, mean.y), new Vector3(p.x, y, p.y), 0.5f));
+            }
+            foreach (var c in candidates)
+                if (NavMesh.SamplePosition(c, out var hit, 1.2f, NavMesh.AllAreas) && room.Contains(hit.position)) return hit.position;
+            return null;
         }
 
         private bool TapPeopleAndThings(Ray ray)
@@ -715,7 +755,7 @@ namespace BizimKedimiz
             actor.Walker.WalkTo(spot, () =>
             {
                 if (token != pairToken) return;
-                other.Walker.Teleport(other.Avatar.transform.position, otherFace);
+                other.Walker.Face(otherFace);
                 actor.Motion.Play(pose);
                 other.Motion.Play(pose);
                 actor.Motion.LookAt(other.Avatar.transform.position + Vector3.up * 1.55f);

@@ -9,6 +9,7 @@ Shader "BizimKedimiz/ArcadeToon"
         _MainTex ("Doku", 2D) = "white" {}
         _Gloss ("Parlaklık", Range(0, 1)) = 0.55
         _Glow ("Parlama", Range(0, 1)) = 0
+        _GlowColor ("Parlama rengi", Color) = (1, 0.97, 0.86, 1)
     }
     SubShader
     {
@@ -32,6 +33,7 @@ Shader "BizimKedimiz/ArcadeToon"
                 float4 _MainTex_ST;
                 half _Gloss;
                 half _Glow;
+                half4 _GlowColor;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; half4 color : COLOR; };
@@ -71,17 +73,25 @@ Shader "BizimKedimiz/ArcadeToon"
 
                 // Gentle sky fill on upward faces keeps tops bright without washing out colour.
                 lit += albedo * saturate(n.y) * 0.06;
+                // Cool fill from the opposite side gives the shadow side volume instead of a flat tone.
+                float3 fill = normalize(float3(0.75, 0.2, 0.55));
+                lit += albedo * half3(0.62, 0.68, 0.92) * saturate(dot(n, fill)) * 0.11;
+                // Warm bounce from the surface below on downward-facing bevels.
+                lit += albedo * half3(1.0, 0.86, 0.78) * saturate(-n.y) * 0.12;
 
-                // Tight specular highlight plus a thin, subtle rim.
+                // Clear-coat: a tight highlight over a broad soft sheen, plus a warm rim that hugs the bevels.
                 float3 h = normalize(key + v);
-                half spec = pow(saturate(dot(n, h)), lerp(24.0, 120.0, _Gloss)) * (0.12 + 0.55 * _Gloss);
-                half fresnel = pow(1.0 - saturate(dot(n, v)), 5.0);
-                lit += spec * half3(1.0, 0.98, 0.95);
-                lit += fresnel * 0.08;
+                half nh = saturate(dot(n, h));
+                half spec = pow(nh, lerp(24.0, 140.0, _Gloss)) * (0.12 + 0.6 * _Gloss);
+                half sheen = pow(nh, 6.0) * 0.06 * _Gloss;
+                half fresnel = pow(1.0 - saturate(dot(n, v)), 4.0);
+                lit += (spec + sheen) * half3(1.0, 0.98, 0.95);
+                lit += fresnel * half3(1.0, 0.95, 0.9) * (0.06 + 0.1 * saturate(n.y * 0.5 + 0.5));
 
                 // Baked contact occlusion from the mesh (darker towards the base and inner corners).
                 lit *= lerp(0.55, 1.0, input.occlusion);
-                lit = lerp(lit, half3(1, 0.97, 0.86), _Glow * 0.55);
+                // Highlight pulses (correct move, match, landing) tint towards the glow colour and brighten.
+                lit = lerp(lit, _GlowColor.rgb, _Glow * 0.5) + _GlowColor.rgb * _Glow * 0.12;
                 return half4(lit, 1);
             }
             ENDHLSL

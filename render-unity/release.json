@@ -1,11 +1,11 @@
 {
-  "version": "0.17.0",
-  "versionCode": 19,
+  "version": "0.18.0",
+  "versionCode": 20,
   "package": "com.bizimkedimiz.unity",
   "channel": "preview",
   "abi": "arm64-v8a",
-  "sourceCommit": "06b57a1cbf8a70e1e00b2a0df434512e31a2941b",
-  "sha256": "5c369dc6493a83683bb11c85b54e8d06e20e95e636895211add427cc505ba53c",
-  "bytes": 266982879,
-  "downloadUrl": "https://github.com/Aec0158/bizim-kedimiz/releases/download/unity-v0.17.0-preview/bizim-kedimiz-unity.apk"
+  "sourceCommit": "e0dee36d410ee6e1c590f71c4eff898a983951cc",
+  "sha256": "55f96404f203fff9ee895109bef8c1decd350af765615a44a7a24fedc279f32e",
+  "bytes": 266993083,
+  "downloadUrl": "https://github.com/Aec0158/bizim-kedimiz/releases/download/unity-v0.18.0-preview/bizim-kedimiz-unity.apk"
 }

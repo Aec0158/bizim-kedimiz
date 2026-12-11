@@ -107,6 +107,7 @@ namespace BizimKedimiz
             updateInsets = page.schedule.Execute(SetSafeArea).Every(250);
             Close();
             BuildHomeCard();
+            InitPreferences(root);
             _ = StartupAuth();
         }
 
@@ -365,9 +366,13 @@ namespace BizimKedimiz
             ListRow("diamond", "sky", "Elmas ve Pass", "Elmas, Pass ve Pati Parası", ShowElmas);
             ListRow("images", "honey", "Anı albümü", "Birlikte biriktirdiğiniz kareler", () => ShowAlbum(0));
             ListRow("chart", "sage", "Bakım geçmişi", "İkinizin bakım özeti", ShowCareHistory);
-            ListRow("door", "sage", "Oda yönetimi", "Üyelik ve ortak eviniz", ShowAccount);
+            ListRow("door", "sage", "Oda yönetimi", "Üyelik, ayrılma ve ortak eviniz", ShowRoomManagement);
             ListRow("user", "lilac", "Hesabım", signedIn ? "Hesap güvenliği ve çıkış" : "Giriş yap veya hesap oluştur", ShowAccount);
             ListRow("speaker", "berry", "Ses", AudioListener.pause ? "Ses kapalı" : $"Ses açık · %{Mathf.RoundToInt(AudioListener.volume * 100)}", ShowSound);
+            ListRow("palette", "lilac", "Tema", AppTheme.Find(AppTheme.Current).Name, ShowThemes);
+            ListRow("bell", "honey", "Bildirimler", LocalReminders.Enabled ? "Bakım hatırlatmaları açık" : "Bakım hatırlatmaları kapalı", ShowReminders);
+            ListRow("sparkle", "sky", "Hareketi azalt", MotionSettings.Reduced ? "Açık · sarsıntı ve süs efektleri azaltıldı" : "Kapalı", ShowMotion);
+            ListRow("grid", "sage", "Widget", "Ana ekranda kedinin durumu", ShowWidgetHelp);
             ListRow("gauge", "lilac", "Performans", $"Kare hızı · {Application.targetFrameRate} FPS", ShowPerformance);
             ListRow("info", "sage", "Teşekkürler", "Kullanılan ücretsiz varlıklar ve lisansları", ShowCredits);
             content.Add(Text($"Bizim Kedimiz · Sürüm {Application.version}", "menu-footnote"));
@@ -398,6 +403,7 @@ namespace BizimKedimiz
             });
             volume.RegisterCallback<DetachFromPanelEvent>(_ => PlayerPrefs.Save());
             sound.Add(volume);
+            AddMusicCard();
         }
 
         private void ShowPerformance()
@@ -472,6 +478,7 @@ namespace BizimKedimiz
         {
             Close();
             UnbindDecor();
+            DisposePreferences();
             DisconnectSharedLayout();
             localAlbum?.Dispose();
             DisconnectHome();

@@ -585,6 +585,7 @@ namespace BizimKedimiz
             Card("Yazı tipleri", "DM Sans, Manrope ve Rye: SIL Open Font License 1.1.");
             Card("Tablolar", "Mona Lisa, İnci Küpeli Kız ve Büyük Dalga: kamu malı (Wikimedia Commons). Mavi Siluet: CreativeTrio, CC0 (Poly Pizza). " +
                  "Küçük Prens esinli ve Evden Manzaralar çizimleri oyun için özgün olarak hazırlandı.");
+            AddMusicCredits();
         }
 
         private void CharToast(string text)

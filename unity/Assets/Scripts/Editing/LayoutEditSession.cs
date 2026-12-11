@@ -35,6 +35,9 @@ namespace BizimKedimiz.Editing
             this.openings = openings ?? Array.Empty<Opening>();
         }
 
+        /// <summary>Sürüklerken kullanılan ızgara adımı (metre).</summary>
+        public float Step { get; set; } = Placement.Grid;
+
         public IReadOnlyList<PlacedItem> Items => items;
         public IReadOnlyList<PlacementRoom> Rooms => rooms;
         public IReadOnlyList<Opening> Openings => openings;
@@ -75,7 +78,11 @@ namespace BizimKedimiz.Editing
         public static string NewId() => "u" + Guid.NewGuid().ToString("N").Substring(0, 10);
 
         /// <summary>Katalogdan yeni eşya ekler: istenen noktaya en yakın boş yere yerleşir.</summary>
-        public PlacementIssue TryAdd(ItemDef def, string roomId, Vector2 near, out PlacedItem result)
+        public PlacementIssue TryAdd(ItemDef def, string roomId, Vector2 near, out PlacedItem result) =>
+            TryAdd(def, roomId, near, out result, true);
+
+        public PlacementIssue TryAdd(ItemDef def, string roomId, Vector2 near, out PlacedItem result, bool checkpoint,
+            PlacedItem template = null)
         {
             result = null;
             var room = Room(roomId);
@@ -90,11 +97,18 @@ namespace BizimKedimiz.Editing
             if (items.Count(i => i.room == room.id) >= Placement.MaxPerRoom)
                 return PlacementIssue.RoomFull;
 
-            var blueprint = new PlacedItem { id = NewId(), product = def.id, room = room.id, color = !string.IsNullOrEmpty(def.tint) && def.colorable ? def.tint : null };
+            var blueprint = new PlacedItem
+            {
+                id = NewId(), product = def.id, room = room.id,
+                color = template != null ? template.color : !string.IsNullOrEmpty(def.tint) && def.colorable ? def.tint : null,
+                rotY = template != null && !def.IsWall ? template.rotY : 0,
+                art = template?.art
+            };
             var found = def.IsWall ? FindWallSpot(def, room, near, blueprint) : FindFloorSpot(def, room, near, blueprint);
             if (found == null)
                 return def.IsWall ? PlacementIssue.WallBusy : PlacementIssue.OutsideRoom;
-            Checkpoint();
+            if (checkpoint)
+                Checkpoint();
             items.Add(found);
             result = found;
             return PlacementIssue.None;
@@ -153,13 +167,13 @@ namespace BizimKedimiz.Editing
             candidate.room = room.id;
             if (def.IsWall)
             {
-                if (room.outdoor || !Placement.SnapToWall(room, pointer, def.w, out var frame, out var t, def.windowWall))
+                if (room.outdoor || !Placement.SnapToWall(room, pointer, def.w, out var frame, out var t, def.windowWall, Step))
                     return PlacementIssue.NoWall;
                 Placement.Wallize(candidate, frame, t, def);
             }
             else
             {
-                var p = Placement.Snap(pointer);
+                var p = Placement.Snap(pointer, Step);
                 candidate.x = p.x;
                 candidate.z = p.y;
                 if (current.room != candidate.room)
@@ -208,14 +222,56 @@ namespace BizimKedimiz.Editing
             return issue;
         }
 
-        public bool SetColor(string id, string color)
+        public bool SetColor(string id, string color) => SetColor(id, color, true);
+
+        public bool SetColor(string id, string color, bool checkpoint)
         {
             var item = Get(id);
             if (item == null || item.color == color)
                 return false;
-            Checkpoint();
+            if (checkpoint)
+                Checkpoint();
             item.color = color;
             return true;
+        }
+
+        /// <summary>Tablonun eserini değiştirir.</summary>
+        public bool SetArt(string id, string art, bool checkpoint = true)
+        {
+            var item = Get(id);
+            if (item == null || item.art == art)
+                return false;
+            if (checkpoint)
+                Checkpoint();
+            item.art = art;
+            return true;
+        }
+
+        /// <summary>
+        /// Eşyanın bir kopyasını (renk, dönüş ve tablo eseri korunarak) aynı odada en yakın boş yere koyar.
+        /// </summary>
+        public PlacementIssue Duplicate(string id, out PlacedItem copy)
+        {
+            copy = null;
+            var source = Get(id);
+            var def = source == null ? null : ItemCatalog.Get(source.product);
+            if (def == null)
+                return PlacementIssue.UnknownItem;
+            var room = Room(source.room);
+            if (room == null)
+                return PlacementIssue.OutsideRoom;
+            // Yanına koymayı dene; olmazsa en yakın boş yer aranır.
+            var side = Quaternion.Euler(0, source.rotY, 0) * Vector3.right;
+            var near = new Vector2(source.x, source.z) + new Vector2(side.x, side.z) * (def.w + .1f);
+            return TryAdd(def, room.id, near, out copy, true, source);
+        }
+
+        /// <summary>Çalışma kopyasını verilen düzenle değiştirir (taslak kurtarma, koleksiyon). Geri alınabilir.</summary>
+        public void Replace(IEnumerable<PlacedItem> next)
+        {
+            Checkpoint();
+            items.Clear();
+            items.AddRange(next.Where(i => i != null && !string.IsNullOrEmpty(i.id)).Select(LocalLayoutStore.Clone));
         }
 
         public bool Remove(string id)
@@ -272,11 +328,14 @@ namespace BizimKedimiz.Editing
                 merged.rotY = remote.rotY;
             if (item.color == before.color)
                 merged.color = remote.color;
+            if (item.art == before.art)
+                merged.art = remote.art;
             return merged;
         }
 
         public static bool Same(PlacedItem a, PlacedItem b) =>
             a.product == b.product && a.room == b.room && Mathf.Approximately(a.x, b.x) && Mathf.Approximately(a.z, b.z) &&
-            Mathf.Approximately(a.rotY, b.rotY) && (a.wall ?? "") == (b.wall ?? "") && (a.color ?? "") == (b.color ?? "");
+            Mathf.Approximately(a.rotY, b.rotY) && (a.wall ?? "") == (b.wall ?? "") && (a.color ?? "") == (b.color ?? "") &&
+            (a.art ?? "") == (b.art ?? "");
     }
 }

@@ -213,7 +213,7 @@
           ".read": "auth != null && (data.parent().child('owner').val() === auth.uid || data.parent().child('partner').val() === auth.uid)",
           "$id": {
             ".write": "auth != null && (data.parent().parent().child('owner').val() === auth.uid || data.parent().parent().child('partner').val() === auth.uid) && $id.matches(/^[A-Za-z0-9_:-]{1,120}$/) && newData.exists()",
-            ".validate": "(newData.child('removed').val() === true && !newData.hasChild('id') && !newData.hasChild('product') && !newData.hasChild('room') && !newData.hasChild('x') && !newData.hasChild('z') && !newData.hasChild('rotY') && !newData.hasChild('wall') && !newData.hasChild('color')) || (!newData.child('removed').exists() && newData.hasChildren(['id','product','room','x','z','rotY']))",
+            ".validate": "(newData.child('removed').val() === true && !newData.hasChild('id') && !newData.hasChild('product') && !newData.hasChild('room') && !newData.hasChild('x') && !newData.hasChild('z') && !newData.hasChild('rotY') && !newData.hasChild('wall') && !newData.hasChild('color') && !newData.hasChild('art')) || (!newData.child('removed').exists() && newData.hasChildren(['id','product','room','x','z','rotY']))",
             "removed": {
               ".validate": "newData.val() === true"
             },
@@ -240,6 +240,9 @@
             },
             "rotY": {
               ".validate": "newData.isNumber() && newData.val() >= -360 && newData.val() <= 360"
+            },
+            "art": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9-]{1,40}$/)"
             },
             "$other": {
               ".validate": false

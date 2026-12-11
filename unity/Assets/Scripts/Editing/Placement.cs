@@ -62,12 +62,16 @@ namespace BizimKedimiz.Editing
     public static class Placement
     {
         public const float Grid = .1f;
+        /// <summary>"Izgaraya hizala" açıkken kullanılan kaba adım (eski düzenleyicinin çeyrek birimi gibi).</summary>
+        public const float CoarseGrid = .25f;
         public const int MaxPerRoom = 32;
         public const float WallInset = .005f;
         private const float Epsilon = .004f;
 
         public static float Snap(float v) => Mathf.Round(v / Grid) * Grid;
         public static Vector2 Snap(Vector2 v) => new(Snap(v.x), Snap(v.y));
+        public static float Snap(float v, float step) => step <= 0 ? v : Mathf.Round(v / step) * step;
+        public static Vector2 Snap(Vector2 v, float step) => new(Snap(v.x, step), Snap(v.y, step));
 
         public static Vector2[] Corners(Vector2 center, float w, float d, float rotYDegrees)
         {
@@ -164,7 +168,8 @@ namespace BizimKedimiz.Editing
         }
 
         /// <summary>Verilen noktaya en yakın, eşyanın sığdığı duvarı bulur ve duvar boyunca ızgaraya oturtur.</summary>
-        public static bool SnapToWall(PlacementRoom room, Vector2 point, float width, out WallFrame frame, out float along, string onlyWall = null)
+        public static bool SnapToWall(PlacementRoom room, Vector2 point, float width, out WallFrame frame, out float along, string onlyWall = null,
+            float step = Grid)
         {
             frame = default;
             along = 0;
@@ -185,7 +190,7 @@ namespace BizimKedimiz.Editing
             }
             if (best == float.MaxValue)
                 return false;
-            along = Mathf.Clamp(Snap(along), width / 2 + .05f, frame.length - width / 2 - .05f);
+            along = Mathf.Clamp(Snap(along, step), width / 2 + .05f, frame.length - width / 2 - .05f);
             return true;
         }
 

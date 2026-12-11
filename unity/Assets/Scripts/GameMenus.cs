@@ -46,6 +46,7 @@ namespace BizimKedimiz
         {
             this.house = house;
             ItemCatalog.OwnedProducts = OwnsDecoration;
+            BindDecor();
             AudioListener.pause = PlayerPrefs.GetInt(SoundKey) != 0;
             navigation.Add(BuildDock("game-menu", false));
 
@@ -470,6 +471,7 @@ namespace BizimKedimiz
         public void Dispose()
         {
             Close();
+            UnbindDecor();
             DisconnectSharedLayout();
             localAlbum?.Dispose();
             DisconnectHome();

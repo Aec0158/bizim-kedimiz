@@ -244,10 +244,12 @@ namespace BizimKedimiz.Cats
             }
             options.scrollOffset = offset;
             var lockReason = store.LockedReason(selected);
-            reason.text = lockReason ?? (preview != null && preview != current ? "Kedinde deniyorsun" : "");
-            save.text = lockReason?.StartsWith("Mağazada", StringComparison.Ordinal) == true ? "Mağazada" :
+            var sold = ShopOffer(selected, lockReason);
+            reason.text = sold != null ? $"{sold.Title}: mağazada {sold.Price} Pati Parası" :
+                lockReason ?? (preview != null && preview != current ? "Kedinde deniyorsun" : "");
+            save.text = sold != null ? "Mağazaya git" : lockReason?.StartsWith("Mağazada", StringComparison.Ordinal) == true ? "Mağazada" :
                 slot == "accessory" ? "Giy" : "Seç";
-            save.SetEnabled(!saving && lockReason == null && selected.Id != current);
+            save.SetEnabled(!saving && (lockReason == null && selected.Id != current || sold != null));
             Show(signature, slot == "character");
         }
 
@@ -259,9 +261,20 @@ namespace BizimKedimiz.Cats
             return button;
         }
 
+        /// <summary>Pati Parası ile mağazada satılan (tüy gibi) kilitli seçenek; mağazaya kısayol için.</summary>
+        private static Decor.DecorOffer ShopOffer(CatOption option, string lockReason) =>
+            lockReason == "Mağazada" && Decor.DecorBridge.OpenShop != null ? Decor.DecorCatalog.Offer(option.Owned) : null;
+
         private async void Save()
         {
             if (!wardrobeOpen || preview == null || saving) return;
+            var option = CatCatalog.Options(slot).FirstOrDefault(item => item.Id == preview);
+            if (option != null && ShopOffer(option, store.LockedReason(option)) != null)
+            {
+                CloseWardrobe();
+                Decor.DecorBridge.OpenShop?.Invoke();
+                return;
+            }
             var currentStore = store;
             var currentSlot = slot;
             var currentPreview = preview;

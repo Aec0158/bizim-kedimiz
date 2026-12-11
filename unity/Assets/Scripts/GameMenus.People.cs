@@ -409,6 +409,7 @@ namespace BizimKedimiz
         {
             var w = Words(v);
             var list = new List<(string, string)>();
+            if (v.ArtId != null) { list.Add(("art", "Yakından bak")); return list; }
             if (v.Def.anchor == AnchorKind.Food || Has(w, "mama kab")) { list.Add(("bowl", "Mama kabını temizle")); list.Add(("feed", "Mama koy")); }
             else if (v.Def.anchor == AnchorKind.Water || Has(w, "su kab")) list.Add(("water", "Suyunu değiştir"));
             else if (v.Def.anchor == AnchorKind.Litter || Has(w, "kum kab", "litter")) list.Add(("litter", "Kumunu değiştir"));
@@ -452,6 +453,7 @@ namespace BizimKedimiz
             {
                 CloseSheet();
                 if (id == "feed") { PantryDirector.Current?.OpenCabinet("fridge"); return; }
+                if (id == "art") { ShowArtViewer(visual.ArtId, title); return; }
                 DoItem(Me, visual, id, false, true);
             });
             if (actions.Any(a => a.Id is "bowl" or "water" or "litter")) _ = FillCareDetail(actions.First().Id);

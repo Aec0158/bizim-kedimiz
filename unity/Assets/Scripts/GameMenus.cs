@@ -358,6 +358,7 @@ namespace BizimKedimiz
 
             ListRow("user", "honey", "Karakterim", "Yüzün, saçın, kıyafetlerin: evdeki seni tasarla", ShowCharacter);
             ListRow("heartfill", "berry", "Kedimiz", "Kişiliği ve ikinize karşı duyguları", ShowCatPage);
+            ListRow("sparkle", "berry", "Hediyeler", unreadGifts.Count > 0 ? $"{unreadGifts.Count} sürpriz seni bekliyor" : "Partnerine sürpriz gönder, aldığın hediyeler", ShowGifts);
             ListRow("cat", "honey", "Kedilerim", "Kedini seç, adını değiştir", ShowMyCats);
             ListRow("diamond", "sky", "Elmas ve Pass", "Elmas, Pass ve Pati Parası", ShowElmas);
             ListRow("images", "honey", "Anı albümü", "Birlikte biriktirdiğiniz kareler", () => ShowAlbum(0));

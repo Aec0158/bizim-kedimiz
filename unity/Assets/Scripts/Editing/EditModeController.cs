@@ -29,6 +29,13 @@ namespace BizimKedimiz.Editing
         private PlacementIssue lastIssue;
         private string selectedId;
 
+        /// <summary>Düzenleme başladı (oturum kuruldu).</summary>
+        public event System.Action Entered;
+        /// <summary>Düzenleme bitti: true = kaydedildi, false = vazgeçildi.</summary>
+        public event System.Action<bool> Exited;
+        /// <summary>Çalışma kopyası değişti (taslak kaydı için).</summary>
+        public event System.Action SessionChanged;
+
         public bool Active { get; private set; }
         public LayoutEditSession Session { get; private set; }
         public string SelectedId => selectedId;
@@ -78,7 +85,7 @@ namespace BizimKedimiz.Editing
             feedback = editStore as ILayoutStoreFeedback;
             if (feedback != null)
                 feedback.Failed += ShowStoreFailure;
-            Session = new LayoutEditSession(editStore, presenter.Rooms, presenter.Openings);
+            Session = new LayoutEditSession(editStore, presenter.Rooms, presenter.Openings) { Step = GridStep };
             house.SetNavigationVisible(false);
             house.cameraRig.PreferPitch(EditPitch);
             Active = true;
@@ -87,6 +94,54 @@ namespace BizimKedimiz.Editing
             hud.SetEditing(true);
             Select(null);
             RefreshUndo();
+            Entered?.Invoke();
+        }
+
+        /// <summary>Izgaraya hizalama: açıkken 25 cm, kapalıyken 10 cm adım.</summary>
+        public static bool GridSnap
+        {
+            get => PlayerPrefs.GetInt(GridSnapKey, 0) == 1;
+            set
+            {
+                PlayerPrefs.SetInt(GridSnapKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
+
+        private const string GridSnapKey = "edit-grid-snap";
+        private static float GridStep => GridSnap ? Placement.CoarseGrid : Placement.Grid;
+
+        public void SetGridSnap(bool value)
+        {
+            GridSnap = value;
+            if (Session != null)
+                Session.Step = GridStep;
+        }
+
+        /// <summary>Yöneticinin oturumu dışarıdan değiştirdiği durumlarda (kopya, koleksiyon, taslak) görünümü tazeler.</summary>
+        public void Refresh(string select = null)
+        {
+            if (!Active)
+                return;
+            presenter.Sync(Session.Items);
+            Select(select ?? selectedId);
+            RefreshUndo();
+            SessionChanged?.Invoke();
+        }
+
+        public PlacementIssue DuplicateSelected()
+        {
+            if (!Active || selectedId == null)
+                return PlacementIssue.UnknownItem;
+            var issue = Session.Duplicate(selectedId, out var copy);
+            if (issue != PlacementIssue.None)
+            {
+                hud.Toast(Placement.Describe(issue));
+                return issue;
+            }
+            hud.Toast((ItemCatalog.Get(copy.product)?.title ?? "Eşya") + " çoğaltıldı");
+            Refresh(copy.id);
+            return issue;
         }
 
         public void Exit(bool save)
@@ -105,9 +160,12 @@ namespace BizimKedimiz.Editing
             house.cameraRig.PreferPitch(null);
             if (save)
             {
-                hud.Toast(Session.IsDirty ? "Düzen kaydediliyor" : "Değişiklik yok");
+                hud.Toast(Session.IsDirty || Decor.RoomLooks.HasDrafts ? "Düzen kaydediliyor" : "Değişiklik yok");
                 Session.Commit(editStore);
             }
+            else
+                hud.Toast("Değişikliklerden vazgeçildi");
+            Exited?.Invoke(save);
         }
 
         private void ShowStoreFailure(string message) => hud.Toast(message, 4f);
@@ -133,6 +191,7 @@ namespace BizimKedimiz.Editing
             else
                 Select(selectedId);
             RefreshUndo();
+            SessionChanged?.Invoke();
         }
 
         private void RefreshUndo() => hud.SetUndo(Session.CanUndo, Session.UndoDepth);
@@ -174,6 +233,7 @@ namespace BizimKedimiz.Editing
                 presenter.Sync(Session.Items);
                 Select(selectedId);
                 RefreshUndo();
+                SessionChanged?.Invoke();
             }
         }
 
@@ -209,6 +269,7 @@ namespace BizimKedimiz.Editing
             presenter.Sync(Session.Items);
             Select(item.id);
             RefreshUndo();
+            SessionChanged?.Invoke();
             return issue;
         }
 

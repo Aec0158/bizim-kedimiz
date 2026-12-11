@@ -46,6 +46,34 @@ namespace BizimKedimiz
             { new(128, 177, 205, 255), new(125, 137, 169, 255), new(53, 72, 107, 255) };
         private static readonly Color32[] SkyBottom =
             { new(231, 225, 201, 255), new(221, 174, 144, 255), new(112, 124, 151, 255) };
+        private Color? backdrop;
+
+        /// <summary>Odanın "dış fon" rengi: gökyüzü degradesini bu renge yaklaştırır (null = günün saatine göre).</summary>
+        public void SetBackdrop(Color? color)
+        {
+            if (backdrop == color) return;
+            backdrop = color;
+            ApplySky();
+        }
+
+        private void ApplySky()
+        {
+            if (sky == null || current < 0) return;
+            Color top = SkyTop[current], bottom = SkyBottom[current];
+            if (backdrop is Color tint)
+            {
+                // Gece daha az boyanır ki gün saati hâlâ okunabilsin.
+                var amount = current == 2 ? .45f : current == 1 ? .6f : .72f;
+                bottom = Color.Lerp(bottom, tint, amount);
+                top = Color.Lerp(top, tint, amount * .55f);
+            }
+            sky.SetColor("_Top", top);
+            sky.SetColor("_Bottom", bottom);
+            if (sceneCamera != null && sceneCamera.clearFlags != CameraClearFlags.Skybox)
+                sceneCamera.backgroundColor = backdrop is Color flat
+                    ? Color.Lerp(periods[current].background, flat, .6f) : periods[current].background;
+        }
+
         private ColorAdjustments exposure;
         private WhiteBalance whiteBalance;
 
@@ -145,11 +173,7 @@ namespace BizimKedimiz
                     sceneCamera.clearFlags = CameraClearFlags.Skybox;
                 }
             }
-            if (sky != null)
-            {
-                sky.SetColor("_Top", SkyTop[index]);
-                sky.SetColor("_Bottom", SkyBottom[index]);
-            }
+            ApplySky();
             if (bloom == null)
                 volume.profile.TryGet(out bloom);
             if (bloom != null)

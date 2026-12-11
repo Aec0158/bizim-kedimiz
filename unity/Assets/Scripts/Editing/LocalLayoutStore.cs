@@ -106,7 +106,8 @@ namespace BizimKedimiz.Editing
 
         public static PlacedItem Clone(PlacedItem i) => new()
         {
-            id = i.id, product = i.product, room = i.room, x = i.x, z = i.z, rotY = i.rotY, wall = i.wall, color = i.color
+            id = i.id, product = i.product, room = i.room, x = i.x, z = i.z, rotY = i.rotY, wall = i.wall, color = i.color,
+            art = i.art
         };
     }
 }

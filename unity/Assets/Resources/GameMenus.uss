@@ -1416,3 +1416,122 @@
 .cat-bond-angry { background-color: #fbe9e2; border-color: #efc4b3; }
 .cat-bond-love { background-color: #fdf0f2; border-color: #f2ccd3; }
 .cat-bond-card .menu-list-copy { margin-left: 14px; }
+
+/* ---------- Dekor: mağaza görünüm ürünleri ve tablo görüntüleyici (GameMenus.Decor.cs) ---------- */
+.decor-offer-thumb {
+    overflow: hidden;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    -unity-background-scale-mode: scale-and-crop;
+}
+.decor-offer-coat {
+    width: 56px;
+    height: 56px;
+    border-radius: 28px;
+    align-items: center;
+    justify-content: center;
+    border-width: 2px;
+    border-color: #fffaf6;
+}
+.decor-offer-glyph {
+    width: 30px;
+    height: 30px;
+    -unity-background-image-tint-color: #fffaf6;
+}
+
+#art-viewer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(28, 22, 20, 0.96);
+    padding: 18px 12px 16px 12px;
+    -unity-font-definition: initial;
+    -unity-font: resource("Fonts/DMSans-Regular");
+}
+#art-viewer Label,
+#art-viewer Button,
+#art-viewer .unity-text-element {
+    -unity-font-definition: initial;
+    -unity-font: resource("Fonts/DMSans-Regular");
+}
+.art-viewer-bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 18px;
+}
+.art-viewer-kicker {
+    color: #f3e6dc;
+    font-size: 15px;
+    flex-shrink: 1;
+    white-space: normal;
+}
+#art-viewer-stage {
+    flex-grow: 1;
+    margin: 10px 0;
+    overflow: hidden;
+}
+#art-viewer-image {
+    position: absolute;
+    -unity-background-scale-mode: stretch-to-fill;
+    align-items: center;
+    justify-content: center;
+}
+.art-viewer-tools {
+    flex-direction: row;
+    justify-content: center;
+}
+#art-viewer .art-viewer-button {
+    height: 42px;
+    min-width: 54px;
+    margin: 0 4px;
+    padding: 0 14px;
+    border-width: 0;
+    border-radius: 21px;
+    background-color: rgba(255, 250, 246, 0.14);
+    color: #fffaf6;
+    font-size: 17px;
+    flex-direction: row;
+    align-items: center;
+}
+#art-viewer .art-viewer-button .menu-button-icon {
+    width: 18px;
+    height: 18px;
+    margin-right: 6px;
+    -unity-background-image-tint-color: #fffaf6;
+}
+.art-viewer-caption {
+    margin-top: 12px;
+    align-items: center;
+}
+.art-viewer-title {
+    color: #fffaf6;
+    font-size: 19px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+.art-viewer-meta {
+    color: #d9c8bc;
+    font-size: 13px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin-top: 2px;
+}
+#art-viewer .art-viewer-link {
+    margin-top: 8px;
+    height: 36px;
+    padding: 0 16px;
+    border-width: 1px;
+    border-color: rgba(255, 250, 246, 0.4);
+    border-radius: 18px;
+    background-color: rgba(0, 0, 0, 0);
+    color: #f3e6dc;
+    font-size: 13px;
+}
+#art-viewer .menu-button-label {
+    color: #fffaf6;
+    font-size: 15px;
+}

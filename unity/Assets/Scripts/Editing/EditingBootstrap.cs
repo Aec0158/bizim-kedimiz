@@ -11,6 +11,7 @@ namespace BizimKedimiz.Editing
         public LayoutPresenter Presenter { get; private set; }
         public EditModeController Controller { get; private set; }
         public EditHud Hud { get; private set; }
+        public EditTools Tools { get; private set; }
 
         public static EditingRig Current { get; private set; }
 
@@ -26,6 +27,9 @@ namespace BizimKedimiz.Editing
             Hud.Init(house.GetComponent<UIDocument>(), previews);
             Controller = gameObject.AddComponent<EditModeController>();
             Controller.Init(house, Presenter, Hud);
+            Tools = gameObject.AddComponent<EditTools>();
+            Tools.Init(this);
+            gameObject.AddComponent<Decor.RoomDecor>().Init(house);
         }
 
         private void OnDestroy()

@@ -117,7 +117,7 @@ namespace BizimKedimiz.Arcade3D
             var vertical = cam.fieldOfView * Mathf.Deg2Rad / 2;
             var horizontal = Mathf.Atan(Mathf.Tan(vertical) * aspect);
             targetDistance = radius / Mathf.Sin(Mathf.Min(vertical, horizontal));
-            if (!smooth)
+            if (!smooth || MotionSettings.Reduced)
             {
                 focus = targetFocus;
                 distance = targetDistance;
@@ -145,6 +145,7 @@ namespace BizimKedimiz.Arcade3D
         /// <summary>Kamerayı kısa ve sönümlü sarsar (iniş, isabet).</summary>
         public void Kick(float amount = .05f)
         {
+            if (MotionSettings.Reduced) return;
             kick = Mathf.Max(kick, amount);
             kickStart = Time.time;
         }
@@ -210,6 +211,7 @@ namespace BizimKedimiz.Arcade3D
 
         public void Punch(Transform target, float amount = .14f, float duration = .32f)
         {
+            if (MotionSettings.Reduced) return;
             var baseScale = target.localScale;
             Animate(duration, t =>
             {
@@ -220,6 +222,7 @@ namespace BizimKedimiz.Arcade3D
 
         public void Shake(Transform target, float amount = .08f)
         {
+            if (MotionSettings.Reduced) return;
             var origin = target.localPosition;
             Animate(.35f, t => target.localPosition = origin + Vector3.right * Mathf.Sin(t * 30) * amount * (1 - t),
                 () => target.localPosition = origin, ("shake", target));
@@ -228,6 +231,11 @@ namespace BizimKedimiz.Arcade3D
         /// <summary>Nesneyi ölçek 0'dan esneyerek (isteğe bağlı yukarıdan düşerek) sahneye getirir.</summary>
         public void PopIn(Transform target, float delay, float duration = .42f, float drop = 0)
         {
+            if (MotionSettings.Reduced)
+            {
+                duration = Mathf.Min(duration, .15f);
+                drop = 0;
+            }
             var baseScale = target.localScale;
             var basePosition = target.localPosition;
             target.localScale = Vector3.zero;
@@ -274,6 +282,7 @@ namespace BizimKedimiz.Arcade3D
         /// <summary>Yüzeyden dışa doğru genişleyip sönen halka (tam isabet, yakalama).</summary>
         public void Ring(Vector3 localPosition, float size, Color colour, float duration = .6f)
         {
+            if (MotionSettings.Reduced) return;
             var go = Decal("Halka", null, RingTexture(), colour, localPosition, Vector2.one * size * .3f);
             var renderer = go.GetComponent<MeshRenderer>();
             var block = new MaterialPropertyBlock();
@@ -291,6 +300,7 @@ namespace BizimKedimiz.Arcade3D
         public void Puff(Vector3 localPosition, float spread, int count = 8, Color? tint = null)
         {
             if (overlay?.panel == null) return;
+            count = MotionSettings.Decorations(count);
             var colour = tint ?? new Color(1, .98f, .95f, .9f);
             var origin = ToHost(transform.position + localPosition);
             for (var i = 0; i < count; i++)
@@ -331,6 +341,7 @@ namespace BizimKedimiz.Arcade3D
             if (overlay?.panel == null) return;
             var center = ToHost(transform.position + localPosition);
             var colour = tint ?? new Color(1f, .82f, .35f);
+            count = MotionSettings.Decorations(count);
             for (var i = 0; i < count; i++)
             {
                 var star = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -369,7 +380,7 @@ namespace BizimKedimiz.Arcade3D
                 var w = label.layout.width > 0 ? label.layout.width : 160;
                 label.style.left = anchor.x - w / 2;
                 label.style.top = anchor.y - 40 - 50 * EaseOut(t);
-                var s = t < .18f ? Back(t / .18f) : 1;
+                var s = t < .18f && !MotionSettings.Reduced ? Back(t / .18f) : 1;
                 label.style.scale = new Scale(new Vector3(s, s, 1));
                 label.style.opacity = t < .7f ? 1 : 1 - (t - .7f) / .3f;
             }, label.RemoveFromHierarchy);

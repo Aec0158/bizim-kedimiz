@@ -6,6 +6,7 @@
     "Unity.RenderPipelines.Core.Runtime",
     "Unity.RenderPipelines.Universal.Runtime",
     "NativeGallery.Runtime",
-    "NativeFilePicker.Runtime"
+    "NativeFilePicker.Runtime",
+    "Unity.Notifications.Android"
   ]
 }

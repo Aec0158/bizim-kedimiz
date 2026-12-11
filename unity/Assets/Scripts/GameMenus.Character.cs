@@ -583,6 +583,7 @@ namespace BizimKedimiz
             Card("CC0 katkıcılar", string.Join(", ", items.Where(i => (string)i["license"] != "CC-BY 4.0")
                 .Select(i => (string)i["author"]).Where(a => !string.IsNullOrEmpty(a)).Distinct().OrderBy(a => a)));
             Card("Yazı tipleri", "DM Sans, Manrope ve Rye: SIL Open Font License 1.1.");
+            AddMusicCredits();
         }
 
         private void CharToast(string text)

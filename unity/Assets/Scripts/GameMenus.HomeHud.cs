@@ -181,6 +181,7 @@ namespace BizimKedimiz
                 else if (Hours("water") > 12) homeDetail.text = "Suyu bayatladı. Su kabına dokun, tazele.";
                 else if (Hours("bowl") > 24) homeDetail.text = "Mama kabı yıkanmayı bekliyor. Kaba dokun.";
                 else if (energy < 20) homeDetail.text = "Çok yorgun. Uyuması iyi gelir.";
+                OnHomeRefreshed(pet, houseCare, log, homeName.text, now);
             }
             catch (Exception error) { Debug.LogWarning("Kedi kartı güncellenemedi: " + error.Message); }
             finally { homeLoading = false; }

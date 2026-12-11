@@ -222,20 +222,34 @@ namespace BizimKedimiz
         /// <summary>Rekor kişi başına, oyun ve zorluk bazında ortak evde tutulur (eski uygulamanın gameScores şeması).</summary>
         private async Task SaveRecord(string game, int level, int score)
         {
-            try
+            // Ortak eve yazılamayan rekor cihazda bekler, bağlantı gelince gönderilir (GameMenus.Preferences.cs).
+            var room = Shared ? home.RoomId : null;
+            var uid = HomeUser;
+            if (room != null && Application.internetReachability == NetworkReachability.NotReachable)
             {
-                var path = $"{HomePath}/gameScores/{game}/{LevelKeys[level]}/{HomeUser}";
-                var previous = (int?)(await HomeDb.Read(path))?["score"];
-                if (previous.HasValue && previous.Value >= score) return;
-                await HomeDb.Update(HomePath, new Dictionary<string, object>
-                {
-                    [$"gameScores/{game}/{LevelKeys[level]}/{HomeUser}"] = new Dictionary<string, object>
-                    {
-                        ["score"] = score, ["at"] = HouseJson.Timestamp
-                    }
-                });
+                QueueRecord(room, uid, game, level, score);
+                return;
             }
-            catch (Exception error) { Debug.LogWarning("Rekor kaydedilemedi: " + error.Message); }
+            try { await WriteRecord(game, level, score); }
+            catch (Exception error)
+            {
+                if (room != null) QueueRecord(room, uid, game, level, score);
+                Debug.LogWarning("Rekor kaydedilemedi: " + error.Message);
+            }
+        }
+
+        private async Task WriteRecord(string game, int level, int score)
+        {
+            var path = $"{HomePath}/gameScores/{game}/{LevelKeys[level]}/{HomeUser}";
+            var previous = (int?)(await HomeDb.Read(path))?["score"];
+            if (previous.HasValue && previous.Value >= score) return;
+            await HomeDb.Update(HomePath, new Dictionary<string, object>
+            {
+                [$"gameScores/{game}/{LevelKeys[level]}/{HomeUser}"] = new Dictionary<string, object>
+                {
+                    ["score"] = score, ["at"] = HouseJson.Timestamp
+                }
+            });
         }
 
         /// <summary>Senin ve partnerinin bu oyun/zorluktaki rekoru.</summary>

@@ -11,13 +11,13 @@
     },
     "worlds": {
       "$code": {
-        ".write": "auth != null && $code.matches(/^[A-Z0-9]{10}$/) && !data.exists() && newData.child('owner').val() === auth.uid && !newData.child('partner').exists() && !newData.child('requests').exists() && !newData.child('notes').exists() && !newData.child('daily').exists() && !newData.child('plans').exists() && !newData.child('reunion').exists() && !newData.child('moods').exists() && !newData.child('live').exists() && !newData.child('liveRecords').exists() && !newData.child('furnishings').exists() && !newData.child('legacy').exists() && !newData.child('media').exists() && !newData.child('mediaIndex').exists() && !newData.child('home').exists()",
+        ".write": "(auth != null && $code.matches(/^[A-Z0-9]{10}$/) && !data.exists() && newData.child('owner').val() === auth.uid && !newData.child('partner').exists() && !newData.child('requests').exists() && !newData.child('notes').exists() && !newData.child('daily').exists() && !newData.child('plans').exists() && !newData.child('reunion').exists() && !newData.child('moods').exists() && !newData.child('live').exists() && !newData.child('liveRecords').exists() && !newData.child('furnishings').exists() && !newData.child('legacy').exists() && !newData.child('media').exists() && !newData.child('mediaIndex').exists() && !newData.child('home').exists()) || (auth != null && data.child('owner').val() === auth.uid && !newData.exists())",
         "owner": {
           ".validate": "newData.isString() && newData.val() === auth.uid && !data.exists()",
           ".read": "auth != null && (data.parent().child('owner').val() === auth.uid || data.parent().child('partner').val() === auth.uid)"
         },
         "partner": {
-          ".write": "auth != null && data.parent().child('owner').val() === auth.uid && !data.exists() && newData.isString() && data.parent().child('requests').child(newData.val()).exists() && newData.val() !== auth.uid",
+          ".write": "(auth != null && data.parent().child('owner').val() === auth.uid && !data.exists() && newData.isString() && data.parent().child('requests').child(newData.val()).exists() && newData.val() !== auth.uid) || (auth != null && data.exists() && !newData.exists() && (data.parent().child('owner').val() === auth.uid || data.val() === auth.uid))",
           ".validate": "newData.isString()",
           ".read": "auth != null && (data.parent().child('owner').val() === auth.uid || data.parent().child('partner').val() === auth.uid)"
         },

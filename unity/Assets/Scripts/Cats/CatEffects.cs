@@ -76,6 +76,7 @@ namespace BizimKedimiz.Cats
                 "lantern_glow" or "craft_sparks" => "#DC9353", _ => "#E9BC60"
             });
             particles.Play();
+            count = MotionSettings.Decorations(count);
             for (var i = 0; i < count; i++)
             {
                 var spread = Random.insideUnitSphere;

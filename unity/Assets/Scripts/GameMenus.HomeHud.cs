@@ -89,6 +89,7 @@ namespace BizimKedimiz
             homeFabs.Add(Fab("paw", "Bakım", () => CatHud.Current?.ShowCareMenu(!CatHud.Current.CareMenuOpen)));
             root.Add(homeFabs);
             BuildProgressHud(root);
+            BuildSurprise(root);
 
             house.pointerBlockers.Add(BlocksHome);
             house.insetProviders.Add(HomeInsets);
@@ -192,6 +193,7 @@ namespace BizimKedimiz
         {
             DisposePeople();
             DisposeProgressHud();
+            DisposeSurprise();
             HouseServices.Changed -= OnHomeChanged;
             if (house != null)
             {

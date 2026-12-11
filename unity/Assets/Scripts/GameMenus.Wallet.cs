@@ -53,7 +53,7 @@ namespace BizimKedimiz
             help.AddToClassList("menu-fold");
             help.Add(Text("Her bakım 3 Pati Parası ve 5 yıldız kazandırır. Oyunlarda her 20 puan bir yıldız ve bir Pati Parası daha ekler. Bazı eşyalar yeterli yıldıza ulaşınca açılır."));
             content.Add(help);
-            ScrollPills(new[] { "Mobilya ve dekor", "Odaya yerleştir" }, shopTab, picked =>
+            ScrollPills(new[] { "Mobilya ve dekor", "Odaya yerleştir", "Hediyeler" }, shopTab, picked =>
             {
                 shopTab = picked;
                 ResetContent();
@@ -75,6 +75,7 @@ namespace BizimKedimiz
             starsChip.Q<Label>().text = ledger.Stars.ToString();
             help.text = $"{ledger.Stars} yıldız · Nasıl kazanırım?";
             if (shopTab == 0) ShowDecor(body, ledger);
+            else if (shopTab == 2) ShowGiftShop(body, ledger);
             else ShowPlacement(body);
 
             var history = new Foldout { text = Shared ? "Ortak satın almalar" : "Son satın almalar", value = false };
@@ -83,7 +84,7 @@ namespace BizimKedimiz
             if (rows.Length == 0) history.Add(Text("Henüz bir şey almadınız."));
             foreach (var row in rows)
             {
-                var title = ItemCatalog.Get((string)row["item"])?.title ?? (string)row["item"];
+                var title = GiftCatalog.Get((string)row["item"])?.Title ?? ItemCatalog.Get((string)row["item"])?.title ?? (string)row["item"];
                 var who = NameOf((string)row["by"], (string)row["by"] == HomeUser ? "Sen" : "Partnerin");
                 history.Add(Text($"{title} · {(int?)row["price"] ?? 0} Pati Parası · {who}"));
             }

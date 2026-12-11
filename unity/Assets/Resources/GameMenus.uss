@@ -1571,3 +1571,113 @@
 #menu-page .quest-badge-title { font-size: 16px; color: #5b4537; -unity-font: resource("Fonts/DMSans-Bold"); -unity-text-align: middle-center; }
 #menu-page .quest-badge-detail { font-size: 13px; color: #8a7466; -unity-text-align: middle-center; }
 .quest-badge-earned { border-color: #e5b9bf; }
+/* ---------- Hediyeler (GameMenus.Gifts.cs) ---------- */
+.chat-presence-online { color: #4f8a5b; }
+.gift-kind-grid { flex-direction: row; flex-wrap: wrap; margin: 6px -4px 4px; }
+.gift-kind {
+    width: 31%;
+    min-width: 96px;
+    flex-grow: 1;
+    margin: 4px;
+    padding: 12px 6px;
+    border-radius: 20px;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    background-color: #fffaf6;
+    align-items: center;
+}
+.gift-kind-selected { border-color: #94434e; border-width: 2px; background-color: #fbeff0; }
+.gift-kind-empty { opacity: 0.6; }
+.gift-kind-icon { width: 26px; height: 26px; margin-bottom: 4px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #94434e; }
+#menu-page .gift-kind-title { font-size: 15px; color: #5b4537; -unity-font: resource("Fonts/DMSans-Bold"); -unity-text-align: middle-center; white-space: normal; }
+#menu-page .gift-kind-sub { font-size: 13px; color: #725a4b; margin-top: 2px; }
+.gift-note-field { margin: 4px 0 10px; min-height: 76px; }
+#menu-page .gift-history-note { margin-top: 8px; font-size: 15px; color: #725a4b; white-space: normal; }
+
+.gift-overlay, .gift-overlay Label, .gift-overlay Button {
+    -unity-font-definition: initial;
+    -unity-font: resource("Fonts/DMSans-Regular");
+}
+.gift-overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    padding: 24px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(50, 33, 28, 0.55);
+}
+.gift-card {
+    width: 100%;
+    max-width: 520px;
+    padding: 24px 20px 20px;
+    border-radius: 32px;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    background-color: #fffaf6;
+    align-items: center;
+}
+.gift-stage { width: 100%; height: 150px; align-items: center; justify-content: center; }
+.gift-hero {
+    width: 104px;
+    height: 104px;
+    border-radius: 52px;
+    align-items: center;
+    justify-content: center;
+    background-color: #f6e4e7;
+    scale: 1 1;
+    transition-property: scale, background-color;
+    transition-duration: 0.45s, 0.45s;
+    transition-timing-function: ease-out-back;
+}
+.gift-hero-open { background-color: #fbe3a8; scale: 1.18 1.18; }
+.gift-hero-icon { width: 52px; height: 52px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #94434e; }
+.gift-confetti {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    margin-left: -10px;
+    margin-top: -10px;
+    opacity: 1;
+    -unity-background-scale-mode: scale-to-fit;
+    transition-property: translate, opacity;
+    transition-duration: 1.1s, 1.1s;
+    transition-timing-function: ease-out;
+}
+.gift-overlay .gift-title {
+    margin: 6px 0 0;
+    font-size: 22px;
+    color: #5b4537;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    -unity-font: resource("Fonts/Manrope-ExtraBold");
+}
+.gift-overlay .gift-sub { margin: 6px 0 0; font-size: 16px; color: #725a4b; white-space: normal; -unity-text-align: middle-center; }
+.gift-overlay .gift-note {
+    margin: 12px 0 0;
+    padding: 10px 16px;
+    border-radius: 18px;
+    background-color: #fbeff0;
+    color: #94434e;
+    font-size: 17px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+.gift-actions { flex-direction: row; align-self: stretch; margin-top: 18px; }
+.gift-overlay .gift-primary,
+.gift-overlay .gift-secondary {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-height: 48px;
+    margin: 0 4px;
+    border-radius: 24px;
+    border-width: 1px;
+    font-size: 16px;
+    -unity-font: resource("Fonts/DMSans-Bold");
+}
+.gift-overlay .gift-primary { border-color: #94434e; background-color: #94434e; color: #ffffff; }
+.gift-overlay .gift-secondary { border-color: #e3d7d4; background-color: #fffaf6; color: #5b4537; }

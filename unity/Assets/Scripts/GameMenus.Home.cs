@@ -148,6 +148,7 @@ namespace BizimKedimiz
             public int PairedGames;
             public JToken Purchases, Log, Members;
             public readonly HashSet<string> Owned = new();
+            public readonly Dictionary<string, int> Stock = new();   // shop/stock: hediye gibi tüketilen ürünler
             public int Coins => Math.Max(0, Cares * 3 + TeamDays * 15 + GameStars + ElmasCoins - Spent);
             public int Stars => Cares * 5 + TeamDays * 20 + GameStars;
         }
@@ -193,6 +194,8 @@ namespace BizimKedimiz
             ledger.Count = Math.Max((int?)shop?["meta"]?["count"] ?? 0, HouseJson.Entries(ledger.Purchases).Count());
             foreach (var (id, value) in HouseJson.Entries(shop?["owned"]))
                 if (value.Type == JTokenType.Boolean && (bool)value) ledger.Owned.Add(id);
+            foreach (var kind in GiftCatalog.Shop)
+                ledger.Stock[kind.Id] = GiftModel.StockOf(shop?["stock"], kind.Id);
             if (!Shared)
             {
                 // Purchases made before the shared wallet existed stay valid on this device.

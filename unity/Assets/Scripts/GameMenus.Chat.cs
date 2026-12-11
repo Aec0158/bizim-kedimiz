@@ -76,6 +76,7 @@ namespace BizimKedimiz
                 return;
             }
 
+            ShowPartnerPresence(presence, list);
             BuildComposer(partner, list);
             JToken previous = null;
             var loading = false;
@@ -100,6 +101,20 @@ namespace BizimKedimiz
                 catch (Exception error) { status.text = error.Message; }
                 finally { loading = false; }
             }
+        }
+
+        /// <summary>Başlıktaki alt satır: partnerin "Çevrimiçi" ya da "En son … önce görüldü" durumu (kural PresenceStatus'ta).</summary>
+        private void ShowPartnerPresence(Label label, VisualElement owner)
+        {
+            WatchPartner();
+            void Update()
+            {
+                var text = PartnerPresenceText;
+                label.text = text ?? "Ortak sohbetiniz";
+                label.EnableInClassList("chat-presence-online", text != null && PartnerOnline);
+            }
+            Update();
+            owner.schedule.Execute(Update).Every(2000).Until(() => owner.panel == null);
         }
 
         private void ScrollToEnd(bool immediate)

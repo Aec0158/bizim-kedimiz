@@ -19,7 +19,6 @@ namespace BizimKedimiz
     // görünür. Her iki telefon da home/presence/{uid} kaydını izler; hareketler oradan eşlenir.
     internal sealed partial class GameMenus
     {
-        private const long OnlineWindowMs = 45000;
         private const long HeartbeatMs = 15000;
 
         private sealed class Person
@@ -60,8 +59,12 @@ namespace BizimKedimiz
 
         private long NowMs => HouseServices.Session?.ServerNow ?? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
-        private bool PartnerOnline => partnerPresence != null && (bool?)partnerPresence["offline"] != true &&
-            NowMs - ((long?)partnerPresence["at"] ?? 0) < OnlineWindowMs;
+        private bool PartnerOnline => partnerPresence != null && PresenceStatus.IsOnline(
+            (long?)partnerPresence["at"] ?? 0, (bool?)partnerPresence["offline"] == true, NowMs);
+
+        /// <summary>"Çevrimiçi" ya da "En son 5 dakika önce görüldü"; partnerin kaydı yoksa null. Sohbet başlığı gösterir.</summary>
+        private string PartnerPresenceText => partnerPresence == null ? null : PresenceStatus.Describe(
+            (long?)partnerPresence["at"] ?? 0, (bool?)partnerPresence["offline"] == true, NowMs);
 
         // ---------- Kurulum ----------
 

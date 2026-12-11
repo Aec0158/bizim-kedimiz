@@ -257,3 +257,29 @@
     font-size: 14px;
     -unity-font: resource("Fonts/DMSans-Bold");
 }
+/* Partnerden gelen sürpriz göstergesi (GameMenus.Gifts.cs). */
+.home-surprise, .home-surprise Label {
+    -unity-font-definition: initial;
+    -unity-font: resource("Fonts/DMSans-Bold");
+}
+.home-surprise {
+    position: absolute;
+    left: 12px;
+    top: 196px;
+    flex-direction: row;
+    align-items: center;
+    margin: 0;
+    padding: 10px 16px 10px 12px;
+    border-radius: 24px;
+    border-width: 1px;
+    border-color: #e5b9bf;
+    background-color: #94434e;
+    scale: 1 1;
+    transition-property: scale;
+    transition-duration: 0.8s;
+    transition-timing-function: ease-in-out;
+}
+.home-surprise:active { background-color: #7a3540; }
+.home-surprise-big { scale: 1.07 1.07; }
+.home-surprise-icon { width: 20px; height: 20px; margin-right: 6px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #ffe3a8; }
+.home-surprise .home-surprise-label { margin: 0; padding: 0; font-size: 16px; color: #ffffff; }

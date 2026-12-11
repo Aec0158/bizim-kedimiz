@@ -358,6 +358,7 @@ namespace BizimKedimiz
 
             ListRow("user", "honey", "Karakterim", "Yüzün, saçın, kıyafetlerin: evdeki seni tasarla", ShowCharacter);
             ListRow("heartfill", "berry", "Kedimiz", "Kişiliği ve ikinize karşı duyguları", ShowCatPage);
+            ListRow("trophy", "honey", "Görevler ve rozetler", "Bugün, ortak görevler, seri, seviye ve rozetler", ShowQuests);
             ListRow("cat", "honey", "Kedilerim", "Kedini seç, adını değiştir", ShowMyCats);
             ListRow("diamond", "sky", "Elmas ve Pass", "Elmas, Pass ve Pati Parası", ShowElmas);
             ListRow("images", "honey", "Anı albümü", "Birlikte biriktirdiğiniz kareler", () => ShowAlbum(0));

@@ -144,7 +144,9 @@ namespace BizimKedimiz
         private sealed class Ledger
         {
             public int Cares, TeamDays, GameStars, ElmasCoins, Spent, Count;
-            public JToken Purchases;
+            /// <summary>İkinizin de skoru olan oyun sayısı ("Birlikte oyun turu" görevi).</summary>
+            public int PairedGames;
+            public JToken Purchases, Log, Members;
             public readonly HashSet<string> Owned = new();
             public int Coins => Math.Max(0, Cares * 3 + TeamDays * 15 + GameStars + ElmasCoins - Spent);
             public int Stars => Cares * 5 + TeamDays * 20 + GameStars;
@@ -169,10 +171,20 @@ namespace BizimKedimiz
 
             var memberIds = new HashSet<string>(HouseJson.Entries(members).Select(m => (string)m.Value).Where(v => v != null));
             foreach (var (_, levels) in HouseJson.Entries(scores))
-            foreach (var (_, players) in HouseJson.Entries(levels))
-            foreach (var (uid, record) in HouseJson.Entries(players))
-                if (memberIds.Count == 0 || memberIds.Contains(uid))
-                    ledger.GameStars += Math.Min(100, ((int?)record?["score"] ?? 0) / 20);
+            {
+                var players = new HashSet<string>();
+                foreach (var (_, scored) in HouseJson.Entries(levels))
+                foreach (var (uid, record) in HouseJson.Entries(scored))
+                    if (memberIds.Count == 0 || memberIds.Contains(uid))
+                    {
+                        var score = (int?)record?["score"] ?? 0;
+                        ledger.GameStars += Math.Min(100, score / 20);
+                        if (score > 0) players.Add(uid);
+                    }
+                if (players.Count >= 2) ledger.PairedGames++;
+            }
+            ledger.Log = log;
+            ledger.Members = members;
 
             ledger.ElmasCoins = Math.Max(0, (int?)elmas ?? 0);
             ledger.Purchases = shop?["purchases"];

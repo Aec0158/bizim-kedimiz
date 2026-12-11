@@ -1416,3 +1416,158 @@
 .cat-bond-angry { background-color: #fbe9e2; border-color: #efc4b3; }
 .cat-bond-love { background-color: #fdf0f2; border-color: #f2ccd3; }
 .cat-bond-card .menu-list-copy { margin-left: 14px; }
+
+/* ---------- Görevler ve rozetler (GameMenus.Quests.cs) ---------- */
+.quest-level-badge {
+    width: 64px;
+    height: 64px;
+    border-radius: 32px;
+    background-color: #94434e;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+#menu-page .quest-level-number { font-size: 28px; color: #ffffff; -unity-font: resource("Fonts/Manrope-ExtraBold"); -unity-text-align: middle-center; }
+.menu-hero-card .menu-profile-row { margin: 8px 0 14px; align-items: center; }
+
+/* Bugün */
+.quest-today-card { padding: 14px 14px 8px; }
+.quest-care-row { flex-direction: row; margin-bottom: 8px; }
+#menu-page .quest-care-chip {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-height: 74px;
+    margin: 0 3px;
+    padding: 6px 2px;
+    border-radius: 18px;
+    border-color: #efd9dc;
+    background-color: #fbeff0;
+    align-items: center;
+    justify-content: center;
+}
+#menu-page .quest-care-chip-wait { background-color: #f6f1ee; border-color: #e6dbd8; }
+#menu-page .quest-care-chip:disabled { opacity: 0.75; }
+.quest-care-chip-icon { width: 22px; height: 22px; -unity-background-image-tint-color: #94434e; }
+#menu-page .quest-care-chip-label { margin-top: 3px; font-size: 14px; color: #5b4537; -unity-font: resource("Fonts/DMSans-Bold"); -unity-text-align: middle-center; }
+#menu-page .quest-care-chip-time { font-size: 12px; color: #8a7466; -unity-text-align: middle-center; }
+.quest-today-item {
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 2px;
+    border-top-width: 1px;
+    border-color: #efe5e2;
+}
+.quest-today-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 21px;
+    background-color: #f6e4e7;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.quest-today-house .quest-today-badge { background-color: #e2ebf4; }
+.quest-today-question .quest-today-badge { background-color: #ebe6f2; }
+.quest-today-quest .quest-today-badge { background-color: #f5e8d9; }
+.quest-today-icon { width: 20px; height: 20px; -unity-background-image-tint-color: #94434e; }
+.quest-today-copy { flex-grow: 1; flex-shrink: 1; margin: 0 10px 0 12px; }
+#menu-page .quest-today-title { font-size: 17px; color: #5b4537; -unity-font: resource("Fonts/DMSans-Bold"); }
+#menu-page .quest-today-detail { font-size: 14px; color: #8a7466; }
+#menu-page .quest-today-action {
+    min-height: 40px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    border-color: #94434e;
+    background-color: #94434e;
+    color: #ffffff;
+    font-size: 15px;
+    flex-shrink: 0;
+}
+.quest-today-done { flex-direction: row; align-items: center; padding: 10px 2px 8px; }
+.quest-today-done-icon { width: 30px; height: 30px; -unity-background-image-tint-color: #5e7d61; }
+
+/* Partner serisi */
+.quest-streak-complete { background-color: #f3f5ee; border-color: #dfe5d8; }
+.quest-streak-people { flex-direction: row; margin: 12px 0 8px; }
+.quest-streak-person {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-direction: row;
+    align-items: center;
+    margin-right: 8px;
+    padding: 10px;
+    border-radius: 18px;
+    background-color: #f6f1ee;
+}
+.quest-streak-person .menu-list-copy { margin: 0 0 0 8px; }
+#menu-page .quest-streak-person .menu-list-title { font-size: 16px; }
+#menu-page .quest-streak-person .menu-list-detail { font-size: 13px; }
+.quest-streak-done { background-color: #e7ece3; }
+.quest-streak-person-icon { width: 20px; height: 20px; -unity-background-image-tint-color: #b07a3d; }
+.quest-streak-done .quest-streak-person-icon { -unity-background-image-tint-color: #5e7d61; }
+.quest-streak-week { flex-direction: row; margin-top: 4px; }
+.quest-streak-day {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 2px;
+    padding: 6px 0;
+    border-radius: 14px;
+    background-color: #f6f1ee;
+}
+.quest-streak-day-done { background-color: #94434e; }
+#menu-page .quest-streak-day-name { font-size: 12px; color: #725a4b; -unity-text-align: middle-center; }
+#menu-page .quest-streak-day-done .quest-streak-day-name { color: #ffffff; }
+#menu-page .quest-streak-day-mark { font-size: 13px; color: #b9a59a; -unity-text-align: middle-center; }
+.quest-streak-day-icon { width: 16px; height: 16px; margin-top: 2px; -unity-background-image-tint-color: #ffffff; }
+
+/* Görev kartları */
+.quest-card { padding: 16px 18px; }
+.quest-card-done { background-color: #f3f5ee; border-color: #dfe5d8; }
+.quest-card-head { flex-direction: row; align-items: center; margin-bottom: 4px; }
+.quest-card-check { width: 20px; height: 20px; margin-right: 6px; -unity-background-image-tint-color: #5e7d61; }
+#menu-page .quest-card-title { flex-grow: 1; flex-shrink: 1; font-size: 19px; color: #5b4537; -unity-font: resource("Fonts/DMSans-Bold"); }
+#menu-page .quest-card-count { font-size: 15px; color: #94434e; -unity-font: resource("Fonts/DMSans-Bold"); }
+.quest-card ProgressBar { margin: 10px 0 6px; }
+.quest-card-done .unity-progress-bar__progress { background-color: #7e9d80; }
+#menu-page .quest-card-reward { font-size: 14px; color: #8a7466; margin-bottom: 4px; }
+
+/* Büyüme */
+.quest-growth-steps { flex-direction: row; margin: 6px 0 12px; }
+.quest-growth-step { flex-grow: 1; flex-basis: 0; align-items: center; }
+.quest-growth-dot {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    border-width: 2px;
+    border-color: #e6dbd8;
+    background-color: #fffaf6;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+.quest-growth-reached .quest-growth-dot { background-color: #94434e; border-color: #94434e; }
+.quest-growth-check { width: 18px; height: 18px; -unity-background-image-tint-color: #ffffff; }
+#menu-page .quest-growth-number { font-size: 14px; color: #8a7466; -unity-font: resource("Fonts/DMSans-Bold"); -unity-text-align: middle-center; }
+#menu-page .quest-growth-title { font-size: 15px; color: #5b4537; -unity-font: resource("Fonts/DMSans-Bold"); -unity-text-align: middle-center; }
+#menu-page .quest-growth-note { font-size: 12px; color: #8a7466; -unity-text-align: middle-center; }
+
+/* Rozetler */
+.quest-badge-grid { flex-direction: row; flex-wrap: wrap; justify-content: space-between; margin-bottom: 8px; }
+.quest-badge {
+    width: 48.5%;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 16px 10px;
+    border-radius: 22px;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    background-color: #fffaf6;
+}
+.quest-badge-locked { opacity: 0.7; }
+.quest-badge .menu-round-icon { margin-bottom: 8px; }
+#menu-page .quest-badge-title { font-size: 16px; color: #5b4537; -unity-font: resource("Fonts/DMSans-Bold"); -unity-text-align: middle-center; }
+#menu-page .quest-badge-detail { font-size: 13px; color: #8a7466; -unity-text-align: middle-center; }
+.quest-badge-earned { border-color: #e5b9bf; }

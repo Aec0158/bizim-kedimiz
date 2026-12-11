@@ -39,24 +39,27 @@ namespace BizimKedimiz
             var position = transform.position;
             var step = Vector3.ProjectOnPlane(position - previous, Vector3.up).magnitude;
             previous = position;
+            // A kitten is smaller than the scene's adult cat: its stride and paw lift shrink with it.
+            var size = walker.SizeRatio;
+            var stride = Stride * size;
 
-            if (!walker.Walking || step > Stride)
+            if (!walker.Walking || step > stride)
             {
                 distance = 0;
                 weight = 0;
                 return;
             }
 
-            distance = Mathf.Repeat(distance + step, Stride);
+            distance = Mathf.Repeat(distance + step, stride);
             var starting = weight == 0;
             weight = Mathf.MoveTowards(weight, 1, Time.deltaTime * 12);
             foreach (var leg in legs)
             {
-                var cycle = Mathf.Repeat(distance / Stride + leg.phase, 1);
+                var cycle = Mathf.Repeat(distance / stride + leg.phase, 1);
                 var swing = cycle >= Stance;
-                var lead = Target(leg, Stance * Stride * .5f);
+                var lead = Target(leg, Stance * stride * .5f);
                 if (starting)
-                    leg.plant = Target(leg, (Stance * .5f - Mathf.Min(cycle, Stance)) * Stride);
+                    leg.plant = Target(leg, (Stance * .5f - Mathf.Min(cycle, Stance)) * stride);
 
                 if (!swing && leg.wasSwinging)
                     leg.plant = lead;
@@ -67,7 +70,7 @@ namespace BizimKedimiz
                 {
                     var t = Mathf.InverseLerp(Stance, 1, cycle);
                     desired = Vector3.Lerp(leg.plant, lead, Mathf.SmoothStep(0, 1, t));
-                    desired.y += Mathf.Sin(t * Mathf.PI) * Lift;
+                    desired.y += Mathf.Sin(t * Mathf.PI) * Lift * size;
                 }
 
                 var animated = leg.lower.TransformPoint(leg.pawInLower);

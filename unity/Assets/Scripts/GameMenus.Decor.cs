@@ -12,7 +12,7 @@ namespace BizimKedimiz
     // Dekor: mağazadaki tüy renkleri ve duvar kâğıtları, oda görünümü kaydının nereye yazılacağı ve tablo görüntüleyici.
     internal sealed partial class GameMenus
     {
-        private const int LooksShopTab = 2;
+        private const int LooksShopTab = 3;
         private VisualElement artViewer;
 
         /// <summary>Düzenleyicinin ihtiyaç duyduğu ana menü bağlantılarını kurar (kurucu bir kez çağırır).</summary>

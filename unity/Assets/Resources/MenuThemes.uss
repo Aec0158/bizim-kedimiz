@@ -780,6 +780,239 @@
     background-color: #e3eee3;
     border-color: #e3eee3;
 }
+.theme-bahce .quest-level-badge {
+    background-color: #386447;
+}
+.theme-bahce #menu-page .quest-level-number {
+    color: #ffffff;
+}
+.theme-bahce #menu-page .quest-care-chip {
+    border-color: #cddbc6;
+    background-color: #e3eee3;
+}
+.theme-bahce #menu-page .quest-care-chip-wait {
+    background-color: #eef3e6;
+    border-color: #cddbc6;
+}
+.theme-bahce .quest-care-chip-icon {
+    -unity-background-image-tint-color: #386447;
+}
+.theme-bahce #menu-page .quest-care-chip-label {
+    color: #284634;
+}
+.theme-bahce #menu-page .quest-care-chip-time {
+    color: #496450;
+}
+.theme-bahce .quest-today-item {
+    border-color: #e3ecd9;
+}
+.theme-bahce .quest-today-badge {
+    background-color: #e3eee3;
+}
+.theme-bahce .quest-today-house .quest-today-badge {
+    background-color: #e2ebf4;
+}
+.theme-bahce .quest-today-question .quest-today-badge {
+    background-color: #ebe6f2;
+}
+.theme-bahce .quest-today-quest .quest-today-badge {
+    background-color: #f5e8d9;
+}
+.theme-bahce .quest-today-icon {
+    -unity-background-image-tint-color: #386447;
+}
+.theme-bahce #menu-page .quest-today-title {
+    color: #284634;
+}
+.theme-bahce #menu-page .quest-today-detail {
+    color: #496450;
+}
+.theme-bahce #menu-page .quest-today-action {
+    border-color: #386447;
+    background-color: #386447;
+    color: #ffffff;
+}
+.theme-bahce .quest-today-done-icon {
+    -unity-background-image-tint-color: #5e7d61;
+}
+.theme-bahce .quest-streak-complete {
+    background-color: #f3f5ee;
+    border-color: #dfe5d8;
+}
+.theme-bahce .quest-streak-person {
+    background-color: #eef3e6;
+}
+.theme-bahce .quest-streak-done {
+    background-color: #e7ece3;
+}
+.theme-bahce .quest-streak-person-icon {
+    -unity-background-image-tint-color: #b07a3d;
+}
+.theme-bahce .quest-streak-done .quest-streak-person-icon {
+    -unity-background-image-tint-color: #5e7d61;
+}
+.theme-bahce .quest-streak-day {
+    background-color: #eef3e6;
+}
+.theme-bahce .quest-streak-day-done {
+    background-color: #386447;
+}
+.theme-bahce #menu-page .quest-streak-day-name {
+    color: #496450;
+}
+.theme-bahce #menu-page .quest-streak-day-done .quest-streak-day-name {
+    color: #ffffff;
+}
+.theme-bahce #menu-page .quest-streak-day-mark {
+    color: #cddbc6;
+}
+.theme-bahce .quest-streak-day-icon {
+    -unity-background-image-tint-color: #ffffff;
+}
+.theme-bahce .quest-card-done {
+    background-color: #f3f5ee;
+    border-color: #dfe5d8;
+}
+.theme-bahce .quest-card-check {
+    -unity-background-image-tint-color: #5e7d61;
+}
+.theme-bahce #menu-page .quest-card-title {
+    color: #284634;
+}
+.theme-bahce #menu-page .quest-card-count {
+    color: #386447;
+}
+.theme-bahce .quest-card-done .unity-progress-bar__progress {
+    background-color: #7e9d80;
+}
+.theme-bahce #menu-page .quest-card-reward {
+    color: #496450;
+}
+.theme-bahce .quest-growth-dot {
+    border-color: #cddbc6;
+    background-color: #fcfff8;
+}
+.theme-bahce .quest-growth-reached .quest-growth-dot {
+    background-color: #386447;
+    border-color: #386447;
+}
+.theme-bahce .quest-growth-check {
+    -unity-background-image-tint-color: #ffffff;
+}
+.theme-bahce #menu-page .quest-growth-number {
+    color: #496450;
+}
+.theme-bahce #menu-page .quest-growth-title {
+    color: #284634;
+}
+.theme-bahce #menu-page .quest-growth-note {
+    color: #496450;
+}
+.theme-bahce .quest-badge {
+    border-color: #cddbc6;
+    background-color: #fcfff8;
+}
+.theme-bahce #menu-page .quest-badge-title {
+    color: #284634;
+}
+.theme-bahce #menu-page .quest-badge-detail {
+    color: #496450;
+}
+.theme-bahce .quest-badge-earned {
+    border-color: #9cbba0;
+}
+.theme-bahce .chat-presence-online {
+    color: #4f8a5b;
+}
+.theme-bahce .gift-kind {
+    border-color: #cddbc6;
+    background-color: #fcfff8;
+}
+.theme-bahce .gift-kind-selected {
+    border-color: #386447;
+    background-color: #e3eee3;
+}
+.theme-bahce .gift-kind-icon {
+    -unity-background-image-tint-color: #386447;
+}
+.theme-bahce #menu-page .gift-kind-title {
+    color: #284634;
+}
+.theme-bahce #menu-page .gift-kind-sub {
+    color: #496450;
+}
+.theme-bahce #menu-page .gift-history-note {
+    color: #496450;
+}
+.theme-bahce .decor-offer-thumb {
+    border-color: #cddbc6;
+}
+.theme-bahce .decor-offer-coat {
+    border-color: #fcfff8;
+}
+.theme-bahce .decor-offer-glyph {
+    -unity-background-image-tint-color: #fcfff8;
+}
+.theme-bahce #art-viewer {
+    background-color: rgba(50, 33, 28, 0.55);
+}
+.theme-bahce .gift-card {
+    border-color: #cddbc6;
+    background-color: #fcfff8;
+}
+.theme-bahce .gift-hero {
+    background-color: #e3eee3;
+}
+.theme-bahce .gift-hero-open {
+    background-color: #fbe3a8;
+}
+.theme-bahce .gift-hero-icon {
+    -unity-background-image-tint-color: #386447;
+}
+.theme-bahce .gift-overlay .gift-title {
+    color: #284634;
+}
+.theme-bahce .gift-overlay .gift-sub {
+    color: #496450;
+}
+.theme-bahce .gift-overlay .gift-note {
+    background-color: #e3eee3;
+    color: #386447;
+}
+.theme-bahce .gift-overlay .gift-primary {
+    border-color: #386447;
+    background-color: #386447;
+    color: #ffffff;
+}
+.theme-bahce .gift-overlay .gift-secondary {
+    border-color: #cddbc6;
+    background-color: #fcfff8;
+    color: #284634;
+}
+.theme-bahce .art-viewer-kicker {
+    color: #f3e6dc;
+}
+.theme-bahce #art-viewer .art-viewer-button {
+    background-color: rgba(252, 255, 248, 0.14);
+    color: #fcfff8;
+}
+.theme-bahce #art-viewer .art-viewer-button .menu-button-icon {
+    -unity-background-image-tint-color: #fcfff8;
+}
+.theme-bahce .art-viewer-title {
+    color: #fcfff8;
+}
+.theme-bahce .art-viewer-meta {
+    color: #cddbc6;
+}
+.theme-bahce #art-viewer .art-viewer-link {
+    border-color: rgba(252, 255, 248, 0.4);
+    background-color: rgba(0, 0, 0, 0);
+    color: #f3e6dc;
+}
+.theme-bahce #art-viewer .menu-button-label {
+    color: #fcfff8;
+}
 .theme-bahce .home-card {
     border-color: rgba(205, 219, 198, 0.9);
     background-color: rgba(252, 255, 248, 0.94);
@@ -869,6 +1102,109 @@
 }
 .theme-bahce .people-toast {
     background-color: rgba(40, 70, 52, 0.9);
+    color: #ffffff;
+}
+.theme-bahce .home-pill {
+    border-color: rgba(205, 219, 198, 0.9);
+    background-color: rgba(252, 255, 248, 0.94);
+}
+.theme-bahce .home-pill:active {
+    background-color: #e3ecd9;
+}
+.theme-bahce .home-pill-done {
+    background-color: #e7ece3;
+    border-color: #cdd9c8;
+}
+.theme-bahce .home-pill-icon {
+    -unity-background-image-tint-color: #386447;
+}
+.theme-bahce .home-progress-pills .home-pill-label {
+    color: #284634;
+}
+.theme-bahce .home-progress-pills .home-pill-count {
+    background-color: #386447;
+    color: #ffffff;
+}
+.theme-bahce .today-sheet {
+    border-color: rgba(205, 219, 198, 0.95);
+    background-color: rgba(252, 255, 248, 0.98);
+}
+.theme-bahce .today-sheet .today-sheet-heading {
+    color: #284634;
+}
+.theme-bahce .today-sheet-close {
+    background-color: #e3ecd9;
+}
+.theme-bahce .today-sheet-close-icon {
+    -unity-background-image-tint-color: #496450;
+}
+.theme-bahce .today-care-chip {
+    border-color: #cddbc6;
+    background-color: #e3eee3;
+}
+.theme-bahce .today-care-chip-wait {
+    background-color: #eef3e6;
+    border-color: #cddbc6;
+}
+.theme-bahce .today-care-chip-icon {
+    -unity-background-image-tint-color: #386447;
+}
+.theme-bahce .today-sheet .today-care-chip-label {
+    color: #284634;
+}
+.theme-bahce .today-sheet .today-care-chip-time {
+    color: #496450;
+}
+.theme-bahce .today-sheet-item {
+    border-color: #e3ecd9;
+}
+.theme-bahce .today-sheet-badge {
+    background-color: #e3eee3;
+}
+.theme-bahce .today-sheet-house .today-sheet-badge {
+    background-color: #e2ebf4;
+}
+.theme-bahce .today-sheet-question .today-sheet-badge {
+    background-color: #ebe6f2;
+}
+.theme-bahce .today-sheet-quest .today-sheet-badge {
+    background-color: #f5e8d9;
+}
+.theme-bahce .today-sheet-icon {
+    -unity-background-image-tint-color: #386447;
+}
+.theme-bahce .today-sheet .today-sheet-title {
+    color: #284634;
+}
+.theme-bahce .today-sheet .today-sheet-detail {
+    color: #496450;
+}
+.theme-bahce .today-sheet-action {
+    background-color: #386447;
+    color: #ffffff;
+}
+.theme-bahce .today-sheet .today-sheet-empty {
+    color: #5e7d61;
+}
+.theme-bahce .today-sheet .today-sheet-streak {
+    color: #496450;
+}
+.theme-bahce .today-sheet-more {
+    border-color: #9cbba0;
+    background-color: rgba(0, 0, 0, 0);
+    color: #386447;
+}
+.theme-bahce .home-surprise {
+    border-color: #9cbba0;
+    background-color: #386447;
+}
+.theme-bahce .home-surprise:active {
+    background-color: #386447;
+}
+.theme-bahce .home-surprise-icon {
+    -unity-background-image-tint-color: #ffe3a8;
+}
+.theme-bahce .home-surprise .home-surprise-label {
     color: #ffffff;
 }
 .theme-bahce #menu-page {
@@ -1654,6 +1990,239 @@
     background-color: #4c4e5e;
     border-color: #4c4e5e;
 }
+.theme-gece .quest-level-badge {
+    background-color: #f6d77a;
+}
+.theme-gece #menu-page .quest-level-number {
+    color: #1e2440;
+}
+.theme-gece #menu-page .quest-care-chip {
+    border-color: #566083;
+    background-color: #4c4e5e;
+}
+.theme-gece #menu-page .quest-care-chip-wait {
+    background-color: #1e2440;
+    border-color: #566083;
+}
+.theme-gece .quest-care-chip-icon {
+    -unity-background-image-tint-color: #f6d77a;
+}
+.theme-gece #menu-page .quest-care-chip-label {
+    color: #e9e4f7;
+}
+.theme-gece #menu-page .quest-care-chip-time {
+    color: #c6c1d9;
+}
+.theme-gece .quest-today-item {
+    border-color: #343e65;
+}
+.theme-gece .quest-today-badge {
+    background-color: #4c4e5e;
+}
+.theme-gece .quest-today-house .quest-today-badge {
+    background-color: #535d7f;
+}
+.theme-gece .quest-today-question .quest-today-badge {
+    background-color: #555c7e;
+}
+.theme-gece .quest-today-quest .quest-today-badge {
+    background-color: #575d7a;
+}
+.theme-gece .quest-today-icon {
+    -unity-background-image-tint-color: #f6d77a;
+}
+.theme-gece #menu-page .quest-today-title {
+    color: #e9e4f7;
+}
+.theme-gece #menu-page .quest-today-detail {
+    color: #c6c1d9;
+}
+.theme-gece #menu-page .quest-today-action {
+    border-color: #f6d77a;
+    background-color: #f6d77a;
+    color: #1e2440;
+}
+.theme-gece .quest-today-done-icon {
+    -unity-background-image-tint-color: #5e7d61;
+}
+.theme-gece .quest-streak-complete {
+    background-color: #565f7e;
+    border-color: #7f889c;
+}
+.theme-gece .quest-streak-person {
+    background-color: #1e2440;
+}
+.theme-gece .quest-streak-done {
+    background-color: #545d7c;
+}
+.theme-gece .quest-streak-person-icon {
+    -unity-background-image-tint-color: #b07a3d;
+}
+.theme-gece .quest-streak-done .quest-streak-person-icon {
+    -unity-background-image-tint-color: #5e7d61;
+}
+.theme-gece .quest-streak-day {
+    background-color: #1e2440;
+}
+.theme-gece .quest-streak-day-done {
+    background-color: #f6d77a;
+}
+.theme-gece #menu-page .quest-streak-day-name {
+    color: #c6c1d9;
+}
+.theme-gece #menu-page .quest-streak-day-done .quest-streak-day-name {
+    color: #1e2440;
+}
+.theme-gece #menu-page .quest-streak-day-mark {
+    color: #566083;
+}
+.theme-gece .quest-streak-day-icon {
+    -unity-background-image-tint-color: #1e2440;
+}
+.theme-gece .quest-card-done {
+    background-color: #565f7e;
+    border-color: #7f889c;
+}
+.theme-gece .quest-card-check {
+    -unity-background-image-tint-color: #5e7d61;
+}
+.theme-gece #menu-page .quest-card-title {
+    color: #e9e4f7;
+}
+.theme-gece #menu-page .quest-card-count {
+    color: #f6d77a;
+}
+.theme-gece .quest-card-done .unity-progress-bar__progress {
+    background-color: #7e9d80;
+}
+.theme-gece #menu-page .quest-card-reward {
+    color: #c6c1d9;
+}
+.theme-gece .quest-growth-dot {
+    border-color: #566083;
+    background-color: #2c3459;
+}
+.theme-gece .quest-growth-reached .quest-growth-dot {
+    background-color: #f6d77a;
+    border-color: #f6d77a;
+}
+.theme-gece .quest-growth-check {
+    -unity-background-image-tint-color: #1e2440;
+}
+.theme-gece #menu-page .quest-growth-number {
+    color: #c6c1d9;
+}
+.theme-gece #menu-page .quest-growth-title {
+    color: #e9e4f7;
+}
+.theme-gece #menu-page .quest-growth-note {
+    color: #c6c1d9;
+}
+.theme-gece .quest-badge {
+    border-color: #566083;
+    background-color: #2c3459;
+}
+.theme-gece #menu-page .quest-badge-title {
+    color: #e9e4f7;
+}
+.theme-gece #menu-page .quest-badge-detail {
+    color: #c6c1d9;
+}
+.theme-gece .quest-badge-earned {
+    border-color: #9e967f;
+}
+.theme-gece .chat-presence-online {
+    color: #4f8a5b;
+}
+.theme-gece .gift-kind {
+    border-color: #566083;
+    background-color: #2c3459;
+}
+.theme-gece .gift-kind-selected {
+    border-color: #f6d77a;
+    background-color: #4c4e5e;
+}
+.theme-gece .gift-kind-icon {
+    -unity-background-image-tint-color: #f6d77a;
+}
+.theme-gece #menu-page .gift-kind-title {
+    color: #e9e4f7;
+}
+.theme-gece #menu-page .gift-kind-sub {
+    color: #c6c1d9;
+}
+.theme-gece #menu-page .gift-history-note {
+    color: #c6c1d9;
+}
+.theme-gece .decor-offer-thumb {
+    border-color: #566083;
+}
+.theme-gece .decor-offer-coat {
+    border-color: #2c3459;
+}
+.theme-gece .decor-offer-glyph {
+    -unity-background-image-tint-color: #2c3459;
+}
+.theme-gece #art-viewer {
+    background-color: rgba(50, 33, 28, 0.55);
+}
+.theme-gece .gift-card {
+    border-color: #566083;
+    background-color: #2c3459;
+}
+.theme-gece .gift-hero {
+    background-color: #4c4e5e;
+}
+.theme-gece .gift-hero-open {
+    background-color: #585c71;
+}
+.theme-gece .gift-hero-icon {
+    -unity-background-image-tint-color: #f6d77a;
+}
+.theme-gece .gift-overlay .gift-title {
+    color: #e9e4f7;
+}
+.theme-gece .gift-overlay .gift-sub {
+    color: #c6c1d9;
+}
+.theme-gece .gift-overlay .gift-note {
+    background-color: #4c4e5e;
+    color: #f6d77a;
+}
+.theme-gece .gift-overlay .gift-primary {
+    border-color: #f6d77a;
+    background-color: #f6d77a;
+    color: #1e2440;
+}
+.theme-gece .gift-overlay .gift-secondary {
+    border-color: #566083;
+    background-color: #2c3459;
+    color: #e9e4f7;
+}
+.theme-gece .art-viewer-kicker {
+    color: #f3e6dc;
+}
+.theme-gece #art-viewer .art-viewer-button {
+    background-color: rgba(44, 52, 89, 0.14);
+    color: #2c3459;
+}
+.theme-gece #art-viewer .art-viewer-button .menu-button-icon {
+    -unity-background-image-tint-color: #2c3459;
+}
+.theme-gece .art-viewer-title {
+    color: #2c3459;
+}
+.theme-gece .art-viewer-meta {
+    color: #566083;
+}
+.theme-gece #art-viewer .art-viewer-link {
+    border-color: rgba(44, 52, 89, 0.4);
+    background-color: rgba(0, 0, 0, 0);
+    color: #f3e6dc;
+}
+.theme-gece #art-viewer .menu-button-label {
+    color: #2c3459;
+}
 .theme-gece .home-card {
     border-color: rgba(86, 96, 131, 0.9);
     background-color: rgba(44, 52, 89, 0.94);
@@ -1743,6 +2312,109 @@
 }
 .theme-gece .people-toast {
     background-color: rgba(233, 228, 247, 0.9);
+    color: #1e2440;
+}
+.theme-gece .home-pill {
+    border-color: rgba(86, 96, 131, 0.9);
+    background-color: rgba(44, 52, 89, 0.94);
+}
+.theme-gece .home-pill:active {
+    background-color: #343e65;
+}
+.theme-gece .home-pill-done {
+    background-color: #545d7c;
+    border-color: #7a8498;
+}
+.theme-gece .home-pill-icon {
+    -unity-background-image-tint-color: #f6d77a;
+}
+.theme-gece .home-progress-pills .home-pill-label {
+    color: #e9e4f7;
+}
+.theme-gece .home-progress-pills .home-pill-count {
+    background-color: #f6d77a;
+    color: #1e2440;
+}
+.theme-gece .today-sheet {
+    border-color: rgba(86, 96, 131, 0.95);
+    background-color: rgba(44, 52, 89, 0.98);
+}
+.theme-gece .today-sheet .today-sheet-heading {
+    color: #e9e4f7;
+}
+.theme-gece .today-sheet-close {
+    background-color: #343e65;
+}
+.theme-gece .today-sheet-close-icon {
+    -unity-background-image-tint-color: #c6c1d9;
+}
+.theme-gece .today-care-chip {
+    border-color: #566083;
+    background-color: #4c4e5e;
+}
+.theme-gece .today-care-chip-wait {
+    background-color: #1e2440;
+    border-color: #566083;
+}
+.theme-gece .today-care-chip-icon {
+    -unity-background-image-tint-color: #f6d77a;
+}
+.theme-gece .today-sheet .today-care-chip-label {
+    color: #e9e4f7;
+}
+.theme-gece .today-sheet .today-care-chip-time {
+    color: #c6c1d9;
+}
+.theme-gece .today-sheet-item {
+    border-color: #343e65;
+}
+.theme-gece .today-sheet-badge {
+    background-color: #4c4e5e;
+}
+.theme-gece .today-sheet-house .today-sheet-badge {
+    background-color: #535d7f;
+}
+.theme-gece .today-sheet-question .today-sheet-badge {
+    background-color: #555c7e;
+}
+.theme-gece .today-sheet-quest .today-sheet-badge {
+    background-color: #575d7a;
+}
+.theme-gece .today-sheet-icon {
+    -unity-background-image-tint-color: #f6d77a;
+}
+.theme-gece .today-sheet .today-sheet-title {
+    color: #e9e4f7;
+}
+.theme-gece .today-sheet .today-sheet-detail {
+    color: #c6c1d9;
+}
+.theme-gece .today-sheet-action {
+    background-color: #f6d77a;
+    color: #1e2440;
+}
+.theme-gece .today-sheet .today-sheet-empty {
+    color: #5e7d61;
+}
+.theme-gece .today-sheet .today-sheet-streak {
+    color: #c6c1d9;
+}
+.theme-gece .today-sheet-more {
+    border-color: #9e967f;
+    background-color: rgba(0, 0, 0, 0);
+    color: #f6d77a;
+}
+.theme-gece .home-surprise {
+    border-color: #9e967f;
+    background-color: #f6d77a;
+}
+.theme-gece .home-surprise:active {
+    background-color: #f6d77a;
+}
+.theme-gece .home-surprise-icon {
+    -unity-background-image-tint-color: #ffe3a8;
+}
+.theme-gece .home-surprise .home-surprise-label {
     color: #1e2440;
 }
 .theme-gece #menu-page {
@@ -2528,6 +3200,239 @@
     background-color: #fae1d5;
     border-color: #fae1d5;
 }
+.theme-seftali .quest-level-badge {
+    background-color: #933e29;
+}
+.theme-seftali #menu-page .quest-level-number {
+    color: #ffffff;
+}
+.theme-seftali #menu-page .quest-care-chip {
+    border-color: #efc7b5;
+    background-color: #fae1d5;
+}
+.theme-seftali #menu-page .quest-care-chip-wait {
+    background-color: #ffe2c7;
+    border-color: #efc7b5;
+}
+.theme-seftali .quest-care-chip-icon {
+    -unity-background-image-tint-color: #933e29;
+}
+.theme-seftali #menu-page .quest-care-chip-label {
+    color: #58362d;
+}
+.theme-seftali #menu-page .quest-care-chip-time {
+    color: #634035;
+}
+.theme-seftali .quest-today-item {
+    border-color: #ffeadb;
+}
+.theme-seftali .quest-today-badge {
+    background-color: #fae1d5;
+}
+.theme-seftali .quest-today-house .quest-today-badge {
+    background-color: #e2ebf4;
+}
+.theme-seftali .quest-today-question .quest-today-badge {
+    background-color: #ebe6f2;
+}
+.theme-seftali .quest-today-quest .quest-today-badge {
+    background-color: #f5e8d9;
+}
+.theme-seftali .quest-today-icon {
+    -unity-background-image-tint-color: #933e29;
+}
+.theme-seftali #menu-page .quest-today-title {
+    color: #58362d;
+}
+.theme-seftali #menu-page .quest-today-detail {
+    color: #634035;
+}
+.theme-seftali #menu-page .quest-today-action {
+    border-color: #933e29;
+    background-color: #933e29;
+    color: #ffffff;
+}
+.theme-seftali .quest-today-done-icon {
+    -unity-background-image-tint-color: #5e7d61;
+}
+.theme-seftali .quest-streak-complete {
+    background-color: #f3f5ee;
+    border-color: #dfe5d8;
+}
+.theme-seftali .quest-streak-person {
+    background-color: #ffe2c7;
+}
+.theme-seftali .quest-streak-done {
+    background-color: #e7ece3;
+}
+.theme-seftali .quest-streak-person-icon {
+    -unity-background-image-tint-color: #b07a3d;
+}
+.theme-seftali .quest-streak-done .quest-streak-person-icon {
+    -unity-background-image-tint-color: #5e7d61;
+}
+.theme-seftali .quest-streak-day {
+    background-color: #ffe2c7;
+}
+.theme-seftali .quest-streak-day-done {
+    background-color: #933e29;
+}
+.theme-seftali #menu-page .quest-streak-day-name {
+    color: #634035;
+}
+.theme-seftali #menu-page .quest-streak-day-done .quest-streak-day-name {
+    color: #ffffff;
+}
+.theme-seftali #menu-page .quest-streak-day-mark {
+    color: #efc7b5;
+}
+.theme-seftali .quest-streak-day-icon {
+    -unity-background-image-tint-color: #ffffff;
+}
+.theme-seftali .quest-card-done {
+    background-color: #f3f5ee;
+    border-color: #dfe5d8;
+}
+.theme-seftali .quest-card-check {
+    -unity-background-image-tint-color: #5e7d61;
+}
+.theme-seftali #menu-page .quest-card-title {
+    color: #58362d;
+}
+.theme-seftali #menu-page .quest-card-count {
+    color: #933e29;
+}
+.theme-seftali .quest-card-done .unity-progress-bar__progress {
+    background-color: #7e9d80;
+}
+.theme-seftali #menu-page .quest-card-reward {
+    color: #634035;
+}
+.theme-seftali .quest-growth-dot {
+    border-color: #efc7b5;
+    background-color: #fff6ef;
+}
+.theme-seftali .quest-growth-reached .quest-growth-dot {
+    background-color: #933e29;
+    border-color: #933e29;
+}
+.theme-seftali .quest-growth-check {
+    -unity-background-image-tint-color: #ffffff;
+}
+.theme-seftali #menu-page .quest-growth-number {
+    color: #634035;
+}
+.theme-seftali #menu-page .quest-growth-title {
+    color: #58362d;
+}
+.theme-seftali #menu-page .quest-growth-note {
+    color: #634035;
+}
+.theme-seftali .quest-badge {
+    border-color: #efc7b5;
+    background-color: #fff6ef;
+}
+.theme-seftali #menu-page .quest-badge-title {
+    color: #58362d;
+}
+.theme-seftali #menu-page .quest-badge-detail {
+    color: #634035;
+}
+.theme-seftali .quest-badge-earned {
+    border-color: #e8a087;
+}
+.theme-seftali .chat-presence-online {
+    color: #4f8a5b;
+}
+.theme-seftali .gift-kind {
+    border-color: #efc7b5;
+    background-color: #fff6ef;
+}
+.theme-seftali .gift-kind-selected {
+    border-color: #933e29;
+    background-color: #fae1d5;
+}
+.theme-seftali .gift-kind-icon {
+    -unity-background-image-tint-color: #933e29;
+}
+.theme-seftali #menu-page .gift-kind-title {
+    color: #58362d;
+}
+.theme-seftali #menu-page .gift-kind-sub {
+    color: #634035;
+}
+.theme-seftali #menu-page .gift-history-note {
+    color: #634035;
+}
+.theme-seftali .decor-offer-thumb {
+    border-color: #efc7b5;
+}
+.theme-seftali .decor-offer-coat {
+    border-color: #fff6ef;
+}
+.theme-seftali .decor-offer-glyph {
+    -unity-background-image-tint-color: #fff6ef;
+}
+.theme-seftali #art-viewer {
+    background-color: rgba(50, 33, 28, 0.55);
+}
+.theme-seftali .gift-card {
+    border-color: #efc7b5;
+    background-color: #fff6ef;
+}
+.theme-seftali .gift-hero {
+    background-color: #fae1d5;
+}
+.theme-seftali .gift-hero-open {
+    background-color: #fbe3a8;
+}
+.theme-seftali .gift-hero-icon {
+    -unity-background-image-tint-color: #933e29;
+}
+.theme-seftali .gift-overlay .gift-title {
+    color: #58362d;
+}
+.theme-seftali .gift-overlay .gift-sub {
+    color: #634035;
+}
+.theme-seftali .gift-overlay .gift-note {
+    background-color: #fae1d5;
+    color: #933e29;
+}
+.theme-seftali .gift-overlay .gift-primary {
+    border-color: #933e29;
+    background-color: #933e29;
+    color: #ffffff;
+}
+.theme-seftali .gift-overlay .gift-secondary {
+    border-color: #efc7b5;
+    background-color: #fff6ef;
+    color: #58362d;
+}
+.theme-seftali .art-viewer-kicker {
+    color: #f3e6dc;
+}
+.theme-seftali #art-viewer .art-viewer-button {
+    background-color: rgba(255, 246, 239, 0.14);
+    color: #fff6ef;
+}
+.theme-seftali #art-viewer .art-viewer-button .menu-button-icon {
+    -unity-background-image-tint-color: #fff6ef;
+}
+.theme-seftali .art-viewer-title {
+    color: #fff6ef;
+}
+.theme-seftali .art-viewer-meta {
+    color: #efc7b5;
+}
+.theme-seftali #art-viewer .art-viewer-link {
+    border-color: rgba(255, 246, 239, 0.4);
+    background-color: rgba(0, 0, 0, 0);
+    color: #f3e6dc;
+}
+.theme-seftali #art-viewer .menu-button-label {
+    color: #fff6ef;
+}
 .theme-seftali .home-card {
     border-color: rgba(239, 199, 181, 0.9);
     background-color: rgba(255, 246, 239, 0.94);
@@ -2617,6 +3522,109 @@
 }
 .theme-seftali .people-toast {
     background-color: rgba(88, 54, 45, 0.9);
+    color: #ffffff;
+}
+.theme-seftali .home-pill {
+    border-color: rgba(239, 199, 181, 0.9);
+    background-color: rgba(255, 246, 239, 0.94);
+}
+.theme-seftali .home-pill:active {
+    background-color: #ffeadb;
+}
+.theme-seftali .home-pill-done {
+    background-color: #e7ece3;
+    border-color: #cdd9c8;
+}
+.theme-seftali .home-pill-icon {
+    -unity-background-image-tint-color: #933e29;
+}
+.theme-seftali .home-progress-pills .home-pill-label {
+    color: #58362d;
+}
+.theme-seftali .home-progress-pills .home-pill-count {
+    background-color: #933e29;
+    color: #ffffff;
+}
+.theme-seftali .today-sheet {
+    border-color: rgba(239, 199, 181, 0.95);
+    background-color: rgba(255, 246, 239, 0.98);
+}
+.theme-seftali .today-sheet .today-sheet-heading {
+    color: #58362d;
+}
+.theme-seftali .today-sheet-close {
+    background-color: #ffeadb;
+}
+.theme-seftali .today-sheet-close-icon {
+    -unity-background-image-tint-color: #634035;
+}
+.theme-seftali .today-care-chip {
+    border-color: #efc7b5;
+    background-color: #fae1d5;
+}
+.theme-seftali .today-care-chip-wait {
+    background-color: #ffe2c7;
+    border-color: #efc7b5;
+}
+.theme-seftali .today-care-chip-icon {
+    -unity-background-image-tint-color: #933e29;
+}
+.theme-seftali .today-sheet .today-care-chip-label {
+    color: #58362d;
+}
+.theme-seftali .today-sheet .today-care-chip-time {
+    color: #634035;
+}
+.theme-seftali .today-sheet-item {
+    border-color: #ffeadb;
+}
+.theme-seftali .today-sheet-badge {
+    background-color: #fae1d5;
+}
+.theme-seftali .today-sheet-house .today-sheet-badge {
+    background-color: #e2ebf4;
+}
+.theme-seftali .today-sheet-question .today-sheet-badge {
+    background-color: #ebe6f2;
+}
+.theme-seftali .today-sheet-quest .today-sheet-badge {
+    background-color: #f5e8d9;
+}
+.theme-seftali .today-sheet-icon {
+    -unity-background-image-tint-color: #933e29;
+}
+.theme-seftali .today-sheet .today-sheet-title {
+    color: #58362d;
+}
+.theme-seftali .today-sheet .today-sheet-detail {
+    color: #634035;
+}
+.theme-seftali .today-sheet-action {
+    background-color: #933e29;
+    color: #ffffff;
+}
+.theme-seftali .today-sheet .today-sheet-empty {
+    color: #5e7d61;
+}
+.theme-seftali .today-sheet .today-sheet-streak {
+    color: #634035;
+}
+.theme-seftali .today-sheet-more {
+    border-color: #e8a087;
+    background-color: rgba(0, 0, 0, 0);
+    color: #933e29;
+}
+.theme-seftali .home-surprise {
+    border-color: #e8a087;
+    background-color: #933e29;
+}
+.theme-seftali .home-surprise:active {
+    background-color: #933e29;
+}
+.theme-seftali .home-surprise-icon {
+    -unity-background-image-tint-color: #ffe3a8;
+}
+.theme-seftali .home-surprise .home-surprise-label {
     color: #ffffff;
 }
 .theme-seftali #menu-page {
@@ -3402,6 +4410,239 @@
     background-color: #ebe4f8;
     border-color: #ebe4f8;
 }
+.theme-lavanta .quest-level-badge {
+    background-color: #7051b2;
+}
+.theme-lavanta #menu-page .quest-level-number {
+    color: #ffffff;
+}
+.theme-lavanta #menu-page .quest-care-chip {
+    border-color: #d9d0ea;
+    background-color: #ebe4f8;
+}
+.theme-lavanta #menu-page .quest-care-chip-wait {
+    background-color: #f1edfa;
+    border-color: #d9d0ea;
+}
+.theme-lavanta .quest-care-chip-icon {
+    -unity-background-image-tint-color: #7051b2;
+}
+.theme-lavanta #menu-page .quest-care-chip-label {
+    color: #49375d;
+}
+.theme-lavanta #menu-page .quest-care-chip-time {
+    color: #685578;
+}
+.theme-lavanta .quest-today-item {
+    border-color: #ebe5f7;
+}
+.theme-lavanta .quest-today-badge {
+    background-color: #ebe4f8;
+}
+.theme-lavanta .quest-today-house .quest-today-badge {
+    background-color: #e2ebf4;
+}
+.theme-lavanta .quest-today-question .quest-today-badge {
+    background-color: #ebe6f2;
+}
+.theme-lavanta .quest-today-quest .quest-today-badge {
+    background-color: #f5e8d9;
+}
+.theme-lavanta .quest-today-icon {
+    -unity-background-image-tint-color: #7051b2;
+}
+.theme-lavanta #menu-page .quest-today-title {
+    color: #49375d;
+}
+.theme-lavanta #menu-page .quest-today-detail {
+    color: #685578;
+}
+.theme-lavanta #menu-page .quest-today-action {
+    border-color: #7051b2;
+    background-color: #7051b2;
+    color: #ffffff;
+}
+.theme-lavanta .quest-today-done-icon {
+    -unity-background-image-tint-color: #5e7d61;
+}
+.theme-lavanta .quest-streak-complete {
+    background-color: #f3f5ee;
+    border-color: #dfe5d8;
+}
+.theme-lavanta .quest-streak-person {
+    background-color: #f1edfa;
+}
+.theme-lavanta .quest-streak-done {
+    background-color: #e7ece3;
+}
+.theme-lavanta .quest-streak-person-icon {
+    -unity-background-image-tint-color: #b07a3d;
+}
+.theme-lavanta .quest-streak-done .quest-streak-person-icon {
+    -unity-background-image-tint-color: #5e7d61;
+}
+.theme-lavanta .quest-streak-day {
+    background-color: #f1edfa;
+}
+.theme-lavanta .quest-streak-day-done {
+    background-color: #7051b2;
+}
+.theme-lavanta #menu-page .quest-streak-day-name {
+    color: #685578;
+}
+.theme-lavanta #menu-page .quest-streak-day-done .quest-streak-day-name {
+    color: #ffffff;
+}
+.theme-lavanta #menu-page .quest-streak-day-mark {
+    color: #d9d0ea;
+}
+.theme-lavanta .quest-streak-day-icon {
+    -unity-background-image-tint-color: #ffffff;
+}
+.theme-lavanta .quest-card-done {
+    background-color: #f3f5ee;
+    border-color: #dfe5d8;
+}
+.theme-lavanta .quest-card-check {
+    -unity-background-image-tint-color: #5e7d61;
+}
+.theme-lavanta #menu-page .quest-card-title {
+    color: #49375d;
+}
+.theme-lavanta #menu-page .quest-card-count {
+    color: #7051b2;
+}
+.theme-lavanta .quest-card-done .unity-progress-bar__progress {
+    background-color: #7e9d80;
+}
+.theme-lavanta #menu-page .quest-card-reward {
+    color: #685578;
+}
+.theme-lavanta .quest-growth-dot {
+    border-color: #d9d0ea;
+    background-color: #fdfaff;
+}
+.theme-lavanta .quest-growth-reached .quest-growth-dot {
+    background-color: #7051b2;
+    border-color: #7051b2;
+}
+.theme-lavanta .quest-growth-check {
+    -unity-background-image-tint-color: #ffffff;
+}
+.theme-lavanta #menu-page .quest-growth-number {
+    color: #685578;
+}
+.theme-lavanta #menu-page .quest-growth-title {
+    color: #49375d;
+}
+.theme-lavanta #menu-page .quest-growth-note {
+    color: #685578;
+}
+.theme-lavanta .quest-badge {
+    border-color: #d9d0ea;
+    background-color: #fdfaff;
+}
+.theme-lavanta #menu-page .quest-badge-title {
+    color: #49375d;
+}
+.theme-lavanta #menu-page .quest-badge-detail {
+    color: #685578;
+}
+.theme-lavanta .quest-badge-earned {
+    border-color: #b5a4df;
+}
+.theme-lavanta .chat-presence-online {
+    color: #4f8a5b;
+}
+.theme-lavanta .gift-kind {
+    border-color: #d9d0ea;
+    background-color: #fdfaff;
+}
+.theme-lavanta .gift-kind-selected {
+    border-color: #7051b2;
+    background-color: #ebe4f8;
+}
+.theme-lavanta .gift-kind-icon {
+    -unity-background-image-tint-color: #7051b2;
+}
+.theme-lavanta #menu-page .gift-kind-title {
+    color: #49375d;
+}
+.theme-lavanta #menu-page .gift-kind-sub {
+    color: #685578;
+}
+.theme-lavanta #menu-page .gift-history-note {
+    color: #685578;
+}
+.theme-lavanta .decor-offer-thumb {
+    border-color: #d9d0ea;
+}
+.theme-lavanta .decor-offer-coat {
+    border-color: #fdfaff;
+}
+.theme-lavanta .decor-offer-glyph {
+    -unity-background-image-tint-color: #fdfaff;
+}
+.theme-lavanta #art-viewer {
+    background-color: rgba(50, 33, 28, 0.55);
+}
+.theme-lavanta .gift-card {
+    border-color: #d9d0ea;
+    background-color: #fdfaff;
+}
+.theme-lavanta .gift-hero {
+    background-color: #ebe4f8;
+}
+.theme-lavanta .gift-hero-open {
+    background-color: #fbe3a8;
+}
+.theme-lavanta .gift-hero-icon {
+    -unity-background-image-tint-color: #7051b2;
+}
+.theme-lavanta .gift-overlay .gift-title {
+    color: #49375d;
+}
+.theme-lavanta .gift-overlay .gift-sub {
+    color: #685578;
+}
+.theme-lavanta .gift-overlay .gift-note {
+    background-color: #ebe4f8;
+    color: #7051b2;
+}
+.theme-lavanta .gift-overlay .gift-primary {
+    border-color: #7051b2;
+    background-color: #7051b2;
+    color: #ffffff;
+}
+.theme-lavanta .gift-overlay .gift-secondary {
+    border-color: #d9d0ea;
+    background-color: #fdfaff;
+    color: #49375d;
+}
+.theme-lavanta .art-viewer-kicker {
+    color: #f3e6dc;
+}
+.theme-lavanta #art-viewer .art-viewer-button {
+    background-color: rgba(253, 250, 255, 0.14);
+    color: #fdfaff;
+}
+.theme-lavanta #art-viewer .art-viewer-button .menu-button-icon {
+    -unity-background-image-tint-color: #fdfaff;
+}
+.theme-lavanta .art-viewer-title {
+    color: #fdfaff;
+}
+.theme-lavanta .art-viewer-meta {
+    color: #d9d0ea;
+}
+.theme-lavanta #art-viewer .art-viewer-link {
+    border-color: rgba(253, 250, 255, 0.4);
+    background-color: rgba(0, 0, 0, 0);
+    color: #f3e6dc;
+}
+.theme-lavanta #art-viewer .menu-button-label {
+    color: #fdfaff;
+}
 .theme-lavanta .home-card {
     border-color: rgba(217, 208, 234, 0.9);
     background-color: rgba(253, 250, 255, 0.94);
@@ -3493,8 +4734,120 @@
     background-color: rgba(73, 55, 93, 0.9);
     color: #ffffff;
 }
+.theme-lavanta .home-pill {
+    border-color: rgba(217, 208, 234, 0.9);
+    background-color: rgba(253, 250, 255, 0.94);
+}
+.theme-lavanta .home-pill:active {
+    background-color: #ebe5f7;
+}
+.theme-lavanta .home-pill-done {
+    background-color: #e7ece3;
+    border-color: #cdd9c8;
+}
+.theme-lavanta .home-pill-icon {
+    -unity-background-image-tint-color: #7051b2;
+}
+.theme-lavanta .home-progress-pills .home-pill-label {
+    color: #49375d;
+}
+.theme-lavanta .home-progress-pills .home-pill-count {
+    background-color: #7051b2;
+    color: #ffffff;
+}
+.theme-lavanta .today-sheet {
+    border-color: rgba(217, 208, 234, 0.95);
+    background-color: rgba(253, 250, 255, 0.98);
+}
+.theme-lavanta .today-sheet .today-sheet-heading {
+    color: #49375d;
+}
+.theme-lavanta .today-sheet-close {
+    background-color: #ebe5f7;
+}
+.theme-lavanta .today-sheet-close-icon {
+    -unity-background-image-tint-color: #685578;
+}
+.theme-lavanta .today-care-chip {
+    border-color: #d9d0ea;
+    background-color: #ebe4f8;
+}
+.theme-lavanta .today-care-chip-wait {
+    background-color: #f1edfa;
+    border-color: #d9d0ea;
+}
+.theme-lavanta .today-care-chip-icon {
+    -unity-background-image-tint-color: #7051b2;
+}
+.theme-lavanta .today-sheet .today-care-chip-label {
+    color: #49375d;
+}
+.theme-lavanta .today-sheet .today-care-chip-time {
+    color: #685578;
+}
+.theme-lavanta .today-sheet-item {
+    border-color: #ebe5f7;
+}
+.theme-lavanta .today-sheet-badge {
+    background-color: #ebe4f8;
+}
+.theme-lavanta .today-sheet-house .today-sheet-badge {
+    background-color: #e2ebf4;
+}
+.theme-lavanta .today-sheet-question .today-sheet-badge {
+    background-color: #ebe6f2;
+}
+.theme-lavanta .today-sheet-quest .today-sheet-badge {
+    background-color: #f5e8d9;
+}
+.theme-lavanta .today-sheet-icon {
+    -unity-background-image-tint-color: #7051b2;
+}
+.theme-lavanta .today-sheet .today-sheet-title {
+    color: #49375d;
+}
+.theme-lavanta .today-sheet .today-sheet-detail {
+    color: #685578;
+}
+.theme-lavanta .today-sheet-action {
+    background-color: #7051b2;
+    color: #ffffff;
+}
+.theme-lavanta .today-sheet .today-sheet-empty {
+    color: #5e7d61;
+}
+.theme-lavanta .today-sheet .today-sheet-streak {
+    color: #685578;
+}
+.theme-lavanta .today-sheet-more {
+    border-color: #b5a4df;
+    background-color: rgba(0, 0, 0, 0);
+    color: #7051b2;
+}
+.theme-lavanta .home-surprise {
+    border-color: #b5a4df;
+    background-color: #7051b2;
+}
+.theme-lavanta .home-surprise:active {
+    background-color: #7051b2;
+}
+.theme-lavanta .home-surprise-icon {
+    -unity-background-image-tint-color: #ffe3a8;
+}
+.theme-lavanta .home-surprise .home-surprise-label {
+    color: #ffffff;
+}
 .theme-lavanta #menu-page {
     -unity-background-image-tint-color: #8a6fd1;
 }
 
 /* ---------- Hareketi azalt ---------- */
+.reduce-motion .gift-hero {
+    transition-duration: 0s;
+}
+.reduce-motion .gift-confetti {
+    transition-duration: 0s;
+}
+.reduce-motion .home-surprise {
+    transition-duration: 0s;
+}

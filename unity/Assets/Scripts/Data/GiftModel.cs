@@ -50,10 +50,12 @@ namespace BizimKedimiz.Data
     public sealed class Gift
     {
         public string Sender, Recipient, Kind, Note, Lane;
+        /// <summary>The key the gift is stored under; opening writes back to this same record.</summary>
+        public string Key;
         public int Day;
         public long At, OpenedAt;
         public bool Opened => OpenedAt > 0;
-        public string Slot => GiftModel.SlotOfDay(Day);
+        public string Slot => Key ?? GiftModel.SlotOfDay(Day);
     }
 
     /// <summary>
@@ -122,7 +124,7 @@ namespace BizimKedimiz.Data
                     if (g["day"]?.Type != JTokenType.Integer || g["at"] == null || !IsNumber(g["at"])) continue;
                     result.Add(new Gift
                     {
-                        Sender = sender, Recipient = recipient, Kind = kind, Lane = lane,
+                        Sender = sender, Recipient = recipient, Kind = kind, Lane = lane, Key = entry.Key,
                         Note = g["note"]?.Type == JTokenType.String ? (string)g["note"] : "",
                         Day = (int)g["day"], At = (long)g["at"],
                         OpenedAt = g["openedAt"] != null && IsNumber(g["openedAt"]) ? (long)g["openedAt"] : 0

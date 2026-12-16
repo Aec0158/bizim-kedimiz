@@ -944,16 +944,7 @@
 .theme-bahce #menu-page .gift-history-note {
     color: #496450;
 }
-.theme-bahce .decor-offer-thumb {
-    border-color: #cddbc6;
-}
-.theme-bahce .decor-offer-coat {
-    border-color: #fcfff8;
-}
-.theme-bahce .decor-offer-glyph {
-    -unity-background-image-tint-color: #fcfff8;
-}
-.theme-bahce #art-viewer {
+.theme-bahce .gift-overlay {
     background-color: rgba(50, 33, 28, 0.55);
 }
 .theme-bahce .gift-card {
@@ -988,6 +979,18 @@
     border-color: #cddbc6;
     background-color: #fcfff8;
     color: #284634;
+}
+.theme-bahce .decor-offer-thumb {
+    border-color: #cddbc6;
+}
+.theme-bahce .decor-offer-coat {
+    border-color: #fcfff8;
+}
+.theme-bahce .decor-offer-glyph {
+    -unity-background-image-tint-color: #fcfff8;
+}
+.theme-bahce #art-viewer {
+    background-color: rgba(28, 22, 20, 0.96);
 }
 .theme-bahce .art-viewer-kicker {
     color: #f3e6dc;
@@ -2154,16 +2157,7 @@
 .theme-gece #menu-page .gift-history-note {
     color: #c6c1d9;
 }
-.theme-gece .decor-offer-thumb {
-    border-color: #566083;
-}
-.theme-gece .decor-offer-coat {
-    border-color: #2c3459;
-}
-.theme-gece .decor-offer-glyph {
-    -unity-background-image-tint-color: #2c3459;
-}
-.theme-gece #art-viewer {
+.theme-gece .gift-overlay {
     background-color: rgba(50, 33, 28, 0.55);
 }
 .theme-gece .gift-card {
@@ -2198,6 +2192,18 @@
     border-color: #566083;
     background-color: #2c3459;
     color: #e9e4f7;
+}
+.theme-gece .decor-offer-thumb {
+    border-color: #566083;
+}
+.theme-gece .decor-offer-coat {
+    border-color: #2c3459;
+}
+.theme-gece .decor-offer-glyph {
+    -unity-background-image-tint-color: #2c3459;
+}
+.theme-gece #art-viewer {
+    background-color: rgba(28, 22, 20, 0.96);
 }
 .theme-gece .art-viewer-kicker {
     color: #f3e6dc;
@@ -3364,16 +3370,7 @@
 .theme-seftali #menu-page .gift-history-note {
     color: #634035;
 }
-.theme-seftali .decor-offer-thumb {
-    border-color: #efc7b5;
-}
-.theme-seftali .decor-offer-coat {
-    border-color: #fff6ef;
-}
-.theme-seftali .decor-offer-glyph {
-    -unity-background-image-tint-color: #fff6ef;
-}
-.theme-seftali #art-viewer {
+.theme-seftali .gift-overlay {
     background-color: rgba(50, 33, 28, 0.55);
 }
 .theme-seftali .gift-card {
@@ -3408,6 +3405,18 @@
     border-color: #efc7b5;
     background-color: #fff6ef;
     color: #58362d;
+}
+.theme-seftali .decor-offer-thumb {
+    border-color: #efc7b5;
+}
+.theme-seftali .decor-offer-coat {
+    border-color: #fff6ef;
+}
+.theme-seftali .decor-offer-glyph {
+    -unity-background-image-tint-color: #fff6ef;
+}
+.theme-seftali #art-viewer {
+    background-color: rgba(28, 22, 20, 0.96);
 }
 .theme-seftali .art-viewer-kicker {
     color: #f3e6dc;
@@ -4574,16 +4583,7 @@
 .theme-lavanta #menu-page .gift-history-note {
     color: #685578;
 }
-.theme-lavanta .decor-offer-thumb {
-    border-color: #d9d0ea;
-}
-.theme-lavanta .decor-offer-coat {
-    border-color: #fdfaff;
-}
-.theme-lavanta .decor-offer-glyph {
-    -unity-background-image-tint-color: #fdfaff;
-}
-.theme-lavanta #art-viewer {
+.theme-lavanta .gift-overlay {
     background-color: rgba(50, 33, 28, 0.55);
 }
 .theme-lavanta .gift-card {
@@ -4618,6 +4618,18 @@
     border-color: #d9d0ea;
     background-color: #fdfaff;
     color: #49375d;
+}
+.theme-lavanta .decor-offer-thumb {
+    border-color: #d9d0ea;
+}
+.theme-lavanta .decor-offer-coat {
+    border-color: #fdfaff;
+}
+.theme-lavanta .decor-offer-glyph {
+    -unity-background-image-tint-color: #fdfaff;
+}
+.theme-lavanta #art-viewer {
+    background-color: rgba(28, 22, 20, 0.96);
 }
 .theme-lavanta .art-viewer-kicker {
     color: #f3e6dc;

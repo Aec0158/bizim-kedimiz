@@ -1571,6 +1571,7 @@
 #menu-page .quest-badge-title { font-size: 16px; color: #5b4537; -unity-font: resource("Fonts/DMSans-Bold"); -unity-text-align: middle-center; }
 #menu-page .quest-badge-detail { font-size: 13px; color: #8a7466; -unity-text-align: middle-center; }
 .quest-badge-earned { border-color: #e5b9bf; }
+
 /* ---------- Hediyeler (GameMenus.Gifts.cs) ---------- */
 .chat-presence-online { color: #4f8a5b; }
 .gift-kind-grid { flex-direction: row; flex-wrap: wrap; margin: 6px -4px 4px; }
@@ -1599,29 +1600,6 @@
     -unity-font: resource("Fonts/DMSans-Regular");
 }
 .gift-overlay {
-/* ---------- Dekor: mağaza görünüm ürünleri ve tablo görüntüleyici (GameMenus.Decor.cs) ---------- */
-.decor-offer-thumb {
-    overflow: hidden;
-    border-width: 1px;
-    border-color: #e6dbd8;
-    -unity-background-scale-mode: scale-and-crop;
-}
-.decor-offer-coat {
-    width: 56px;
-    height: 56px;
-    border-radius: 28px;
-    align-items: center;
-    justify-content: center;
-    border-width: 2px;
-    border-color: #fffaf6;
-}
-.decor-offer-glyph {
-    width: 30px;
-    height: 30px;
-    -unity-background-image-tint-color: #fffaf6;
-}
-
-#art-viewer {
     position: absolute;
     left: 0;
     right: 0;
@@ -1704,6 +1682,35 @@
 }
 .gift-overlay .gift-primary { border-color: #94434e; background-color: #94434e; color: #ffffff; }
 .gift-overlay .gift-secondary { border-color: #e3d7d4; background-color: #fffaf6; color: #5b4537; }
+
+/* ---------- Dekor: mağaza görünüm ürünleri ve tablo görüntüleyici (GameMenus.Decor.cs) ---------- */
+.decor-offer-thumb {
+    overflow: hidden;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    -unity-background-scale-mode: scale-and-crop;
+}
+.decor-offer-coat {
+    width: 56px;
+    height: 56px;
+    border-radius: 28px;
+    align-items: center;
+    justify-content: center;
+    border-width: 2px;
+    border-color: #fffaf6;
+}
+.decor-offer-glyph {
+    width: 30px;
+    height: 30px;
+    -unity-background-image-tint-color: #fffaf6;
+}
+
+#art-viewer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
     background-color: rgba(28, 22, 20, 0.96);
     padding: 18px 12px 16px 12px;
     -unity-font-definition: initial;

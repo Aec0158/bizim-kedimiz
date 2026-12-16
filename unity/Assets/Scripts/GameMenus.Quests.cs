@@ -225,7 +225,7 @@ namespace BizimKedimiz
             var copy = new VisualElement();
             copy.AddToClassList("menu-list-copy");
             copy.Add(Text($"Seviye {s.Level} · {p.Stage.Title}", "menu-list-title"));
-            copy.Add(Text($"{s.Xp} deneyim · {s.Total} bakım · {s.TeamDays} ortak gün", "menu-list-detail"));
+            copy.Add(Text($"{s.Xp} deneyim · {p.CareCount} bakım · {s.TeamDays} ortak gün", "menu-list-detail"));
             top.Add(copy);
             hero.Add(new ProgressBar
             {

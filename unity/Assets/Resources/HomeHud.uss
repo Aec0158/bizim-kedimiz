@@ -257,6 +257,7 @@
     font-size: 14px;
     -unity-font: resource("Fonts/DMSans-Bold");
 }
+
 /* Partnerden gelen sürpriz göstergesi (GameMenus.Gifts.cs). */
 .home-surprise, .home-surprise Label {
     -unity-font-definition: initial;

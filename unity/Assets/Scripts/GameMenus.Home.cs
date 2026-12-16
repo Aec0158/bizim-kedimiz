@@ -144,8 +144,11 @@ namespace BizimKedimiz
         private sealed class Ledger
         {
             public int Cares, TeamDays, GameStars, ElmasCoins, Spent, Count;
-            public JToken Purchases;
+            /// <summary>İkinizin de skoru olan oyun sayısı ("Birlikte oyun turu" görevi).</summary>
+            public int PairedGames;
+            public JToken Purchases, Log, Members;
             public readonly HashSet<string> Owned = new();
+            public readonly Dictionary<string, int> Stock = new();   // shop/stock: hediye gibi tüketilen ürünler
             public int Coins => Math.Max(0, Cares * 3 + TeamDays * 15 + GameStars + ElmasCoins - Spent);
             public int Stars => Cares * 5 + TeamDays * 20 + GameStars;
         }
@@ -169,10 +172,20 @@ namespace BizimKedimiz
 
             var memberIds = new HashSet<string>(HouseJson.Entries(members).Select(m => (string)m.Value).Where(v => v != null));
             foreach (var (_, levels) in HouseJson.Entries(scores))
-            foreach (var (_, players) in HouseJson.Entries(levels))
-            foreach (var (uid, record) in HouseJson.Entries(players))
-                if (memberIds.Count == 0 || memberIds.Contains(uid))
-                    ledger.GameStars += Math.Min(100, ((int?)record?["score"] ?? 0) / 20);
+            {
+                var players = new HashSet<string>();
+                foreach (var (_, scored) in HouseJson.Entries(levels))
+                foreach (var (uid, record) in HouseJson.Entries(scored))
+                    if (memberIds.Count == 0 || memberIds.Contains(uid))
+                    {
+                        var score = (int?)record?["score"] ?? 0;
+                        ledger.GameStars += Math.Min(100, score / 20);
+                        if (score > 0) players.Add(uid);
+                    }
+                if (players.Count >= 2) ledger.PairedGames++;
+            }
+            ledger.Log = log;
+            ledger.Members = members;
 
             ledger.ElmasCoins = Math.Max(0, (int?)elmas ?? 0);
             ledger.Purchases = shop?["purchases"];
@@ -181,6 +194,8 @@ namespace BizimKedimiz
             ledger.Count = Math.Max((int?)shop?["meta"]?["count"] ?? 0, HouseJson.Entries(ledger.Purchases).Count());
             foreach (var (id, value) in HouseJson.Entries(shop?["owned"]))
                 if (value.Type == JTokenType.Boolean && (bool)value) ledger.Owned.Add(id);
+            foreach (var kind in GiftCatalog.Shop)
+                ledger.Stock[kind.Id] = GiftModel.StockOf(shop?["stock"], kind.Id);
             if (!Shared)
             {
                 // Purchases made before the shared wallet existed stay valid on this device.
@@ -222,20 +237,34 @@ namespace BizimKedimiz
         /// <summary>Rekor kişi başına, oyun ve zorluk bazında ortak evde tutulur (eski uygulamanın gameScores şeması).</summary>
         private async Task SaveRecord(string game, int level, int score)
         {
-            try
+            // Ortak eve yazılamayan rekor cihazda bekler, bağlantı gelince gönderilir (GameMenus.Preferences.cs).
+            var room = Shared ? home.RoomId : null;
+            var uid = HomeUser;
+            if (room != null && Application.internetReachability == NetworkReachability.NotReachable)
             {
-                var path = $"{HomePath}/gameScores/{game}/{LevelKeys[level]}/{HomeUser}";
-                var previous = (int?)(await HomeDb.Read(path))?["score"];
-                if (previous.HasValue && previous.Value >= score) return;
-                await HomeDb.Update(HomePath, new Dictionary<string, object>
-                {
-                    [$"gameScores/{game}/{LevelKeys[level]}/{HomeUser}"] = new Dictionary<string, object>
-                    {
-                        ["score"] = score, ["at"] = HouseJson.Timestamp
-                    }
-                });
+                QueueRecord(room, uid, game, level, score);
+                return;
             }
-            catch (Exception error) { Debug.LogWarning("Rekor kaydedilemedi: " + error.Message); }
+            try { await WriteRecord(game, level, score); }
+            catch (Exception error)
+            {
+                if (room != null) QueueRecord(room, uid, game, level, score);
+                Debug.LogWarning("Rekor kaydedilemedi: " + error.Message);
+            }
+        }
+
+        private async Task WriteRecord(string game, int level, int score)
+        {
+            var path = $"{HomePath}/gameScores/{game}/{LevelKeys[level]}/{HomeUser}";
+            var previous = (int?)(await HomeDb.Read(path))?["score"];
+            if (previous.HasValue && previous.Value >= score) return;
+            await HomeDb.Update(HomePath, new Dictionary<string, object>
+            {
+                [$"gameScores/{game}/{LevelKeys[level]}/{HomeUser}"] = new Dictionary<string, object>
+                {
+                    ["score"] = score, ["at"] = HouseJson.Timestamp
+                }
+            });
         }
 
         /// <summary>Senin ve partnerinin bu oyun/zorluktaki rekoru.</summary>

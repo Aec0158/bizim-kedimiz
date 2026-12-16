@@ -90,6 +90,7 @@ namespace BizimKedimiz
                     ShowLogin();
                     return Task.CompletedTask;
                 }, "menu-secondary");
+                account.Add(ActionButton("Hesabımı sil", ShowDeleteAccount, "menu-secondary"));
                 if (cloud.Room == null)
                     ShowWorldSetup();
                 else
@@ -189,6 +190,19 @@ namespace BizimKedimiz
             {
                 var owner = await cloud.Owner();
                 if (room.parent == null) return;
+                if (owner == null && await cloud.Role() == UnityWorld.Membership.Gone)
+                {
+                    if (room.parent == null) return;
+                    status.text = "Bu ortak eve artık erişimin yok: ev silinmiş ya da ev sahibi seni evden çıkarmış olabilir.";
+                    CloudButton(room, "Bu evle bağlantıyı kaldır", status, async () =>
+                    {
+                        DisconnectSharedLayout();
+                        DisconnectHome();
+                        await cloud.ForgetRoom();
+                        if (room.parent != null) ShowAccount();
+                    });
+                    return;
+                }
                 if (owner == null)
                 {
                     status.text = "Ev sahibi katılım isteğini henüz onaylamadı.";

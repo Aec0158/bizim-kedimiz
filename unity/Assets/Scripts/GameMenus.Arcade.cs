@@ -459,8 +459,8 @@ namespace BizimKedimiz
                 if (status.text != value)
                 {
                     status.text = value;
-                    // A little bounce on every change (countdown digits, new score).
-                    stage?.Animate(.32f, t =>
+                    // A little bounce on every change (countdown digits, new score); off with reduced motion.
+                    if (!MotionSettings.Reduced) stage?.Animate(.32f, t =>
                     {
                         var s = 1 + .22f * Mathf.Sin(t * Mathf.PI) * (1 - t * .5f);
                         status.style.scale = new Scale(new Vector3(s, s, 1));

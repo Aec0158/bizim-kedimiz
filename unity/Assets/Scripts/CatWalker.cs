@@ -24,11 +24,16 @@ namespace BizimKedimiz
         private NavMeshQueryFilter filter;
         private float nextRoam;
         private float markerUntil;
+        private float baseScale = 1, growth = 1;
+
+        /// <summary>Sahnedeki ölçeğe göre büyüme oranı (yavru küçük, yetişkin 1). Adım uzunluğu bununla ölçeklenir.</summary>
+        public float SizeRatio => baseScale > 0 ? transform.localScale.x / baseScale : 1;
 
         private void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
             animator = GetComponent<Animator>();
+            baseScale = transform.localScale.x;
             path = new NavMeshPath();
             filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
             ScheduleRoam();
@@ -41,6 +46,16 @@ namespace BizimKedimiz
             Walking = false;
             animator.SetInteger(Rest, 0);
             ScheduleRoam();
+        }
+
+        /// <summary>
+        /// Kedinin büyüme aşamasına göre boyu (sahnedeki yetişkin boyunun oranı). Yalnız görsel kökü ölçekler;
+        /// konum ve NavMesh ajanı yerinde kalır. <paramref name="instant"/> değilse birkaç saniyede büyür.
+        /// </summary>
+        public void SetGrowth(float factor, bool instant)
+        {
+            growth = Mathf.Clamp(factor, .5f, 1.5f);
+            if (instant) transform.localScale = Vector3.one * (baseScale * growth);
         }
 
         public bool WalkTo(Vector3 point) => SetDestination(point, true);
@@ -69,9 +84,12 @@ namespace BizimKedimiz
 
         private void Update()
         {
+            var size = baseScale * growth;
+            if (!Mathf.Approximately(transform.localScale.x, size))
+                transform.localScale = Vector3.one * Mathf.MoveTowards(transform.localScale.x, size, Time.deltaTime * .05f);
             var speed = agent.velocity.magnitude;
             animator.SetFloat(Speed, speed);
-            animator.SetFloat(WalkRate, Mathf.Max(.08f, speed * WalkClipSeconds / CatFootPlacement.Stride));
+            animator.SetFloat(WalkRate, Mathf.Max(.08f, speed * WalkClipSeconds / (CatFootPlacement.Stride * SizeRatio)));
             if (marker.gameObject.activeSelf && (Time.time >= markerUntil || !Walking))
                 marker.gameObject.SetActive(false);
 

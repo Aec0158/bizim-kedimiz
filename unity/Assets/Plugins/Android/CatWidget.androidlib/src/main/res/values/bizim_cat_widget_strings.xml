@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bizim_cat_widget_label">Bizim Kedimiz</string>
+    <string name="bizim_cat_widget_description">Kedinin tokluğu ve son bakım zamanı</string>
+    <string name="bizim_cat_widget_empty">Oyunu açınca kedin burada görünür</string>
+</resources>

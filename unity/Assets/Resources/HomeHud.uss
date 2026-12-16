@@ -132,3 +132,155 @@
     -unity-text-align: middle-center;
     white-space: normal;
 }
+
+/* Ana ekran ilerleme: kartın altındaki "Bugün" ve seri çipleri, açılır Bugün sayfası (GameMenus.Quests.cs). */
+.home-progress-pills, .home-progress-pills Label, .today-sheet, .today-sheet Label, .today-sheet Button {
+    -unity-font-definition: initial;
+    -unity-font: resource("Fonts/DMSans-Regular");
+}
+.home-progress-pills {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    margin-top: 8px;
+    flex-direction: row;
+}
+.home-pill {
+    flex-direction: row;
+    align-items: center;
+    height: 34px;
+    margin: 0 8px 0 0;
+    padding: 0 12px;
+    border-radius: 17px;
+    border-width: 1px;
+    border-color: rgba(230, 219, 216, 0.9);
+    background-color: rgba(255, 250, 246, 0.94);
+}
+.home-pill:active { background-color: #f3e9e3; }
+.home-pill-done { background-color: #e7ece3; border-color: #cdd9c8; }
+.home-pill-icon { width: 16px; height: 16px; margin-right: 6px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #94434e; }
+.home-progress-pills .home-pill-label { margin: 0; padding: 0; font-size: 13px; color: #5b4537; -unity-font: resource("Fonts/DMSans-Bold"); }
+.home-progress-pills .home-pill-count {
+    min-width: 20px;
+    height: 20px;
+    margin: 0 0 0 6px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background-color: #94434e;
+    color: #ffffff;
+    font-size: 12px;
+    -unity-font: resource("Fonts/DMSans-Bold");
+    -unity-text-align: middle-center;
+}
+
+.today-sheet {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 200px;
+    padding: 12px 14px 12px;
+    border-radius: 24px;
+    border-width: 1px;
+    border-color: rgba(230, 219, 216, 0.95);
+    background-color: rgba(255, 250, 246, 0.98);
+}
+.today-sheet-head { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.today-sheet .today-sheet-heading { flex-grow: 1; margin: 0; padding: 0; font-size: 18px; color: #5b4537; -unity-font: resource("Fonts/Manrope-ExtraBold"); }
+.today-sheet-close {
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    padding: 0;
+    border-radius: 17px;
+    border-width: 0;
+    background-color: #f3ebe4;
+    align-items: center;
+    justify-content: center;
+}
+.today-sheet-close-icon { width: 14px; height: 14px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #725a4b; }
+.today-care-row { flex-direction: row; margin-bottom: 6px; }
+.today-care-chip {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 3px;
+    padding: 6px 2px;
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: #efd9dc;
+    background-color: #fbeff0;
+    align-items: center;
+}
+.today-care-chip-wait { background-color: #f6f1ee; border-color: #e6dbd8; }
+.today-care-chip:disabled { opacity: 0.75; }
+.today-care-chip-icon { width: 20px; height: 20px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #94434e; }
+.today-sheet .today-care-chip-label { margin: 2px 0 0; padding: 0; font-size: 12px; color: #5b4537; -unity-font: resource("Fonts/DMSans-Bold"); }
+.today-sheet .today-care-chip-time { margin: 0; padding: 0; font-size: 11px; color: #8a7466; }
+.today-sheet-item { flex-direction: row; align-items: center; padding: 8px 0; border-top-width: 1px; border-color: #efe5e2; }
+.today-sheet-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 17px;
+    background-color: #f6e4e7;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.today-sheet-house .today-sheet-badge { background-color: #e2ebf4; }
+.today-sheet-question .today-sheet-badge { background-color: #ebe6f2; }
+.today-sheet-quest .today-sheet-badge { background-color: #f5e8d9; }
+.today-sheet-icon { width: 17px; height: 17px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #94434e; }
+.today-sheet-copy { flex-grow: 1; flex-shrink: 1; margin: 0 8px 0 10px; }
+.today-sheet .today-sheet-title { margin: 0; padding: 0; font-size: 14px; color: #5b4537; white-space: normal; -unity-font: resource("Fonts/DMSans-Bold"); }
+.today-sheet .today-sheet-detail { margin: 0; padding: 0; font-size: 12px; color: #8a7466; white-space: normal; }
+.today-sheet-action {
+    height: 34px;
+    margin: 0;
+    padding: 0 12px;
+    border-radius: 17px;
+    border-width: 0;
+    background-color: #94434e;
+    color: #ffffff;
+    font-size: 13px;
+    -unity-font: resource("Fonts/DMSans-Bold");
+    flex-shrink: 0;
+}
+.today-sheet .today-sheet-empty { margin: 6px 0; padding: 0; font-size: 14px; color: #5e7d61; white-space: normal; }
+.today-sheet .today-sheet-streak { margin: 6px 0 0; padding: 0; font-size: 13px; color: #725a4b; -unity-font: resource("Fonts/DMSans-Bold"); }
+.today-sheet-more {
+    height: 40px;
+    margin: 10px 0 0;
+    border-radius: 20px;
+    border-width: 1px;
+    border-color: #e5b9bf;
+    background-color: rgba(0, 0, 0, 0);
+    color: #94434e;
+    font-size: 14px;
+    -unity-font: resource("Fonts/DMSans-Bold");
+}
+
+/* Partnerden gelen sürpriz göstergesi (GameMenus.Gifts.cs). */
+.home-surprise, .home-surprise Label {
+    -unity-font-definition: initial;
+    -unity-font: resource("Fonts/DMSans-Bold");
+}
+.home-surprise {
+    position: absolute;
+    left: 12px;
+    top: 196px;
+    flex-direction: row;
+    align-items: center;
+    margin: 0;
+    padding: 10px 16px 10px 12px;
+    border-radius: 24px;
+    border-width: 1px;
+    border-color: #e5b9bf;
+    background-color: #94434e;
+    scale: 1 1;
+    transition-property: scale;
+    transition-duration: 0.8s;
+    transition-timing-function: ease-in-out;
+}
+.home-surprise:active { background-color: #7a3540; }
+.home-surprise-big { scale: 1.07 1.07; }
+.home-surprise-icon { width: 20px; height: 20px; margin-right: 6px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #ffe3a8; }
+.home-surprise .home-surprise-label { margin: 0; padding: 0; font-size: 16px; color: #ffffff; }

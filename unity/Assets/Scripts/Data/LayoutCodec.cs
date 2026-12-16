@@ -74,7 +74,8 @@ namespace BizimKedimiz.Data
                     "left" => 90, "front" => 180, "right" => 270, _ => (float)value["rotation"]
                 },
                 wall = edge < 0 ? null : Placement.WallId(room, edge),
-                color = Text(value, "color")
+                color = Text(value, "color"),
+                art = Text(value, "product") == "painting" ? Text(value, "art") : null
             };
         }
 
@@ -114,7 +115,7 @@ namespace BizimKedimiz.Data
                 ["y"] = sameProduct && Text(previous, "wall") == wall
                     ? (double)previous["y"] : IsWall(wall) ? 3 : 0,
                 ["scale"] = sameProduct ? (double)previous["scale"] : 1,
-                ["art"] = sameProduct ? Text(previous, "art") : "prince-home",
+                ["art"] = item.art != null && Art.IsMatch(item.art) ? item.art : sameProduct ? Text(previous, "art") : "prince-home",
                 ["wall"] = wall,
                 ["color"] = item.color ?? (string)LegacyLayoutDefaults.Colors[item.product] ?? "#bc9a75"
             };

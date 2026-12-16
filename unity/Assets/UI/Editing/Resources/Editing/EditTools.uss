@@ -1,0 +1,216 @@
+/* ---------- Düzenleyici ek araçları (EditTools.cs) ---------- */
+#editTools {
+    position: absolute;
+    left: 3%;
+    top: 70px;
+    right: 40%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 4px;
+}
+
+#editTools Button {
+    flex-grow: 1;
+    height: 34px;
+    font-size: 13px;
+}
+
+#editTools Button.danger {
+    background-color: rgb(181, 88, 74);
+    color: rgb(255, 245, 226);
+}
+
+#selectionButtons #artButton {
+    max-width: 180px;
+    overflow: hidden;
+    -unity-text-overflow-position: end;
+    text-overflow: ellipsis;
+}
+
+#draftPrompt {
+    margin-bottom: 4px;
+    align-items: stretch;
+}
+
+#draftPrompt .row Button {
+    flex-grow: 1;
+}
+
+#decorPanel {
+    margin-bottom: 4px;
+    padding: 8px;
+}
+
+#decorHead {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#decorClose {
+    height: 30px;
+    font-size: 13px;
+}
+
+#decorRooms {
+    height: 38px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+#decorRooms Button,
+#decorTabs Button {
+    height: 30px;
+    font-size: 12px;
+    border-radius: 15px;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+#decorTabs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+}
+
+#decorTabs Button {
+    flex-grow: 1;
+}
+
+#decorBody {
+    max-height: 210px;
+}
+
+.tools-title {
+    color: #5b4537;
+    font-size: 14px;
+    -unity-font-style: bold;
+    white-space: normal;
+    flex-shrink: 1;
+}
+
+.tools-heading {
+    color: #5b4537;
+    font-size: 12px;
+    -unity-font-style: bold;
+    margin-top: 6px;
+    margin-left: 2px;
+}
+
+.tools-copy {
+    color: #5b4537;
+    font-size: 12px;
+    white-space: normal;
+    margin: 2px;
+}
+
+.tools-hint {
+    color: #94434e;
+    font-size: 11px;
+    white-space: normal;
+    margin: 6px 2px 2px 2px;
+}
+
+.decor-note {
+    border-radius: 14px;
+    background-color: #f3ebe4;
+    padding: 6px;
+    margin-bottom: 4px;
+}
+
+.decor-tiles {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.decor-tile {
+    width: 92px;
+    height: auto;
+    min-height: 96px;
+    margin: 3px;
+    padding: 4px;
+    border-radius: 12px;
+    align-items: center;
+    flex-direction: column;
+}
+
+.decor-tile.locked {
+    opacity: 0.6;
+}
+
+.decor-tile.selected {
+    background-color: #94434e;
+}
+
+.decor-tile.selected .decor-tile-title,
+.decor-tile.selected .decor-tile-note {
+    color: #ffffff;
+}
+
+.decor-sample {
+    width: 76px;
+    height: 48px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: #e6dbd8;
+    background-color: #fffaf6;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.decor-tile-title {
+    color: #5b4537;
+    font-size: 11px;
+    white-space: normal;
+    -unity-text-align: upper-center;
+    margin-top: 3px;
+}
+
+.decor-tile-note {
+    color: #94434e;
+    font-size: 10px;
+    white-space: normal;
+    -unity-text-align: upper-center;
+}
+
+.decor-collection {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px;
+    margin: 3px 0;
+    border-radius: 14px;
+    background-color: #f3ebe4;
+}
+
+.decor-collection Button {
+    height: 34px;
+    font-size: 12px;
+    background-color: #fffaf6;
+}
+
+.decor-collection-copy {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-left: 6px;
+    align-items: flex-start;
+}
+
+.decor-collection-copy .decor-tile-title,
+.decor-collection-copy .decor-tile-note {
+    -unity-text-align: upper-left;
+}
+
+.decor-dots {
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 34px;
+}
+
+.decor-dot {
+    width: 14px;
+    height: 14px;
+    margin: 1px;
+    border-radius: 7px;
+    border-width: 1px;
+    border-color: rgba(91, 69, 55, 0.25);
+}

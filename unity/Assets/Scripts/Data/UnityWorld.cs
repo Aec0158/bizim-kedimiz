@@ -11,7 +11,7 @@ using UnityEngine.Networking;
 
 namespace BizimKedimiz.Data
 {
-    internal sealed class UnityWorld
+    internal sealed partial class UnityWorld
     {
         [Serializable]
         private sealed class Config
@@ -433,6 +433,8 @@ namespace BizimKedimiz.Data
                                 "INVALID_EMAIL" => "Geçerli bir e-posta yaz.",
                                 "WEAK_PASSWORD" => "En az 6 karakterli bir şifre yaz.",
                                 "TOO_MANY_ATTEMPTS_TRY_LATER" => "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.",
+                                "CREDENTIAL_TOO_OLD_LOGIN_AGAIN" => RecentLoginMessage,
+                                "USER_NOT_FOUND" => "Bu hesap bulunamadı; daha önce silinmiş olabilir.",
                                 _ => message
                             };
                         else if (request.responseCode is 401 or 403)

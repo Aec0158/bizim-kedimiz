@@ -88,6 +88,8 @@ namespace BizimKedimiz
             homeFabs.Add(Fab("cat", "Gardırop", () => CatHud.Current?.OpenWardrobe()));
             homeFabs.Add(Fab("paw", "Bakım", () => CatHud.Current?.ShowCareMenu(!CatHud.Current.CareMenuOpen)));
             root.Add(homeFabs);
+            BuildProgressHud(root);
+            BuildSurprise(root);
 
             house.pointerBlockers.Add(BlocksHome);
             house.insetProviders.Add(HomeInsets);
@@ -181,6 +183,8 @@ namespace BizimKedimiz
                 else if (Hours("water") > 12) homeDetail.text = "Suyu bayatladı. Su kabına dokun, tazele.";
                 else if (Hours("bowl") > 24) homeDetail.text = "Mama kabı yıkanmayı bekliyor. Kaba dokun.";
                 else if (energy < 20) homeDetail.text = "Çok yorgun. Uyuması iyi gelir.";
+                await RefreshProgress(pet, log, houseCare, now);
+                OnHomeRefreshed(pet, houseCare, log, homeName.text, now);
             }
             catch (Exception error) { Debug.LogWarning("Kedi kartı güncellenemedi: " + error.Message); }
             finally { homeLoading = false; }
@@ -189,6 +193,8 @@ namespace BizimKedimiz
         private void DisposeHomeCard()
         {
             DisposePeople();
+            DisposeProgressHud();
+            DisposeSurprise();
             HouseServices.Changed -= OnHomeChanged;
             if (house != null)
             {
@@ -228,6 +234,7 @@ namespace BizimKedimiz
                 var log = await HomeDb.Read(HomePath + "/careLog");
                 if (head.panel == null) return;
                 name.text = (string)pet?["name"] ?? "Misket";
+                ShowCatGrowth(head, pet, log);
                 var personality = CatBond.PersonalityOf(log, now);
                 summary.text = personality.Summary;
                 foreach (var (label, value) in new[]

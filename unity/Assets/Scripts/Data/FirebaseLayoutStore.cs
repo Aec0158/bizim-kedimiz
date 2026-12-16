@@ -329,7 +329,7 @@ namespace BizimKedimiz.Data
         private static PlacedItem Copy(PlacedItem item) => new()
         {
             id = item.id, product = item.product, room = item.room, x = item.x, z = item.z,
-            rotY = item.rotY, wall = item.wall, color = item.color
+            rotY = item.rotY, wall = item.wall, color = item.color, art = item.art
         };
 
         [Serializable]
